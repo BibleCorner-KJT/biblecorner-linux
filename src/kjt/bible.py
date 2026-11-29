@@ -1,7 +1,7 @@
 """The Holy Bible: reading, comparing, searching, listening, the Church Fathers beside each chapter, and your study."""
-import bisect, math, re, time, unicodedata
+import bisect, json, math, os, re, time, unicodedata
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
-from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, lang, read_file, version
+from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, lang, read_file, version, NET, run_bg
 from .i18n import _
 from .study import STUDY, COLORS
 from .richtext import html_into, make_view, setup_tags
@@ -1291,6 +1291,9 @@ class BiblePage(Gtk.Box):
             return
         limit = 60 if live else 300
         res = STORE.search(self.tr, q, limit, prefix=live)
+        topic = topic_of(q)   # 2.59: chosen verses on a topic first, as on the website
+        if topic:
+            self.add_topic(topic)
         cnt = ('%d%s %s' % (len(res), '+' if len(res) >= limit else '', _('found'))) if res else _('Nothing found')
         if live and len(res) >= limit:
             cnt += ' · ' + _('Press Enter for all the results')
@@ -1306,7 +1309,86 @@ class BiblePage(Gtk.Box):
             row.set_child(bx)
             row.connect('clicked', lambda _b, b=b, c=c, v=v: (self.go(b, c, v), self.compact and self.close_side()))
             self.results.append(row)
+        self.add_fathers(q)   # 2.59: what the Church Fathers said
         self.side_show('search')
+
+    # 2.59: a smarter search, as on the website: chosen verses on a topic, and the Church Fathers
+    def _row(self, title, text, markup=False, go=None):
+        row = Gtk.Button(); row.add_css_class('flat')
+        bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        bx.append(Gtk.Label(label=title, xalign=0, css_classes=['heading'], wrap=True))
+        lb = Gtk.Label(xalign=0, wrap=True, lines=3, ellipsize=Pango.EllipsizeMode.END, max_width_chars=40)
+        (lb.set_markup if markup else lb.set_label)(text); bx.append(lb)
+        row.set_child(bx)
+        if go:
+            row.connect('clicked', lambda *_: go())
+        self.results.append(row)
+
+    def _head(self, text):
+        self.results.append(Gtk.Label(label=text, xalign=0, css_classes=['heading', 'accent'], margin_start=12, margin_top=12, margin_bottom=2, wrap=True))
+
+    def add_topic(self, t):
+        nm = (t.get('n') or {}).get(lang()) or (t.get('n') or {}).get('en') or t.get('id', '')
+        self._head('📖 %s: %s' % (_('Chosen verses'), nm))
+        shown = 0
+        for ref in t.get('r') or []:
+            m = re.match(r'^([0-9A-Z]{3}) (\d+):(\d+)(?:-(\d+))?$', ref)
+            if not m or shown >= 4:
+                continue
+            c, v1 = int(m.group(2)), int(m.group(3)); v2 = int(m.group(4) or v1)
+            book = STORE.find_book(self.tr, m.group(1))
+            if not book:
+                continue
+            tx = ' '.join(re.sub(r'<[^>]+>', '', x[2]).strip() for x in STORE.passage(self.tr, book, c, v1, c, v2))
+            if not tx:
+                continue
+            shown += 1
+            self._row('%s %d:%d%s' % (book_name(book, tr=self.tr), c, v1, ('–%d' % v2) if v2 > v1 else ''), tx, go=lambda b=book, c=c, v=v1: (self.go(b, c, v), self.compact and self.close_side()))
+
+    def open_father(self, f, w, n):
+        if read_file('library/%s.json.gz' % f) is not None:
+            self.win.open_page('fathers'); GLib.idle_add(lambda: (self.win.fathers.open_part(f, w, int(n or 0)), False)[1])
+        else:
+            from .core import SITE
+            self.win.open_link('%s/know-the-faith/church-fathers/#/%s/%s/%d' % (SITE, f, w, int(n or 0)))
+
+    def add_fathers(self, q):
+        if len(q.strip()) < 3:
+            return
+        ws = [fold(w) for w in q.split() if len(w) > 1]
+        names = (STORE.kv('info') or {}).get('fathers', {})
+        state = {'head': False}
+        def head():
+            if not state['head']:
+                state['head'] = True; self._head('☦ ' + _('Church Fathers'))
+        try:
+            sayings = json.load(open(os.path.join(os.path.dirname(__file__), 'sayings.json'), encoding='utf-8'))
+        except Exception:
+            sayings = {}
+        found = 0
+        for f, sv in sayings.items():
+            who = (names.get(f) or [f])[0]
+            for th in sv.get('themes') or []:
+                for x in th.get('s') or []:
+                    if found >= 3:
+                        break
+                    if all(w in fold(x['q']) for w in ws):
+                        found += 1; head()
+                        self._row('❝ %s · %s' % (who, x['c']), x['q'], go=(lambda f=f, x=x: self.open_father(f, x['w'], x.get('n'))) if x.get('w') else None)
+        if not NET.online():
+            return
+        gen = self._fgen = getattr(self, '_fgen', 0) + 1
+        def fin(r):
+            if isinstance(r, Exception) or gen != self._fgen or self.sentry.get_text().strip() != q:
+                return
+            rows = ((r or {}).get('data') or {}).get('rows') or []
+            if not rows:
+                return
+            head()
+            for x in rows[:5]:
+                snip = re.sub(r'</?mark>', lambda m: '<b>' if m.group(0) == '<mark>' else '</b>', x.get('snip') or '')
+                self._row('📜 %s · %s' % (x.get('name', ''), x.get('wt', '')), snip, markup=True, go=lambda x=x: self.open_father(x['f'], x['w'], x.get('n')))
+        run_bg(lambda: NET.ajax('kjtb_data', op='lib_find', q=q), fin)
 
     def on_link(self, href):
         if href.startswith('strong:'):
@@ -1346,6 +1428,39 @@ def marked(t, words):
         out.append(esc(t[at:a])); out.append('<span background="#ffe9a8" foreground="#2a2135">%s</span>' % esc(t[a:b])); at = b
     out.append(esc(t[at:]))
     return ''.join(out)
+
+_TOPICS = None
+
+
+def topic_of(q):
+    """2.59: chosen verses on a topic (search_topics.json, as on the website): "worry", "тревога", "القلق"…"""
+    global _TOPICS
+    if _TOPICS is None:
+        try:
+            _TOPICS = json.load(open(os.path.join(os.path.dirname(__file__), 'search_topics.json'), encoding='utf-8'))
+        except Exception:
+            _TOPICS = []
+    nq = ' '.join(re.sub(r'[^\w\s-]+', ' ', fold(q)).split())
+    if not nq or nq.count(' ') > 4:
+        return None
+    qw = nq.split(' ')
+    best, bs = None, 0
+    for t in _TOPICS:
+        for l in (lang(), 'en'):
+            for k in (t.get('k') or {}).get(l) or []:
+                k = fold(k).strip()
+                if not k:
+                    continue
+                sc = 0
+                if k == nq:
+                    sc = 3
+                elif ' ' in k and (' %s ' % k) in (' %s ' % nq):
+                    sc = 2
+                elif ' ' not in k and (k in qw or (len(k) >= 5 and len(qw) <= 2 and any(len(w) >= 4 and (w.startswith(k) or k.startswith(w)) for w in qw))):
+                    sc = 1
+                if sc > bs:
+                    bs, best = sc, t
+    return best
 
 def esc(s):
     return (s or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
