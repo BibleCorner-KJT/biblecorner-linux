@@ -73,19 +73,22 @@ final class K {
     // what the website said about itself (Bibles, book names, the Church Fathers ...)
     static JSONObject info() { return Db.get().kvJson("info"); }
 
+    /** 4.19: always the full name of a book. Some Bibles keep only codes for some books (SOL, EZE, JOE, MAR, NAH,
+        TOB…): the names are looked up by the book's usual code, and a code or an abbreviation is never shown. */
     static String bookName(String code, String tr) {
+        String c = Db.canon(code);
         try {
             JSONObject books = info().optJSONObject("books");
-            String l = lang();
             if (books != null) {
-                JSONObject m = books.optJSONObject(l);
-                if (m != null && m.has(code)) return m.getString(code);
+                JSONObject m = books.optJSONObject(lang());
+                if (m != null) { if (m.has(c)) return m.getString(c); if (m.has(code)) return m.getString(code); }
             }
         } catch (Throwable t) {}
-        if (tr != null) { String n = Db.get().bookName(tr, code); if (n != null) return n; }
-        try { JSONObject m = info().optJSONObject("books").optJSONObject("en"); if (m != null && m.has(code)) return m.getString(code); } catch (Throwable t) {}
+        if (tr != null) { String n = Db.get().bookName(tr, code); if (n != null && !abbreviated(n, code)) return n; }
+        try { JSONObject m = info().optJSONObject("books").optJSONObject("en"); if (m != null) { if (m.has(c)) return m.getString(c); if (m.has(code)) return m.getString(code); } } catch (Throwable t) {}
         return code;
     }
+    static boolean abbreviated(String n, String code) { n = n.trim(); return n.isEmpty() || n.equals(code) || n.endsWith(".") || n.matches("^[1-4]?\\s?[A-Z]{2,5}$"); }
 
     static String bibleName(String tr) {
         try { JSONArray v = info().optJSONObject("versions").optJSONArray(tr); if (v != null) return v.getString(1); } catch (Throwable t) {}
