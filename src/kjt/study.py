@@ -115,6 +115,17 @@ class Study:
     def rename_pad(self, tag, name):
         self.update_pad(tag, name=name)
 
+    # 2.58: words of the Church Fathers in a Study Pad (a text of the pad, as on the website)
+    def add_text(self, tag, html):
+        p = self.pad(tag)
+        if not p:
+            return
+        base = int(p.get('updated') or 0)
+        item = {'t': 'text', 'id': 'l%x%04x' % (int(time.time() * 1000), int(time.time() * 1e6) & 0xffff), 'html': html, 'indent': 0}
+        p = dict(p, updated=int(time.time()), items=list(p.get('items') or []) + [item])
+        STORE.put_pads([p])
+        self.send({'op': 'save', 'pad': json.dumps(dict(p, base=base)), 'merge': 1}, pads=True); self.changed()
+
     def delete_pad(self, tag):
         """the Study Pad goes; the bookmarks stay, without it"""
         for r in self.records():
@@ -268,3 +279,43 @@ class Study:
 
 
 STUDY = Study()
+
+
+def fathers_html(quote, who, cite='', url=''):
+    """2.58: words of a Father as a text of a Study Pad: the quotation, his name, and where it comes from"""
+    from html import escape as e
+    q = ' '.join(str(quote or '').split())
+    if len(q) > 3000:
+        q = q[:2990] + ' …'
+    link = ('<a href="%s">%s</a>' % (e(url), e(cite or url))) if url and url.startswith('http') else e(cite or '')
+    return '<blockquote>%s</blockquote><p>☦ <b>%s</b>%s</p>' % (e(q), e(who or ''), (' · ' + link) if link else '')
+
+
+def pick_pad(parent, html, done=None):
+    """2.58: choose a Study Pad (or name a new one) and put the words in it"""
+    from gi.repository import Gtk, Adw
+    from .i18n import _
+    d = Adw.AlertDialog(heading='🗂 ' + _('Add to a Study Pad'))
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list')
+    pads = sorted(STUDY.pads(), key=lambda p: -(int(p.get('updated') or 0)))
+    def put(tag):
+        STUDY.add_text(tag, html); d.close()
+        if done:
+            done(STUDY.pad_name(tag))
+    for p in pads:
+        row = Adw.ActionRow(title=GLib.markup_escape_text(STUDY.pad_label(p['tag'])), activatable=True)
+        row.connect('activated', lambda _r, t=p['tag']: put(t)); lb.append(row)
+    if pads:
+        sc = Gtk.ScrolledWindow(max_content_height=320, propagate_natural_height=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(lb); box.append(sc)
+    else:
+        box.append(Gtk.Label(label=_('You have no Study Pad yet: give the first one a name below.'), wrap=True, xalign=0))
+    nb = Gtk.Box(spacing=6); en = Gtk.Entry(placeholder_text=_('New Study Pad'), hexpand=True); en.set_max_length(60)
+    ok = Gtk.Button(label='＋'); ok.add_css_class('suggested-action')
+    def new(*_):
+        nm = en.get_text().strip()
+        if nm:
+            put(STUDY.new_pad(nm))
+    ok.connect('clicked', new); en.connect('activate', new); nb.append(en); nb.append(ok); box.append(nb)
+    d.set_extra_child(box); d.add_response('close', _('Close')); d.present(parent)
+

@@ -1,7 +1,7 @@
 """My Study: bookmarks, highlights, notes and Study Pads; and your My KJT account (signing in here, in the app)."""
 import time
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
-from .core import STORE, SET, NET, OT, NT, info, book_name, strip_tags, canon, run_bg
+from .core import STORE, SET, NET, OT, NT, info, book_name, strip_tags, canon, run_bg, read_file
 from .i18n import _
 from .study import STUDY, COLORS
 
@@ -239,6 +239,15 @@ class StudyPage(Gtk.Box):
         sbox = Gtk.Box(spacing=4); sbox.append(kd); sbox.append(Gtk.Image(icon_name='kjt-sort-symbolic')); sbox.append(dd)
         title = ('Study Pad: ' + STUDY.pad_name(self.filter)) if self.filter else _('Bookmarks and notes')
         lb = self.section('marks', title, len(shown), sbox)
+        # 2.58: a pad's own texts (notes, and words of the Church Fathers kept in it), above its verses
+        if self.filter:
+            from .richtext import html_into, make_view
+            for it in (STUDY.pad(self.filter) or {}).get('items') or []:
+                if it.get('t') != 'text' or not it.get('html'):
+                    continue
+                v = make_view(self.win.open_link); v.set_margin_start(12 + 18 * min(4, int(it.get('indent') or 0))); v.set_margin_end(12); v.set_margin_top(8); v.set_margin_bottom(8)
+                html_into(v, it['html'], self.win.open_link)
+                rw = Gtk.ListBoxRow(activatable=False); rw.set_child(v); lb.append(rw)
         if not recs:
             lb.append(Adw.ActionRow(title=_('Nothing yet'), subtitle=_('In the Holy Bible, click a verse, then bookmark it, give it a colour or write a note.')))
         elif not shown:
@@ -270,7 +279,7 @@ class StudyPage(Gtk.Box):
             self.groups[i].add_widget(lb); box.append(lb); return lb
         if r is None:
             col(0, 22, ''); col(1, 0, _('Passage and note'), expand=True); col(2, 110, _('Bible')); col(3, 140, _('Study Pads')); col(4, 92, _('Made')); col(5, 92, _('Changed'))
-            sp = Gtk.Box(); sp.set_size_request(76, -1); box.append(sp)
+            sp = Gtk.Box(); sp.set_size_request(110, -1); box.append(sp)
             return box
         dot = ''.join('<span foreground="%s" size="large">●</span>' % c for c in STUDY.colors_of(r)[:3])
         col(0, 22, dot, markup=True)
@@ -287,6 +296,8 @@ class StudyPage(Gtk.Box):
         col(5, 92, self.day(r.get('updated') or r.get('created')))
         sh = Gtk.Button(icon_name='kjt-share-symbolic', tooltip_text=_('Share'), valign=Gtk.Align.CENTER); sh.add_css_class('flat')
         sh.connect('clicked', lambda *_: self.share(r)); box.append(sh)
+        fb = Gtk.Button(label='☦', tooltip_text=_('The Church Fathers on this verse'), valign=Gtk.Align.CENTER); fb.add_css_class('flat')
+        fb.connect('clicked', lambda *_: self.fathers_on(r)); box.append(fb)   # 2.58
         e = Gtk.Button(icon_name='kjt-edit-symbolic', tooltip_text=_('Edit'), valign=Gtk.Align.CENTER); e.add_css_class('flat')
         e.connect('clicked', lambda *_: edit(self.win, r)); box.append(e)
         d = Gtk.Button(icon_name='user-trash-symbolic', tooltip_text=_('Remove'), valign=Gtk.Align.CENTER); d.add_css_class('flat')
@@ -317,10 +328,45 @@ class StudyPage(Gtk.Box):
         sh.connect('clicked', lambda *_: self.share(r)); row.add_suffix(sh)
         e = Gtk.Button(icon_name='kjt-edit-symbolic', tooltip_text=_('Edit'), valign=Gtk.Align.CENTER); e.add_css_class('flat')
         e.connect('clicked', lambda *_: edit(self.win, r)); row.add_suffix(e)
+        fb = Gtk.Button(label='☦', tooltip_text=_('The Church Fathers on this verse'), valign=Gtk.Align.CENTER); fb.add_css_class('flat')
+        fb.connect('clicked', lambda *_: self.fathers_on(r)); row.add_suffix(fb)   # 2.58
         d = Gtk.Button(icon_name='user-trash-symbolic', tooltip_text=_('Remove'), valign=Gtk.Align.CENTER); d.add_css_class('flat')
         d.connect('clicked', lambda *_: self.remove(r)); row.add_suffix(d)
         row.connect('activated', lambda *_: self.win.open_passage(r['book'], int(r['chapter']), int(r.get('verse') or 1), tr=r.get('translation'), v2=(int(r.get('verse_end') or 0) if int(r.get('chapter_end') or r['chapter']) == int(r['chapter']) else 999)))
         return row
+
+    # 2.58: what the Church Fathers say on a verse (their commentary kept on this computer); each can go into a pad
+    def fathers_on(self, r):
+        import re as _re
+        from .study import fathers_html, pick_pad
+        d = read_file('fathers/%s.json.gz' % canon(r['book']))
+        names = (STORE.kv('info') or {}).get('fathers', {})
+        ch, v = int(r['chapter']), int(r.get('verse') or 0); ve = max(v, int(r.get('verse_end') or 0))
+        rows = []
+        for x in (d or {}).get('e', {}).get(str(ch), []):
+            a1 = int(x[0]); b1 = max(a1, int(x[1]) or a1)
+            if v and a1 and not (a1 <= ve and b1 >= v):
+                continue
+            a = d['a'][x[2]] if x[2] < len(d['a']) else ''
+            src = d['s'][x[3]] if x[3] < len(d['s']) else ''
+            if 'Catena Aurea' in src:
+                src = 'from the Catena Aurea'
+            rows.append(((names.get(a) or [a])[0], src, ' '.join(_re.sub(r'<[^>]+>', ' ', _re.sub(r'^\(in loco\.?\)\s*', '', x[4])).split())))
+        dlg = Adw.AlertDialog(heading='☦ ' + _('The Church Fathers on this verse'), body=self.ref(r))
+        if d is None or not rows:
+            dlg.set_body(_('The Church Fathers\' commentary is not on this computer yet. Open Downloads to keep it.') if d is None else _('The Fathers in our library do not comment on this verse.'))
+        else:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            for nm, src, q in rows[:20]:
+                it = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+                it.append(Gtk.Label(label='☦ ' + nm + ((' · ' + src) if src else ''), xalign=0, wrap=True, css_classes=['heading']))
+                it.append(Gtk.Label(label=q, xalign=0, wrap=True, selectable=True))
+                b = Gtk.Button(label='＋ ' + _('Study Pad'), halign=Gtk.Align.START); b.add_css_class('flat')
+                b.connect('clicked', lambda _b, nm=nm, src=src, q=q: pick_pad(self.win, fathers_html(q, nm, src), lambda p: self.win.toast('✓ %s %s' % (_('Added to'), p))))
+                it.append(b); box.append(it)
+            sc = Gtk.ScrolledWindow(min_content_height=320, max_content_height=520, propagate_natural_height=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(box)
+            dlg.set_extra_child(sc)
+        dlg.add_response('close', _('Close')); dlg.present(self.win)
 
     def pad_card(self, tag, n):
         col = STUDY.pad_color(tag); h = paint(None, col)

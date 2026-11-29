@@ -50,6 +50,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="2.58" date="2026-11-29"><description><p>The Church Fathers in your Study Pads: choose words in a work of the Fathers (or a saying) and add them to a Study Pad, with where they come from; under a bookmarked verse, see what the Fathers say on it and keep it; a Study Pad shows its own texts above its verses.</p></description></release>
     <release version="2.57" date="2026-11-29"><description><p>Settings: the boxes no longer slide over the menu on the left when you scroll; the menu stays solid.</p></description></release>
     <release version="2.56" date="2026-11-29"><description><p>Church Fathers: a Father's page shows his sayings by theme (St John Chrysostom first), each with the homily it comes from, one tap away.</p></description></release>
     <release version="2.55" date="2026-11-28"><description><p>The Bible search answers while you type: the verses appear with the words marked, and a typed reference (John 3:16, Ps 23) goes straight there. Enter lists everything.</p></description></release>

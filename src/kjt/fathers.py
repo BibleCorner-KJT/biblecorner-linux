@@ -2,7 +2,7 @@
 import re
 import json, os
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
-from .core import SET, read_file, lang
+from .core import SET, read_file, lang, SITE
 from .i18n import _
 from .richtext import html_into, make_view
 
@@ -276,6 +276,12 @@ class FathersPage(Gtk.Box):
             for x in t['s']:
                 inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=10, margin_bottom=10, margin_start=14, margin_end=14)
                 q = Gtk.Label(label=x['q'], xalign=0, wrap=True, selectable=True); q.add_css_class('kjt-about'); inner.append(q)
+                ab = Gtk.Button(label='＋ ' + _('Study Pad'), halign=Gtk.Align.END, tooltip_text=_('Add to a Study Pad')); ab.add_css_class('flat')
+                def to_pad(_b, x=x):
+                    from .study import fathers_html, pick_pad
+                    url = ('%s/know-the-faith/church-fathers/#/%s/%s/%d' % (SITE, a, x['w'], int(x.get('n') or 0))) if x.get('w') else ''
+                    pick_pad(self.win, fathers_html(x['q'], self.idx.get(a, {}).get('name', a), x['c'], url), lambda nm: self.win.toast('✓ %s %s' % (_('Added to'), nm)))
+                ab.connect('clicked', to_pad); inner.append(ab)
                 if x.get('w') and x['w'] in data:
                     b = Gtk.Button(label='📖 ' + x['c'], halign=Gtk.Align.END, tooltip_text=_('Read it where it comes from')); b.add_css_class('flat')
                     b.connect('clicked', lambda _b, x=x: self.open_part(a, x['w'], int(x.get('n') or 0))); inner.append(b)
@@ -304,6 +310,16 @@ class FathersPage(Gtk.Box):
             html_into(view, '<h1>%s</h1><p><i>%s</i></p>%s' % (esc(title), esc(name), p.get('h', '')), self.win.open_link, self.size)
         draw()
         self._redraw = draw
+        # 2.58: choose words in the text, then this button: they go into a Study Pad with where they come from
+        pb = Gtk.Button(label='🗂 ＋', tooltip_text=_('Add the chosen words to a Study Pad')); pb.add_css_class('flat')
+        def to_pad(*_x):
+            from .study import fathers_html, pick_pad
+            buf = view.get_buffer(); sel = buf.get_selection_bounds()
+            q = buf.get_text(sel[0], sel[1], False).strip() if sel else ''
+            if not q:
+                self.win.toast(_('Choose some words in the text first.')); return
+            pick_pad(self.win, fathers_html(q, name, title, '%s/know-the-faith/church-fathers/#/%s/%s/%d' % (SITE, a, wid, n)), lambda nm: self.win.toast('✓ %s %s' % (_('Added to'), nm)))
+        pb.connect('clicked', to_pad); hb.pack_end(pb)
         for lab, f in (('A+', 1.1), ('A−', 1 / 1.1)):
             b = Gtk.Button(label=lab, tooltip_text=_('Text size')); b.add_css_class('flat')
             def zoom(_b, f=f):
