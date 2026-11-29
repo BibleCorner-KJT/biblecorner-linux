@@ -1,0 +1,151 @@
+{
+ "chrysostom": {
+  "src": "Translations: Nicene and Post-Nicene Fathers (Schaff), in the public domain. The Paschal homily: the traditional English text read in the Orthodox Church at Pascha.",
+  "themes": [
+   {
+    "t": "Gratitude and contentment",
+    "i": "🙏",
+    "s": [
+     {
+      "q": "So it is with sorrow, each thinks his own present grief the most severe. For of this he judges by his own experience. … In short, all mankind are somehow hard to please, and discontented and impatient.",
+      "w": "homilies-on-2-timothy",
+      "n": 0,
+      "c": "Homily 1 on Second Timothy"
+     },
+     {
+      "q": "If there were no trial, there would be no crown; if there were no wrestlings, there would be no prize; … if there were no tribulation, there would be no rest; if there were no winter, there would be no summer.",
+      "w": "homilies-concerning-the-statues",
+      "n": 3,
+      "c": "Homily 4 on the Statues"
+     }
+    ]
+   },
+   {
+    "t": "Love, marriage and friendship",
+    "i": "💞",
+    "s": [
+     {
+      "q": "[What a husband may say to his young wife:] I love thee, and prefer thee to my own soul. For the present life is nothing. And I pray, and beseech, and do all I can, that we may be counted worthy so to live this present life, as that we may be able also there in the world to come to be united to one another in perfect security. … I value thy affection above all things, and nothing is so bitter or so painful to me, as ever to be at variance with thee.",
+      "w": "homilies-on-ephesians",
+      "n": 19,
+      "c": "Homily 20 on Ephesians"
+     },
+     {
+      "q": "A friend is more to be longed for than the light; I speak of a genuine one. And wonder not: for it were better for us that the sun should be extinguished, than that we should be deprived of friends; better to live in darkness, than to be without friends.",
+      "w": "homilies-on-1-thessalonians",
+      "n": 1,
+      "c": "Homily 2 on First Thessalonians"
+     },
+     {
+      "q": "Hear what Christ Himself saith, discoursing with His disciples, “By this shall all men know that ye are My disciples.” And showing how, He mentioned not the miracles, but what? “If ye have love one with another.”",
+      "w": "homilies-on-hebrews",
+      "n": 2,
+      "c": "Homily 3 on Hebrews"
+     }
+    ]
+   },
+   {
+    "t": "Charity, generosity and service",
+    "i": "🤲",
+    "s": [
+     {
+      "q": "No virtuous action can be very exalted, when it doth not distribute its benefit to others also. … Though thou shouldest remain without food, though thou shouldest sleep upon the ground, though thou shouldest eat ashes and be ever wailing, and do good to no other; thou wilt do no great work.",
+      "w": "homilies-on-1-corinthians",
+      "n": 24,
+      "c": "Homily 25 on First Corinthians"
+     },
+     {
+      "q": "The bee is more honoured than the other animals; not because she labours, but because she labours for others.",
+      "w": "homilies-concerning-the-statues",
+      "n": 11,
+      "c": "Homily 12 on the Statues"
+     },
+     {
+      "q": "When thou art weary of praying, and dost not receive, consider how often thou hast heard a poor man calling upon thee, and hast not listened to him.",
+      "w": "homilies-on-1-thessalonians",
+      "n": 10,
+      "c": "Homily 11 on First Thessalonians"
+     }
+    ]
+   },
+   {
+    "t": "Prayer, Scripture and worship",
+    "i": "📖",
+    "s": [
+     {
+      "q": "If a man cannot learn well a melody on pipe or harp, unless he in every way strain his attention; how shall one, who sits as a listener to sounds mystical, be able to hear with a careless soul?",
+      "w": "homilies-on-john",
+      "n": 0,
+      "c": "Homily 1 on the Gospel of John"
+     }
+    ]
+   },
+   {
+    "t": "Repentance, virtue and self-examination",
+    "i": "🕯",
+    "s": [
+     {
+      "q": "This is what we do with houses, we keep constantly repairing them as they wear old, and so do thou unto thyself. Hast thou sinned to-day? hast thou made thy soul old? despair not, despond not, but renew it by repentance, and tears, and confession, and by doing of good things. And never fail of doing this.",
+      "w": "homilies-on-romans",
+      "n": 19,
+      "c": "Homily 20 on Romans"
+     },
+     {
+      "q": "I know not whether any man ever succeeded in the effort not to be pleased when he is praised, and the man who is pleased at this is likely also to desire to enjoy it, and the man who desires to enjoy it will, of necessity, be altogether vexed and beside himself whenever he misses it. … They who long for applause, not only when they are blamed without a cause, but when they are not constantly being praised, become, as by some famine, wasted in soul.",
+      "w": "treatise-on-the-priesthood",
+      "n": 4,
+      "c": "On the Priesthood, Book 5"
+     }
+    ]
+   },
+   {
+    "t": "The Church and Christian conduct",
+    "i": "⛪",
+    "s": [
+     {
+      "q": "Not even the ways of ants do we imitate, but the ways of wolves, but the ways of leopards, or rather we are even worse than these. For to them nature has assigned that they should be thus fed, but us God hath honored with speech, and a sense of equity, and we are become worse than the wild beasts.",
+      "w": "homilies-on-matthew",
+      "n": 68,
+      "c": "Homily 69 on Matthew"
+     },
+     {
+      "q": "Let the mouth too fast from disgraceful speeches and railing. For what doth it profit if we abstain from birds and fishes; and yet bite and devour our brethren? The evil speaker eateth the flesh of his brother, and biteth the body of his neighbour.",
+      "w": "homilies-concerning-the-statues",
+      "n": 2,
+      "c": "Homily 3 on the Statues"
+     },
+     {
+      "q": "This has turned the Churches upside down, because both you desire not to hear a discourse calculated to lead you to compunction, but one that may delight you from the sound and composition of the words, as though you were listening to singers and minstrels: and we too act a preposterous and pitiable part in being led by your lusts, when we ought to root them out.",
+      "w": "homilies-on-the-acts-of-the-apostles",
+      "n": 29,
+      "c": "Homily 30 on Acts"
+     },
+     {
+      "q": "Christians above all men are not permitted forcibly to correct the failings of those who sin. … In our case the wrong-doer must be made better, not by force, but by persuasion.",
+      "w": "treatise-on-the-priesthood",
+      "n": 1,
+      "c": "On the Priesthood, Book 2"
+     },
+     {
+      "q": "If then we have Angels, let us be sober, as though we were in the presence of tutors; for there is a demon present also.",
+      "w": "homilies-on-colossians",
+      "n": 2,
+      "c": "Homily 3 on Colossians"
+     }
+    ]
+   },
+   {
+    "t": "The Resurrection and hope",
+    "i": "☦",
+    "s": [
+     {
+      "q": "Let no one bewail his poverty, for the universal Kingdom has been revealed. Let no one weep for his iniquities, for pardon has shone forth from the grave. Let no one fear death, for the Saviour’s death has set us free. … O Death, where is thy sting? O Hell, where is thy victory? Christ is risen, and thou art overthrown!",
+      "w": "",
+      "n": 0,
+      "c": "The Catechetical Homily read at Pascha"
+     }
+    ]
+   }
+  ]
+ }
+}

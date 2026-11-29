@@ -238,6 +238,7 @@ class FathersPage(Gtk.Box):
         if data is None:
             box.append(Gtk.Label(label=_('Not on this computer yet. Choose Downloads in the sidebar.'), xalign=0, wrap=True))
         else:
+            self.sayings(a, box, data)   # 2.56
             for w in x['works']:
                 work = data.get(w['id']) or {}
                 parts = work.get('p') or []
@@ -256,6 +257,33 @@ class FathersPage(Gtk.Box):
         c = Adw.Clamp(maximum_size=760); c.set_child(box)
         sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(c); __import__("kjt.ui", fromlist=["steady"]).steady(sc); tv.set_content(sc)
         page.set_child(tv); self.nav.push(page)
+
+    # 2.56: sayings of this Father by theme (sayings.json, the same as the website); each opens the homily it comes from
+    def sayings(self, a, box, data):
+        try:
+            allx = json.load(open(os.path.join(os.path.dirname(__file__), 'sayings.json'), encoding='utf-8'))
+        except Exception:
+            return
+        s = allx.get(a) or {}
+        th = s.get('themes') or []
+        if not th:
+            return
+        total = sum(len(t['s']) for t in th)
+        grp = Adw.PreferencesGroup(title=GLib.markup_escape_text('❝ %s (%d)' % (_('Sayings by theme'), total)),
+                                   description=GLib.markup_escape_text(_(s['src'])) if s.get('src') else None)
+        for i, t in enumerate(th):
+            ex = Adw.ExpanderRow(title=GLib.markup_escape_text('%s  %s' % (t.get('i', '☦'), _(t['t']))), subtitle=str(len(t['s'])), expanded=(i == 0))
+            for x in t['s']:
+                inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=10, margin_bottom=10, margin_start=14, margin_end=14)
+                q = Gtk.Label(label=x['q'], xalign=0, wrap=True, selectable=True); q.add_css_class('kjt-about'); inner.append(q)
+                if x.get('w') and x['w'] in data:
+                    b = Gtk.Button(label='📖 ' + x['c'], halign=Gtk.Align.END, tooltip_text=_('Read it where it comes from')); b.add_css_class('flat')
+                    b.connect('clicked', lambda _b, x=x: self.open_part(a, x['w'], int(x.get('n') or 0))); inner.append(b)
+                else:
+                    inner.append(Gtk.Label(label='— ' + x['c'], xalign=1, css_classes=['dim-label', 'caption']))
+                row = Gtk.ListBoxRow(activatable=False); row.set_child(inner); ex.add_row(row)
+            grp.add(ex)
+        box.append(grp)
 
     def open_part(self, a, wid, n):
         data = read_file('library/%s.json.gz' % a) or {}
