@@ -321,7 +321,7 @@ class BiblePage(Gtk.Box):
                 if not part(code):
                     continue
                 n += 1
-                name = book_name(code, tr=self.tr) if lang() != 'en' or not nm else nm
+                name = book_name(code, tr=self.tr)   # 2.60: always the full name (some Bibles keep only codes: SOL, EZE…)
                 b = Gtk.Button(label=name, tooltip_text=name); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
                 b.add_css_class('kjt-bk'); b.add_css_class('kjt-bk-' + cat_of(code))
                 if code == self.book:

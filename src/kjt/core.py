@@ -456,9 +456,16 @@ def book_name(code, lg=None, tr=None):
         return n
     if tr:
         for b, nm in STORE.books(tr):
-            if b == code:
+            if b == code and not looks_abbreviated(nm, code):
                 return nm
-    return (i.get('books', {}).get('en') or {}).get(c, code)
+    return (i.get('books', {}).get('en') or {}).get(c) or (i.get('books', {}).get('en') or {}).get(code) or code
+
+
+def looks_abbreviated(nm, code=''):
+    """2.60: a book name that is only a code or an abbreviation ("SOL", "EZE", "Gen.", "1KGS") is never shown"""
+    import re as _re
+    nm = (nm or '').strip()
+    return not nm or nm == (code or '') or nm.endswith('.') or bool(_re.match(r'^[1-4]?\s?[A-Z]{2,5}$', nm))
 
 
 def run_bg(fn, done=None, *a):
