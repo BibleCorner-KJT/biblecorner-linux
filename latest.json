@@ -1,0 +1,10 @@
+{
+ "version": "4.19",
+ "code": 4190,
+ "file": "bible-corner-kjt-4.19.apk",
+ "size": 98734884,
+ "sha256": "78aa94e583fe4782c29243d5d8db399d4ce6b97995fd1fea2ba57272199a9831",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.19/bible-corner-kjt-4.19.apk",
+ "notes": "Full book names everywhere, in every Bible and every language.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
