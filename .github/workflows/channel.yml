@@ -5,6 +5,7 @@ name: Publish the app channel
 on:
   push:
     branches: [main]
+    paths-ignore: ['android/**']   # the Android app's source does not change the Linux app
   workflow_dispatch:
 permissions:
   contents: write

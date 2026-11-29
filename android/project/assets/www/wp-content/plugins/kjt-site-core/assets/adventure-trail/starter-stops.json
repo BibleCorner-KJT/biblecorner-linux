@@ -1,0 +1,237 @@
+[
+ {
+  "slug": "creation",
+  "title": "God Makes the World",
+  "trail": "old-testament",
+  "order": 1,
+  "icon": "🌿",
+  "discover": "In the very beginning there was nothing at all, only God. Then God spoke, and light shone! God made the sky, the sea, the land, the animals, and people too.",
+  "story": "<p>Before anything else existed, God was there. God spoke, and there was light. He called the light day and the darkness night.</p><p>God made the sky high above and gathered the seas so dry land could appear. He filled the land with grass, flowers and fruit trees.</p><p>God put the sun, the moon and the stars in the sky. He filled the seas with fish and the air with birds. He made animals of every kind.</p><p>Then God made people, a man and a woman, to know Him, love Him and care for His world. God looked at everything He had made, and it was very good.</p>",
+  "refLabel": "Genesis 1",
+  "book": "Genesis",
+  "chapter": "1",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Who made the world?",
+    "a": "The animals",
+    "b": "God",
+    "c": "The sun",
+    "correct": "b"
+   },
+   {
+    "q": "What did God make first?",
+    "a": "Light",
+    "b": "Fish",
+    "c": "Mountains",
+    "correct": "a"
+   },
+   {
+    "q": "What did God say about everything He made?",
+    "a": "It was too big",
+    "b": "It was very good",
+    "c": "It was finished too fast",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "God made light",
+   "God made the sky, the sea and the land",
+   "God made the fish and the birds",
+   "God made the animals and people"
+  ],
+  "mvText": "In the beginning God created the heaven and the earth.",
+  "mvRef": "Genesis 1:1",
+  "mvMissing": "God",
+  "prayer": "Thank You, God, for making the whole world: the sky, the trees, the animals, and me. Help me to take care of everything You made. Amen.",
+  "lesson": "God made everything, and He made me too."
+ },
+ {
+  "slug": "noahs-ark",
+  "title": "Noah's Ark",
+  "trail": "old-testament",
+  "order": 2,
+  "icon": "⛵",
+  "discover": "Long ago, many people had forgotten God. But Noah loved God and listened to Him. God asked Noah to build a very big boat called an ark.",
+  "story": "<p>God told Noah that a great flood was coming. He asked Noah to build a huge wooden boat, an ark, to keep his family safe.</p><p>Noah trusted God and did everything God asked. When the ark was ready, the animals came, two by two, and Noah's family went inside.</p><p>Then the rain began. It rained for forty days and forty nights, and water covered the land. But the ark floated safely on the water.</p><p>At last the rain stopped. Noah sent out a dove, and it came back with an olive leaf. The land was drying! When everyone came out of the ark, God put a rainbow in the sky. God called it His bow, a sign of His promise never to flood the whole earth again.</p>",
+  "refLabel": "Genesis 6–9",
+  "book": "Genesis",
+  "chapter": "6",
+  "verse": "9",
+  "quiz": [
+   {
+    "q": "Who asked Noah to build the ark?",
+    "a": "God",
+    "b": "His neighbours",
+    "c": "The animals",
+    "correct": "a"
+   },
+   {
+    "q": "What did the dove bring back?",
+    "a": "A shell",
+    "b": "An olive leaf",
+    "c": "A fish",
+    "correct": "b"
+   },
+   {
+    "q": "What did God put in the sky as a promise?",
+    "a": "A star",
+    "b": "A rainbow",
+    "c": "A cloud shaped like a boat",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "Noah built the ark",
+   "The animals came into the ark",
+   "It rained for forty days and forty nights",
+   "God put a rainbow in the sky"
+  ],
+  "mvText": "I do set my bow in the cloud, and it shall be for a token of a covenant between me and the earth.",
+  "mvRef": "Genesis 9:13",
+  "mvMissing": "bow",
+  "prayer": "Dear God, thank You for keeping Noah and his family safe. Help me to listen to You and trust Your promises, just like Noah did. Amen.",
+  "lesson": "God always keeps His promises."
+ },
+ {
+  "slug": "david-and-goliath",
+  "title": "David and Goliath",
+  "trail": "old-testament",
+  "order": 3,
+  "icon": "👑",
+  "discover": "David was a young shepherd who looked after his father's sheep. When everyone else was afraid of a giant called Goliath, David remembered that God was with him.",
+  "story": "<p>Every day, a giant soldier called Goliath shouted at God's people. He was very tall and very strong, and all the soldiers were afraid of him.</p><p>David came to bring food to his brothers. When he heard Goliath, he said, \"I will go! God has helped me before, and He will help me now.\"</p><p>King Saul gave David his armour, but it was far too big. So David took his shepherd's staff and his sling, and chose five smooth stones from a stream.</p><p>David told Goliath, \"I come to you in the name of the Lord.\" He swung his sling, and the stone hit Goliath on the forehead. The giant fell down! Everyone saw that the battle belonged to God.</p>",
+  "refLabel": "1 Samuel 17",
+  "book": "1 Samuel",
+  "chapter": "17",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Who did David trust?",
+    "a": "His sword",
+    "b": "God",
+    "c": "His armour",
+    "correct": "b"
+   },
+   {
+    "q": "What was David's job?",
+    "a": "Shepherd",
+    "b": "Baker",
+    "c": "Fisherman",
+    "correct": "a"
+   },
+   {
+    "q": "How many smooth stones did David choose?",
+    "a": "Two",
+    "b": "Five",
+    "c": "Ten",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "David looked after his sheep",
+   "David heard Goliath shouting",
+   "David chose five smooth stones",
+   "David trusted God and Goliath fell"
+  ],
+  "mvText": "What time I am afraid, I will trust in thee.",
+  "mvRef": "Psalm 56:3",
+  "mvMissing": "trust",
+  "prayer": "Dear God, when I feel afraid, help me remember that You are with me. Make me brave like David. Amen.",
+  "lesson": "God helps me when I am afraid."
+ },
+ {
+  "slug": "birth-of-jesus",
+  "title": "The Birth of Jesus",
+  "trail": "jesus",
+  "order": 1,
+  "icon": "⭐",
+  "discover": "God made a wonderful promise: He would send a Saviour. One night, in the little town of Bethlehem, that promise came true. Jesus was born!",
+  "story": "<p>The Virgin Mary and Joseph travelled a long way to the town of Bethlehem. The town was so full that there was no room for them to stay.</p><p>That night, Jesus was born. Mary wrapped Him in cloth and laid Him in a manger, where the animals ate their food.</p><p>Out in the fields, shepherds were watching their sheep. Suddenly an angel appeared and said, \"Do not be afraid! I bring you good news of great joy. A Saviour has been born, Christ the Lord!\"</p><p>Then many angels filled the sky, singing \"Glory to God in the highest!\" The shepherds hurried to Bethlehem, found baby Jesus, and told everyone the good news.</p>",
+  "refLabel": "Luke 2",
+  "book": "Luke",
+  "chapter": "2",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Where was Jesus born?",
+    "a": "Bethlehem",
+    "b": "Rome",
+    "c": "Egypt",
+    "correct": "a"
+   },
+   {
+    "q": "Where did Mary lay baby Jesus?",
+    "a": "In a boat",
+    "b": "In a manger",
+    "c": "In a palace bed",
+    "correct": "b"
+   },
+   {
+    "q": "Who told the shepherds the good news?",
+    "a": "A king",
+    "b": "A fisherman",
+    "c": "The angels",
+    "correct": "c"
+   }
+  ],
+  "steps": [
+   "Mary and Joseph travelled to Bethlehem",
+   "Jesus was born and laid in a manger",
+   "Angels told the shepherds the good news",
+   "The shepherds came to see baby Jesus"
+  ],
+  "mvText": "For unto you is born this day in the city of David a Saviour, which is Christ the Lord.",
+  "mvRef": "Luke 2:11",
+  "mvMissing": "Saviour",
+  "prayer": "Thank You, God, for sending Jesus to be our Saviour. Help me to share the good news with joy, like the shepherds did. Amen.",
+  "lesson": "Jesus came to save us because God loves us."
+ },
+ {
+  "slug": "resurrection",
+  "title": "Christ Is Risen!",
+  "trail": "jesus",
+  "order": 2,
+  "icon": "☦",
+  "discover": "Jesus died on the cross for us, and His friends were very sad. But on the third day, something amazing happened. Christ is risen!",
+  "story": "<p>Very early on Sunday morning, some women who loved Jesus went to His tomb. They were carrying sweet-smelling spices.</p><p>When they arrived, the big stone had been rolled away! An angel in shining white was sitting there.</p><p>The angel said, \"Do not be afraid. Jesus is not here. He is risen, just as He said!\"</p><p>The women ran with great joy to tell Jesus' friends, and on the way Jesus Himself met them. Jesus is alive! That is why we say with joy: \"Christ is risen!\" and answer, \"Truly He is risen!\"</p>",
+  "refLabel": "Matthew 28",
+  "book": "Matthew",
+  "chapter": "28",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Who was waiting at the tomb?",
+    "a": "An angel",
+    "b": "A shepherd",
+    "c": "A king",
+    "correct": "a"
+   },
+   {
+    "q": "On which day did Jesus rise?",
+    "a": "The first day",
+    "b": "The third day",
+    "c": "The tenth day",
+    "correct": "b"
+   },
+   {
+    "q": "What did the angel say?",
+    "a": "He is sleeping",
+    "b": "He is risen",
+    "c": "He went fishing",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "The women came to the tomb early in the morning",
+   "They saw the stone rolled away",
+   "The angel said, \"He is risen!\"",
+   "The women ran to tell Jesus' friends"
+  ],
+  "mvText": "He is not here: for he is risen, as he said.",
+  "mvRef": "Matthew 28:6",
+  "mvMissing": "risen",
+  "prayer": "Thank You, Jesus, for loving me so much and for rising from the dead. Help me to live with joy, because You are alive. Amen.",
+  "lesson": "Jesus is alive, and He is always with me."
+ }
+]

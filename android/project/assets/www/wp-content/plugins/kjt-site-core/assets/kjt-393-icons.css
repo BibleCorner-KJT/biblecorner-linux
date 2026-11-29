@@ -1,0 +1,41 @@
+/* Normalize only the software cards, leaving category icons unchanged. */
+.bfp .kjt-software-icon-slot{
+ box-sizing:border-box!important;
+ height:64px!important;
+ min-height:64px!important;
+ width:100%!important;
+ padding:6px!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+}
+.bfp .kjt-software-icon-slot img{
+ display:block!important;
+ width:44px!important;
+ height:44px!important;
+ max-width:44px!important;
+ max-height:44px!important;
+ min-width:0!important;
+ min-height:0!important;
+ object-fit:contain!important;
+ flex:none!important;
+ margin:0!important;
+}
+
+/* The software card already has its own arrow inside the frame. The imported
+   external-link <i> and any icon added by WP External Links sit below it. */
+.bfp a[data-wpel-link="external"]:has(> .group h3) > .wpel-icon,
+.bfp a[data-wpel-link="external"]:has(> .group h3) > i.fa-external-link,
+.bfp a[data-wpel-link="external"]:has(> .group h3)::after{
+ display:none!important;
+ content:none!important;
+}
+
+/* 7.8.1: shown when an app has no icon, or its icon file cannot be loaded. */
+.kjt-icon-letter{
+ display:flex;align-items:center;justify-content:center;
+ width:44px;height:44px;border-radius:10px;
+ background:#0b7778;color:#fff;
+ font:700 22px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+}

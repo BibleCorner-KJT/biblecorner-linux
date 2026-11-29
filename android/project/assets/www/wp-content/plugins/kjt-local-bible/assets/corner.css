@@ -1,0 +1,369 @@
+/* KJT Local Bible 4.14.0 - Bible Corner layout.
+   Under the page banner: the five coloured cards (compact), then one row with two tiles,
+   Bible Study Journey (My Reading Journey + My Bible study, with the sign-in and backup area)
+   and Today's readings, each opening full screen; then "Read without internet" as a slim line;
+   then the Bible. */
+.kjtb .kjtb-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kjtb.kjtb--corner{padding-top:18px}
+
+/* the five cards: one slim row */
+.kjtb .kjtb-cards{gap:10px;margin:0 0 12px}
+.kjtb .kjtb-card{min-height:0;flex-direction:row;align-items:center;gap:10px;padding:11px 12px}
+.kjtb .kjtb-card::after{width:64px;height:64px;right:-22px;bottom:-30px}
+.kjtb .kjtb-card .kjtb-card__icon{flex:0 0 auto;width:34px;height:34px;margin:0;font-size:18px}
+.kjtb .kjtb-card strong{font-size:17px}
+.kjtb .kjtb-card small{display:none}
+@media (max-width:860px){.kjtb .kjtb-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;padding:0;margin:0 0 10px;gap:6px}
+ .kjtb .kjtb-card{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center;align-items:center}
+ .kjtb .kjtb-card .kjtb-card__icon{width:30px;height:30px;font-size:16px}
+ .kjtb .kjtb-card strong{font-size:13px}}
+@media (max-width:380px){.kjtb .kjtb-card strong{font-size:11.5px}}
+
+/* the row of tiles */
+.kjtb.kjtb--corner .kjtb-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;margin:0 0 16px;padding:0;background:none;border:0;border-radius:0}
+.kjtb.kjtb--corner .kjtb-tools>details,.kjtb.kjtb--corner .kjtb-lect-slot{min-width:0;margin:0!important}
+.kjtb.kjtb--corner .kjtb-tools>details[open]:not(.kjtb-full){grid-column:1/-1;order:0}
+.kjtb.kjtb--corner .kjtb-lect-slot:empty{display:none}
+.kjtb.kjtb--corner .kjtb-lect-slot>details{height:100%}
+.kjtb.kjtb--corner .kjtb-tools .kjtb-offline-card{grid-column:1/-1}
+@media (max-width:640px){.kjtb.kjtb--corner .kjtb-tools{grid-template-columns:1fr;gap:8px}}
+
+.kjtb .kjtb-tile{display:flex;align-items:center;gap:12px;height:100%;min-height:76px;box-sizing:border-box;padding:12px 14px;border-radius:16px;cursor:pointer;list-style:none;color:#fff;box-shadow:0 8px 20px rgba(30,6,36,.16);transition:transform .15s,box-shadow .15s}
+.kjtb .kjtb-tile::-webkit-details-marker{display:none}
+.kjtb .kjtb-tile:hover,.kjtb .kjtb-tile:focus-visible{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,6,36,.24);outline:none}
+.kjtb .kjtb-tile:focus-visible{box-shadow:0 0 0 4px #f3c548,0 12px 26px rgba(30,6,36,.24)}
+.kjtb .kjtb-tile--sj{background:linear-gradient(120deg,#6b1a2a,#8e2438 55%,#0f5d66)}
+.kjtb .kjtb-tile--lect{background:linear-gradient(120deg,#8a5a00,#c9a227);color:#fff}
+.kjtb .kjtb-tile__icon{flex:0 0 44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3c548;color:#6b1a2a;font-size:22px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.kjtb .kjtb-tile--lect .kjtb-tile__icon{background:#fff8e1}
+.kjtb .kjtb-tile__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kjtb .kjtb-tile__text strong{font:700 1.15rem/1.2 Georgia,"Roboto Slab",serif;color:#fff}
+.kjtb .kjtb-tile__line{font:500 .84rem/1.35 system-ui,sans-serif;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kjtb .kjtb-tile__go{flex:0 0 auto;font-size:1.8rem;line-height:1;color:#f3c548}
+
+/* Bible Study Journey, opened */
+.kjtb .kjtb-sj__body{padding:14px 0 0}
+.kjtb .kjtb-sj .kjtb-andbible{display:inline-flex;margin:0 0 10px}
+.kjtb .kjtb-sj__tabs{display:flex;gap:6px;margin:4px 0 12px;padding:4px;border-radius:999px;background:#efe8f0;width:max-content;max-width:100%}
+.kjtb .kjtb-sj__tabs button{border:0;border-radius:999px;padding:.55rem 1.1rem;background:transparent;color:#3e093f;font:700 .95rem/1.1 system-ui,sans-serif;cursor:pointer}
+.kjtb .kjtb-sj__tabs button[aria-selected="true"]{background:#3e093f;color:#fff}
+.kjtb .kjtb-sj--nojourney .kjtb-sj__tabs{display:none}
+.kjtb .kjtb-sj--js #kjtb-journey>summary,.kjtb .kjtb-sj--js #kjtb-study>summary{display:none!important}
+.kjtb .kjtb-sj--js #kjtb-journey,.kjtb .kjtb-sj--js #kjtb-study{margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.kjtb .kjtb-sj--js #kjtb-journey .kr-body{padding:0}
+.kjtb .kjtb-sj--js[data-tab="journey"] #kjtb-study,.kjtb .kjtb-sj--js[data-tab="study"] #kjtb-journey{display:none!important}
+.kjtb details#kjtb-sj.kjtb-full{background:#fbf6ea!important}
+.kjtb-full-bar[data-panel="kjtb-sj"]{background:linear-gradient(120deg,#6b1a2a,#8e2438 60%,#0f5d66)}
+.kjtb-full-bar[data-panel="kjtb-lect-panel"]{background:linear-gradient(120deg,#8a5a00,#c9a227)}
+.kjtb details#kjtb-lect-panel.kjtb-full{background:#fffdf6!important}
+.kjtb details#kjtb-lect-panel.kjtb-full .kjtb-lect{max-width:720px;margin:0 auto}
+/* without JavaScript, an opened tile shows its content below it */
+.kjtb .kjtb-lect-panel:not(.kjtb-full)[open]>.kjtb-lect{margin-top:10px}
+
+/* inside Bible Study Journey: the AndBible link sits with the sign-in area, not on a banner */
+.kjtb .kjtb-sj .kjtb-andbible{position:static!important;transform:none!important;flex-direction:row;gap:8px;margin:10px 0 12px;align-items:center}
+.kjtb .kjtb-sj .kjtb-andbible img{width:36px;height:36px;border-radius:9px}
+.kjtb .kjtb-sj .kjtb-andbible span{color:#3e093f!important;font:600 12px/1.2 system-ui,sans-serif;white-space:normal}
+/* My Bible study keeps its title (it names the passage you are reading), but it no longer opens and closes */
+.kjtb .kjtb-sj--js #kjtb-study>summary#kjtb-study-title{display:flex!important;pointer-events:none;cursor:default;border-radius:14px!important;min-height:0;padding:.7rem 1rem!important}
+.kjtb .kjtb-sj--js #kjtb-study-title::after,.kjtb .kjtb-sj--js #kjtb-study-title .kjtb-st-text>span:last-child{display:none!important}
+.kjtb .kjtb-sj--js #kjtb-study-title .kjtb-st-ref{pointer-events:auto}
+
+/* the Bible's own header: one slim line */
+.kjtb.kjtb--corner .kjtb-reader-card__head{flex-direction:row!important;justify-content:flex-start!important;text-align:start!important;gap:.8rem!important;padding:.75rem 1.1rem!important}
+.kjtb.kjtb--corner .kjtb-reader-card__icon{width:2.4rem!important;height:2.4rem!important;font-size:1.2rem!important;box-shadow:0 0 0 3px rgba(201,162,39,.6)!important}
+.kjtb.kjtb--corner .kjtb-reader-card__head strong.kjtb-reader-card__title{font-size:1.3rem!important;text-shadow:none}
+.kjtb.kjtb--corner .kjtb-reader-card__head strong.kjtb-reader-card__title::after{display:none}
+.kjtb.kjtb--corner .kjtb-reader-card__head small{font-size:.85rem!important}
+.kjtb.kjtb--corner .kjtb-reader-card{margin-top:0!important}
+
+/* 4.14.1: one row of four tiles (the five coloured cards are gone): Bible Study Journey · Today's readings ·
+   Listen · Read without internet; two by two on phones */
+.kjtb.kjtb--corner .kjtb-tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+.kjtb.kjtb--corner .kjtb-lect-slot:empty{display:none}
+.kjtb.kjtb--corner .kjtb-tools .kjtb-offline-card{grid-column:auto;border:0;background:none}
+.kjtb .kjtb-tile--listen{background:linear-gradient(120deg,#0b6e6f,#2aa597);text-decoration:none!important}
+.kjtb .kjtb-tile--listen .kjtb-tile__icon{background:#e6f6f4}
+.kjtb .kjtb-tile--listen .kjtb-tile__text strong,.kjtb .kjtb-tile--listen .kjtb-tile__line{color:#fff!important}
+.kjtb.kjtb--corner #kjtb-offline>summary{display:flex;align-items:center;gap:12px;height:100%;min-height:76px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,#3e093f,#6b2a6c);color:#fff;box-shadow:0 8px 20px rgba(30,6,36,.16)}
+.kjtb.kjtb--corner #kjtb-offline>summary .kjtb-offline-card__icon{flex:0 0 44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3e3f4;font-size:22px}
+.kjtb.kjtb--corner #kjtb-offline>summary strong{display:block;font:700 1.15rem/1.2 Georgia,"Roboto Slab",serif;color:#fff}
+.kjtb.kjtb--corner #kjtb-offline>summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 .84rem/1.35 system-ui,sans-serif;color:rgba(255,255,255,.92)}
+.kjtb.kjtb--corner #kjtb-offline>summary::after{content:"\203A";width:auto;height:auto;border:0;transform:none!important;margin-inline-start:auto;font-size:1.8rem;line-height:1;color:#f3c548}
+.kjtb.kjtb--corner #kjtb-offline>summary>*:last-child:not(.kjtb-offline-card__text){display:none}
+.kjtb.kjtb--corner .kjtb-tile__text strong{font-size:1.05rem}
+@media (max-width:640px){.kjtb.kjtb--corner .kjtb-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kjtb .kjtb-tile,.kjtb.kjtb--corner #kjtb-offline>summary{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px 11px}
+ .kjtb .kjtb-tile__icon,.kjtb.kjtb--corner #kjtb-offline>summary .kjtb-offline-card__icon{flex:0 0 auto;width:34px;height:34px;font-size:17px}
+ .kjtb .kjtb-tile__go,.kjtb.kjtb--corner #kjtb-offline>summary::after{display:none}
+ .kjtb .kjtb-tile__text strong,.kjtb.kjtb--corner #kjtb-offline>summary strong{font-size:.98rem}
+ .kjtb .kjtb-tile__line,.kjtb.kjtb--corner #kjtb-offline>summary small{font-size:.76rem}}
+
+/* 4.17.3: Listen is a button in the header of the reader (the Listen tile is gone) */
+.kjtb.kjtb--corner .kjtb-reader-card__head{align-items:center;flex-wrap:wrap}.kjtb.kjtb--corner .kjtb-reader-card__head>span:not(.kjtb-reader-card__icon){flex:1 1 13rem;min-width:0}
+.kjtb .kjtb-listen-btn{display:inline-flex;align-items:center;gap:.45rem;margin-inline-start:auto;flex:0 0 auto;padding:.55rem 1.05rem;border-radius:999px;background:linear-gradient(120deg,#0b6e6f,#2aa597);color:#fff!important;font:800 .98rem/1.1 system-ui,sans-serif;text-decoration:none!important;border:2px solid rgba(255,255,255,.55);box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .15s,background .2s}
+.kjtb .kjtb-listen-btn:hover,.kjtb .kjtb-listen-btn:focus-visible{transform:translateY(-1px);background:linear-gradient(120deg,#095c5d,#21907f);outline:3px solid #e8c65a;outline-offset:2px}
+.kjtb .kjtb-listen-btn span[aria-hidden]{font-size:1.15rem}
+@media (max-width:640px){.kjtb.kjtb--corner .kjtb-tools>:last-child:nth-child(odd){grid-column:1/-1}.kjtb .kjtb-listen-btn{padding:.45rem .8rem;font-size:.9rem}}
+/* 4.29.0: a quieter Bible reader: the choices live in the side window (Passage), above the text one slim line */
+.kjtb .kjtb-sj__pane{display:none}
+.kjtb .kjtb-sj--js[data-tab="passage"] #kjtb-sj-passage,.kjtb .kjtb-sj--js[data-tab="today"] #kjtb-sj-today{display:block}
+.kjtb .kjtb-sj--js[data-tab="passage"] .kjtb-sj__body>:not(.kjtb-sj__tabs):not(#kjtb-sj-passage),.kjtb .kjtb-sj--js[data-tab="today"] .kjtb-sj__body>:not(.kjtb-sj__tabs):not(#kjtb-sj-today){display:none!important}
+.kjtb .kjtb-sj--nojourney .kjtb-sj__tabs{display:flex}
+.kjtb .kjtb-sj--nojourney [data-kjtb-tab="journey"]{display:none}
+.kjtb .kjtb-sj__tabs{flex-wrap:wrap;width:auto!important;border-radius:18px!important}
+.kjtb .kjtb-sj__tabs button{padding:.5rem .85rem!important;font-size:.9rem!important}
+.kjtb .kjtb-sj__tip{margin:0 0 10px;color:#5d5163;font:500 .9rem/1.4 system-ui,sans-serif}
+.kjtb #kjtb-sj-passage .kjtb-controls{max-width:none!important;margin:0 0 10px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.kjtb #kjtb-sj-passage .kjtb-controls label{grid-column:auto!important}
+.kjtb #kjtb-sj-passage form#kjtb-search{max-width:none!important;margin:0 0 10px!important}
+.kjtb #kjtb-sj-passage #kjtb-results{max-height:none!important}
+.kjtb #kjtb-sj-today .kjtb-lect{margin:0!important}
+.kjtb .kjtb-sj__tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.kjtb .kjtb-sj__tabs::-webkit-scrollbar{display:none}
+.kjtb .kjtb-sj__tabs button{flex:0 0 auto;white-space:nowrap}
+/* 4.29.0: a more comfortable reading */
+.kjtb .kjtb-quiet .kr-bar--top{display:none!important}
+.kjtb .kjtb-quiet .kjtb-verse-nav{flex-wrap:nowrap!important;gap:8px!important;margin:4px 0 10px!important}
+.kjtb .kjtb-quiet .kjtb-verse-nav #kjtb-current-chapter{flex:1 1 auto;min-width:0;text-align:center;font-size:.9rem;color:#5d5163;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-quiet .kjtb-verse-nav button{flex:0 0 auto;white-space:nowrap;padding:6px 12px!important;border-radius:999px!important}
+.kjtb .kjtb-quiet #kjtb-reader{max-width:42em;margin-inline:auto}
+.kjtb .kjtb-quiet #kjtb-reader h2{margin:0 0 .35em!important}
+.kjtb .kjtb-quiet #kjtb-reader p[id^="v"]{margin:0 0 .6em!important;line-height:1.75!important}
+.kjtb .kjtb-quiet #kjtb-reader p[id^="v"] sup{font:700 .62em/1 system-ui,sans-serif!important;color:#1f7a78!important;vertical-align:.55em!important;margin-inline-end:.3em;opacity:.85}
+@media(max-width:600px){
+ .kjtb .kjtb-quiet .kjtb-verse-nav #kjtb-current-chapter{display:none}
+ .kjtb .kjtb-quiet .kjtb-verse-nav{justify-content:space-between!important}
+ .kjtb .kjtb-quiet #kjtb-reader p[id^="v"]{line-height:1.6!important;margin-bottom:.55em!important}
+}
+/* the round buttons move up while the player bar shows */
+html.kjtb-mini-on #kjt-canonical-top,html.kjtb-mini-on .kjt-floating-category{bottom:calc(84px + env(safe-area-inset-bottom))!important;transition:bottom .2s}
+/* 4.30.0: the passage is the banner's title: centred, large and golden (tap it to choose another passage);
+   Search and Listen at the end of the banner */
+.kjtb.kjtb--corner .kjtb-reader-card__head.kjtb-head--pass{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.6rem!important;padding:.7rem 1rem!important;text-align:center!important}
+.kjtb .kjtb-head--pass>.kjtb-head__start{grid-column:1;justify-self:start;display:inline-flex;align-items:center;gap:.65rem;min-width:0;text-align:start}
+.kjtb .kjtb-head--pass>.kjtb-head__start>span:not(.kjtb-reader-card__icon){display:block;min-width:0}
+.kjtb.kjtb--corner .kjtb-head--pass strong.kjtb-reader-card__title{display:block;font:700 1.3rem/1.15 Georgia,"Times New Roman",serif!important;color:#fff!important;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.3)!important}
+.kjtb.kjtb--corner .kjtb-head--pass strong.kjtb-reader-card__title::after{content:"";display:block!important;width:2.6rem;height:2px;margin:.3rem 0 .2rem;border-radius:2px;background:linear-gradient(90deg,#e8c65a,transparent)}
+.kjtb.kjtb--corner .kjtb-head--pass .kjtb-head__start small{display:block;max-width:15rem;font:500 .78rem/1.3 system-ui,sans-serif!important;color:#f3e3b0!important;margin:0!important}
+.kjtb .kjtb-head--pass>.kjtb-passbar{grid-column:2;min-width:0;margin:0;padding:0;background:none;border:0}
+.kjtb .kjtb-head--pass>.kjtb-head__end{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:8px}
+.kjtb .kjtb-head--pass .kjtb-listen-btn{margin:0!important}
+.kjtb .kjtb-passbar__ref{display:inline-flex;flex-direction:column;align-items:center;gap:3px;max-width:100%;border:0;border-radius:18px;padding:.3rem 1.1rem .35rem;background:transparent;color:#fff;cursor:pointer;transition:background .2s}
+.kjtb .kjtb-passbar__ref:hover{background:rgba(255,255,255,.08)}
+.kjtb .kjtb-passbar__ref:focus-visible{outline:3px solid #e8c65a;outline-offset:2px}
+.kjtb .kjtb-passbar__t{display:block;max-width:100%;white-space:nowrap;overflow:hidden;font:700 clamp(1.55rem,1.15rem + 1.5vw,2.3rem)/1.12 Georgia,"Times New Roman",serif;letter-spacing:.01em;text-wrap:balance;
+ background:linear-gradient(100deg,#e8c65a 0%,#fff3c4 20%,#f2d675 38%,#c9a227 55%,#fff1b0 72%,#e8c65a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:kjtb-shine 7s ease-in-out infinite}
+@keyframes kjtb-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.kjtb .kjtb-passbar__t{animation:none}}
+.kjtb .kjtb-passbar__sub{display:inline-flex;align-items:center;gap:6px;font:600 .78rem/1 system-ui,sans-serif;color:#f3e3b0}
+.kjtb .kjtb-passbar__tr{padding:.22rem .55rem;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(232,198,90,.45);white-space:nowrap}
+.kjtb .kjtb-passbar__sub:empty,.kjtb .kjtb-passbar__tr:empty{display:none}
+.kjtb .kjtb-passbar__v{font-size:.8rem;color:#e8c65a}
+.kjtb .kjtb-head__search{width:42px;height:42px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s}
+.kjtb .kjtb-head__search:hover,.kjtb .kjtb-head__search:focus-visible{background:#e8c65a;color:#1b3a78;outline:0}
+.kjtb .kjtb-head__search svg{width:20px;height:20px}
+@media(max-width:600px){
+ .kjtb.kjtb--corner .kjtb-reader-card__head.kjtb-head--pass{grid-template-columns:minmax(0,1fr) auto;row-gap:.35rem!important;column-gap:.4rem!important;padding:.6rem .7rem .55rem!important}
+ .kjtb .kjtb-head--pass>.kjtb-head__start{grid-column:1;grid-row:1;gap:.5rem}
+ .kjtb.kjtb--corner .kjtb-head--pass .kjtb-reader-card__icon{width:2.1rem!important;height:2.1rem!important;font-size:1.05rem!important;box-shadow:0 0 0 2px rgba(201,162,39,.6)!important}
+ .kjtb.kjtb--corner .kjtb-head--pass strong.kjtb-reader-card__title{font-size:1.05rem!important}
+ .kjtb.kjtb--corner .kjtb-head--pass strong.kjtb-reader-card__title::after{margin:.2rem 0 .15rem;width:2rem}
+ .kjtb.kjtb--corner .kjtb-head--pass .kjtb-head__start small{font-size:.7rem!important;max-width:11rem}
+ .kjtb .kjtb-head--pass>.kjtb-head__end{grid-column:2;grid-row:1;gap:6px}
+ .kjtb .kjtb-head--pass>.kjtb-passbar{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%;padding-top:.35rem;border-top:1px solid rgba(232,198,90,.35);width:100%;display:flex;justify-content:center}
+ .kjtb .kjtb-passbar__ref{padding:.2rem .4rem .3rem}
+ .kjtb .kjtb-passbar__t{font-size:1.7rem}
+ .kjtb .kjtb-passbar__ref{max-width:100%;min-width:0}
+ .kjtb .kjtb-head__search{width:36px;height:36px}
+ .kjtb .kjtb-head--pass .kjtb-listen-btn{padding:.4rem .65rem!important;font-size:.82rem!important;gap:.3rem!important}
+ .kjtb .kjtb-head--pass .kjtb-listen-btn span[aria-hidden]{font-size:1rem}
+}
+/* 4.30.0: one compact line under the banner: Compare translations · Read without internet · text size */
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:fit-content!important;max-width:calc(100% - 1.6rem)!important;margin:12px auto 6px!important;padding:5px!important;border-radius:999px!important;background:#fff!important;border:1px solid #eadfca!important;box-shadow:0 3px 12px rgba(62,9,63,.07)!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar:has(#kjtb-compare-options:not([hidden])){border-radius:18px!important;width:auto!important;max-width:1020px!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar>*{margin:0!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options{flex:1 1 100%}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle,.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary{display:inline-flex!important;align-items:center;gap:6px;min-height:0!important;width:auto!important;height:auto!important;padding:.48rem .95rem!important;border:0!important;border-radius:999px!important;background:#f5eff7!important;color:#3e093f!important;font:700 .86rem/1.1 system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer;transition:background .2s,color .2s}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle::before{content:"\21C4";font-size:1.05rem;line-height:1;color:#b8860b}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle:hover,.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary:hover{background:#3e093f!important;color:#fff!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary:hover strong{color:#fff!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary strong{font:700 .86rem/1.1 system-ui,sans-serif!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-offline-card__icon{font-size:.95rem!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls{display:inline-flex!important;align-items:center!important;gap:4px!important;width:auto!important;padding-inline-start:8px!important;border-inline-start:1px solid #eadfca;margin-inline-start:2px!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls>span{font:600 .76rem/1 system-ui,sans-serif!important;color:#6b5f70!important;margin-inline-end:2px}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls button{width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f5eff7!important;color:#3e093f!important;font:700 .85rem/1 Georgia,serif!important;box-shadow:none!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls button:hover{background:#3e093f!important;color:#fff!important}
+/* phones: the same single line, with the short names (Compare, Offline) */
+@media(max-width:600px){
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar{gap:4px!important;padding:4px!important;margin-top:10px!important}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle[data-short],.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary strong[data-short]{font-size:0!important}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle[data-short]::after,.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary strong[data-short]::after{content:attr(data-short);font:700 .8rem/1.1 system-ui,sans-serif}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle,.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary{padding:.45rem .7rem!important;gap:4px}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls{padding-inline-start:5px!important}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls>:not(button){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+ .kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls button{width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important}
+}
+/* the list of Bibles to compare with, under the line when Compare is open */
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options:not([hidden]){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 8px;max-height:220px;overflow:auto;margin:4px 6px 6px!important;padding:10px 12px!important;border-radius:14px;background:#faf6ec!important;border:1px solid #efe4c8}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options>strong{flex:1 1 100%;font:700 .85rem/1.2 system-ui,sans-serif!important;color:#3e093f}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options label{gap:6px!important;padding:.3rem .65rem;border-radius:999px;background:#fff;border:1px solid #e5d9c0;font:600 .8rem/1.2 system-ui,sans-serif;color:#3e093f;cursor:pointer}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options label:has(input:checked){background:#3e093f;color:#fff;border-color:#3e093f}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options input[type=checkbox]{width:15px!important;height:15px!important;accent-color:#c9a227}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls,.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-toggle{flex:0 0 auto!important}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar .kjtb-font-controls button{margin:0!important}
+[dir="rtl"] .kjtb.kjtb--corner .kjtb-head--pass strong.kjtb-reader-card__title::after{background:linear-gradient(270deg,#e8c65a,transparent)}
+
+/* ===== 4.31.0: the Listen tab, the bottom bar, the living verse ===== */
+.kjtb .kjtb-sj--js[data-tab="listen"] #kjtb-sj-listen{display:block}
+.kjtb .kjtb-sj--js[data-tab="listen"] .kjtb-sj__body>:not(.kjtb-sj__tabs):not(#kjtb-sj-listen){display:none!important}
+/* the text takes the whole width */
+.kjtb .kjtb-wide .kjtb-reading-grid{display:block!important}
+.kjtb .kjtb-wide .kjtb-reading{max-width:none}
+/* the player card in the tab */
+.kjtb #kjtb-sj-listen .kjtb-audio{position:static!important;width:auto!important;max-width:none!important;margin:0!important;grid-column:auto!important;padding:16px!important;border-radius:20px!important;background:radial-gradient(ellipse at 50% 0%,#2f5aa8 0%,#1b3a78 50%,#122a5c 100%)!important;border:1px solid #c9a227!important;box-shadow:0 10px 28px rgba(18,42,92,.25)!important;color:#fff;overflow:visible!important}
+.kjtb .kjtb-lis-on>.kjtb-audio-kicker,.kjtb .kjtb-lis-on>h2,.kjtb .kjtb-lis-on>#kjtb-audio-ref,.kjtb .kjtb-lis-on>.kjtb-audio-nav,.kjtb .kjtb-lis-on>audio,.kjtb .kjtb-lis-on .kjtb-audio-keep,.kjtb .kjtb-lis-on .kjtb-audio-speed,.kjtb .kjtb-lis-on .kjtb-tts__play,.kjtb .kjtb-lis-on .kjtb-tts__stop,.kjtb .kjtb-lis-on .kjtb-tts__f:not(.kjtb-tts__vf){display:none!important}
+.kjtb .kjtb-lis{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.kjtb .kjtb-lis__now{display:flex;align-items:center;gap:12px;justify-content:center;text-align:center}
+.kjtb .kjtb-lis__name{display:flex;flex-direction:column;align-items:center;min-width:0}
+.kjtb .kjtb-lis__t{font:700 1.7rem/1.15 Georgia,"Times New Roman",serif;background:linear-gradient(100deg,#e8c65a 0%,#fff3c4 22%,#f2d675 40%,#c9a227 58%,#fff1b0 76%,#e8c65a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:kjtb-shine 7s ease-in-out infinite}
+.kjtb .kjtb-lis__v{margin-top:4px;font:600 .82rem/1.3 system-ui,sans-serif;color:#f3e3b0}
+/* four little bars that move while it plays */
+.kjtb .kjtb-lis__eq{display:inline-flex;align-items:flex-end;gap:3px;height:22px;width:22px;flex:0 0 auto}
+.kjtb .kjtb-lis__eq i{display:block;width:4px;height:5px;border-radius:2px;background:#e8c65a;transition:height .3s}
+.kjtb .kjtb-lis.is-playing .kjtb-lis__eq i{animation:kjtb-eq 1s ease-in-out infinite}
+.kjtb .kjtb-lis.is-playing .kjtb-lis__eq i:nth-child(2){animation-delay:-.4s}.kjtb .kjtb-lis.is-playing .kjtb-lis__eq i:nth-child(3){animation-delay:-.7s}.kjtb .kjtb-lis.is-playing .kjtb-lis__eq i:nth-child(4){animation-delay:-.2s}
+@keyframes kjtb-eq{0%,100%{height:5px}50%{height:22px}}
+/* position */
+.kjtb .kjtb-lis__prog{display:flex;flex-direction:column;gap:4px}
+.kjtb .kjtb-lis__seek{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:6px 0 0;border-radius:3px;background:linear-gradient(var(--d,90deg),#e8c65a var(--p,0%),rgba(255,255,255,.22) var(--p,0%));cursor:pointer}
+.kjtb .kjtb-lis__seek:disabled{cursor:default}
+.kjtb .kjtb-lis__seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #e8c65a;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.kjtb .kjtb-lis__seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #e8c65a}
+.kjtb .kjtb-lis__seek:disabled::-webkit-slider-thumb{opacity:0}.kjtb .kjtb-lis__seek:disabled::-moz-range-thumb{opacity:0}
+.kjtb .kjtb-lis__time{align-self:flex-end;font:600 .72rem/1 system-ui,sans-serif;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.kjtb .kjtb-lis__time:empty{display:none}
+/* the buttons */
+.kjtb .kjtb-lis__ctl{display:flex;align-items:center;justify-content:center;gap:10px}
+.kjtb .kjtb-lis__b,.kjtb .kjtb-lis__pp{display:inline-flex;align-items:center;justify-content:center;padding:0!important;border-radius:50%!important;cursor:pointer;transition:transform .15s,background .2s}
+.kjtb .kjtb-lis__b{width:42px;height:42px;border:1px solid rgba(255,255,255,.3)!important;background:rgba(255,255,255,.1)!important;color:#fff!important}
+.kjtb .kjtb-lis__b:hover:not(:disabled){background:rgba(255,255,255,.22)!important}
+.kjtb .kjtb-lis__b svg{width:20px;height:20px}
+.kjtb .kjtb-lis__pp{width:64px;height:64px;border:0!important;background:linear-gradient(145deg,#ffe28a,#e8c65a 55%,#c9a227)!important;color:#1b3a78!important;box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 4px rgba(232,198,90,.25)}
+.kjtb .kjtb-lis__pp svg{width:30px;height:30px}
+.kjtb .kjtb-lis__pp:hover:not(:disabled){transform:scale(1.06)}
+.kjtb .kjtb-lis__pp:focus-visible,.kjtb .kjtb-lis__b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kjtb .kjtb-lis.is-playing .kjtb-lis__pp{animation:kjtb-breathe 3s ease-in-out infinite}
+@keyframes kjtb-breathe{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 4px rgba(232,198,90,.25)}50%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 10px rgba(232,198,90,.12)}}
+.kjtb .kjtb-lis button:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){.kjtb .kjtb-lis__t,.kjtb .kjtb-lis.is-playing .kjtb-lis__eq i,.kjtb .kjtb-lis.is-playing .kjtb-lis__pp{animation:none}}
+/* options */
+.kjtb .kjtb-lis__opts{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.kjtb .kjtb-lis__row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.kjtb .kjtb-lis__lab{display:inline-flex;align-items:center;gap:5px;min-width:5.5rem;font:700 .74rem/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c65a}
+.kjtb .kjtb-lis__lab svg{width:14px;height:14px}
+.kjtb .kjtb-lis__chips{display:flex;flex-wrap:wrap;gap:5px}
+.kjtb .kjtb-chip{padding:.32rem .62rem!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.28)!important;background:transparent!important;color:#fff!important;font:600 .78rem/1.1 system-ui,sans-serif!important;cursor:pointer;min-height:0!important}
+.kjtb .kjtb-chip:hover{background:rgba(255,255,255,.12)!important}
+.kjtb .kjtb-chip[aria-pressed="true"]{background:#e8c65a!important;border-color:#e8c65a!important;color:#1b3a78!important}
+.kjtb .kjtb-switch{display:inline-flex;align-items:center;gap:8px;margin-inline-end:14px;font:600 .84rem/1.2 system-ui,sans-serif;color:#fff;cursor:pointer;position:relative}
+.kjtb .kjtb-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.kjtb .kjtb-switch__k{position:relative;flex:0 0 auto;width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .2s}
+.kjtb .kjtb-switch__k::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.kjtb .kjtb-switch input:checked+.kjtb-switch__k{background:#2aa597}
+.kjtb .kjtb-switch input:checked+.kjtb-switch__k::after{transform:translateX(16px)}
+[dir="rtl"] .kjtb .kjtb-switch input:checked+.kjtb-switch__k::after,.kjtb[dir="rtl"] .kjtb-switch input:checked+.kjtb-switch__k::after{transform:translateX(-16px)}
+.kjtb .kjtb-switch input:focus-visible+.kjtb-switch__k{outline:2px solid #e8c65a;outline-offset:2px}
+/* the chapters */
+.kjtb .kjtb-lis__chs{display:flex;flex-direction:column;gap:8px}
+.kjtb .kjtb-lis__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;max-height:168px;overflow:auto;padding:2px}
+.kjtb .kjtb-lis__grid button{height:34px;padding:0!important;border-radius:9px!important;border:1px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.06)!important;color:#fff!important;font:600 .8rem/1 system-ui,sans-serif!important;cursor:pointer;min-height:0!important}
+.kjtb .kjtb-lis__grid button:hover{background:rgba(255,255,255,.18)!important}
+.kjtb .kjtb-lis__grid button.is-cur{background:#e8c65a!important;border-color:#e8c65a!important;color:#1b3a78!important;font-weight:800!important}
+/* recording, voice, notes and download inside the card */
+.kjtb #kjtb-sj-listen .kjtb-audio-track,.kjtb #kjtb-sj-listen .kjtb-tts__vf{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 .74rem/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c65a}
+.kjtb #kjtb-sj-listen .kjtb-audio-track[hidden],.kjtb #kjtb-sj-listen .kjtb-tts__vf[hidden],.kjtb #kjtb-sj-listen .kjtb-tts[hidden]{display:none!important}
+.kjtb #kjtb-sj-listen .kjtb-audio-track select,.kjtb #kjtb-sj-listen .kjtb-tts select{flex:1 1 auto;min-width:0;padding:.4rem .6rem;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#fff;color:#1b3a78;font:600 .85rem/1.2 system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.kjtb #kjtb-sj-listen .kjtb-tts__row{display:block}
+.kjtb #kjtb-sj-listen .kjtb-audio-note,.kjtb #kjtb-sj-listen .kjtb-tts__note{margin:6px 0 0;font:500 .76rem/1.4 system-ui,sans-serif;color:rgba(255,255,255,.75)!important}
+.kjtb #kjtb-sj-listen .kjtb-audio-dl{margin:8px 0 0;font:500 .78rem/1.4 system-ui,sans-serif;color:rgba(255,255,255,.85)}
+.kjtb #kjtb-sj-listen .kjtb-audio-dl a{color:#ffe28a}
+/* the verse being read glows softly */
+.kjtb #kjtb-reader p.kjtb-now{background:linear-gradient(90deg,#fff3c4,#fff8e1)!important;box-shadow:inset 4px 0 0 #c9a227,0 2px 12px rgba(201,162,39,.22)!important;border-radius:8px;transition:background .5s,box-shadow .5s}
+/* the slim bar at the bottom of the screen */
+.kjtb .kjtb-mini{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9990;display:flex;align-items:center;gap:8px;width:min(560px,calc(100vw - 20px));padding:7px 8px;border-radius:999px;background:linear-gradient(120deg,#122a5c,#1b3a78 60%,#2f5aa8);border:1px solid rgba(232,198,90,.6);color:#fff;box-shadow:0 10px 30px rgba(20,20,60,.35);animation:kjtb-up .3s ease-out}
+@keyframes kjtb-up{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.kjtb .kjtb-mini[hidden]{display:none}
+.kjtb .kjtb-mini button{flex:0 0 auto;width:40px;height:40px;border-radius:50%!important;border:0!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-size:15px}
+.kjtb .kjtb-mini .kjtb-mini__pp{width:44px;height:44px;background:linear-gradient(145deg,#ffe28a,#e8c65a 55%,#c9a227)!important;color:#1b3a78!important}
+.kjtb .kjtb-mini svg{width:22px;height:22px}
+.kjtb .kjtb-mini__txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.kjtb .kjtb-mini__t{font:700 .95rem/1.2 Georgia,serif;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-mini__line{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.kjtb .kjtb-mini__line i{display:block;height:100%;width:0;background:#e8c65a;transition:width 1s linear}
+.kjtb .kjtb-mini__sl{flex:0 0 auto;font:600 .72rem/1 system-ui,sans-serif;color:#f3e3b0;white-space:nowrap}
+.kjtb .kjtb-mini__sl[hidden],.kjtb .kjtb-mini__x{display:none!important}
+.kjtb .kjtb-mini.is-offer .kjtb-mini__x{display:inline-flex!important}
+.kjtb .kjtb-mini.is-offer .kjtb-mini__nx,.kjtb .kjtb-mini.is-offer .kjtb-mini__line{display:none!important}
+html.kjtb-win-sheet .kjtb .kjtb-mini{display:none}
+@media(max-width:420px){.kjtb .kjtb-mini__sl{display:none!important}}
+/* back to the verse */
+.kjtb .kjtb-backv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9989;display:inline-flex;align-items:center;gap:6px;padding:.5rem 1rem!important;border-radius:999px!important;border:1px solid #c9a227!important;background:#fff8e1!important;color:#3e093f!important;font:700 .85rem/1 system-ui,sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+.kjtb .kjtb-backv[hidden]{display:none}
+.kjtb .kjtb-backv svg{width:18px;height:18px}
+html:not(.kjtb-mini-on) .kjtb .kjtb-backv{bottom:calc(16px + env(safe-area-inset-bottom))}
+/* "Listen from here" in the verse bar */
+.kjtb .kjtb-hlbar__listen{background:#1b3a78!important;color:#fff!important;border-color:#1b3a78!important}
+.kjtb .kjtb-lis .kjtb-lis__seek{border:0!important;padding:0!important;box-shadow:none!important;outline:0;min-height:0!important;height:6px!important;background-color:transparent}
+.kjtb .kjtb-lis .kjtb-lis__seek:focus-visible{outline:2px solid #fff;outline-offset:4px}
+[dir="rtl"] .kjtb #kjtb-reader p.kjtb-now,.kjtb[dir="rtl"] #kjtb-reader p.kjtb-now,.kjtb #kjtb-reader[dir="rtl"] p.kjtb-now,.kjtb #kjtb-reader p.kjtb-now[dir="rtl"]{box-shadow:inset -4px 0 0 #c9a227,0 2px 12px rgba(201,162,39,.22)!important;background:linear-gradient(270deg,#fff3c4,#fff8e1)!important}
+/* comparing translations uses the whole width */
+.kjtb .kjtb-quiet #kjtb-reader.is-comparing{max-width:none!important}
+/* the verse bar (highlight, bookmark, listen from here) sits above the player bar */
+html.kjtb-mini-on .kjtb .kjtb-hlbar{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html.kjtb-mini-on .kjtb .kjtb-hlbar:not([hidden])~.kjtb-backv{display:none}
+
+/* right to left: the arrows point the way the page reads, times stay as numbers are written */
+.kjtb .kjtb-lis.is-rtl .kjtb-lis__b svg,.kjtb .kjtb-mini.is-rtl .kjtb-mini__nx svg{transform:scaleX(-1)}
+.kjtb .kjtb-lis__time{direction:ltr;unicode-bidi:isolate}
+.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options label:has(input:checked),.kjtb #kjtb-reader-card.kjtb-quiet .kjtb-comparebar #kjtb-compare-options label:has(input:checked) *{color:#fff!important}
+/* 4.32.0: Study Pads instead of hashtags */
+.kjtb .kjtb-hlbar .kjtb-hlbar__pad{background:#efe7f6!important;color:#4a2266!important;border:1px solid #cdb6e0!important}
+.kjtb .kjtb-bmed__pads.kjtb-bmed__pads--chips{flex-direction:row;flex-wrap:wrap;gap:.45rem;align-items:center}
+.kjtb .kjtb-bmed__pads--chips .kjtb-padchip{margin:0;padding:.38rem .8rem .38rem .55rem;font-size:.9rem;border:1.5px solid color-mix(in srgb,var(--pc,#ccc) 45%,#ddd);transition:background .15s,border-color .15s}
+.kjtb .kjtb-bmed__pads--chips .kjtb-padchip .kjtb-nb{width:1.05rem;height:1.05rem;color:var(--pc,#8a7a90)}
+.kjtb .kjtb-bmed__pads--chips .kjtb-padchip.on{background:color-mix(in srgb,var(--pc,#ccc) 18%,#fff);border-color:var(--pc,#0f5d66);box-shadow:none}
+.kjtb .kjtb-padchip__tick{font-weight:800;color:#0f5d66;min-width:.6em}
+.kjtb .kjtb-padchip__tick:empty{display:none}
+.kjtb .kjtb-bmed__pads--chips .kjtb-dlg__newpad{margin:0;align-self:center}
+.kjtb .kjtb-padadd{width:1.7rem;height:1.7rem;padding:0!important;border:1.5px dashed #c9b48a!important;border-radius:50%!important;background:transparent!important;color:#8a6d2f!important;font:700 .95rem/1 system-ui,sans-serif!important;cursor:pointer;opacity:.75}
+.kjtb .kjtb-padadd:hover,.kjtb .kjtb-padadd:focus-visible{opacity:1;border-style:solid!important}
+.kjtb .kjtb-find-row.kjtb-nopads label[for=kjtb-tag-filter],.kjtb .kjtb-find-row.kjtb-nopads #kjtb-tag-filter{display:none}
+/* 4.32.0: the side window's tab row: when it does not fit, a small arrow at the edge shows there is more */
+.kjtb .kjtb-sj__tabs{scroll-behavior:smooth}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more{position:sticky;z-index:2;flex:0 0 26px;width:26px;height:26px;align-self:center;display:none;place-items:center;padding:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#3e093f!important;box-shadow:0 1px 4px rgba(62,9,63,.28);cursor:pointer;animation:kjtb-more-in .25s ease}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more svg{width:15px;height:15px;display:block}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more--start{inset-inline-start:0;margin-inline-end:-26px;box-shadow:0 1px 4px rgba(62,9,63,.28),14px 0 10px 4px #efe8f0}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more--end{inset-inline-end:0;margin-inline-start:-26px;box-shadow:0 1px 4px rgba(62,9,63,.28),-14px 0 10px 4px #efe8f0}
+.kjtb [dir=rtl] .kjtb-sj__tabs .kjtb-sj__more--start,.kjtb[dir=rtl] .kjtb-sj__tabs .kjtb-sj__more--start{box-shadow:0 1px 4px rgba(62,9,63,.28),-14px 0 10px 4px #efe8f0}
+.kjtb [dir=rtl] .kjtb-sj__tabs .kjtb-sj__more--end,.kjtb[dir=rtl] .kjtb-sj__tabs .kjtb-sj__more--end{box-shadow:0 1px 4px rgba(62,9,63,.28),14px 0 10px 4px #efe8f0}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more svg:dir(rtl){transform:scaleX(-1)}
+.kjtb .kjtb-sj__tabs.kjtb-more-start .kjtb-sj__more--start,.kjtb .kjtb-sj__tabs.kjtb-more-end .kjtb-sj__more--end{display:grid}
+.kjtb .kjtb-sj__tabs .kjtb-sj__more:hover{background:#3e093f!important;color:#fff!important}
+@keyframes kjtb-more-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.kjtb .kjtb-sj__tabs.kjtb-more-end .kjtb-sj__more--end{animation:kjtb-more-in .25s ease,kjtb-more-nudge 1.6s ease .4s 2}
+@keyframes kjtb-more-nudge{0%,100%{translate:0}50%{translate:3px}}
+@media (prefers-reduced-motion:reduce){.kjtb .kjtb-sj__tabs .kjtb-sj__more{animation:none!important}}
+/* 4.32.0: the bubble whose window is open hides; Bible Study Journey's stand-in bubble while another tab is open */
+.kjtb .kjtb-bubble-off{display:none!important}
+.kjtb button.kjtb-sj-stand{width:100%;border:0;text-align:start;font:inherit;cursor:pointer}
+.kjtb button.kjtb-sj-stand[hidden]{display:none!important}
+/* 4.40.0 · Listen: choose the book here too (the reader follows), and mark the chapter as read */
+.kjtb .kjtb-lis__bk{display:flex;align-items:center;gap:8px}
+.kjtb .kjtb-lis__book{flex:1 1 auto;min-width:0;padding:.45rem .6rem;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#fff;color:#1b3a78;font:600 .9rem/1.2 system-ui,sans-serif}
+.kjtb .kjtb-lis__mark{display:flex;justify-content:center}
+.kjtb .kjtb-lis__mark[hidden]{display:none}
+.kjtb .kjtb-lis__mk{padding:.5rem 1.1rem!important;min-height:0;border-radius:999px!important;border:1.5px solid #e8c65a!important;background:transparent!important;color:#fff!important;font:700 .9rem/1.2 system-ui,sans-serif!important;cursor:pointer}
+.kjtb .kjtb-lis__mk:hover:not(:disabled){background:rgba(232,198,90,.18)!important}
+.kjtb .kjtb-lis__mk.is-done,.kjtb .kjtb-lis button.kjtb-lis__mk:disabled{opacity:1;border-color:#2aa597!important;background:#2aa597!important;color:#fff!important;cursor:default}

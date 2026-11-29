@@ -1,0 +1,154 @@
+/* KJT Local Bible 4.48.0 · The Holy Fathers (the page and the app) */
+.kjt-hf{max-width:62rem;margin:0 auto;color:#2a1630;font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.kjt-hf__wait{padding:2rem 1rem;text-align:center;color:#6b5a70}
+.kjt-hf__intro p{margin:0 0 .6rem;font-size:1.05rem;line-height:1.65}.kjt-hf__note{color:#6b5a70;font-size:.92rem!important}
+.kjt-hf__continue{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;margin:.8rem 0;padding:1rem 1.1rem;border:0;border-radius:18px;background:linear-gradient(135deg,#4b0b4b,#2a0a2c);color:#fff;text-align:start;cursor:pointer}
+.kjt-hf__continue .kjt-hf__k{font:800 .75rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f3c548}
+.kjt-hf__continue strong{font:700 1.15rem Georgia,serif}.kjt-hf__continue small{opacity:.85}
+.kjt-hf__search{width:100%;box-sizing:border-box;margin:.6rem 0 1rem;padding:.75rem 1rem;border:2px solid #e3d3ea;border-radius:999px;font:1rem system-ui,sans-serif;background:#fff;color:#2a1630}
+.kjt-hf__era{margin:0 0 1.6rem}.kjt-hf__era h3{margin:0 0 .2rem;font:700 1.3rem "Roboto Slab",Georgia,serif;color:#3e093f}.kjt-hf__erap{margin:0 0 .7rem;color:#6b5a70;font-size:.95rem}
+.kjt-hf__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.8rem}
+.kjt-hf__card{display:flex;flex-direction:row;align-items:flex-start;gap:.9rem;padding:.8rem;border:1px solid #eadfc4;border-radius:16px;background:#fffdf6;color:#2a1630;text-align:start;cursor:pointer;font:inherit}
+.kjt-hf__card:hover{border-color:#c9a227;box-shadow:0 4px 14px rgba(62,9,63,.08)}
+.kjt-hf__card strong{font:700 1.05rem Georgia,serif;color:#3e093f}.kjt-hf__when{color:#8a6a2a;font-weight:700;font-size:.82rem}
+.kjt-hf__about{font-size:.9rem;line-height:1.45;color:#4b4257}.kjt-hf__count{margin-top:.2rem;font-size:.8rem;font-weight:700;color:#0b6e6f}
+.kjt-hf__back{display:inline-block;margin:0 0 .6rem;padding:.4rem .8rem;border:1px solid #e3d3ea;border-radius:999px;background:#fff;color:#3e093f;font:700 .9rem system-ui,sans-serif;cursor:pointer}
+.kjt-hf__fhead h2{margin:.2rem 0 .1rem;font:700 clamp(1.5rem,4vw,2rem) "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjt-hf__fhead .kjt-hf__about{display:block;margin:.4rem 0 .8rem;font-size:1rem}
+.kjt-hf__keep{margin:.2rem 0 1rem;padding:.6rem 1rem;border:2px solid #3e093f;border-radius:999px;background:#fff;color:#3e093f;font:700 .95rem system-ui,sans-serif;cursor:pointer}
+.kjt-hf__works{display:flex;flex-direction:column;gap:.45rem}
+.kjt-hf__work{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid #eadfc4;border-radius:14px;background:#fff;color:#2a1630;text-align:start;cursor:pointer;font:inherit}
+.kjt-hf__work strong{font:600 1rem Georgia,serif}.kjt-hf__work small{flex:none;color:#6b5a70;font-size:.82rem}
+.kjt-hf__rbar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.kjt-hf__fs{display:inline-flex;gap:.3rem}.kjt-hf__fs button{min-width:2.6rem;padding:.35rem .6rem;border:1px solid #e3d3ea;border-radius:10px;background:#fff;color:#3e093f;font:800 .95rem system-ui,sans-serif;cursor:pointer}
+.kjt-hf__text{margin:.6rem 0 2rem;padding:1.2rem clamp(1rem,4vw,2.2rem);border-radius:18px;background:#fffdf6;border:1px solid #eadfc4;font-family:Georgia,"Noto Serif",serif;line-height:1.75}
+.kjt-hf__kick{margin:0;font:800 .75rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6a2a}
+.kjt-hf__text h2{margin:.2rem 0 .8rem;font:700 1.5em "Roboto Slab",Georgia,serif;color:#3e093f;line-height:1.25}
+.kjt-hf__text h3,.kjt-hf__pt{margin:1rem 0 .6rem;font-size:1.15em;color:#3e093f}
+.kjt-hf__toc{width:100%;max-width:100%;margin:0 0 .8rem;padding:.55rem .7rem;border:1px solid #e3d3ea;border-radius:12px;background:#fff;color:#2a1630;font:600 .95rem system-ui,sans-serif}
+.kjt-hf__body sup{font-size:.7em}.kjt-hf__body sup a{color:#8e2438;text-decoration:none}
+.kjt-hf__body section,.kjt-hf__body hr+*{font-size:.88em;color:#4b4257}
+.kjt-hf__body hr{border:0;border-top:1px solid #e3d3a0;margin:1.5rem 0}
+.kjt-hf__pnav{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+.kjt-hf__pnav button{max-width:48%;padding:.6rem .9rem;border:2px solid #3e093f;border-radius:14px;background:#fff;color:#3e093f;font:700 .9rem system-ui,sans-serif;cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kjt-hf__next{margin-inline-start:auto;background:#3e093f!important;color:#fff!important}
+.kjt-hf__src{margin:1.2rem 0 0;font:.8rem system-ui,sans-serif;color:#6b5a70}
+/* in the reader: what the Fathers say on this chapter */
+.kjtb-hf{margin:1rem 0;border:1px solid #eadfc4;border-radius:16px;background:#fffdf6}
+.kjtb-hf>summary{padding:.8rem 1rem;cursor:pointer;font:700 1rem Georgia,serif;color:#3e093f;list-style:none}
+.kjtb-hf>summary::-webkit-details-marker{display:none}
+.kjtb-hf__in{padding:0 1rem 1rem}
+.kjtb-hf__v{margin:.8rem 0 .3rem;font:800 .8rem system-ui,sans-serif;letter-spacing:.06em;color:#8a6a2a}
+.kjtb-hf__q{margin:0 0 .6rem;padding:.6rem .8rem;border-inline-start:3px solid #c9a227;border-radius:8px;background:#fff;line-height:1.6;font-family:Georgia,"Noto Serif",serif}
+.kjtb-hf__q p{margin:0 0 .5rem}.kjtb-hf__who{display:block;margin-top:.3rem;font:700 .85rem system-ui,sans-serif;color:#3e093f}
+.kjtb-hf__who small{font-weight:400;color:#6b5a70}
+.kjtb-hf__more{border:0;background:none;color:#0b6e6f;font:700 .85rem system-ui,sans-serif;cursor:pointer;padding:0}
+.kjtb-hf__note{font:.82rem system-ui,sans-serif;color:#6b5a70}
+.kjtb-hf__grp{border-top:1px solid #f0e6cc}.kjtb-hf__grp>summary{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline;padding:.55rem 0;cursor:pointer;list-style:none}
+.kjtb-hf__grp>summary::-webkit-details-marker{display:none}.kjtb-hf__grp>summary .kjtb-hf__v{margin:0}
+.kjtb-hf__who2{font:.85rem system-ui,sans-serif;color:#4b4257}
+/* original words and places (the verse bar) */
+.kjtb-ow{display:flex;flex-wrap:wrap;gap:.35rem}
+.kjtb-ow__w{display:flex;flex-direction:column;align-items:center;gap:.05rem;min-width:3.6rem;padding:.35rem .5rem;border:1px solid #eadfc4;border-radius:10px;background:#fffdf6;color:#2a0a2c;cursor:pointer;font:inherit}
+.kjtb-ow__w.on{border-color:#3e093f;background:#f7f0fa}
+.kjtb-ow__o{font:600 1.15rem "Noto Serif","SBL Greek","Times New Roman",serif}.kjtb-ow__t{font:italic .75rem system-ui,sans-serif;color:#6b5a70}.kjtb-ow__g{font:.75rem system-ui,sans-serif;color:#0b6e6f}
+.kjtb-ow__info{margin:.5rem 0}.kjtb-ow__h{margin:0 0 .3rem}.kjtb-ow__lemma{font:700 1.2rem "Noto Serif",serif;color:#3e093f}.kjtb-ow__def{margin:0;font-size:.9rem;line-height:1.5;color:#2a1630}
+.kjtb-pl{display:flex;flex-direction:column;gap:.35rem}.kjtb-pl__it{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.kjtb-pl__n{border:0;background:none;padding:0;text-align:start;color:#2a0a2c;font:inherit;cursor:pointer}.kjtb-pl__n small{color:#6b5a70}
+.kjtb-pl__go{font:700 .82rem system-ui,sans-serif;color:#0b6e6f;text-decoration:none}
+.kjtb-pl__map{width:100%;height:220px;margin-top:.5rem;border:0;border-radius:12px;background:#eef}
+.kjtb .kjtb-hlbar .kjtb-hlbar__ow{background:#0b6e6f;color:#fff}.kjtb .kjtb-hlbar .kjtb-hlbar__pl{background:#1b7a3c;color:#fff}
+.kjt-hf__body h1,.kjt-hf__body h2{font-size:1.25em;margin:1.2em 0 .5em;color:#3e093f;line-height:1.3}
+
+/* 4.49.0: the portraits */
+.kjt-hf__ctext{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;min-width:0}
+.kjt-hf__face{flex:none;width:92px;height:92px;border-radius:14px;object-fit:cover;background:#2a0a2c;box-shadow:0 0 0 2px #c9a227,0 6px 14px rgba(62,9,63,.25)}
+.kjt-hf__card:hover .kjt-hf__face{box-shadow:0 0 0 2px #f3c548,0 8px 18px rgba(62,9,63,.35)}
+.kjt-hf__emblem{display:flex;align-items:center;justify-content:center;font-size:2.4rem;line-height:1;color:#f3c548;background:radial-gradient(circle at 50% 38%,#c9a227 0,#8e2438 34%,#3e093f 70%,#1b0c33 100%)}
+.kjt-hf__continue{flex-direction:row!important;align-items:center!important;gap:.9rem!important}
+.kjt-hf__cface{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #f3c548}
+.kjt-hf__continue .kjt-hf__ctext{color:#fff}
+.kjt-hf__hero{display:flex;gap:1.4rem;align-items:center;margin:.4rem 0 1.2rem;padding:1rem;border-radius:22px;background:linear-gradient(135deg,#2a0a2c,#4b0b4b 55%,#6b1a2a);color:#fff}
+.kjt-hf__pwrap{flex:none;width:min(260px,40%)}.kjt-hf__pwrap .kjt-wm-wrap{display:block!important;margin:0!important}
+.kjt-hf__portrait{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;object-fit:cover;box-shadow:0 0 0 3px #c9a227,0 12px 30px rgba(0,0,0,.45)}
+.kjt-hf__portrait.kjt-hf__emblem{font-size:4.5rem}
+.kjt-hf__htext h2{color:#fff!important;margin-top:0!important}.kjt-hf__hero .kjt-hf__when{color:#f3c548}.kjt-hf__hero .kjt-hf__about{color:#f1e6f3}
+.kjt-hf__hero .kjt-hf__keep{border-color:#f3c548;background:#f3c548;color:#2a0a2c}
+@media (max-width:560px){.kjt-hf__hero{flex-direction:column;text-align:center}.kjt-hf__pwrap{width:min(300px,82%)}.kjt-hf__face{width:76px;height:76px}}
+.kjt-hf__kick{display:flex;align-items:center;gap:.6rem}
+.kjt-hf__kface{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #c9a227;font-size:1.3rem}
+/* the Fathers' faces beside their words in the reader */
+.kjtb-hf__who{display:flex!important;align-items:center;gap:.5rem;flex-wrap:wrap}
+.kjtb-hf__av{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #c9a227;flex:none}
+.kjtb-hf__who>span{flex:1;min-width:12rem}
+.kjt-hf__when{font-variant-numeric:tabular-nums}
+.kjt-hf__bio{display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;margin:.6rem 0 1rem;padding:.8rem 1rem;border-radius:14px;background:rgba(255,255,255,.08);text-align:start;font-size:.95rem;line-height:1.45}
+.kjt-hf__bio dt{font:800 .72rem/1.9 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f3c548}
+.kjt-hf__bio dd{margin:0;color:#fff}
+@media (max-width:560px){.kjt-hf__bio{grid-template-columns:1fr;gap:.1rem}.kjt-hf__bio dd{margin-bottom:.45rem}}
+/* 4.50.0 · the Holy Fathers in the Bible reader: the switch, the choice, Listen, the Bible places */
+.kjtb-mode{display:flex;justify-content:center;gap:4px;width:max-content;max-width:calc(100% - 24px);margin:12px auto 8px;padding:4px;border-radius:999px;background:#f3ecdc;border:1px solid #e3d3a0}
+.kjtb-mode button{display:inline-flex;align-items:center;gap:.35em;min-height:38px;padding:6px 18px;border:0;border-radius:999px;background:transparent;color:#3e093f;font:700 .95rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.kjtb-mode button[aria-selected=true]{background:#3e093f;color:#fff;box-shadow:0 2px 6px rgba(62,9,63,.25)}
+.kjtb-mode button:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
+.kjtb-reader-card.kjtb-mode-fathers>:not(.kjtb-mode):not(.kjtb-fr){display:none!important}
+.kjtb-fr{max-width:46em;margin:0 auto;padding:0 12px 12px}
+.kjtb-fr[hidden]{display:none!important}
+.kjtb-fr__pick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.kjtb-fr__l{display:flex;flex-direction:column;gap:2px;flex:1 1 12rem;min-width:0;font:700 .72rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a6a2a}
+.kjtb-fr__l[hidden]{display:none}
+.kjtb-fr__l select{width:100%;min-height:42px;padding:6px 10px;border:1px solid #d9c690;border-radius:12px;background:#fffdf6;color:#2a1a2b;font:500 .95rem system-ui,sans-serif;text-transform:none;letter-spacing:0;text-overflow:ellipsis}
+.kjtb-fr__nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 4px}
+.kjtb-fr__nav[hidden]{display:none!important}
+.kjtb-fr__nav--b{margin-top:-1rem}
+.kjtb-fr__nav .kjtb-step{border:1px solid #c9a227;background:#f6c94c;color:#2a1a2b;border-radius:999px;font-weight:800;cursor:pointer}
+.kjtb-fr__nav .kjtb-step:disabled{opacity:.4;cursor:default}
+.kjtb-fr__mid{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.kjtb-fr__fs,.kjtb-fr__listen{min-height:36px;padding:4px 12px;border:1px solid #d8c6e0;border-radius:999px;background:#fff;color:#3e093f;font:800 .9rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__listen{border-color:#1f7a6c;color:#155e53}
+.kjtb-fr__listen.is-on{background:#1f7a6c;color:#fff}
+.kjtb-fr__tts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;padding:8px 12px;border-radius:14px;background:#eef7f4;border:1px solid #bfe0d8}
+.kjtb-fr__tts[hidden]{display:none}
+.kjtb-fr__tts button{min-height:36px;padding:4px 14px;border:0;border-radius:999px;background:#1f7a6c;color:#fff;font:800 .9rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__tts .kjtb-fr__stop{background:#fff;color:#155e53;border:1px solid #1f7a6c}
+.kjtb-fr__tts button[hidden]{display:none}
+.kjtb-fr__rl{display:flex;align-items:center;gap:6px;font:700 .85rem system-ui,sans-serif;color:#155e53}
+.kjtb-fr__rl select{min-height:34px;border-radius:10px;border:1px solid #bfe0d8;background:#fff;padding:2px 6px}
+.kjtb-fr__tnote{flex-basis:100%;margin:0;font:.85rem system-ui,sans-serif;color:#33524c}
+.kjtb-fr__tnote:empty{display:none}
+.kjtb-fr__text{margin-top:.4rem}
+.kjtb-fr__life{margin-left:auto;font-weight:700;letter-spacing:.04em;color:#a07c2c;text-transform:none}
+.kjtb-fr__text .kjtb-fr__p{margin:0 0 1em}
+.kjtb-fr__text .kjtb-fr__fn{font-size:.86em;color:#4b4257;margin:0 0 .5em}
+.kjtb-fr__text .kjtb-now{background:#fff3c4;box-shadow:0 0 0 6px #fff3c4;border-radius:4px}
+.kjtb-fr__ref{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:#7a1f4c;text-decoration:underline;text-decoration-color:rgba(122,31,76,.35);text-underline-offset:3px;cursor:pointer}
+.kjtb-fr__ref:hover,.kjtb-fr__ref:focus-visible{text-decoration-color:currentColor;background:#f7ecd0}
+.kjtb-fr__start{padding:4px 0 10px}
+.kjtb-fr__lead{margin:.4rem 0 .2rem;text-align:center;font:700 1.15rem "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjtb-fr__era{margin:1rem 0 .5rem;font:800 .75rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a6a2a}
+.kjtb-fr__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:8px}
+.kjtb-fr__who{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border:1px solid #eadfc4;border-radius:14px;background:#fffdf6;text-align:left;cursor:pointer;color:#2a1a2b}
+.kjtb-fr__who:hover{border-color:#c9a227}
+.kjtb-fr__who>span{display:flex;flex-direction:column;min-width:0}
+.kjtb-fr__who strong{font:700 .95rem "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjtb-fr__who small{font:.78rem system-ui,sans-serif;color:#8a6a2a}
+.kjtb-fr__face{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #c9a227;display:inline-flex;align-items:center;justify-content:center;background:#3e093f;font-size:1.3rem}
+.kjtb-fr__pop{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;width:min(34rem,calc(100% - 24px));max-height:60vh;overflow:auto;padding:14px 16px 12px;border-radius:18px;background:#fffdf6;border:1px solid #d9c690;box-shadow:0 12px 40px rgba(30,10,30,.35);font:1rem/1.6 Georgia,"Noto Serif",serif;color:#2a1a2b}
+.kjt-native .kjtb-fr__pop,html.kjt-app .kjtb-fr__pop{bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100vh - 140px)}
+.kjtb-fr__pop[hidden]{display:none}
+.kjtb-fr__pt{display:block;padding-right:2rem;font:800 1.05rem "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjtb-fr__px{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:#f3ecdc;color:#3e093f;font:700 1.2rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__pv p{margin:.4rem 0}.kjtb-fr__pv sup{color:#8a6a2a;font-size:.7em;margin-right:2px}
+.kjtb-fr__pn{margin:.3rem 0;font:.82rem system-ui,sans-serif;color:#6b5a70}.kjtb-fr__pn:empty{display:none}
+.kjtb-fr__alt{border:0;background:none;padding:0;color:#7a1f4c;font:700 .82rem system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.kjtb-fr__open{margin-top:6px;min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:#3e093f;color:#fff;font:800 .92rem system-ui,sans-serif;cursor:pointer}
+@media (max-width:560px){.kjtb-fr{padding:0 8px 10px}.kjtb-fr__nav .kjtb-step{font-size:.82rem!important;padding:6px 10px!important}.kjtb-fr__fs{padding:4px 9px}.kjtb-fr__listen{padding:4px 10px}.kjtb-mode button{padding:6px 14px}}
+.kjtb-reader-card.kjtb-mode-fathers{display:block!important}
+.kjtb-reader-card.kjtb-mode-fathers .kjtb-fr{width:100%;box-sizing:border-box}
+.kjtb-reader-card>.kjtb-fr,.kjtb-reader-card>.kjtb-mode{margin-left:auto!important;margin-right:auto!important}
+html body .kjtb .kjtb-reader-card.kjtb-mode-fathers>:not(.kjtb-mode):not(.kjtb-fr),html .kjtb.kjtb--corner .kjtb-reader-card.kjtb-mode-fathers>.kjtb-reader-card__head.kjtb-head--pass{display:none!important}
+html.kjt-app body #kjtb-reader-card.kjtb-mode-fathers{padding-top:calc(env(safe-area-inset-top) + 2px)!important}
+.kjtb-fr__text .kjt-hf__body a[href^="#"]{color:#8e2438}
+.kjtb-fr__rl[hidden]{display:none}
+.kjtb-fr__home{display:inline-flex;align-items:center;min-height:38px;margin:2px 0 8px;padding:6px 16px;border:1px solid #d9c690;border-radius:999px;background:#fffdf6;color:#3e093f;font:800 .92rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__home[hidden]{display:none}

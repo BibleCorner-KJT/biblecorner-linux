@@ -1,0 +1,6 @@
+#kjt395-music-player{position:fixed;inset:0;z-index:1000002;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.9)}
+#kjt395-music-player.open{display:flex}
+#kjt395-music-player .shell{width:min(1080px,96vw);position:relative}
+#kjt395-music-player .screen{aspect-ratio:16/9;background:black;border-radius:12px;overflow:hidden}
+#kjt395-music-player iframe{width:100%;height:100%;border:0}
+#kjt395-music-player .close{position:absolute;right:0;bottom:calc(100% + 10px);padding:9px 15px;background:#fff;color:#3e093f;border:0;border-radius:999px;font-weight:700;cursor:pointer}

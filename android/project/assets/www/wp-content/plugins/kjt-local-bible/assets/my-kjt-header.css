@@ -1,0 +1,34 @@
+/* KJT Local Bible - "My KJT" in the site header (4.9.12) */
+.kjt-myh{position:relative;display:flex;align-items:center;gap:.45rem;margin-left:.7rem;flex:0 0 auto;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.kjt-myh__btn{display:inline-flex;align-items:center;gap:.45rem;min-height:2.5rem;padding:.25rem .8rem .25rem .3rem;border:1.5px solid rgba(243,197,72,.85);border-radius:999px;background:rgba(255,255,255,.06);color:#fff!important;text-decoration:none!important;font:inherit;line-height:1.05;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s}
+.kjt-myh__btn:hover,.kjt-myh__btn:focus-visible,.kjt-myh__btn[aria-expanded=true]{background:#f3c548;color:#3e093f!important;outline:none}
+.kjt-myh__icon,.kjt-myh__avatar{display:grid;place-items:center;width:1.95rem;height:1.95rem;border-radius:50%;background:#f3c548;color:#3e093f;font:800 1rem/1 system-ui,sans-serif}
+.kjt-myh__btn:hover .kjt-myh__icon,.kjt-myh__btn:hover .kjt-myh__avatar,.kjt-myh__btn[aria-expanded=true] .kjt-myh__avatar{background:#3e093f;color:#f3c548}
+.kjt-myh__label{display:flex;flex-direction:column;align-items:flex-start}
+.kjt-myh__label b{font-weight:800;font-size:.9rem}
+.kjt-myh__label small{font-weight:600;font-size:.72rem;opacity:.85}
+.kjt-myh__menu{position:absolute;top:calc(100% + .5rem);right:0;z-index:200;min-width:15rem;padding:.45rem;border-radius:1rem;background:#fff;box-shadow:0 18px 44px rgba(20,0,30,.32)}
+.kjt-myh__menu[hidden]{display:none}
+.kjt-myh__menu a{display:block;padding:.62rem .8rem;border-radius:.7rem;color:#3e093f!important;text-decoration:none!important;font-weight:700;font-size:.95rem}
+.kjt-myh__menu a:hover,.kjt-myh__menu a:focus-visible{background:#f6eefc;outline:none}
+.kjt-myh__menu .kjt-myh__out{margin-top:.25rem;border-top:1px solid #eee3f3;border-radius:0 0 .7rem .7rem;color:#8b3a3a!important}
+.kjt-myh__who{margin:0 0 .35rem;padding:.5rem .8rem .6rem;border-bottom:1px solid #eee3f3;color:#6c5f75;font-size:.82rem}
+.kjt-myh__who strong{display:block;color:#3e093f;font-size:1rem}
+/* Kids Corner: the child's card, and a small link for grown-ups */
+.kjt-myh__btn--kids{padding:.3rem .95rem;background:#f3c548;border-color:#f3c548;color:#3e093f!important;font-weight:800}
+.kjt-myh__btn--kids:hover{background:#ffd95e}
+.kjt-myh__grown{color:rgba(255,255,255,.82)!important;font-size:.78rem;font-weight:700;text-decoration:underline!important;text-underline-offset:3px;white-space:nowrap}
+[dir=rtl] .kjt-myh,.kjt-myh:dir(rtl){margin-left:0;margin-right:.7rem}
+[dir=rtl] .kjt-myh__menu{right:auto;left:0}
+/* phones and tablets: the round picture only, next to the menu button */
+@media(max-width:1180px){
+ .kjt-myh{margin-left:auto;margin-right:.5rem}
+ .kjt-myh__btn:not(.kjt-myh__btn--kids){padding:.2rem;border-width:0;background:transparent}
+ .kjt-myh__btn:not(.kjt-myh__btn--kids) .kjt-myh__label{display:none}
+ .kjt-myh__icon,.kjt-myh__avatar{width:2.3rem;height:2.3rem}
+ .kjt-myh__btn--kids{padding:.25rem .7rem;font-size:.85rem}
+ .kjt-myh__grown{display:none}
+}
+/* 4.9.16: small phones: the child's pill wraps onto two short lines, so the site name keeps its room (longer in French, Arabic…) */
+@media(max-width:480px){.kjt-myh{margin-right:.3rem}[dir=rtl] .kjt-myh{margin-right:0;margin-left:.3rem}.kjt-myh .kjt-myh__btn--kids{max-width:7.6rem;padding:.2rem .6rem;font-size:12px!important;line-height:1.15!important;white-space:normal;text-align:center;min-height:2.3rem;border-radius:1.2rem}:lang(ar) .kjt-myh .kjt-myh__btn--kids{max-width:8.6rem;font-size:13px!important;line-height:1.3!important}}
+@media(min-width:1181px) and (max-width:1320px){.kjt-myh__label small{display:none}}

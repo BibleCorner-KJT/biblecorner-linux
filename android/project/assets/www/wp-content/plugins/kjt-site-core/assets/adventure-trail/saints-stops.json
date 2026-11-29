@@ -1,0 +1,96 @@
+[
+ {
+  "slug": "saint-nicholas",
+  "title": "Saint Nicholas",
+  "trail": "saints",
+  "order": 1,
+  "icon": "🎁",
+  "discover": "Long ago there lived a kind bishop called Nicholas. He loved Jesus so much that he loved to help people in need, and he did it quietly, without wanting any praise.",
+  "story": "<p>Nicholas lived a long time ago in a town called Myra. When he grew up, he became a bishop, a shepherd of God's people, caring for the church there.</p><p>Nicholas heard about a poor father who had three daughters. The family had no money at all, and they were very worried.</p><p>So one night, Nicholas quietly went to their house and dropped a bag of gold through the window. He did not want anyone to know it was him. He did it again, and again, until each daughter had been helped.</p><p>Nicholas remembered what Jesus taught: when you give, do it in secret, and your Father in heaven will see. The Church remembers Saint Nicholas every year on 6 December, and his kindness still teaches us to share with joy.</p>",
+  "refLabel": "Matthew 6",
+  "book": "Matthew",
+  "chapter": "6",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "What was Nicholas's job?",
+    "a": "A bishop",
+    "b": "A soldier",
+    "c": "A fisherman",
+    "correct": "a"
+   },
+   {
+    "q": "What did Nicholas give to the poor family?",
+    "a": "A new house",
+    "b": "Bags of gold",
+    "c": "A big boat",
+    "correct": "b"
+   },
+   {
+    "q": "How did Nicholas give his gifts?",
+    "a": "With a loud trumpet",
+    "b": "In secret",
+    "c": "Only to his friends",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "Nicholas became a bishop in Myra",
+   "He heard about a poor family",
+   "He secretly dropped gold through the window",
+   "The family was helped and thanked God"
+  ],
+  "mvText": "It is more blessed to give than to receive.",
+  "mvRef": "Acts 20:35",
+  "mvMissing": "give",
+  "prayer": "Holy Saint Nicholas, pray for us. Dear Jesus, help me to be kind and generous like Saint Nicholas, and to share what I have with joy. Amen.",
+  "lesson": "I can share and be kind, even when nobody sees."
+ },
+ {
+  "slug": "saint-george",
+  "title": "Saint George",
+  "trail": "saints",
+  "order": 2,
+  "icon": "🛡",
+  "discover": "George was a brave soldier who loved Jesus. When he was told to stop following Jesus, George chose to stay faithful, no matter what.",
+  "story": "<p>George was a soldier in the army of a great emperor long ago. He was strong and brave, and everyone knew he was a Christian.</p><p>One day the emperor made a law against Christians. Everyone had to stop following Jesus. Many people were afraid.</p><p>But George was not ashamed of Jesus. He stood up and said, \"I am a Christian.\" He gave away what he owned to the poor and told everyone about God's love.</p><p>The emperor was very angry, but George stayed faithful to Jesus to the very end. That is why the Church calls him a Great Martyr. Icons often show him on a horse defeating a dragon, a picture of good defeating evil with God's help.</p>",
+  "refLabel": "Ephesians 6",
+  "book": "Ephesians",
+  "chapter": "6",
+  "verse": "10",
+  "quiz": [
+   {
+    "q": "What was George's job?",
+    "a": "A shepherd",
+    "b": "A soldier",
+    "c": "A baker",
+    "correct": "b"
+   },
+   {
+    "q": "What did George do when he was told to stop following Jesus?",
+    "a": "He stayed faithful to Jesus",
+    "b": "He ran away",
+    "c": "He hid in a cave",
+    "correct": "a"
+   },
+   {
+    "q": "What do icons of Saint George often show him defeating?",
+    "a": "A giant",
+    "b": "A dragon",
+    "c": "A lion",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "George served as a soldier",
+   "The emperor made a law against Christians",
+   "George said, \"I am a Christian\"",
+   "George stayed faithful to Jesus to the end"
+  ],
+  "mvText": "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
+  "mvRef": "Joshua 1:9",
+  "mvMissing": "courage",
+  "prayer": "Holy Saint George, pray for us. Dear Jesus, make me brave like Saint George, so I am never ashamed to love You. Amen.",
+  "lesson": "God makes me brave to follow Jesus."
+ }
+]

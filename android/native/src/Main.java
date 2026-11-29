@@ -1,0 +1,402 @@
+package today.knowingjesus.biblecorner;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.CheckBox;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Bible Corner – KJT: a whole app of its own, that works without the internet. */
+public class Main extends Activity {
+    static final String VER = "4.18";
+    static Main live;
+
+    interface Page { View view(); void show(); boolean back(); }
+
+    final Map<String, Page> pages = new HashMap<>();
+    final List<String> history = new ArrayList<>();
+    FrameLayout content;
+    Player player;
+    static boolean kjvaTried, helpsTried;   // once each time the app starts, until the books are here
+    LinearLayout nav;
+    String current;
+
+    @Override protected void onCreate(Bundle b) {
+        K.init(this);
+        Pack.start();   // 4.7: the offline pack: everything works with no internet, even the first time
+        setTheme(K.dark() ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);   // 4.0: after the splash
+        super.onCreate(b);
+        K.act = this; live = this;
+        Window w = getWindow();
+        w.setStatusBarColor(0xff3e093f); w.setNavigationBarColor(K.dark() ? 0xff17121a : 0xfffbf8fc);
+        if (Build.VERSION.SDK_INT >= 26 && !K.dark()) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg());
+        content = new FrameLayout(this);
+        root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+        player = new Player(this); root.addView(player.view);   // 4.1: the app's own player
+        nav = navBar(); root.addView(nav);
+        setContentView(root);
+        T.direction(getWindow().getDecorView());   // 4.8: Arabic reads from right to left
+        show("bible", false);   // the app always opens on the Holy Bible
+        handle(getIntent());   // 4.3: also the website's addresses (links, notifications, the widget)
+        K.ui.postDelayed(new Runnable() { public void run() { firstRun(); } }, 300);
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handle(i); }
+
+    @Override protected void onDestroy() { if (live == this) live = null; super.onDestroy(); }
+
+    void handle(Intent i) {
+        if (i == null) return;
+        String p = i.getStringExtra("page");
+        if ("listen".equals(p)) { show("bible", true); BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); }
+        else if (p != null) show(p, true);
+        else if (i.getData() != null) openUrl(i.getData());
+    }
+
+    /** 4.3: an address of the website (from a notification, the verse widget, a shortcut or a link): the app's own page for it */
+    void openUrl(Uri u) {
+        try {
+            String host = u.getHost() == null ? "" : u.getHost(), frag = u.getFragment() == null ? "" : u.getFragment(), path = u.getPath() == null ? "" : u.getPath();
+            if (!host.endsWith("biblecorner.com") && !host.endsWith("knowingjesus.today")) return;
+            java.util.regex.Matcher mm = java.util.regex.Pattern.compile("^/(?:p|read)/([^/]+)/([^/]+)/(\\d+)(?:/(\\d+))?").matcher(frag);
+            if (mm.find()) { openPassage(Uri.decode(mm.group(2)), Integer.parseInt(mm.group(3)), mm.group(4) != null ? Integer.parseInt(mm.group(4)) : 0, Uri.decode(mm.group(1))); return; }
+            if (path.contains("fun-and-games") || u.getQueryParameter("kg_join") != null || u.getQueryParameter("kg_resume") != null) { GameActivity.open(this, u.toString()); return; }
+            String go = u.getQueryParameter("kjt_go"); if (go == null) go = "";
+            if (u.getQueryParameter("votd") != null) go = "today";
+            switch (go) {
+                case "read": case "": if (path.startsWith("/read")) { show("bible", true); return; } break;
+                case "listen": { show("bible", true); BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); return; }
+                case "today": case "study": case "dict": case "pray": case "you": case "church": case "calendar": case "plan": case "fun": case "settings": show(go, true); return;
+                case "fathers": show("fathers", true); return;
+                case "post": show("post", true); return;
+            }
+            if ("post".equals(go)) { show("post", true); return; }   // 4.4: the daily verse post
+            PageActivity.open(this, u.toString());   // 4.4: any other page of the website, read inside the app
+        } catch (Throwable t) {}
+    }
+
+    // ---------- the bottom bar: Read · Listen · (the app: the menu) · Today · Study ----------
+    final Map<String, View> navItems = new HashMap<>();
+
+    LinearLayout navBar() {
+        LinearLayout n = new LinearLayout(this); n.setOrientation(LinearLayout.HORIZONTAL); n.setGravity(Gravity.CENTER_VERTICAL);
+        n.setBackgroundColor(K.card()); n.setElevation(K.dp(8));
+        n.setPadding(0, K.dp(4), 0, K.dp(4));
+        String[][] items = {{"bible", T.t("Read"), "ic_bible"}, {"listen", T.t("Listen"), "ic_listen"}, {"more", "", ""}, {"today", T.t("Today"), "ic_today"}, {"study", T.t("Study"), "ic_study"}};
+        for (final String[] it : items) {
+            LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER);
+            if (it[0].equals("more")) {
+                ImageView im = new ImageView(this); im.setImageResource(getResources().getIdentifier("ic_purple", "mipmap", getPackageName()));
+                im.setBackground(K.round(0xff3e093f, 30)); im.setPadding(K.dp(2), K.dp(2), K.dp(2), K.dp(2)); im.setElevation(K.dp(4));
+                im.setContentDescription(T.t("Menu"));
+                b.addView(im, new LinearLayout.LayoutParams(K.dp(54), K.dp(54)));
+                b.setTranslationY(-K.dp(10));
+            } else {
+                ImageView im = new ImageView(this); im.setImageResource(icon(it[2]));
+                b.addView(im, new LinearLayout.LayoutParams(K.dp(24), K.dp(24)));
+                TextView t = K.text(this, it[1], 11.5f, K.dim(), false); t.setGravity(Gravity.CENTER); b.addView(t);
+            }
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                if (it[0].equals("listen")) { BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); return; }
+                show(it[0], true);
+            } });
+            b.setBackgroundResource(android.R.drawable.list_selector_background);
+            n.addView(b, new LinearLayout.LayoutParams(0, K.dp(56), 1));
+            navItems.put(it[0], b);
+        }
+        return n;
+    }
+
+    void markNav() {
+        for (Map.Entry<String, View> e : navItems.entrySet()) {
+            if (e.getKey().equals("more")) continue;
+            LinearLayout b = (LinearLayout) e.getValue();
+            int c = e.getKey().equals(current) ? K.brand() : K.dim();
+            ((ImageView) b.getChildAt(0)).setImageTintList(ColorStateList.valueOf(c));
+            ((TextView) b.getChildAt(1)).setTextColor(c);
+        }
+    }
+
+    int icon(String name) { return getResources().getIdentifier(name, "drawable", getPackageName()); }
+
+    // ---------- the pages (each made the first time it is opened) ----------
+    Page page(String key) {
+        Page p = pages.get(key);
+        if (p != null) return p;
+        switch (key) {
+            case "today": p = new TodayPage(this); break;
+            case "study": p = new StudyHub(this); break;   // 4.11: My Study and the Bible Study Journey, as two tabs
+            case "more": p = new MorePage(this); break;
+            case "fathers": p = new LibPage(this); break;
+            case "dict": p = new DictPage(this); break;
+            case "downloads": p = new DlPage(this); break;
+            case "maps": p = new MapPage(this); break;
+            case "you": p = new YouPage(this); break;     // 4.2
+            case "pray": p = new PrayPage(this); break;   // 4.2
+            case "church": p = new ChurchPage(this); break;   // 4.2
+            case "fun": p = new FunPage(this); break;   // 4.3
+            case "settings": p = new SettingsPage(this); break;   // 4.3
+            case "post": p = new PostPage(this); break;   // 4.4
+            default: p = new BiblePage(this); key = "bible";
+        }
+        pages.put(key, p);
+        return p;
+    }
+
+    void show(String key, boolean remember) {
+        if (key.equals("calendar")) { show("today", remember); ((TodayPage) page("today")).calendar(); return; }   // 4.2
+        if (key.equals("plan") || key.equals("journey")) { ((StudyHub) page("study")).tab = "journey"; K.put("study_tab", "journey"); key = "study"; }   // 4.11
+        T.direction(getWindow().getDecorView());   // 4.8 (the language can change in Downloads)
+        Page p = page(key);
+        if (current != null && remember && !current.equals(key)) { history.remove(key); history.add(current); }
+        current = pages.containsKey(key) ? key : "bible";
+        content.removeAllViews();
+        View v = p.view();
+        if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v);
+        content.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        p.show();
+        if (!key.equals("downloads")) K.put("page", key);
+        markNav();
+    }
+
+    @Override public void onBackPressed() {
+        Page p = pages.get(current);
+        if (p != null && p.back()) return;
+        if (!history.isEmpty()) { String k = history.remove(history.size() - 1); show(k, false); return; }
+        moveTaskToBack(true);   // 4.0: the app stays ready (and the website window keeps playing, if it plays)
+    }
+
+    /** a small bubble: back to the very verse where you stopped reading */
+    void offerContinue() {
+        final JSONObject p; try { p = new JSONObject(K.get("place", "{}")); } catch (Throwable t) { return; }
+        if (!p.has("book") || !Db.get().bibles().contains(p.optString("tr"))) return;
+        final BiblePage b = (BiblePage) page("bible");
+        if (p.optString("book").equals(b.book) && p.optInt("ch") == b.ch && p.optInt("v") <= 2) return;
+        final LinearLayout card = new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(K.round(0xf03e093f, 14)); card.setElevation(K.dp(8)); card.setPadding(K.dp(16), K.dp(6), K.dp(6), K.dp(6));
+        TextView t = K.text(this, "Continue reading where you left off: " + K.bookName(p.optString("book"), p.optString("tr")) + " " + p.optInt("ch") + ":" + p.optInt("v"), 14, 0xffffffff, false);
+        card.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        android.widget.Button go = new android.widget.Button(this); go.setText(T.t("Continue")); go.setAllCaps(false); go.setTextColor(0xfff3c548); go.setBackgroundResource(android.R.drawable.list_selector_background);
+        card.addView(go);
+        final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(K.dp(12), 0, K.dp(12), K.dp(16));
+        content.addView(card, lp);
+        go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            content.removeView(card);
+            b.tr = p.optString("tr"); K.put("tr", b.tr);
+            show("bible", true); b.go(p.optString("book"), p.optInt("ch"), 0); b.scrollToVerse(p.optInt("v"));
+        } });
+        K.ui.postDelayed(new Runnable() { public void run() { content.removeView(card); } }, 10000);
+    }
+
+    // ---------- helpers the pages use ----------
+    /** a page's top bar: a title (or a widget) and buttons */
+    LinearLayout bar(View title, View... buttons) {
+        LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.HORIZONTAL); b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setBackgroundColor(0xff3e093f); b.setPadding(K.dp(6), 0, K.dp(4), 0);
+        b.addView(title, new LinearLayout.LayoutParams(0, K.dp(56), 1));
+        for (View x : buttons) b.addView(x, new LinearLayout.LayoutParams(K.dp(46), K.dp(56)));
+        return b;
+    }
+
+    TextView barTitle(String s) {
+        TextView t = K.text(this, s, 19, 0xffffffff, true); t.setGravity(Gravity.CENTER_VERTICAL); t.setPadding(K.dp(10), 0, 0, 0);
+        t.setSingleLine(true); t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
+    }
+
+    ImageButton barButton(String ic, String desc, View.OnClickListener l) {
+        ImageButton b = new ImageButton(this); b.setImageResource(icon(ic)); b.setImageTintList(ColorStateList.valueOf(0xffffffff));
+        b.setBackgroundResource(android.R.drawable.list_selector_background); b.setContentDescription(desc); b.setOnClickListener(l);
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        return b;
+    }
+
+    /** a page with a bar and something that scrolls under it */
+    LinearLayout scrollPage(LinearLayout bar, View inner) {
+        LinearLayout p = new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL); p.setBackgroundColor(K.bg());
+        p.addView(bar);
+        ScrollView sv = new ScrollView(this); sv.setFillViewport(true); sv.addView(inner);
+        p.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        return p;
+    }
+
+    void openPassage(String book, int ch, int v, String tr) {
+        BiblePage b = (BiblePage) page("bible");
+        show("bible", true);
+        b.open(book, ch, v, tr);
+    }
+
+    void mapChapter(String book, int ch) { show("maps", true); ((MapPage) page("maps")).chapter(book, ch); }
+    void mapPlace(String id) { show("maps", true); ((MapPage) page("maps")).place(id); }
+
+    void openDict(String id) { show("dict", true); ((DictPage) page("dict")).open(id); }
+
+    /** the parts that live on the website's pages (Prayer, You Today, Good Fun, Find a Church …), in the app's own website window.
+        go: one of the website's places (pray, you, fun, church, calendar, plan, post, settings, listen, read …), or a path starting with / */
+    void openWeb(String go) { openWeb(go, ""); }
+
+    void openWeb(String go, String hash) {   // 4.4: no more website window: the app's own screens, or the page inside the app
+        String url = go.startsWith("/") ? Net.site() + go : Net.site() + "/read/?kjt_app=1" + (go.length() > 0 ? "&kjt_go=" + go : "");
+        openUrl(Uri.parse(url + (hash == null ? "" : hash)));
+    }
+
+    /** Listen: the app's own player, at this chapter (4.1) */
+    void listen(String tr, String book, int ch) { listen(tr, book, ch, 0); }
+    void listen(String tr, String book, int ch, int verse) {
+        if (player.active && tr.equals(player.tr) && book.equals(player.book) && ch == player.ch && verse == 0) { player.toggle(); return; }
+        player.chapter(tr, book, ch, verse);
+    }
+
+    BiblePage bible() { Page p = pages.get("bible"); return p instanceof BiblePage ? (BiblePage) p : null; }
+
+    void link(String href) {
+        if (href == null) return;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("#/(?:p|read)/[^/]+/([^/]+)/(\\d+)(?:/(\\d+))?").matcher(href);
+        if (m.find()) { openPassage(Uri.decode(m.group(1)), Integer.parseInt(m.group(2)), m.group(3) != null ? Integer.parseInt(m.group(3)) : 0, null); return; }
+        m = java.util.regex.Pattern.compile("#kd:([\\w-]+)").matcher(href);
+        if (m.find()) { openDict(m.group(1)); return; }
+        if (href.startsWith("#")) return;
+        String url = href.startsWith("http") ? href : Net.site() + (href.startsWith("/") ? "" : "/") + href;
+        Uri lu = Uri.parse(url); String lh = lu.getHost() == null ? "" : lu.getHost();
+        if (lh.endsWith("biblecorner.com") || lh.endsWith("knowingjesus.today")) { openUrl(lu); return; }   // 4.3: our own pages in the app's own screens
+        if (url.startsWith("http")) { PageActivity.open(this, url); return; }   // 4.4: other websites open inside the app too
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Throwable t) {}
+    }
+
+    // ---------- the first time: what to keep on the phone ----------
+    void firstRun() {
+        // 4.0: English and Arabic come inside the app; once, the app offers the rest (other languages, the Church Fathers, the dictionary and maps)
+        if (K.get("welcomed", "").length() > 0) { background(); return; }
+        K.put("welcomed", "1");
+        final LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(20), K.dp(8), K.dp(20), 0);
+        TextView t = K.text(this, T.t("The app keeps the Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps on this phone, so you can read them without the internet. Choose your languages:"), 15, K.fg(), false);
+        box.addView(t);
+        final List<CheckBox> checks = new ArrayList<>();
+        String sys = K.lang();
+        for (int i = 0; i < K.LANGS.length; i++) {
+            CheckBox c = new CheckBox(this); c.setText(K.LANG_NAMES[i]); c.setTag(K.LANGS[i]); c.setChecked(K.LANGS[i].equals("en") || K.LANGS[i].equals(sys));
+            box.addView(c); checks.add(c);
+        }
+        final CheckBox all = new CheckBox(this); all.setText(T.t("Also the Church Fathers' writings and commentary (about 60 MB)")); all.setChecked(true); box.addView(all);
+        ScrollView sv = new ScrollView(this); sv.addView(box);
+        new AlertDialog.Builder(this).setTitle(T.t("Welcome to Bible Corner")).setView(sv)
+            .setPositiveButton(T.t("Download"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
+                List<String> langs = new ArrayList<>();
+                for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
+                if (langs.isEmpty()) langs.add("en");
+                String first = "en"; for (String l : langs) if (!l.equals("en")) { first = l; break; }
+                K.put("lang", first);
+                if (!Net.online()) { K.toast("Downloading needs the internet. Open Downloads in the menu when you are online."); return; }
+                final List<String> bibles = new ArrayList<>();
+                final List<String> ls = langs; final boolean fathers = all.isChecked();
+                K.bg(new K.Work<Boolean>() { public Boolean run() { Net.info(true); for (String l : ls) bibles.add(K.defaultBible(l)); return true; } },
+                     new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { Dl.start(bibles, ls, true, fathers); show("downloads", true); } });
+            } })
+            .setNegativeButton(T.t("Later"), null).show();
+    }
+
+    /** now and then: what the website offers, Today with God, your study, and the app's own update */
+    void background() {
+        if (!Net.online()) return;
+        K.bg(new K.Work<JSONObject>() { public JSONObject run() { return Net.info(true); } }, new K.Done<JSONObject>() { public void done(JSONObject i, Throwable e) {
+            if (i == null) return;
+            if (i.optJSONObject("user") != null) { Study.sync(null); Journey.sync(null); }   // 4.2: the reading journey too
+            String d = Db.get().kv("today_" + K.lang());
+            long fetched = 0; try { fetched = Long.parseLong(Db.get().kv("today_at_" + K.lang())); } catch (Throwable t) {}
+            if (d == null || System.currentTimeMillis() - fetched > 3L * 86400000L) {
+                K.bg.execute(new Runnable() { public void run() { List<String> l = new ArrayList<>(); l.add(K.lang()); Dl.today(l); Db.get().setKv("today_at_" + K.lang(), "" + System.currentTimeMillis()); } });
+            }
+            // 4.5: the King James Version inside the app has 66 books: the deuterocanonical books (the Maccabees and the others) come once from the website
+
+            // 4.6: the Bible Dictionary and the maps (the people and places under each chapter), once, when they are missing
+            // (one download for both)
+            boolean kj = !Db.get().hasBook("eng-kjv", "1MA") && !kjvaTried, hp = !helpsTried && (!Db.get().file("maps/places.json").exists() || !Db.get().file("dictionary/people.json").exists());
+            if (!Dl.busy && (kj || hp)) {
+                kjvaTried = true; helpsTried = true;
+                List<String> b = new ArrayList<>(); if (kj) b.add("eng-kjv");
+                List<String> l = null; if (hp) { l = new ArrayList<>(); l.add(K.lang()); }
+                Dl.start(b, l, hp, false);
+            }
+            JSONObject a = i.optJSONObject("android");
+            if (a != null && newer(a.optString("ver"), VER) && !a.optString("ver").equals(K.get("skip_update", ""))) offerUpdate(a.optString("ver"), a.optString("url"));
+        } });
+    }
+
+    static boolean newer(String a, String b) {
+        String[] x = a.split("\\."), y = b.split("\\.");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = 0, q = 0;
+            try { p = i < x.length ? Integer.parseInt(x[i]) : 0; } catch (Throwable t) {}
+            try { q = i < y.length ? Integer.parseInt(y[i]) : 0; } catch (Throwable t) {}
+            if (p != q) return p > q;
+        }
+        return false;
+    }
+
+    void offerUpdate(final String ver, final String url) {
+        new AlertDialog.Builder(this).setTitle("Bible Corner " + ver).setMessage(T.t("A new version of the app is ready. Install it now?"))
+            .setPositiveButton(T.t("Install"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
+                download(ver, url);
+            } })
+            .setNegativeButton("Not now", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { K.put("skip_update", ver); } })
+            .show();
+    }
+
+    /** 4.14: the download of a new version, with a bar: how far it has come, in megabytes; it can be hidden
+        (it goes on, and the notifications show it too) */
+    void download(String ver, String url) {
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(22), K.dp(16), K.dp(22), K.dp(6));
+        final android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100); bar.setIndeterminate(true);
+        final TextView line = K.text(this, T.t("Starting…"), 14, K.fg(), false); line.setPadding(0, K.dp(10), 0, 0);
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2)); box.addView(line);
+        final AlertDialog d = new AlertDialog.Builder(this).setTitle(T.t("Downloading the new version…") + " " + ver).setView(box)
+            .setNegativeButton(T.t("Hide"), null).create();
+        d.setCanceledOnTouchOutside(false);
+        Updater.watch = new Updater.Watch() {
+            public void progress(int pct, long got, long len) {
+                if (pct < 0) { bar.setIndeterminate(true); line.setText(got > 0 ? Updater.mb(got) : T.t("Starting…")); }
+                else { bar.setIndeterminate(false); bar.setProgress(pct); line.setText(pct + "%  ·  " + Updater.mb(got) + (len > 0 ? " / " + Updater.mb(len) : "")); }
+            }
+            public void end(String how) {
+                Updater.watch = null;
+                try { d.dismiss(); } catch (Throwable t) {}
+                if ("fail".equals(how)) K.toast(T.t("The new version could not be downloaded. Please try again later."));
+                else K.toast(T.t("Downloaded. Android now asks you to install it."));
+            }
+        };
+        d.show();
+        Updater.start(this, url);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == SettingsPage.NOTE_ASK && pages.get("settings") != null) { ((SettingsPage) pages.get("settings")).schedule(); ((SettingsPage) pages.get("settings")).show(); }
+        if (code == ChurchPage.LOC_ASK && pages.get("church") != null) { boolean ok = false; for (int r : res) if (r == android.content.pm.PackageManager.PERMISSION_GRANTED) ok = true; ((ChurchPage) pages.get("church")).permission(ok); }
+    }
+
+    @Override protected void onResume() { super.onResume(); K.act = this; T.direction(getWindow().getDecorView()); }
+}

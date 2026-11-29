@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="w_ref" />
+    <item type="id" name="w_root" />
+    <item type="id" name="w_text" />
+</resources>

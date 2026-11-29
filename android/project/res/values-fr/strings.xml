@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ch_games">Jeux : ton tour</string>
+    <string name="ch_news">Nouvelles de Bible Corner</string>
+    <string name="ch_remind">Rappel de lecture quotidienne</string>
+    <string name="ch_verse">Verset du jour</string>
+    <string name="dl_ch">Téléchargements</string>
+    <string name="dl_done">Téléchargement terminé</string>
+    <string name="dl_stop">Arrêter</string>
+    <string name="downloading">Téléchargement</string>
+    <string name="g_turn">C’est ton tour. Touche pour jouer.</string>
+    <string name="need_andbible">Installez d’abord AndBible (gratuit), puis touchez à nouveau « Ouvrir dans AndBible ».</string>
+    <string name="net_help">Si ce téléphone est connecté, Bible Corner n’a peut-être pas le droit d’utiliser le réseau. Ouvre les réglages de l’application et autorise l’accès au réseau ou à internet.</string>
+    <string name="next">Chapitre suivant</string>
+    <string name="no_app">Aucune application de ce téléphone ne peut ouvrir ce lien.</string>
+    <string name="not_saved">Le fichier n’a pas pu être enregistré.</string>
+    <string name="offline_p">Connecte-toi à internet une fois pour que Bible Corner se prépare. Ensuite, les Bibles et les enregistrements que tu gardes fonctionnent sans internet.</string>
+    <string name="offline_t">Pas de connexion internet</string>
+    <string name="open_settings">Ouvrir les réglages de l’application</string>
+    <string name="pause">Pause</string>
+    <string name="play">Lecture</string>
+    <string name="player">Enregistrements de la Bible</string>
+    <string name="prev">Chapitre précédent</string>
+    <string name="r_text">Ta lecture du jour t’attend. Touche pour l’ouvrir.</string>
+    <string name="r_title">C’est l’heure de lire la Bible</string>
+    <string name="retry">Réessayer</string>
+    <string name="saved">Enregistré dans</string>
+    <string name="sc_church">Trouver une église</string>
+    <string name="sc_cont">Continuer la lecture</string>
+    <string name="sc_listen">Écouter</string>
+    <string name="sc_read">Lire</string>
+    <string name="sc_study">Étude</string>
+    <string name="sc_today">Aujourd’hui</string>
+    <string name="w_wait">Ouvre Bible Corner une fois pour voir ici le verset du jour.</string>
+</resources>

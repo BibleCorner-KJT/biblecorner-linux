@@ -1,0 +1,103 @@
+/* KJT Local Bible 4.16.0 - the Bible Dictionary (dictionary.php, dict.js) */
+
+/* the tile, beside Bible Study Journey and Today's readings */
+.kjtb .kjtb-tile--dict{background:linear-gradient(120deg,#2f3f7a,#4b5fa8 55%,#7a4a8f)}
+.kjtb .kjtb-tile--dict .kjtb-tile__icon{background:#fdf3d6}
+.kjtb-full-bar[data-panel="kjtb-dict"]{background:linear-gradient(120deg,#2f3f7a,#4b5fa8 60%,#7a4a8f)}
+.kjtb details#kjtb-dict:not(.kjtb-full)>.kd{display:none}
+.kjtb details#kjtb-dict.kjtb-full{background:#f7f5fb!important}
+
+/* "Read without internet": now a small button in the bar under the search */
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar{margin:0;border:0;background:none;flex:0 0 auto;align-self:center}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:0;height:auto;padding:9px 16px;border-radius:999px;background:#fff;border:1px solid #d9c9a0;box-shadow:none;color:#3e093f}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary::after{display:none}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary .kjtb-offline-card__icon{flex:0 0 auto;width:auto;height:auto;background:none;box-shadow:none;font-size:1rem}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary strong{display:inline;font:800 .9rem/1.2 system-ui,sans-serif;color:#3e093f}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary small{display:none!important}
+.kjtb .kjtb-comparebar #kjtb-offline.kjtb-offline-card--bar:not(.kjtb-full)>summary:hover{background:#fff8e1}
+
+/* ---------- the dictionary, full screen ---------- */
+.kjtb .kd{max-width:980px;margin:0 auto;padding:14px 16px 40px;font-family:system-ui,sans-serif;color:#2b2233}
+.kjtb .kd-loading{text-align:center;color:#7a6c82}
+.kjtb .kd-head{position:sticky;top:0;z-index:2;margin:0 -16px 14px;padding:12px 16px 10px;background:linear-gradient(#f7f5fb 85%,rgba(247,245,251,0))}
+.kjtb .kd-kicker{margin:0 0 8px;font:600 .9rem/1.3 Georgia,"Roboto Slab",serif;color:#4b5fa8;letter-spacing:.01em}
+.kjtb .kd-search input{width:100%;box-sizing:border-box;padding:12px 16px;border:2px solid #d8d2e6;border-radius:999px;background:#fff;font-size:1rem;color:#2b2233;outline:none;transition:border-color .15s}
+.kjtb .kd-search input:focus{border-color:#4b5fa8;box-shadow:0 0 0 4px rgba(75,95,168,.15)}
+.kjtb .kd-chips,.kjtb .kd-art__rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.kjtb .kd-chip{border:1px solid #d8d2e6;background:#fff;color:#3e2f58;border-radius:999px;padding:6px 12px;font:600 .85rem/1.2 system-ui,sans-serif;cursor:pointer}
+.kjtb .kd-chip[aria-pressed="true"]{background:#2f3f7a;border-color:#2f3f7a;color:#fff}
+.kjtb .kd-chip:hover{border-color:#4b5fa8}
+.kjtb .kd-count{margin:8px 2px 0;font-size:.8rem;color:#7a6c82}
+
+.kjtb .kd-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.kjtb .kd-grid li{margin:0;padding:0}
+.kjtb .kd-card{display:flex;align-items:flex-start;gap:12px;width:100%;height:100%;box-sizing:border-box;text-align:start;padding:12px 14px;border:1px solid #e6e0ef;border-radius:14px;background:#fff;color:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(40,30,70,.05);transition:transform .12s,box-shadow .12s,border-color .12s;font:inherit}
+.kjtb .kd-card:hover,.kjtb .kd-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,30,70,.12);border-color:#c9bfdc;outline:none}
+.kjtb .kd-card__ini{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font:700 1.25rem/1 Georgia,"Roboto Slab",serif;color:#fff}
+.kjtb .kd-card--place .kd-card__ini{background:linear-gradient(135deg,#b07a1d,#d9a93a)}
+.kjtb .kd-card--name .kd-card__ini{background:linear-gradient(135deg,#7a1f33,#a83a55)}
+.kjtb .kd-card--people .kd-card__ini{background:linear-gradient(135deg,#1d6b6b,#2f9a8e)}
+.kjtb .kd-card--faith .kd-card__ini{background:linear-gradient(135deg,#3e093f,#6a2c8a)}
+.kjtb .kd-card--apostle .kd-card__ini{background:linear-gradient(135deg,#8a5a12,#c08a24)}
+.kjtb .kd-card--father .kd-card__ini{background:linear-gradient(135deg,#1f3f73,#3a64a8)}
+.kjtb .kd-card__tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.kjtb .kd-card__tx strong{font:700 1.02rem/1.25 Georgia,"Roboto Slab",serif;color:#2b2233}
+.kjtb .kd-card__tx small{font-size:.82rem;line-height:1.4;color:#5f5468;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* an entry */
+.kjtb .kd-art{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e6e0ef;border-radius:18px;padding:18px 22px 22px;box-shadow:0 6px 20px rgba(40,30,70,.07);border-top:6px solid #4b5fa8}
+.kjtb .kd-art--place{border-top-color:#c9952b}.kjtb .kd-art--name{border-top-color:#a83a55}.kjtb .kd-art--people{border-top-color:#2f9a8e}.kjtb .kd-art--faith{border-top-color:#6a2c8a}.kjtb .kd-art--apostle{border-top-color:#c08a24}.kjtb .kd-art--father{border-top-color:#3a64a8}
+.kjtb .kd-back{position:sticky;top:8px;z-index:3;display:inline-flex;align-items:center;gap:6px;border:2px solid #3e093f;border-radius:999px;background:#3e093f;color:#fff;font:800 .95rem/1.2 system-ui,sans-serif;padding:9px 18px;cursor:pointer;box-shadow:0 6px 16px rgba(62,9,63,.25)}.kjtb .kd-back:hover,.kjtb .kd-back:focus-visible{background:#5a1460;border-color:#ffd166;outline:none}.kjtb .kd-back--end{position:static;margin-top:18px;background:#fff;color:#3e093f;box-shadow:none}.kjtb .kd-back--end:hover{background:#f6f0f7;color:#3e093f}
+.kjtb .kd-art__kind{margin:12px 0 2px;font:700 .72rem/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a6c82}
+.kjtb .kd-art__title{margin:0 0 12px;font:700 1.9rem/1.15 Georgia,"Roboto Slab",serif;color:#2b2233}
+.kjtb .kd-art__body{font-size:1.02rem;line-height:1.75}
+.kjtb .kd-art__body p{margin:0 0 .9em}
+.kjtb .kd-art__body h3,.kjtb .kd-art__body h4{margin:1.2em 0 .4em;font-family:Georgia,"Roboto Slab",serif;color:#3e2f58}
+.kjtb .kd-art__body ul,.kjtb .kd-art__body ol{padding-inline-start:1.3em;margin:0 0 .9em}
+.kjtb .kd-art__body a{color:#2f3f7a;text-decoration:underline;text-decoration-color:rgba(47,63,122,.35);text-underline-offset:2px}
+.kjtb .kd-art__body blockquote{margin:.8em 0;padding:.6em 1em;border-inline-start:4px solid #f3c548;background:#fffbea;border-radius:0 10px 10px 0}
+.kjtb .kd-art__body img{max-width:100%;height:auto;border-radius:10px}
+.kjtb .kd-v{display:block;margin:.6em 0;padding:.6em 1em;border-inline-start:4px solid #f3c548;background:#fffbea;border-radius:0 10px 10px 0;font-style:italic;color:#3e2f58}
+.kjtb .kd-v:empty{display:none}
+.kjtb .kd-v--ref{display:inline;margin:0;padding:0;border:0;background:none;font-style:normal}
+.kjtb .kd-label{display:inline-block;margin:.2em 0;padding:1px 8px;border-radius:6px;background:#eceaf7;color:#2f3f7a;font:700 .72rem/1.5 system-ui,sans-serif;letter-spacing:.04em;font-style:normal}
+.kjtb .kd-art__src{margin:16px 0 0;padding-top:10px;border-top:1px solid #eee8f3;font-size:.8rem;color:#7a6c82}
+.kjtb .kd-src__h{margin:0 0 4px;font:700 .72rem/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.kjtb .kd-src{margin:0;padding:0;list-style:none}
+.kjtb .kd-src li{margin:0 0 3px;padding-inline-start:14px;position:relative;line-height:1.45}
+.kjtb .kd-src li::before{content:"•";position:absolute;inset-inline-start:2px;color:#b9a9cc}
+.kjtb .kd-src a{color:#4b5fa8;text-decoration:underline;text-decoration-color:rgba(75,95,168,.35);text-underline-offset:2px}
+/* a quotation from the Fathers or the Catechism, at the head of an entry */
+.kjtb .kd-art__body blockquote.kd-q{margin:0 0 1em;padding:.8em 1.1em;border-inline-start:4px solid #6a2c8a;background:#f6f0fa;font:italic 1.05rem/1.6 Georgia,"Roboto Slab",serif;color:#3e2f58}
+.kjtb .kd-q cite{display:block;margin-top:.5em;font:normal 600 .8rem/1.4 system-ui,sans-serif;color:#6a5a7a}
+.kjtb .kd-q cite::before{content:"— "}
+.kjtb .kd-abr{font-size:.82rem;font-style:italic;color:#7a6c82}
+.kjtb .kd-art__acts{margin:12px 0 0}
+.kjtb .kd-btn{border:0;border-radius:999px;background:#f3c548;color:#3e093f;padding:9px 16px;font:800 .88rem/1.2 system-ui,sans-serif;cursor:pointer}
+.kjtb .kd-btn:hover{background:#ffd75e}
+.kjtb .kd-art__rel{align-items:center;margin-top:14px}
+.kjtb .kd-art__rel>span{font-size:.82rem;color:#7a6c82;margin-inline-end:4px}
+
+/* ---------- while reading: under the chapter title ---------- */
+.kjtb .kd-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;font:500 .82rem/1.3 system-ui,sans-serif}
+.kjtb .kd-line__h{color:#7a6c82}
+.kjtb .kd-line__b{border:1px solid #d8d2e6;background:#f7f5fb;color:#2f3f7a;border-radius:999px;padding:3px 10px;font:600 .8rem/1.3 system-ui,sans-serif;cursor:pointer}
+.kjtb .kd-line__b:hover{background:#eceaf7;border-color:#4b5fa8}
+.kjtb .kd-peek{position:relative;margin:0 0 14px;padding:12px 40px 14px 16px;border:1px solid #e0daf0;border-inline-start:5px solid #4b5fa8;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(40,30,70,.12);font-family:system-ui,sans-serif;animation:kdIn .15s ease-out}
+[dir="rtl"] .kjtb .kd-peek,.kjtb .kd-peek[dir="rtl"]{padding:12px 16px 14px 40px}
+.kjtb .kd-peek .kd-art__kind{margin:0 0 2px}
+.kjtb .kd-peek__t{margin:0 0 4px;font:700 1.15rem/1.2 Georgia,"Roboto Slab",serif;color:#2b2233}
+.kjtb .kd-peek__x2{margin:0 0 10px;font-size:.9rem;line-height:1.5;color:#4d4357}
+.kjtb .kd-peek__x{position:absolute;top:8px;inset-inline-end:8px;border:0;background:none;font-size:1rem;color:#7a6c82;cursor:pointer;padding:4px 6px}
+@keyframes kdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+@media (max-width:640px){
+ .kjtb .kd{padding:10px 12px 30px}
+ .kjtb .kd-head{margin:0 -12px 10px;padding:10px 12px 8px}
+ .kjtb .kd-grid{grid-template-columns:1fr;gap:8px}
+ .kjtb .kd-card{padding:10px 12px}
+ .kjtb .kd-art{padding:14px 16px 18px;border-radius:14px}
+ .kjtb .kd-art__title{font-size:1.55rem}
+ .kjtb .kd-art__body{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){.kjtb .kd-card,.kjtb .kd-peek{transition:none;animation:none}}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:icon="@drawable/sc_read" android:enabled="true" android:shortcutId="read" android:shortcutShortLabel="@string/sc_cont" android:shortcutLongLabel="@string/sc_cont">
+        <intent android:targetPackage="today.knowingjesus.biblecorner" android:action="android.intent.action.VIEW" android:targetClass="today.knowingjesus.biblecorner.Main" />
+    </shortcut>
+    <shortcut android:icon="@drawable/sc_listen" android:enabled="true" android:shortcutId="listen" android:shortcutShortLabel="@string/sc_listen" android:shortcutLongLabel="@string/sc_listen">
+        <intent android:targetPackage="today.knowingjesus.biblecorner" android:action="android.intent.action.VIEW" android:data="https://biblecorner.com/read/?kjt_app=1&amp;kjt_appv=2.0&amp;kjt_go=listen" android:targetClass="today.knowingjesus.biblecorner.Main" />
+    </shortcut>
+    <shortcut android:icon="@drawable/sc_today" android:enabled="true" android:shortcutId="today" android:shortcutShortLabel="@string/sc_today" android:shortcutLongLabel="@string/sc_today">
+        <intent android:targetPackage="today.knowingjesus.biblecorner" android:action="android.intent.action.VIEW" android:data="https://biblecorner.com/read/?kjt_app=1&amp;kjt_appv=2.0&amp;kjt_go=today" android:targetClass="today.knowingjesus.biblecorner.Main" />
+    </shortcut>
+    <shortcut android:icon="@drawable/sc_church" android:enabled="true" android:shortcutId="church" android:shortcutShortLabel="@string/sc_church" android:shortcutLongLabel="@string/sc_church">
+        <intent android:targetPackage="today.knowingjesus.biblecorner" android:action="android.intent.action.VIEW" android:data="https://biblecorner.com/read/?kjt_app=1&amp;kjt_appv=2.0&amp;kjt_go=church" android:targetClass="today.knowingjesus.biblecorner.Main" />
+    </shortcut>
+</shortcuts>

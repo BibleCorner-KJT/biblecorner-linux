@@ -1,0 +1,1 @@
+KJV Words of Christ span metadata derived from https://github.com/renniemaharaj/kjv-bible at commit 88723a44bb3e3f229a34f9cf11ce1b7acf971eee. The upstream README states the repository is available under the MIT License. Only verses with words_of_christ spans are bundled here. Verse text is included solely to align the source spans with the site’s existing KJVA wording.

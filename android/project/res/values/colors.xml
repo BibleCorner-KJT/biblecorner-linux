@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#ff3e093f</color>
+    <color name="icon_bg">#ff340328</color>
+    <color name="icon_black">#ff151515</color>
+    <color name="icon_green">#ff113a2c</color>
+    <color name="icon_navy">#ff171c4a</color>
+    <color name="icon_purple">#ff4b1a5e</color>
+    <color name="icon_wine">#ff5a1424</color>
+</resources>

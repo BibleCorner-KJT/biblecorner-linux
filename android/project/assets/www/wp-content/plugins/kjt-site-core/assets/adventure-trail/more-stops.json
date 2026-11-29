@@ -1,0 +1,519 @@
+[
+ {
+  "slug": "abrahams-promise",
+  "title": "God's Promise to Abraham",
+  "trail": "old-testament",
+  "order": 4,
+  "icon": "✨",
+  "discover": "God asked Abraham to leave his home and go to a new land. Abraham did not know the way, but he trusted God, and God made him a wonderful promise.",
+  "story": "<p>Abraham lived in a land called Ur. One day God said, “Leave your country and go to the land I will show you.”</p><p>Abraham packed up his tents, his animals and his family, and set off. He did not know where he was going, but he knew God would lead him.</p><p>One night God took Abraham outside and said, “Look up at the sky and count the stars, if you can. Your family will be as many as the stars!”</p><p>Abraham and Sarah were very old and had no children, but Abraham believed God. Years later, God kept His promise, and baby Isaac was born.</p>",
+  "refLabel": "Genesis 12 and 15",
+  "book": "Genesis",
+  "chapter": "12",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Who asked Abraham to leave his home?",
+    "a": "His neighbours",
+    "b": "God",
+    "c": "A king",
+    "correct": "b"
+   },
+   {
+    "q": "What did God tell Abraham to count?",
+    "a": "The stars",
+    "b": "The sheep",
+    "c": "The trees",
+    "correct": "a"
+   },
+   {
+    "q": "What was the name of Abraham's son?",
+    "a": "Joseph",
+    "b": "Isaac",
+    "c": "Samuel",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "God told Abraham to leave his home",
+   "Abraham travelled with his family and animals",
+   "God showed Abraham the stars",
+   "Baby Isaac was born"
+  ],
+  "mvText": "Look now toward heaven, and tell the stars, if thou be able to number them.",
+  "mvRef": "Genesis 15:5",
+  "mvMissing": "stars",
+  "prayer": "Dear God, thank You that You always keep Your promises. Help me to trust You like Abraham, even when I cannot see the way. Amen.",
+  "lesson": "I can trust God to lead me."
+ },
+ {
+  "slug": "josephs-coat",
+  "title": "Joseph and His Colourful Coat",
+  "trail": "old-testament",
+  "order": 5,
+  "icon": "🧥",
+  "discover": "Joseph was his father's favourite son, and he had a beautiful coat of many colours. His brothers were jealous, but God had a plan for Joseph.",
+  "story": "<p>Jacob gave his son Joseph a coat of many colours. Joseph's brothers were jealous and angry.</p><p>They sold Joseph to travellers, who took him far away to Egypt. Joseph was sad and lonely, but God was with him.</p><p>In Egypt, God helped Joseph to understand Pharaoh's dreams: seven good years of food would be followed by seven hungry years. Pharaoh put Joseph in charge of storing food.</p><p>When the hungry years came, Joseph's brothers came to Egypt to buy food. Joseph forgave them and hugged them. God had turned something bad into something good.</p>",
+  "refLabel": "Genesis 37 to 45",
+  "book": "Genesis",
+  "chapter": "37",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "What did Jacob give to Joseph?",
+    "a": "A colourful coat",
+    "b": "A golden crown",
+    "c": "A shepherd's staff",
+    "correct": "a"
+   },
+   {
+    "q": "Where was Joseph taken?",
+    "a": "Egypt",
+    "b": "Babylon",
+    "c": "Rome",
+    "correct": "a"
+   },
+   {
+    "q": "What did Joseph do when his brothers came?",
+    "a": "He sent them away",
+    "b": "He forgave them",
+    "c": "He hid from them",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "Jacob gave Joseph a colourful coat",
+   "Joseph's brothers sold him",
+   "Joseph explained Pharaoh's dreams",
+   "Joseph forgave his brothers"
+  ],
+  "mvText": "But as for you, ye thought evil against me; but God meant it unto good.",
+  "mvRef": "Genesis 50:20",
+  "mvMissing": "good",
+  "prayer": "Dear God, help me to forgive others, like Joseph forgave his brothers. Thank You that You can bring good out of hard times. Amen.",
+  "lesson": "God can turn bad things into good, and I can choose to forgive."
+ },
+ {
+  "slug": "red-sea",
+  "title": "Moses and the Red Sea",
+  "trail": "old-testament",
+  "order": 6,
+  "icon": "🌊",
+  "discover": "God's people were slaves in Egypt. God chose Moses to lead them to freedom, and then He did something amazing at the sea.",
+  "story": "<p>God's people worked very hard as slaves in Egypt. God spoke to Moses from a burning bush and sent him to tell Pharaoh, “Let my people go!”</p><p>At last Pharaoh let them go, and God's people left Egypt. God led them with a pillar of cloud by day and a pillar of fire by night.</p><p>But Pharaoh changed his mind and chased them with his army. God's people were stuck between the soldiers and the Red Sea!</p><p>Moses lifted his staff, and God sent a strong wind. The waters parted, and the people walked across on dry ground. God had saved them!</p>",
+  "refLabel": "Exodus 14",
+  "book": "Exodus",
+  "chapter": "14",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Who did God send to speak to Pharaoh?",
+    "a": "Moses",
+    "b": "Noah",
+    "c": "David",
+    "correct": "a"
+   },
+   {
+    "q": "How did God lead the people at night?",
+    "a": "With a lantern",
+    "b": "With a pillar of fire",
+    "c": "With a bright moon",
+    "correct": "b"
+   },
+   {
+    "q": "What happened to the Red Sea?",
+    "a": "It froze",
+    "b": "The waters parted",
+    "c": "It dried up for a year",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "God spoke to Moses from a burning bush",
+   "Pharaoh let the people go",
+   "Pharaoh's army chased them",
+   "God parted the Red Sea"
+  ],
+  "mvText": "The LORD shall fight for you, and ye shall hold your peace.",
+  "mvRef": "Exodus 14:14",
+  "mvMissing": "fight",
+  "prayer": "Dear God, thank You for saving Your people. When I feel stuck, help me to remember that You can make a way. Amen.",
+  "lesson": "God can make a way when there seems to be no way."
+ },
+ {
+  "slug": "jonah",
+  "title": "Jonah and the Great Fish",
+  "trail": "old-testament",
+  "order": 7,
+  "icon": "🐋",
+  "discover": "God asked Jonah to go to the city of Nineveh, but Jonah ran the other way. God did not give up on Jonah, or on Nineveh.",
+  "story": "<p>God said to Jonah, “Go to Nineveh and tell the people to stop doing wrong.” But Jonah did not want to go, so he got on a ship going far away.</p><p>God sent a great storm. The sailors were terrified. Jonah said, “This is my fault. Throw me into the sea.”</p><p>God sent a great fish to swallow Jonah. For three days and nights Jonah prayed inside the fish, and then the fish spat him out onto dry land.</p><p>This time Jonah obeyed. The people of Nineveh listened, said sorry to God, and God forgave them.</p>",
+  "refLabel": "Jonah 1 to 3",
+  "book": "Jonah",
+  "chapter": "1",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Where did God ask Jonah to go?",
+    "a": "Nineveh",
+    "b": "Egypt",
+    "c": "Jerusalem",
+    "correct": "a"
+   },
+   {
+    "q": "What swallowed Jonah?",
+    "a": "A shark",
+    "b": "A great fish",
+    "c": "A whale's baby",
+    "correct": "b"
+   },
+   {
+    "q": "What did the people of Nineveh do?",
+    "a": "They laughed",
+    "b": "They said sorry to God",
+    "c": "They ran away",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "God asked Jonah to go to Nineveh",
+   "Jonah ran away on a ship",
+   "A great fish swallowed Jonah",
+   "The people of Nineveh said sorry"
+  ],
+  "mvText": "Salvation is of the LORD.",
+  "mvRef": "Jonah 2:9",
+  "mvMissing": "Salvation",
+  "prayer": "Dear God, help me to listen and obey when You ask me to do something. Thank You for giving second chances. Amen.",
+  "lesson": "God gives second chances, and I should listen to Him."
+ },
+ {
+  "slug": "daniel-lions",
+  "title": "Daniel in the Lions' Den",
+  "trail": "old-testament",
+  "order": 8,
+  "icon": "🦁",
+  "discover": "Daniel loved God and prayed to Him every day. When a law said he must stop praying, Daniel kept praying anyway.",
+  "story": "<p>Daniel was a wise man who served the king. Three times every day, he knelt by his window and prayed to God.</p><p>Some jealous men tricked the king into making a law: for thirty days, nobody could pray to anyone but the king.</p><p>Daniel kept praying to God. So he was thrown into a den of hungry lions!</p><p>The king could not sleep all night. In the morning he ran to the den. Daniel called out, “My God sent His angel and shut the lions' mouths!”</p>",
+  "refLabel": "Daniel 6",
+  "book": "Daniel",
+  "chapter": "6",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "How many times a day did Daniel pray?",
+    "a": "Once",
+    "b": "Three times",
+    "c": "Ten times",
+    "correct": "b"
+   },
+   {
+    "q": "Where was Daniel thrown?",
+    "a": "A lions' den",
+    "b": "A deep well",
+    "c": "A dark cave",
+    "correct": "a"
+   },
+   {
+    "q": "Who shut the lions' mouths?",
+    "a": "The king",
+    "b": "God's angel",
+    "c": "The guards",
+    "correct": "b"
+   }
+  ],
+  "steps": [
+   "Daniel prayed three times a day",
+   "A law said no one could pray to God",
+   "Daniel was thrown to the lions",
+   "God's angel shut the lions' mouths"
+  ],
+  "mvText": "My God hath sent his angel, and hath shut the lions' mouths.",
+  "mvRef": "Daniel 6:22",
+  "mvMissing": "angel",
+  "prayer": "Dear God, help me to talk to You every day, like Daniel. Keep me brave and faithful. Amen.",
+  "lesson": "I can pray to God every day, and He protects me."
+ },
+ {
+  "slug": "baptism-of-jesus",
+  "title": "The Baptism of Jesus",
+  "trail": "jesus",
+  "order": 3,
+  "icon": "🕊",
+  "discover": "When Jesus was grown up, He came to the River Jordan to be baptised by John. Something wonderful happened that showed us who God is.",
+  "story": "<p>John the Baptist was baptising people in the River Jordan and telling them to get ready for the Saviour.</p><p>One day Jesus came to be baptised. John said, “I need to be baptised by You!” But Jesus asked him to go ahead.</p><p>As Jesus came up out of the water, the heavens opened and the Holy Spirit came down like a dove.</p><p>A voice from heaven said, “This is my beloved Son.” The Father, the Son and the Holy Spirit were shown together. We remember this at the feast of Theophany.</p>",
+  "refLabel": "Matthew 3",
+  "book": "Matthew",
+  "chapter": "3",
+  "verse": "13",
+  "quiz": [
+   {
+    "q": "Where was Jesus baptised?",
+    "a": "The River Jordan",
+    "b": "The Red Sea",
+    "c": "A well",
+    "correct": "a"
+   },
+   {
+    "q": "How did the Holy Spirit come down?",
+    "a": "Like fire",
+    "b": "Like a dove",
+    "c": "Like rain",
+    "correct": "b"
+   },
+   {
+    "q": "What feast remembers Jesus' Baptism?",
+    "a": "Theophany",
+    "b": "Pascha",
+    "c": "Christmas",
+    "correct": "a"
+   }
+  ],
+  "steps": [
+   "John baptised people in the river",
+   "Jesus came to be baptised",
+   "The Holy Spirit came down like a dove",
+   "A voice said, “This is my beloved Son”"
+  ],
+  "mvText": "This is my beloved Son, in whom I am well pleased.",
+  "mvRef": "Matthew 3:17",
+  "mvMissing": "beloved",
+  "prayer": "Holy Trinity, Father, Son and Holy Spirit, thank You for my baptism. Help me to live as a child of God. Amen.",
+  "lesson": "At Theophany we see the Father, the Son and the Holy Spirit."
+ },
+ {
+  "slug": "calming-the-storm",
+  "title": "Jesus Calms the Storm",
+  "trail": "jesus",
+  "order": 4,
+  "icon": "⛵",
+  "discover": "Jesus and His friends were crossing the lake in a boat when a huge storm came. The friends were terrified, but Jesus was fast asleep.",
+  "story": "<p>One evening Jesus said to His disciples, “Let us go across the lake.” They got into a boat, and Jesus fell asleep.</p><p>Suddenly a great storm blew. Waves crashed into the boat, and it began to fill with water!</p><p>The disciples woke Jesus. “Teacher, don't You care that we are sinking?”</p><p>Jesus stood up and said to the wind and the waves, “Peace, be still.” At once everything was calm. The disciples said, “Even the wind and the sea obey Him!”</p>",
+  "refLabel": "Mark 4",
+  "book": "Mark",
+  "chapter": "4",
+  "verse": "35",
+  "quiz": [
+   {
+    "q": "What was Jesus doing when the storm came?",
+    "a": "Fishing",
+    "b": "Sleeping",
+    "c": "Eating",
+    "correct": "b"
+   },
+   {
+    "q": "What did Jesus say to the storm?",
+    "a": "Go away",
+    "b": "Peace, be still",
+    "c": "Stop now",
+    "correct": "b"
+   },
+   {
+    "q": "What obeyed Jesus?",
+    "a": "The wind and the sea",
+    "b": "Only the fish",
+    "c": "The boat",
+    "correct": "a"
+   }
+  ],
+  "steps": [
+   "Jesus and His friends got into a boat",
+   "Jesus fell asleep",
+   "A great storm came",
+   "Jesus calmed the wind and the waves"
+  ],
+  "mvText": "Peace, be still.",
+  "mvRef": "Mark 4:39",
+  "mvMissing": "Peace",
+  "prayer": "Jesus, when I feel scared, please calm the storm in my heart and fill me with Your peace. Amen.",
+  "lesson": "Jesus is stronger than any storm."
+ },
+ {
+  "slug": "feeding-five-thousand",
+  "title": "Jesus Feeds Five Thousand",
+  "trail": "jesus",
+  "order": 5,
+  "icon": "🍞",
+  "discover": "A huge crowd followed Jesus to listen to Him. When everyone grew hungry, a boy shared his small lunch, and Jesus did something amazing.",
+  "story": "<p>Thousands of people came to hear Jesus teach. As evening came, they were hungry, but there was nowhere to buy food.</p><p>A boy had five small loaves of bread and two fish. He gave them to Jesus.</p><p>Jesus looked up to heaven, gave thanks and broke the bread. The disciples shared it with everyone.</p><p>All five thousand people ate until they were full, and there were twelve baskets of food left over!</p>",
+  "refLabel": "John 6",
+  "book": "John",
+  "chapter": "6",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "What did the boy share?",
+    "a": "Five loaves and two fish",
+    "b": "Ten apples",
+    "c": "A big cake",
+    "correct": "a"
+   },
+   {
+    "q": "What did Jesus do before sharing the food?",
+    "a": "He gave thanks",
+    "b": "He sang a song",
+    "c": "He asked for money",
+    "correct": "a"
+   },
+   {
+    "q": "How many baskets were left over?",
+    "a": "Two",
+    "b": "Seven",
+    "c": "Twelve",
+    "correct": "c"
+   }
+  ],
+  "steps": [
+   "A big crowd came to hear Jesus",
+   "A boy gave his loaves and fish",
+   "Jesus gave thanks and broke the bread",
+   "Everyone ate and there were leftovers"
+  ],
+  "mvText": "I am the bread of life.",
+  "mvRef": "John 6:35",
+  "mvMissing": "bread",
+  "prayer": "Thank You, Jesus, for giving us everything we need. Help me to share what I have, like the boy with the loaves and fish. Amen.",
+  "lesson": "When I share, God can do great things."
+ },
+ {
+  "slug": "lost-sheep",
+  "title": "The Lost Sheep",
+  "trail": "jesus",
+  "order": 6,
+  "icon": "🐑",
+  "discover": "Jesus told a story about a shepherd who had a hundred sheep. When one sheep got lost, the shepherd went looking for it.",
+  "story": "<p>A shepherd had one hundred sheep. He knew each one and cared for them all.</p><p>One day he counted them and found only ninety-nine. One little sheep was lost!</p><p>The shepherd left the ninety-nine safe and searched everywhere until he found the lost sheep. He carried it home on his shoulders.</p><p>He called his friends and said, “Rejoice with me; I have found my lost sheep!” Jesus said heaven rejoices like this when one person comes back to God.</p>",
+  "refLabel": "Luke 15",
+  "book": "Luke",
+  "chapter": "15",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "How many sheep did the shepherd have?",
+    "a": "Ten",
+    "b": "One hundred",
+    "c": "Fifty",
+    "correct": "b"
+   },
+   {
+    "q": "What did the shepherd do?",
+    "a": "He forgot the lost sheep",
+    "b": "He searched until he found it",
+    "c": "He bought a new sheep",
+    "correct": "b"
+   },
+   {
+    "q": "How did he carry the sheep home?",
+    "a": "On his shoulders",
+    "b": "In a basket",
+    "c": "In a cart",
+    "correct": "a"
+   }
+  ],
+  "steps": [
+   "The shepherd counted his sheep",
+   "One sheep was lost",
+   "The shepherd searched and found it",
+   "He carried it home rejoicing"
+  ],
+  "mvText": "Rejoice with me; for I have found my sheep which was lost.",
+  "mvRef": "Luke 15:6",
+  "mvMissing": "found",
+  "prayer": "Jesus, my Good Shepherd, thank You that You always look for me and never give up on me. Amen.",
+  "lesson": "Jesus is my Good Shepherd, and every person matters to Him."
+ },
+ {
+  "slug": "zacchaeus",
+  "title": "Zacchaeus Meets Jesus",
+  "trail": "jesus",
+  "order": 7,
+  "icon": "🌳",
+  "discover": "Zacchaeus was a rich tax collector, and he was very short. He wanted to see Jesus so much that he climbed a tree!",
+  "story": "<p>Zacchaeus collected taxes in Jericho, and he often took more money than he should. People did not like him.</p><p>When Jesus came to town, a big crowd gathered. Zacchaeus was too short to see, so he ran ahead and climbed a sycamore tree.</p><p>Jesus stopped under the tree, looked up and said, “Zacchaeus, come down! I am coming to your house today.”</p><p>Zacchaeus was so happy. He said, “I will give half of what I have to the poor, and pay back four times what I took.” Jesus had changed his heart.</p>",
+  "refLabel": "Luke 19",
+  "book": "Luke",
+  "chapter": "19",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "Why did Zacchaeus climb a tree?",
+    "a": "To pick fruit",
+    "b": "He was too short to see Jesus",
+    "c": "To hide",
+    "correct": "b"
+   },
+   {
+    "q": "Where did Jesus go?",
+    "a": "To Zacchaeus' house",
+    "b": "To the temple",
+    "c": "To the sea",
+    "correct": "a"
+   },
+   {
+    "q": "What did Zacchaeus promise?",
+    "a": "To give to the poor",
+    "b": "To buy a new house",
+    "c": "To leave town",
+    "correct": "a"
+   }
+  ],
+  "steps": [
+   "Zacchaeus wanted to see Jesus",
+   "He climbed a sycamore tree",
+   "Jesus said, “Come down!”",
+   "Zacchaeus promised to give to the poor"
+  ],
+  "mvText": "For the Son of man is come to seek and to save that which was lost.",
+  "mvRef": "Luke 19:10",
+  "mvMissing": "seek",
+  "prayer": "Jesus, thank You for loving everyone. Change my heart like You changed Zacchaeus' heart, and help me to be generous. Amen.",
+  "lesson": "Jesus loves everyone, and He can change hearts."
+ },
+ {
+  "slug": "saint-spyridon",
+  "title": "Saint Spyridon",
+  "trail": "saints",
+  "order": 3,
+  "icon": "🐑",
+  "discover": "Spyridon was a humble shepherd on the island of Cyprus. He loved God so much that he became a bishop, but he never stopped caring for his sheep, or for people.",
+  "story": "<p>Spyridon was a shepherd who lived simply and shared everything he had with people in need.</p><p>Because he was so kind and faithful, the people chose him to be their bishop. Even then, he still wore simple clothes and cared for his sheep.</p><p>At a great council of bishops, someone asked how God can be One and yet Three. Spyridon picked up a clay brick and squeezed it. The Church remembers that fire rose up, water ran down, and clay stayed in his hand: three things in one brick.</p><p>Saint Spyridon's relics rest on the island of Corfu, and Christians around the world ask for his prayers.</p>",
+  "refLabel": "Psalm 23",
+  "book": "Psalms",
+  "chapter": "23",
+  "verse": "1",
+  "quiz": [
+   {
+    "q": "What was Spyridon's work before he was a bishop?",
+    "a": "Shepherd",
+    "b": "Soldier",
+    "c": "Sailor",
+    "correct": "a"
+   },
+   {
+    "q": "On which island did he live?",
+    "a": "Cyprus",
+    "b": "Crete",
+    "c": "Sicily",
+    "correct": "a"
+   },
+   {
+    "q": "What did he use to explain the Holy Trinity?",
+    "a": "A brick",
+    "b": "A candle",
+    "c": "A flower",
+    "correct": "a"
+   }
+  ],
+  "steps": [
+   "Spyridon was a kind shepherd",
+   "He was chosen to be a bishop",
+   "He explained the Trinity with a brick",
+   "His relics rest on Corfu"
+  ],
+  "mvText": "The LORD is my shepherd; I shall not want.",
+  "mvRef": "Psalm 23:1",
+  "mvMissing": "shepherd",
+  "prayer": "Holy Saint Spyridon, pray for us. Dear God, help me to be humble and kind, and to share what I have. Amen.",
+  "lesson": "Being humble and kind is what makes someone great in God's eyes."
+ }
+]

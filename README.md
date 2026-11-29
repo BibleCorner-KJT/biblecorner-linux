@@ -10,6 +10,8 @@ The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
 - **Today with God**: the verse of the day, the feast, the fast, the saints and the day's readings.
 - **My KJT**: sign in to keep your study in step with the website and the Bible Corner app on your phone.
 
+The Android app's source is here too, in [android/](android/) (same licence).
+
 Made with Python, GTK 4 and libadwaita. Fits screens from 340 pixels wide.
 
 ## Install

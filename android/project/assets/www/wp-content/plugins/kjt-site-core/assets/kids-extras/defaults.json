@@ -1,0 +1,1147 @@
+{
+ "prayers": [
+  {
+   "icon": "💛",
+   "label": "Thank you, Jesus",
+   "prayer": "Thank You, Jesus, for this day, for my family, for my food and for Your love. Everything good comes from You. Glory to God for all things! Amen."
+  },
+  {
+   "icon": "💛",
+   "label": "Thank you, Jesus",
+   "prayer": "Dear Lord, thank You for the sun, the rain, the trees and the animals, and thank You for making me. Help me to say thank You every day. Amen."
+  },
+  {
+   "icon": "💛",
+   "label": "Thank you, Jesus",
+   "prayer": "Thank You, God, for my friends and the people who love me. Thank You that You are always with me. Amen."
+  },
+  {
+   "icon": "😢",
+   "label": "I feel sad",
+   "prayer": "Dear Jesus, I feel sad today. Please hold me close and comfort my heart. Help me remember that You are always with me and You love me. Amen."
+  },
+  {
+   "icon": "😢",
+   "label": "I feel sad",
+   "prayer": "Lord Jesus, You cried when Your friend Lazarus died, so You know how sadness feels. Please be near me and give me Your peace. Amen."
+  },
+  {
+   "icon": "😢",
+   "label": "I feel sad",
+   "prayer": "Dear God, my heart feels heavy. Please send someone kind to help me, and help me to tell a grown-up how I feel. Amen."
+  },
+  {
+   "icon": "😨",
+   "label": "I feel afraid",
+   "prayer": "Lord Jesus, I feel afraid. Please be with me and keep me safe. Send Your holy angel to guard me, and help me to trust You. Amen."
+  },
+  {
+   "icon": "😨",
+   "label": "I feel afraid",
+   "prayer": "Dear God, when David was afraid, he trusted You. Help me to be brave like him, because You are with me. Amen."
+  },
+  {
+   "icon": "😨",
+   "label": "I feel afraid",
+   "prayer": "Jesus, You calmed the storm with a word. Please calm the storm inside me and fill me with peace. Amen."
+  },
+  {
+   "icon": "🙏",
+   "label": "I need help",
+   "prayer": "Dear God, I need Your help. You know everything and You can do anything. Please show me what to do, and help me to be patient and kind. Amen."
+  },
+  {
+   "icon": "🙏",
+   "label": "I need help",
+   "prayer": "Lord, please help me with the things that feel too hard today. Give me a clear mind and a calm heart. Amen."
+  },
+  {
+   "icon": "👨‍👩‍👧",
+   "label": "Pray for my family",
+   "prayer": "Lord Jesus, please bless my family. Keep us safe, help us to love and forgive each other, and be with everyone I love today. Amen."
+  },
+  {
+   "icon": "👨‍👩‍👧",
+   "label": "Pray for my family",
+   "prayer": "Dear God, thank You for my family. Please give us kind words, happy hearts and peace in our home. Amen."
+  },
+  {
+   "icon": "🌙",
+   "label": "Bedtime",
+   "prayer": "Lord Jesus, thank You for today. Forgive me for anything wrong I did. Watch over me while I sleep, and send Your angel to guard me through the night. Amen."
+  },
+  {
+   "icon": "🌙",
+   "label": "Bedtime",
+   "prayer": "Into Your hands, O Lord, I give my body and my soul. Bless me and keep me through this night. Amen."
+  },
+  {
+   "icon": "🌙",
+   "label": "Bedtime",
+   "prayer": "Good night, dear Jesus. Thank You for being with me all day. Please give me peaceful sleep and happy dreams. Amen."
+  },
+  {
+   "icon": "☀️",
+   "label": "Good morning",
+   "prayer": "Glory to You, O God, for this new day! Help me to love You and to be kind to everyone I meet today. Amen."
+  },
+  {
+   "icon": "☀️",
+   "label": "Good morning",
+   "prayer": "Good morning, Lord! Thank You for waking me up. Be with me in everything I do and say today. Amen."
+  },
+  {
+   "icon": "🍞",
+   "label": "Before meals",
+   "prayer": "Bless, O Lord, this food and those who made it, and give bread to those who are hungry. Amen."
+  },
+  {
+   "icon": "🍞",
+   "label": "Before meals",
+   "prayer": "Thank You, God, for this food. Help it make us strong so we can serve You and help others. Amen."
+  },
+  {
+   "icon": "🎒",
+   "label": "Before school",
+   "prayer": "Dear God, please be with me at school today. Help me to listen, to learn, and to be a good friend. Amen."
+  },
+  {
+   "icon": "🎒",
+   "label": "Before school",
+   "prayer": "Lord, give me wisdom like Solomon and courage like David for everything I learn today. Amen."
+  },
+  {
+   "icon": "🤗",
+   "label": "I feel happy",
+   "prayer": "Thank You, Lord, for my happy heart! Everything good comes from You. Help me to share this joy with others. Amen."
+  },
+  {
+   "icon": "🤗",
+   "label": "I feel happy",
+   "prayer": "Glory to God! I am so happy today. Thank You, Jesus, for Your love that makes my heart sing. Amen."
+  },
+  {
+   "icon": "🥺",
+   "label": "I feel lonely",
+   "prayer": "Dear Jesus, I feel alone. Please remind me that You are always my friend, and help me to find good friends too. Amen."
+  },
+  {
+   "icon": "🥺",
+   "label": "I feel lonely",
+   "prayer": "Lord, You never leave me. When I feel lonely, fill my heart with Your love and bring kind people near me. Amen."
+  },
+  {
+   "icon": "😔",
+   "label": "I'm sorry",
+   "prayer": "Dear God, I am sorry for what I did wrong. Please forgive me, and help me to make it right and do better. Amen."
+  },
+  {
+   "icon": "😔",
+   "label": "I'm sorry",
+   "prayer": "Lord Jesus, have mercy on me. Help me to say sorry to the people I have hurt, and to forgive others too. Amen."
+  },
+  {
+   "icon": "🤒",
+   "label": "For someone who is sick",
+   "prayer": "Lord Jesus, You healed so many people. Please be with those who are sick today, and help them to get well. Amen."
+  },
+  {
+   "icon": "🤒",
+   "label": "For someone who is sick",
+   "prayer": "Dear God, please comfort and heal everyone who is ill, and bless the doctors and nurses who care for them. Amen."
+  },
+  {
+   "icon": "🤝",
+   "label": "For my friends",
+   "prayer": "Dear Jesus, please bless my friends. Keep them safe and happy, and help us to be kind to each other. Amen."
+  },
+  {
+   "icon": "☦",
+   "label": "The Jesus Prayer",
+   "prayer": "Lord Jesus Christ, Son of God, have mercy on me. (Christians have prayed these words for hundreds of years. You can say them slowly, anytime and anywhere.)"
+  },
+  {
+   "icon": "☦",
+   "label": "The Lord's Prayer",
+   "prayer": "Our Father, who art in heaven, hallowed be Thy name. Thy kingdom come, Thy will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one. Amen."
+  }
+ ],
+ "riddles": [
+  {
+   "answer": "Noah",
+   "wrong1": "Moses",
+   "wrong2": "Jonah",
+   "clues": [
+    "I built a very big boat.",
+    "Animals came to me two by two.",
+    "After the rain, God showed me a rainbow."
+   ]
+  },
+  {
+   "answer": "David",
+   "wrong1": "Samson",
+   "wrong2": "Joseph",
+   "clues": [
+    "I was a shepherd boy.",
+    "I played music on my harp.",
+    "With God's help, I defeated a giant with a stone."
+   ]
+  },
+  {
+   "answer": "Moses",
+   "wrong1": "Noah",
+   "wrong2": "Abraham",
+   "clues": [
+    "As a baby, I was found in a basket by a river.",
+    "God spoke to me from a burning bush.",
+    "I led God's people through the Red Sea."
+   ]
+  },
+  {
+   "answer": "Jonah",
+   "wrong1": "Peter",
+   "wrong2": "Daniel",
+   "clues": [
+    "God asked me to go to Nineveh, but I ran away.",
+    "I was caught in a great storm at sea.",
+    "A great fish swallowed me!"
+   ]
+  },
+  {
+   "answer": "Daniel",
+   "wrong1": "David",
+   "wrong2": "Elijah",
+   "clues": [
+    "I prayed to God three times every day.",
+    "The king threw me into a den of lions.",
+    "God shut the lions' mouths."
+   ]
+  },
+  {
+   "answer": "The Virgin Mary",
+   "wrong1": "Elizabeth",
+   "wrong2": "Martha",
+   "clues": [
+    "The angel Gabriel visited me.",
+    "I said yes to God.",
+    "I am the Mother of Jesus."
+   ]
+  },
+  {
+   "answer": "Peter",
+   "wrong1": "Paul",
+   "wrong2": "Thomas",
+   "clues": [
+    "I was a fisherman.",
+    "I walked on the water towards Jesus.",
+    "I said three times that I did not know Jesus, but He forgave me."
+   ]
+  },
+  {
+   "answer": "Zacchaeus",
+   "wrong1": "Matthew",
+   "wrong2": "Nicodemus",
+   "clues": [
+    "I was a very short man.",
+    "I climbed a tree to see Jesus.",
+    "Jesus came to my house for dinner."
+   ]
+  },
+  {
+   "answer": "Saint Nicholas",
+   "wrong1": "Saint George",
+   "wrong2": "Saint Peter",
+   "clues": [
+    "I was a bishop long ago.",
+    "I secretly gave gold to a poor family.",
+    "The Church remembers me on 6 December."
+   ]
+  },
+  {
+   "answer": "Adam",
+   "wrong1": "Noah",
+   "wrong2": "Abel",
+   "clues": [
+    "I was the very first man.",
+    "God made me from the dust of the ground.",
+    "I lived in the Garden of Eden."
+   ]
+  },
+  {
+   "answer": "Eve",
+   "wrong1": "Sarah",
+   "wrong2": "Mary",
+   "clues": [
+    "I was the first woman.",
+    "I lived in a beautiful garden.",
+    "A serpent tricked me into eating the fruit."
+   ]
+  },
+  {
+   "answer": "Abraham",
+   "wrong1": "Moses",
+   "wrong2": "Jacob",
+   "clues": [
+    "God told me to leave my home and travel to a new land.",
+    "God said my family would be as many as the stars.",
+    "My son's name was Isaac."
+   ]
+  },
+  {
+   "answer": "Sarah",
+   "wrong1": "Rebekah",
+   "wrong2": "Rachel",
+   "clues": [
+    "I laughed when I heard I would have a baby.",
+    "I was very old when my son was born.",
+    "My husband was Abraham."
+   ]
+  },
+  {
+   "answer": "Isaac",
+   "wrong1": "Ishmael",
+   "wrong2": "Esau",
+   "clues": [
+    "My name means laughter.",
+    "My parents were very old when I was born.",
+    "My father was Abraham."
+   ]
+  },
+  {
+   "answer": "Jacob",
+   "wrong1": "Esau",
+   "wrong2": "Joseph",
+   "clues": [
+    "I dreamed of a ladder reaching up to heaven.",
+    "I had twelve sons.",
+    "God gave me the new name Israel."
+   ]
+  },
+  {
+   "answer": "Joseph",
+   "wrong1": "Benjamin",
+   "wrong2": "Daniel",
+   "clues": [
+    "My father gave me a coat of many colours.",
+    "My brothers sold me, and I went to Egypt.",
+    "I explained Pharaoh's dreams."
+   ]
+  },
+  {
+   "answer": "Miriam",
+   "wrong1": "Deborah",
+   "wrong2": "Hannah",
+   "clues": [
+    "I watched over my baby brother in a basket.",
+    "I played a timbrel and sang after crossing the sea.",
+    "My brothers were Moses and Aaron."
+   ]
+  },
+  {
+   "answer": "Aaron",
+   "wrong1": "Joshua",
+   "wrong2": "Caleb",
+   "clues": [
+    "I was the brother of Moses.",
+    "I helped Moses speak to Pharaoh.",
+    "I became the first high priest."
+   ]
+  },
+  {
+   "answer": "Joshua",
+   "wrong1": "Gideon",
+   "wrong2": "Samson",
+   "clues": [
+    "I led God's people into the Promised Land.",
+    "I sent spies into Jericho.",
+    "The walls of Jericho fell down when we marched and shouted."
+   ]
+  },
+  {
+   "answer": "Ruth",
+   "wrong1": "Naomi",
+   "wrong2": "Esther",
+   "clues": [
+    "I said, “Where you go, I will go.”",
+    "I gathered grain in the fields of Boaz.",
+    "I became the great-grandmother of King David."
+   ]
+  },
+  {
+   "answer": "Hannah",
+   "wrong1": "Sarah",
+   "wrong2": "Elizabeth",
+   "clues": [
+    "I prayed in the temple for a baby.",
+    "God answered my prayer and I had a son.",
+    "My son Samuel served God from when he was little."
+   ]
+  },
+  {
+   "answer": "Samuel",
+   "wrong1": "David",
+   "wrong2": "Eli",
+   "clues": [
+    "I was a boy who served in God's house.",
+    "God called my name in the night.",
+    "I said, “Speak, Lord, for your servant is listening.”"
+   ]
+  },
+  {
+   "answer": "Solomon",
+   "wrong1": "David",
+   "wrong2": "Saul",
+   "clues": [
+    "I was a king and the son of David.",
+    "I asked God for wisdom.",
+    "I built the great temple in Jerusalem."
+   ]
+  },
+  {
+   "answer": "Elijah",
+   "wrong1": "Elisha",
+   "wrong2": "Jonah",
+   "clues": [
+    "Ravens brought me bread and meat.",
+    "God answered my prayer with fire from heaven.",
+    "I went up to heaven in a chariot of fire."
+   ]
+  },
+  {
+   "answer": "Esther",
+   "wrong1": "Ruth",
+   "wrong2": "Deborah",
+   "clues": [
+    "I was a Jewish girl who became a queen.",
+    "I bravely spoke to the king to save my people.",
+    "Maybe I was made queen for such a time as this."
+   ]
+  },
+  {
+   "answer": "Job",
+   "wrong1": "Jonah",
+   "wrong2": "Noah",
+   "clues": [
+    "I lost almost everything I had.",
+    "I kept trusting God even when I suffered.",
+    "God blessed me with twice as much in the end."
+   ]
+  },
+  {
+   "answer": "Gideon",
+   "wrong1": "Samson",
+   "wrong2": "Joshua",
+   "clues": [
+    "An angel found me hiding while I threshed wheat.",
+    "I asked God for a sign with a fleece of wool.",
+    "God won the battle with only 300 of my men."
+   ]
+  },
+  {
+   "answer": "Samson",
+   "wrong1": "Goliath",
+   "wrong2": "Gideon",
+   "clues": [
+    "God gave me great strength.",
+    "I once defeated a lion with my bare hands.",
+    "My strength was connected to my long hair."
+   ]
+  },
+  {
+   "answer": "Goliath",
+   "wrong1": "Samson",
+   "wrong2": "Saul",
+   "clues": [
+    "I was a giant soldier.",
+    "I shouted at God's people every day.",
+    "A shepherd boy defeated me with a stone."
+   ]
+  },
+  {
+   "answer": "John the Baptist",
+   "wrong1": "Peter",
+   "wrong2": "Elijah",
+   "clues": [
+    "I lived in the wilderness and wore camel's hair.",
+    "I ate locusts and wild honey.",
+    "I baptised Jesus in the River Jordan."
+   ]
+  },
+  {
+   "answer": "Elizabeth",
+   "wrong1": "Anna",
+   "wrong2": "Martha",
+   "clues": [
+    "I was the cousin of the Virgin Mary.",
+    "My baby leapt for joy when Mary visited.",
+    "My son was John the Baptist."
+   ]
+  },
+  {
+   "answer": "Joseph of Nazareth",
+   "wrong1": "Joseph of Egypt",
+   "wrong2": "Zechariah",
+   "clues": [
+    "I was a carpenter.",
+    "An angel spoke to me in dreams.",
+    "I cared for Mary and the child Jesus."
+   ]
+  },
+  {
+   "answer": "Simeon",
+   "wrong1": "Zechariah",
+   "wrong2": "Nicodemus",
+   "clues": [
+    "I waited many years to see the Saviour.",
+    "I held baby Jesus in the temple.",
+    "I said, “Lord, now let your servant depart in peace.”"
+   ]
+  },
+  {
+   "answer": "Andrew",
+   "wrong1": "Peter",
+   "wrong2": "James",
+   "clues": [
+    "I was a fisherman.",
+    "I brought my brother Peter to meet Jesus.",
+    "I was the first one Jesus called to follow Him."
+   ]
+  },
+  {
+   "answer": "Matthew",
+   "wrong1": "Luke",
+   "wrong2": "Mark",
+   "clues": [
+    "I used to collect taxes.",
+    "Jesus said to me, “Follow me,” and I left my table.",
+    "I wrote the first Gospel."
+   ]
+  },
+  {
+   "answer": "Thomas",
+   "wrong1": "Philip",
+   "wrong2": "Peter",
+   "clues": [
+    "I was one of the twelve apostles.",
+    "I said I would not believe until I saw Jesus' wounds.",
+    "When I saw the risen Jesus, I said, “My Lord and my God!”"
+   ]
+  },
+  {
+   "answer": "Paul",
+   "wrong1": "Peter",
+   "wrong2": "Barnabas",
+   "clues": [
+    "I used to be called Saul.",
+    "A bright light shone on me on the road to Damascus.",
+    "I travelled far and wrote many letters to the churches."
+   ]
+  },
+  {
+   "answer": "Lazarus",
+   "wrong1": "Jairus",
+   "wrong2": "Bartimaeus",
+   "clues": [
+    "I lived in Bethany with my sisters.",
+    "I was in the tomb for four days.",
+    "Jesus called, “Come out!” and I came back to life."
+   ]
+  },
+  {
+   "answer": "Martha",
+   "wrong1": "Mary",
+   "wrong2": "Lydia",
+   "clues": [
+    "I lived in Bethany with my sister and brother.",
+    "I was busy cooking when Jesus visited.",
+    "My brother was Lazarus."
+   ]
+  },
+  {
+   "answer": "Mary Magdalene",
+   "wrong1": "Martha",
+   "wrong2": "Salome",
+   "clues": [
+    "I followed Jesus and helped Him.",
+    "I went to the tomb very early on Sunday.",
+    "I was the first to see the risen Jesus."
+   ]
+  },
+  {
+   "answer": "Bartimaeus",
+   "wrong1": "Zacchaeus",
+   "wrong2": "Lazarus",
+   "clues": [
+    "I was blind and sat by the road.",
+    "I shouted, “Jesus, Son of David, have mercy on me!”",
+    "Jesus healed me and I could see."
+   ]
+  },
+  {
+   "answer": "Nicodemus",
+   "wrong1": "Zacchaeus",
+   "wrong2": "Simeon",
+   "clues": [
+    "I was a teacher of the law.",
+    "I came to talk with Jesus at night.",
+    "Jesus told me about being born again."
+   ]
+  },
+  {
+   "answer": "Stephen",
+   "wrong1": "Paul",
+   "wrong2": "Barnabas",
+   "clues": [
+    "I was one of the first deacons.",
+    "I was full of grace and power.",
+    "I was the first Christian martyr."
+   ]
+  },
+  {
+   "answer": "Timothy",
+   "wrong1": "Titus",
+   "wrong2": "Mark",
+   "clues": [
+    "I was a young helper of Saint Paul.",
+    "My grandmother Lois and mother Eunice taught me the Scriptures.",
+    "Saint Paul wrote two letters to me."
+   ]
+  },
+  {
+   "answer": "Lydia",
+   "wrong1": "Priscilla",
+   "wrong2": "Martha",
+   "clues": [
+    "I sold purple cloth.",
+    "I listened to Paul by the river.",
+    "I was baptised in Philippi with my family."
+   ]
+  },
+  {
+   "answer": "Saint George",
+   "wrong1": "Saint Nicholas",
+   "wrong2": "Saint Paul",
+   "clues": [
+    "I was a brave soldier.",
+    "I would not stop following Jesus.",
+    "Icons show me on a horse defeating a dragon."
+   ]
+  },
+  {
+   "answer": "Saint Spyridon",
+   "wrong1": "Saint Nicholas",
+   "wrong2": "Saint Basil",
+   "clues": [
+    "I was a shepherd before I became a bishop.",
+    "I lived on the island of Cyprus.",
+    "My holy relics rest on the island of Corfu."
+   ]
+  },
+  {
+   "answer": "Saint Basil",
+   "wrong1": "Saint Nicholas",
+   "wrong2": "Saint George",
+   "clues": [
+    "I was a bishop in Caesarea.",
+    "I built a place to care for the poor and sick.",
+    "A special bread is baked for my feast on 1 January."
+   ]
+  },
+  {
+   "answer": "Saint Nektarios",
+   "wrong1": "Saint Spyridon",
+   "wrong2": "Saint Seraphim",
+   "clues": [
+    "I was a humble bishop in Greece.",
+    "I lived on the island of Aegina.",
+    "I wrote the hymn “O Virgin Pure”."
+   ]
+  },
+  {
+   "answer": "Saint Seraphim of Sarov",
+   "wrong1": "Saint Herman",
+   "wrong2": "Saint Sergius",
+   "clues": [
+    "I lived in a forest in Russia.",
+    "I fed a bear by hand.",
+    "I greeted everyone with “My joy, Christ is risen!”"
+   ]
+  },
+  {
+   "answer": "Saint Herman of Alaska",
+   "wrong1": "Saint Innocent",
+   "wrong2": "Saint Seraphim",
+   "clues": [
+    "I was a monk from Russia.",
+    "I travelled far across the sea to Alaska.",
+    "I cared for the children and taught them about God."
+   ]
+  },
+  {
+   "answer": "Saint Katherine",
+   "wrong1": "Saint Barbara",
+   "wrong2": "Saint Irene",
+   "clues": [
+    "I was very clever and wise.",
+    "I explained the faith to fifty learned men.",
+    "A great monastery at Mount Sinai carries my name."
+   ]
+  },
+  {
+   "answer": "Saint Helen",
+   "wrong1": "Saint Katherine",
+   "wrong2": "Saint Anna",
+   "clues": [
+    "I was the mother of the emperor Constantine.",
+    "I travelled to Jerusalem.",
+    "I found the Holy Cross of Christ."
+   ]
+  },
+  {
+   "answer": "Saint Constantine",
+   "wrong1": "Saint George",
+   "wrong2": "Saint Basil",
+   "clues": [
+    "I was a Roman emperor.",
+    "I saw a cross in the sky with the words “In this sign, conquer”.",
+    "I built the city of Constantinople."
+   ]
+  },
+  {
+   "answer": "Saint Panteleimon",
+   "wrong1": "Saint Luke",
+   "wrong2": "Saint George",
+   "clues": [
+    "I was a doctor.",
+    "I healed the sick without asking for money.",
+    "My name means “all-merciful”."
+   ]
+  },
+  {
+   "answer": "The Good Samaritan",
+   "wrong1": "The Prodigal Son",
+   "wrong2": "The Good Shepherd",
+   "clues": [
+    "Jesus told a story about me.",
+    "I found a hurt man lying by the road.",
+    "I bandaged him and paid for his room at an inn."
+   ]
+  },
+  {
+   "answer": "The Prodigal Son",
+   "wrong1": "The Good Samaritan",
+   "wrong2": "The Lost Sheep",
+   "clues": [
+    "Jesus told a story about me.",
+    "I spent all my money and ended up feeding pigs.",
+    "My father ran to hug me when I came home."
+   ]
+  },
+  {
+   "answer": "Pontius Pilate",
+   "wrong1": "King Herod",
+   "wrong2": "Caesar",
+   "clues": [
+    "I was the Roman governor.",
+    "I washed my hands in front of the crowd.",
+    "I asked Jesus, “What is truth?”"
+   ]
+  },
+  {
+   "answer": "The Wise Men",
+   "wrong1": "The Shepherds",
+   "wrong2": "The Angels",
+   "clues": [
+    "We came from the East.",
+    "We followed a bright star.",
+    "We brought gold, frankincense and myrrh."
+   ]
+  },
+  {
+   "answer": "Gabriel",
+   "wrong1": "Michael",
+   "wrong2": "Raphael",
+   "clues": [
+    "I am an archangel.",
+    "I told Zechariah he would have a son.",
+    "I brought the good news to the Virgin Mary."
+   ]
+  },
+  {
+   "answer": "Michael",
+   "wrong1": "Gabriel",
+   "wrong2": "Raphael",
+   "clues": [
+    "I am an archangel.",
+    "My name means “Who is like God?”",
+    "Icons show me leading the heavenly army."
+   ]
+  },
+  {
+   "answer": "Bezalel",
+   "accept": [],
+   "clues": [
+    "The Lord filled me with His Spirit, with wisdom and skill in every kind of craft.",
+    "I was from the tribe of Judah, the son of Uri.",
+    "I made the Ark of the Covenant for the Tabernacle."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Huldah",
+   "accept": [],
+   "clues": [
+    "I was a prophetess who lived in Jerusalem.",
+    "My husband kept the royal wardrobe.",
+    "King Josiah's men came to ask me about the Book of the Law they had found."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Ehud",
+   "accept": [],
+   "clues": [
+    "I was a judge of Israel, and I was left-handed.",
+    "I made a double-edged sword about a cubit long.",
+    "I defeated Eglon, the very fat king of Moab."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Jael",
+   "accept": [],
+   "clues": [
+    "I lived in a tent.",
+    "A thirsty man asked for water, and I gave him milk.",
+    "Deborah sang that I was most blessed among women, because I defeated Sisera."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Ebed-Melech",
+   "accept": [
+    "Ebedmelech",
+    "Ebed Melech"
+   ],
+   "clues": [
+    "I was an Ethiopian official in the king's palace.",
+    "I used old rags and ropes to rescue a prophet.",
+    "I pulled Jeremiah out of a muddy cistern."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Gamaliel",
+   "accept": [],
+   "clues": [
+    "I was a Pharisee and a teacher of the Law, honoured by all the people.",
+    "I told the council: if this work is from God, you will not be able to stop it.",
+    "Saul of Tarsus studied at my feet."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Mephibosheth",
+   "accept": [],
+   "clues": [
+    "I was lame in both feet.",
+    "My nurse dropped me when I was five, as she fled in a hurry.",
+    "King David let me eat at his table always, for my father Jonathan's sake."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Dorcas",
+   "accept": [
+    "Tabitha"
+   ],
+   "clues": [
+    "I lived in Joppa and was always doing good.",
+    "I made coats and clothes for the widows.",
+    "Peter prayed, and I was raised from the dead."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Lydia",
+   "accept": [],
+   "clues": [
+    "I sold purple cloth.",
+    "I came from the city of Thyatira.",
+    "I was baptised at Philippi and opened my home to Paul."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Apollos",
+   "accept": [],
+   "clues": [
+    "I was a Jew from Alexandria, eloquent and strong in the Scriptures.",
+    "Priscilla and Aquila explained the way of God to me more fully.",
+    "Paul wrote that he planted, I watered, but God gave the growth."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Eutychus",
+   "accept": [],
+   "clues": [
+    "I was a young man in Troas.",
+    "I fell asleep while Paul talked late into the night.",
+    "I fell from a third-floor window, and Paul brought me back to life."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Rhoda",
+   "accept": [],
+   "clues": [
+    "I was a servant girl in the house of Mary, the mother of John Mark.",
+    "I was so happy to hear Peter's voice that I forgot to open the gate.",
+    "The others told me I was out of my mind."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Jethro",
+   "accept": [
+    "Reuel"
+   ],
+   "clues": [
+    "I was a priest of Midian.",
+    "My daughter Zipporah married Moses.",
+    "I advised Moses to choose leaders to help him judge the people."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Achan",
+   "accept": [],
+   "clues": [
+    "I hid a beautiful robe, silver and gold in the ground under my tent.",
+    "Because of my sin, Israel was defeated at Ai.",
+    "I lived in the time of Joshua, after the walls of Jericho fell."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Abigail",
+   "accept": [],
+   "clues": [
+    "I was wise and beautiful, but my husband Nabal was foolish.",
+    "I brought bread, wine, raisins and figs to David's men.",
+    "My words stopped David from taking revenge."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Gehazi",
+   "accept": [],
+   "clues": [
+    "I was the servant of the prophet Elisha.",
+    "I ran after Naaman and lied to get silver and clothes.",
+    "Naaman's leprosy came upon me."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Obadiah",
+   "accept": [],
+   "clues": [
+    "I was in charge of King Ahab's palace, and I feared the Lord greatly.",
+    "I hid one hundred prophets in two caves.",
+    "I fed them bread and water while Jezebel was killing the prophets."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Joseph of Arimathea",
+   "accept": [
+    "Joseph"
+   ],
+   "clues": [
+    "I was a rich man and a member of the council.",
+    "I was waiting for the Kingdom of God, and I did not agree with what the council did.",
+    "I asked Pilate for the body of Jesus and laid it in my own new tomb."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Simeon",
+   "accept": [
+    "Symeon"
+   ],
+   "clues": [
+    "The Holy Spirit told me I would not die before I had seen the Lord's Christ.",
+    "I took the baby Jesus in my arms in the Temple.",
+    "I prayed: Lord, now let Your servant depart in peace."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Anna",
+   "accept": [],
+   "clues": [
+    "I was a prophetess, the daughter of Phanuel, of the tribe of Asher.",
+    "I was very old and never left the Temple, worshipping with fasting and prayer night and day.",
+    "I gave thanks to God and spoke about the baby Jesus to everyone."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Ananias",
+   "accept": [],
+   "clues": [
+    "I was a disciple living in Damascus.",
+    "The Lord told me to go to a street called Straight.",
+    "I laid my hands on Saul, and he could see again."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Cornelius",
+   "accept": [],
+   "clues": [
+    "I was a centurion of the Italian Regiment in Caesarea.",
+    "An angel told me to send for Simon Peter.",
+    "My household and I were among the first Gentiles to receive the Holy Spirit and be baptised."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Barnabas",
+   "accept": [],
+   "clues": [
+    "My name means son of encouragement.",
+    "I sold a field and brought the money to the apostles.",
+    "I travelled with Paul on his first missionary journey."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Methuselah",
+   "accept": [],
+   "clues": [
+    "My father Enoch walked with God.",
+    "My grandson was Noah.",
+    "I lived longer than anyone else in the Bible: 969 years."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Jochebed",
+   "accept": [],
+   "clues": [
+    "I was from the tribe of Levi.",
+    "I hid my baby son for three months.",
+    "I made a basket of papyrus and laid my son in it among the reeds of the Nile."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Boaz",
+   "accept": [],
+   "clues": [
+    "I was a wealthy man of Bethlehem.",
+    "I told my workers to leave extra grain for a young widow from Moab.",
+    "I married Ruth and became the great-grandfather of King David."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Hannah",
+   "accept": [],
+   "clues": [
+    "Every year I went up to Shiloh and prayed for a son.",
+    "Eli the priest thought I was drunk, because my lips moved without a sound.",
+    "I gave my son Samuel to serve the Lord."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Josiah",
+   "accept": [],
+   "clues": [
+    "I became king when I was only eight years old.",
+    "In my reign the Book of the Law was found in the Temple.",
+    "When I heard its words I tore my clothes and led the people back to God."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Hezekiah",
+   "accept": [],
+   "clues": [
+    "I prayed when Sennacherib threatened Jerusalem.",
+    "God added fifteen years to my life.",
+    "As a sign for me, the shadow went back ten steps on the stairway of Ahaz."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Phoebe",
+   "accept": [],
+   "clues": [
+    "I served the church at Cenchreae.",
+    "Paul asked the Christians in Rome to welcome me in the Lord.",
+    "Paul said I had been a helper of many, and of him too."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Silas",
+   "accept": [],
+   "clues": [
+    "I was a leader among the brothers in Jerusalem.",
+    "I was beaten and put in prison with Paul at Philippi.",
+    "At midnight we sang hymns, and an earthquake opened the prison doors."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Caleb",
+   "accept": [],
+   "clues": [
+    "I was one of the twelve spies sent into Canaan.",
+    "I said: let us go up at once and take the land, for we are well able.",
+    "At eighty-five I asked for the hill country of Hebron."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Naaman",
+   "accept": [],
+   "clues": [
+    "I was commander of the army of the king of Aram.",
+    "A little servant girl from Israel told my wife about a prophet.",
+    "I washed seven times in the Jordan and was healed of leprosy."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Uzziah",
+   "accept": [
+    "Azariah"
+   ],
+   "clues": [
+    "I became king of Judah at sixteen and was famous for my towers and machines.",
+    "I grew proud and went into the Temple to burn incense, which only priests may do.",
+    "Leprosy broke out on my forehead in front of the priests."
+   ],
+   "level": "hard"
+  },
+  {
+   "answer": "Shiphrah",
+   "accept": [
+    "Puah"
+   ],
+   "clues": [
+    "I was a Hebrew midwife in Egypt.",
+    "Pharaoh told me to let the Hebrew baby boys die, but I feared God.",
+    "God was kind to me and gave me a family of my own."
+   ],
+   "level": "hard"
+  }
+ ],
+ "parents": "<h3>How to use Kids Corner together</h3>\n<p>Kids Corner is made for children and grown-ups to enjoy side by side. A few minutes together is better than a long session alone.</p>\n<ul>\n<li><strong>Start with the Bible Adventure Trail.</strong> One stop per sitting is plenty. Let your child tap through the steps, and read the story aloud together.</li>\n<li><strong>Pray the Grow prayer together</strong> at the end of each stop, and try the Prayer Garden at bedtime.</li>\n<li><strong>Use the Bible reader</strong> for the \"real thing\": the trail's story is a simple retelling, and the Read button opens the full passage.</li>\n<li><strong>Print the certificate</strong> when a trail is finished and celebrate it together.</li>\n</ul>\n<h3>Your child is safe here</h3>\n<p>Kids Corner was built so that children can read, play and pray without giving anything away about themselves.</p>\n<ul>\n<li><strong>No accounts and no personal information.</strong> Kids Corner never asks for an email address, an age, a photo, a phone number or a location. A nickname for the greeting is optional and stays on this device.</li>\n<li><strong>Progress stays on your device.</strong> Stars, badges, reading, bookmarks and garden flowers are kept in this browser. Nothing about your child is sent to the website unless you choose to use a Pilgrim Key.</li>\n<li><strong>A Pilgrim Key keeps only progress.</strong> If your child saves with a Pilgrim Key, the website keeps only the progress (stars, badges, reading and game scores). It is filed under a scrambled form of the key, so no one, not even the website owner, can tell whose progress it is or link it to a person.</li>\n<li><strong>A nickname never leaves the device.</strong> A first name or nickname for the greeting stays on this device and in the browser's own saved passwords. Names are checked for bad language.</li>\n<li><strong>No chat, no messages, no adverts.</strong> Children cannot talk to strangers here, and nobody can contact them through Kids Corner.</li>\n<li><strong>You stay in control.</strong> \"Forget my key\" deletes the saved progress from the website at any time. Clearing the browser's data removes everything from the device.</li>\n</ul>\n<p>Some sections play cartoons hosted by video websites, which have their own policies. We recommend watching those together.</p>"
+}
