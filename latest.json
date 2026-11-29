@@ -1,0 +1,10 @@
+{
+ "version": "4.18",
+ "code": 4180,
+ "file": "bible-corner-kjt-4.18.apk",
+ "size": 98734884,
+ "sha256": "d0168a88ddd7d0e4f0263ae4181a13bc51de3be10b06004f1d7e2fa205d256ca",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.18/bible-corner-kjt-4.18.apk",
+ "notes": "A smarter Bible search: chosen verses on a topic, the verses, and what the Church Fathers said.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
