@@ -38,7 +38,7 @@ class SettingsPage(Gtk.Box):
         tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv)
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
         hb.set_title_widget(Adw.WindowTitle(title=_('Settings')))
-        self.page = Adw.PreferencesPage(); tv.set_content(self.page)
+        self.page = Adw.PreferencesPage(); self.page.set_overflow(Gtk.Overflow.HIDDEN); tv.set_content(self.page); self.set_overflow(Gtk.Overflow.HIDDEN)
         self.groups = []
 
     def add(self, g):

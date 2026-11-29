@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '2.56'
+VERSION = '2.57'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -109,6 +109,7 @@ button.kjt-dot-none { background: transparent; border: 2px dashed alpha(currentC
 button.kjt-padchip { border-radius: 999px; padding: 2px 10px; }
 button.kjt-padchip:checked { background: alpha(#7a1f78, 0.18); box-shadow: inset 0 0 0 2px alpha(#7a1f78, 0.55); }
 .kjt-nav row { border-radius: 8px; }
+.kjt-side { background-color: @sidebar_bg_color; }
 .kjt-nav-icon { color: #7a1f6b; }
 button.kjt-dot { min-width: 22px; min-height: 22px; padding: 0; border-radius: 999px; border: 2px solid alpha(black, 0.12); }
 button.kjt-dot:hover { border-color: alpha(black, 0.35); }
@@ -157,7 +158,7 @@ class Window(Adw.ApplicationWindow):
         self.audio = Audio(self)
 
         # the sidebar
-        st = Adw.ToolbarView(); sh = Adw.HeaderBar(); st.add_top_bar(sh)
+        st = Adw.ToolbarView(); sh = Adw.HeaderBar(); st.add_top_bar(sh); st.add_css_class('kjt-side')   # 2.57: an opaque menu
         brand = Gtk.Box(spacing=4, tooltip_text='Bible Corner - KJT')
         bl = Gtk.Label(label='KJT'); bl.add_css_class('kjt-brand'); brand.append(bl)
         bi = Gtk.Image(icon_name='kjt-cross-symbolic', pixel_size=18); bi.add_css_class('kjt-brand'); brand.append(bi)
@@ -186,6 +187,8 @@ class Window(Adw.ApplicationWindow):
         # the pages (each made the first time it is opened, so the app starts at once)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120, vexpand=True, hhomogeneous=False, vhomogeneous=False)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); content.append(self.stack); content.append(self.audio)
+        # 2.57: the pages stay inside their own column (the Settings boxes slid over the menu when scrolling)
+        content.set_overflow(Gtk.Overflow.HIDDEN); self.stack.set_overflow(Gtk.Overflow.HIDDEN)
         self.split.set_content(content)
         self.set_content(self.toasts)
 
