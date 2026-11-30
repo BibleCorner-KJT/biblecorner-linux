@@ -1,0 +1,10 @@
+{
+ "version": "4.21",
+ "code": 4210,
+ "file": "bible-corner-kjt-4.21.apk",
+ "size": 98734884,
+ "sha256": "ff69264f3fba7390845efcfe201ab418ceb94f210009aaeb832734da6822049d",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.21/bible-corner-kjt-4.21.apk",
+ "notes": "Sign in with your study key again (Study › Sign in); closing the player or the notification stops the reading.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
