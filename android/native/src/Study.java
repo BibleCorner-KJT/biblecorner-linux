@@ -150,10 +150,14 @@ final class Study {
         } });
     }
 
-    static void signIn(final String login, final String password, final Done done) {
+    static void signIn(final String login, final String password, final Done done) { signIn(login, password, null, done); }
+    /** 4.20: or with a study key (KJT-XXXX-XXXX-XXXX-XXXX), as on the website and in the Linux app */
+    static void signIn(final String login, final String password, final String key, final Done done) {
         K.bg(new K.Work<String>() { public String run() throws Exception {
             JSONObject i = Net.info(true);
-            JSONObject r = Net.ajax("kjtb_app_pw", null, Net.map("log", login, "pwd", password, "nonce", i.optString("nonce_pw")));
+            JSONObject r = key != null && key.length() > 0
+                ? Net.ajax("kjtb_app_key", null, Net.map("key", key, "nonce", i.optString("nonce_pw")))
+                : Net.ajax("kjtb_app_pw", null, Net.map("log", login, "pwd", password, "nonce", i.optString("nonce_pw")));
             if (!r.optBoolean("success")) {
                 JSONObject d = r.optJSONObject("data"); String code = d != null ? d.optString("code") : "";
                 return "wrong".equals(code) ? "wrong" : "limit".equals(code) ? "limit" : "error";

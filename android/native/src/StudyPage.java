@@ -9,6 +9,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -236,28 +237,62 @@ final class StudyPage implements Main.Page {
         }
     }
 
+    /** 4.20: the study key is back (the app's own sign-in had only the name and password): a study opens with its key,
+        as on the website and in the Linux app; or with the name (or e-mail) and password */
     void signIn(String error) {
         LinearLayout f = new LinearLayout(m); f.setOrientation(LinearLayout.VERTICAL); f.setPadding(K.dp(22), K.dp(6), K.dp(22), 0);
-        if (error != null) { TextView e = K.text(m, error, 14, 0xffc0392b, true); f.addView(e); }
-        final EditText login = new EditText(m); login.setHint("Name or e-mail"); login.setSingleLine(true); login.setText(K.get("last_login", ""));
+        if (error != null) { TextView e = K.text(m, T.t(error), 14, 0xffc0392b, true); f.addView(e); }
+        f.addView(K.text(m, T.t("Open your study with your study key, or with the name (or e-mail) and password of your account on knowingjesus.today."), 13.5f, K.dim(), false));
+        final boolean keyFirst = !"pw".equals(K.get("signin_how", "key"));
+        LinearLayout tabs = new LinearLayout(m); tabs.setPadding(0, K.dp(10), 0, K.dp(4));
+        final android.widget.Button tKey = K.button(m, T.t("🔑 Study key"), keyFirst), tPw = K.button(m, T.t("Name and password"), !keyFirst);
+        tabs.addView(tKey, new LinearLayout.LayoutParams(0, -2, 1)); tabs.addView(tPw, new LinearLayout.LayoutParams(0, -2, 1));
+        f.addView(tabs);
+        /* the study key */
+        final LinearLayout kb = new LinearLayout(m); kb.setOrientation(LinearLayout.VERTICAL);
+        final EditText key = new EditText(m); key.setHint(T.t("Your study key  (KJT-XXXX-XXXX-XXXX-XXXX)")); key.setSingleLine(true);
+        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        kb.addView(key);
+        TextView lost = K.text(m, T.t("Lost your study key? Get a new one on the website"), 14, K.accent(), false); lost.setPadding(0, K.dp(10), 0, K.dp(4));
+        lost.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
+        kb.addView(lost);
+        f.addView(kb);
+        /* the name and password */
+        final LinearLayout pb = new LinearLayout(m); pb.setOrientation(LinearLayout.VERTICAL);
+        final EditText login = new EditText(m); login.setHint(T.t("Name or e-mail")); login.setSingleLine(true); login.setText(K.get("last_login", ""));
         login.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         final EditText pw = new EditText(m); pw.setHint(T.t("Password")); pw.setSingleLine(true); pw.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        f.addView(login); f.addView(pw);
+        pb.addView(login); pb.addView(pw);
         TextView forgot = K.text(m, T.t("Forgot your password?"), 14, K.accent(), false); forgot.setPadding(0, K.dp(10), 0, K.dp(4));
         forgot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/wp-login.php?action=lostpassword"); } });
-        TextView reg = K.text(m, T.t("No account yet? Make one on the website"), 14, K.accent(), false); reg.setPadding(0, K.dp(6), 0, K.dp(4));
-        reg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/wp-login.php?action=register"); } });
-        f.addView(forgot); f.addView(reg);
-        new AlertDialog.Builder(m).setTitle(T.t("Sign in to My KJT")).setView(f)
+        pb.addView(forgot);
+        f.addView(pb);
+        TextView reg = K.text(m, T.t("No study yet? Make one on the website (a study key needs no e-mail)"), 14, K.accent(), false); reg.setPadding(0, K.dp(8), 0, K.dp(4));
+        reg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
+        f.addView(reg);
+        final boolean[] useKey = { keyFirst };
+        final Runnable showPart = new Runnable() { public void run() {
+            kb.setVisibility(useKey[0] ? View.VISIBLE : View.GONE); pb.setVisibility(useKey[0] ? View.GONE : View.VISIBLE);
+            tKey.setAlpha(useKey[0] ? 1f : 0.55f); tPw.setAlpha(useKey[0] ? 0.55f : 1f);
+            K.put("signin_how", useKey[0] ? "key" : "pw");
+        } };
+        tKey.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { useKey[0] = true; showPart.run(); key.requestFocus(); } });
+        tPw.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { useKey[0] = false; showPart.run(); login.requestFocus(); } });
+        showPart.run();
+        ScrollView sv = new ScrollView(m); sv.addView(f);
+        new AlertDialog.Builder(m).setTitle(T.t("Sign in to My KJT")).setView(sv)
             .setPositiveButton(T.t("Sign in"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                String l = login.getText().toString().trim(), p = pw.getText().toString();
-                if (l.isEmpty() || p.isEmpty()) { signIn("Please write your name (or e-mail) and password."); return; }
+                final boolean byKey = useKey[0];
+                String k = key.getText().toString().trim(), l = login.getText().toString().trim(), p = pw.getText().toString();
+                String raw = k.toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+                if (byKey && raw.length() != 16 && raw.length() != 19) { signIn("Please write your study key (KJT-XXXX-XXXX-XXXX-XXXX)."); return; }
+                if (!byKey && (l.isEmpty() || p.isEmpty())) { signIn("Please write your name (or e-mail) and password."); return; }
                 if (!Net.online()) { K.toast("Signing in needs the internet"); return; }
-                K.put("last_login", l);
+                if (!byKey) K.put("last_login", l);
                 K.toast(T.t("Signing in…"));
-                Study.signIn(l, p, new Study.Done() { public void done(String r) {
-                    if ("ok".equals(r)) { JSONObject u = Study.user(); K.toast("Welcome" + (u != null ? ", " + u.optString("name") : "") + T.t(". Your study is kept in step with My KJT.")); show(); }
-                    else signIn("wrong".equals(r) ? "The name or the password is not right." : "limit".equals(r) ? "Too many tries. Please wait a few minutes." : "net".equals(r) ? "The website could not be reached." : "Signing in did not work. Please try again.");
+                Study.signIn(l, p, byKey ? k : null, new Study.Done() { public void done(String r) {
+                    if ("ok".equals(r)) { JSONObject u = Study.user(); K.toast(T.t("Welcome") + (u != null ? ", " + u.optString("name") : "") + T.t(". Your study is kept in step with My KJT.")); show(); }
+                    else signIn("wrong".equals(r) ? (byKey ? "That study key was not recognised. Check it and try again." : "The name or the password is not right.") : "limit".equals(r) ? "Too many tries. Please wait a few minutes." : "net".equals(r) ? "The website could not be reached." : "Signing in did not work. Please try again.");
                 } });
             } })
             .setNegativeButton(T.t("Cancel"), null).show();
