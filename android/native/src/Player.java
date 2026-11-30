@@ -47,7 +47,7 @@ final class Player {
     static final String[] SPEEDS = {"0.75", "0.9", "1", "1.1", "1.25", "1.5"};
 
     Player(Main m) {
-        this.m = m; live = this;
+        this.m = m; final Player old = live; live = this;
         view = new LinearLayout(m); view.setOrientation(LinearLayout.VERTICAL);
         view.setBackgroundColor(K.dark() ? 0xff2a2030 : 0xfff6efe0); view.setPadding(K.dp(4), K.dp(2), K.dp(4), K.dp(2)); view.setElevation(K.dp(6));
         LinearLayout row = new LinearLayout(m); row.setGravity(Gravity.CENTER_VERTICAL);
@@ -77,7 +77,21 @@ final class Player {
         row2.addView(seek, new LinearLayout.LayoutParams(0, -2, 1)); row2.addView(time);
         view.addView(row2);
         view.setVisibility(View.GONE);
+        adopt(old);
         tick();
+    }
+
+    /** 4.20: the app's screen was made again (turned, or opened again) while a chapter was being read: this player takes
+        the recording over, so its buttons, the notification and Stop still reach it */
+    void adopt(Player o) {
+        if (o == null || o == this || o.mp == null || !o.active) return;
+        mp = o.mp; prepared = o.prepared; tr = o.tr; book = o.book; ch = o.ch; verse = o.verse; wantVerse = o.wantVerse;
+        track = o.track; url = o.url; times.addAll(o.times); tracks.putAll(o.tracks); sleepAt = o.sleepAt; sleepChapter = o.sleepChapter;
+        o.mp = null; o.active = false; active = true;
+        mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { public void onCompletion(MediaPlayer p) { ended(); } });
+        mp.setOnErrorListener(new MediaPlayer.OnErrorListener() { public boolean onError(MediaPlayer p, int a, int b) { K.toast(T.t("The recording could not be played")); stop(); return true; } });
+        title.setText(K.bookName(book, tr) + " " + ch); view.setVisibility(View.VISIBLE);
+        play.setImageResource(m.icon(playing() ? "ic_pause" : "ic_play"));
     }
 
     ImageButton btn(String ic, String desc, View.OnClickListener l) {
@@ -153,7 +167,7 @@ final class Player {
         try {
             release();
             prepared = false;
-            mp = new MediaPlayer();
+            mp = new MediaPlayer(); current = mp;
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setWakeMode(m, PowerManager.PARTIAL_WAKE_LOCK);
             mp.setDataSource(src);
@@ -189,7 +203,11 @@ final class Player {
         final Player p = live;
         if (p == null || !p.active) return false;
         K.ui.post(new Runnable() { public void run() {
-            if ("play".equals(a) || "pause".equals(a) || "toggle".equals(a)) p.toggle();
+            /* 4.20: "play" only plays and "pause" only pauses (both used to toggle: a pause from the notification, the lock
+               screen or a headset could start the reading again) */
+            if ("toggle".equals(a)) p.toggle();
+            else if ("play".equals(a)) { if (!p.playing()) p.toggle(); }
+            else if ("pause".equals(a)) { if (p.playing()) p.toggle(); }
             else if ("next".equals(a)) p.stepChapter(1);
             else if ("prev".equals(a)) p.stepChapter(-1);
             else if ("close".equals(a) || "stop".equals(a)) p.stop();
@@ -259,7 +277,22 @@ final class Player {
         } catch (Throwable t) {}
     }
 
-    void release() { if (mp != null) { try { mp.release(); } catch (Throwable t) {} mp = null; prepared = false; } }
+    /** 4.20: the one recording that plays, whichever screen started it: a new chapter, Stop, closing the notification or
+        closing the app always stops this one (before, a recording started before the app's screen was made again went
+        on playing with no player left to stop it) */
+    static MediaPlayer current;
+    static void stopAll() {
+        final Player p = live;
+        MediaPlayer c = current;
+        if (p != null && p.active && c != null && c == p.mp) { K.ui.post(new Runnable() { public void run() { p.stop(); } }); return; }   // its own Stop keeps the place
+        current = null;
+        if (c != null) { try { c.stop(); } catch (Throwable t) {} try { c.release(); } catch (Throwable t) {} }
+    }
+    void release() {
+        if (mp != null) { if (current == mp) current = null; try { mp.release(); } catch (Throwable t) {} mp = null; prepared = false; }
+        MediaPlayer c = current; current = null;
+        if (c != null) { try { c.release(); } catch (Throwable t) {} }
+    }
 
     void stop() {
         if (prepared) keepPlace(true);

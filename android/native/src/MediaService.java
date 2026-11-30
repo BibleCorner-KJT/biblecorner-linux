@@ -45,7 +45,7 @@ public class MediaService extends Service {
             @Override public void onPause() { LauncherActivity.control("pause"); }
             @Override public void onSkipToNext() { LauncherActivity.control("next"); }
             @Override public void onSkipToPrevious() { LauncherActivity.control("prev"); }
-            @Override public void onStop() { LauncherActivity.control("pause"); }
+            @Override public void onStop() { stopPlaying(); }
             @Override public void onSeekTo(long ms) { Player.seekTo(ms); }        // 4.14: the bar on the lock screen
             @Override public void onFastForward() { Player.skip(10000); }
             @Override public void onRewind() { Player.skip(-10000); }
@@ -95,7 +95,7 @@ public class MediaService extends Service {
         if (STOP.equals(a)) { finish(); return START_NOT_STICKY; }
         if (ACT.equals(a)) {
             String what = i.getStringExtra("a");
-            if ("close".equals(what)) { LauncherActivity.control("pause"); finish(); return START_NOT_STICKY; }
+            if ("close".equals(what)) { stopPlaying(); finish(); return START_NOT_STICKY; }   // 4.20: closing the notification stops the reading
             LauncherActivity.control(what);
             return START_NOT_STICKY;
         }
@@ -121,8 +121,14 @@ public class MediaService extends Service {
         stopSelf();
     }
 
+    /** 4.20: stop the reading for good: the app's own player (and any recording left over), else the website's */
+    static void stopPlaying() {
+        if (!Player.control("stop")) LauncherActivity.control("pause");
+        Player.stopAll();
+    }
+
     @Override
-    public void onTaskRemoved(Intent root) { finish(); super.onTaskRemoved(root); }
+    public void onTaskRemoved(Intent root) { stopPlaying(); finish(); super.onTaskRemoved(root); }   // 4.20: the app closed: the reading stops too
 
     @Override
     public void onDestroy() { running = false; foreground = false; try { session.release(); } catch (Throwable t) {} super.onDestroy(); }
