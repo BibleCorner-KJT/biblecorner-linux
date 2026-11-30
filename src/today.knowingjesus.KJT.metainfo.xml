@@ -50,6 +50,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="2.61" date="2026-11-30"><description><p>Stop in the system's media controls now stops the reading of the Bible (it only paused it before).</p></description></release>
     <release version="2.60" date="2026-11-29"><description><p>Full book names everywhere: the book list (and the name shown when you point at a book) never shows a short code such as "SOL" or "EZE", in every Bible and every language; the names of all the Deuterocanonical books in all 9 languages.</p></description></release>
     <release version="2.59" date="2026-11-29"><description><p>A smarter Bible search, as on the website: chosen verses on a topic first ("worry", "forgiveness"…), then the verses with your words marked, then what the Church Fathers said (their sayings on this computer; their writings when online).</p></description></release>
     <release version="2.58" date="2026-11-29"><description><p>The Church Fathers in your Study Pads: choose words in a work of the Fathers (or a saying) and add them to a Study Pad, with where they come from; under a bookmarked verse, see what the Fathers say on it and keep it; a Study Pad shows its own texts above its verses.</p></description></release>

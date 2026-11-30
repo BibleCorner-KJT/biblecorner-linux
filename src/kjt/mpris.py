@@ -118,8 +118,7 @@ class Mpris:
             elif method in ('PlayPause',) or (method == 'Play' and not a.playing()) or (method == 'Pause' and a.playing()):
                 a.toggle()
             elif method == 'Stop':
-                if a.playing():
-                    a.toggle()
+                a.stop()   # 2.61: Stop (from the system's media controls) stops the reading, as on Android, not only pauses
             elif method == 'Next':
                 a.step_ch(1)
             elif method == 'Previous':
