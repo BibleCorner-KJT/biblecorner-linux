@@ -1,0 +1,10 @@
+{
+ "version": "4.20",
+ "code": 4200,
+ "file": "bible-corner-kjt-4.20.apk",
+ "size": 98734884,
+ "sha256": "ddb66522df80874d3a452d7124b2a6ddd43be93037493ceea1ea56506ab2ca2c",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.20/bible-corner-kjt-4.20.apk",
+ "notes": "Closing the player or the notification now stops the reading of the Bible.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
