@@ -113,6 +113,7 @@ class SettingsPage(Gtk.Box):
         rd = lambda: self.win.page('bible').show(keep=True) if 'bible' in getattr(self.win, 'pages', {}) else None
         self.switch(g, 'Colour verses by their Study Pads', '', 'pad_colours', True, rd)
         self.switch(g, 'The words of Christ in red', 'In the King James Version', 'red', True, rd)
+        self.switch(g, 'Continuous reading', 'The next chapter follows as you scroll', 'cont', False, rd)
         self.add(g)
         # listening
         g = Adw.PreferencesGroup(title=_('Listening'))

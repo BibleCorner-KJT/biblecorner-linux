@@ -141,6 +141,12 @@ class BiblePage(Gtk.Box):
         from .journey import MarkBar
         self.markbar = MarkBar(self); inner.append(self.markbar)
         self.scroll.get_vadjustment().connect('value-changed', lambda a: self.markbar.scrolled(a))
+        # 2.62 (4.22): continuous reading: the next chapter under this one (the "Mark as read" bar stays between)
+        self.nview = Gtk.TextView(editable=False, cursor_visible=False, can_focus=False, wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=28, right_margin=28,
+                                  top_margin=24, bottom_margin=40, pixels_below_lines=6, pixels_inside_wrap=5, visible=False)
+        self.nview.add_css_class('kjt-bible'); self.next_ref = None; self.switching = False
+        inner.append(self.nview)
+        self.scroll.get_vadjustment().connect('value-changed', self.cont_check)
         # 2.13: the reader scrolling away from the verse being read (not the app following it)
         self.auto_scroll_until = 0
         sc = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
@@ -238,6 +244,9 @@ class BiblePage(Gtk.Box):
         for icon, f, tip in (('kjt-minus-symbolic', 1 / 1.1, 'Smaller'), ('kjt-textsize-symbolic', 0, 'Usual size'), ('kjt-plus-symbolic', 1.1, 'Larger')):
             b = Gtk.Button(icon_name=icon, tooltip_text=_(tip)); b.connect('clicked', lambda _b, f=f: self.zoom(f)); pb.append(b)
         col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); col.append(pb); col.append(self.colours_switch())
+        cc = Gtk.CheckButton(label=_('Continuous reading'), active=SET.get('cont') is True, margin_start=4, margin_end=4, tooltip_text=_('The next chapter follows as you scroll'))
+        cc.connect('toggled', lambda c: (SET.set('cont', c.get_active()), self.show(keep=True)))
+        col.append(cc)
         pop.set_child(col); menu.set_popover(pop)
         return menu
 
@@ -257,6 +266,7 @@ class BiblePage(Gtk.Box):
             lb.set_visible(not c)
         m = 12 if c else 28
         self.view.set_left_margin(m); self.view.set_right_margin(m)
+        self.nview.set_left_margin(m); self.nview.set_right_margin(m)
         self.trbtn.set_visible(True)
 
     # ---------- choosing ----------
@@ -579,6 +589,7 @@ class BiblePage(Gtk.Box):
             buf.insert(end(), '\n' if other else ' ')
         buf.place_cursor(buf.get_start_iter())
         self.markbar.chapter_shown()
+        self.cont_next(bool(rows) and not [t2 for t2 in self.tr2s if t2 != self.tr])
         self.win.audio.reapply()
         self.mark_selection()
         self.fill_info(marks)
@@ -590,6 +601,79 @@ class BiblePage(Gtk.Box):
             self.scroll_to_verse(scroll_to)
         else:
             GLib.idle_add(lambda: (adj.set_value(0), False)[1])
+
+    # ---------- 2.62 (4.22): continuous reading (Text size › Continuous reading) ----------
+    def cont_next(self, ok):
+        self.next_ref = None
+        buf = self.nview.get_buffer(); buf.set_text('')
+        if not ok or SET.get('cont') is not True:
+            self.nview.set_visible(False); return
+        nb, nc = None, 0
+        chs = STORE.chapters(self.tr, self.book)
+        if self.ch + 1 in chs:
+            nb, nc = self.book, self.ch + 1
+        else:
+            books = [b for b, _ in STORE.books(self.tr)]
+            if self.book in books and books.index(self.book) + 1 < len(books):
+                b2 = books[books.index(self.book) + 1]; c2 = STORE.chapters(self.tr, b2)
+                if c2:
+                    nb, nc = b2, c2[0]
+        rows = STORE.chapter(self.tr, nb, nc) if nb else []
+        if not rows:
+            self.nview.set_visible(False); return
+        self.next_ref = (nb, nc)
+        vb = self.view.get_buffer().get_tag_table(); t = buf.get_tag_table()
+        for nm in ('title', 'vn', 'vt'):
+            o = t.lookup(nm)
+            if o: t.remove(o)
+            src = vb.lookup(nm)
+            if src is None: continue
+            n = buf.create_tag(nm)
+            for prop in ('family', 'weight', 'scale', 'rise', 'foreground-rgba', 'pixels-below-lines'):
+                try:
+                    n.set_property(prop, src.get_property(prop))
+                except Exception:
+                    pass
+        self.nview.set_direction(Gtk.TextDirection.RTL if bible_dir(self.tr) else Gtk.TextDirection.LTR)
+        end = buf.get_end_iter
+        buf.insert_with_tags_by_name(end(), '%s %d\n' % (book_name(nb, tr=self.tr), nc), 'title')
+        for v, txt in rows:
+            buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
+            buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
+        self.nview.set_visible(True)
+
+    def cont_check(self, adj):
+        if self.switching or not self.next_ref or not self.nview.get_visible():
+            return
+        top = self.scroll.get_child().get_child() if isinstance(self.scroll.get_child(), Gtk.Viewport) else self.scroll.get_child()
+        p = self.nview.translate_coordinates(top, 0, 0)
+        if not p:
+            return
+        if len(p) == 3:
+            if not p[0]: return
+            p = p[1:]
+        at = p[1] + self.nview.get_top_margin() - adj.get_value()   # the title's place on the screen
+        if at > 56:
+            return
+        self.switching = True
+        b, c = self.next_ref
+        self.book, self.ch = b, c; self.sel = []
+        SET.set('book', b); SET.set('ch', c)
+        self.show(keep=True)
+        if STUDY.user():
+            STUDY.send({'op': 'position', 'translation': self.tr, 'book': b, 'chapter': c, 'verse': 1})
+        def settle(tries=[0]):
+            q = self.view.translate_coordinates(top, 0, 0)
+            if q and len(q) == 3:
+                q = q[1:] if q[0] else None
+            if q:
+                adj.set_value(max(0, q[1] + self.view.get_top_margin() - at))
+            tries[0] += 1
+            if tries[0] < 3:
+                return True
+            self.switching = False
+            return False
+        GLib.timeout_add(40, settle)
 
     def content_y(self, it):
         """2.15: the place of a piece of text in the scrolled page, counting what is above the text"""
