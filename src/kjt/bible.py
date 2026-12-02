@@ -141,14 +141,12 @@ class BiblePage(Gtk.Box):
         from .journey import MarkBar
         self.markbar = MarkBar(self); inner.append(self.markbar)
         self.scroll.get_vadjustment().connect('value-changed', lambda a: self.markbar.scrolled(a))
-        # 2.62 (4.22): continuous reading: the next chapter under this one (the "Mark as read" bar stays between)
-        self.nview = Gtk.TextView(editable=False, cursor_visible=False, can_focus=False, wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=28, right_margin=28,
-                                  top_margin=24, bottom_margin=40, pixels_below_lines=6, pixels_inside_wrap=5, visible=False)
-        self.nview.add_css_class('kjt-bible'); self.next_ref = None; self.switching = False
-        inner.append(self.nview)
-        self.scroll.get_vadjustment().connect('value-changed', self.cont_check)
-        self.lay_t = 0.0; self.anchor = None; self.cont_wait = 0
-        self.scroll.get_vadjustment().connect('notify::upper', self.cont_layout)
+        # 4.24: continuous reading: the next chapters are added under this one as you read; nothing above is ever
+        # replaced, so the page never jumps. Each added chapter has its own "Mark as read".
+        self.cont_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); inner.append(self.cont_box)
+        self.cont_items = []; self.cont_ok = False; self.cont_cur = None
+        self.scroll.get_vadjustment().connect('value-changed', self.cont_scrolled)
+        self.scroll.get_vadjustment().connect('notify::upper', lambda a, *_: self.cont_scrolled(a))
         # 2.13: the reader scrolling away from the verse being read (not the app following it)
         self.auto_scroll_until = 0
         sc = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
@@ -268,7 +266,8 @@ class BiblePage(Gtk.Box):
             lb.set_visible(not c)
         m = 12 if c else 28
         self.view.set_left_margin(m); self.view.set_right_margin(m)
-        self.nview.set_left_margin(m); self.nview.set_right_margin(m)
+        for it in getattr(self, 'cont_items', []):
+            it[2].set_left_margin(m); it[2].set_right_margin(m)
         self.trbtn.set_visible(True)
 
     # ---------- choosing ----------
@@ -467,6 +466,8 @@ class BiblePage(Gtk.Box):
         self.go(STORE.find_book(self.tr, book) or book, ch, v, v2)
 
     def step(self, d):
+        if getattr(self, 'cont_cur', None) and self.cont_cur != (self.book, self.ch):
+            self.book, self.ch = self.cont_cur   # continuous reading: from the chapter being read
         chs = STORE.chapters(self.tr, self.book)
         if self.ch + d in chs:
             self.go(self.book, self.ch + d); return
@@ -591,7 +592,7 @@ class BiblePage(Gtk.Box):
             buf.insert(end(), '\n' if other else ' ')
         buf.place_cursor(buf.get_start_iter())
         self.markbar.chapter_shown()
-        self.cont_next(bool(rows) and not [t2 for t2 in self.tr2s if t2 != self.tr])
+        self.cont_reset(bool(rows) and not [t2 for t2 in self.tr2s if t2 != self.tr])
         self.win.audio.reapply()
         self.mark_selection()
         self.fill_info(marks)
@@ -606,46 +607,7 @@ class BiblePage(Gtk.Box):
         else:
             GLib.idle_add(lambda: (adj.set_value(0), False)[1])
 
-    # ---------- 2.62 (4.22): continuous reading (Text size › Continuous reading) ----------
-    def cont_next(self, ok):
-        self.next_ref = None
-        buf = self.nview.get_buffer(); buf.set_text('')
-        if not ok or SET.get('cont') is not True:
-            self.nview.set_visible(False); return
-        nb, nc = None, 0
-        chs = STORE.chapters(self.tr, self.book)
-        if self.ch + 1 in chs:
-            nb, nc = self.book, self.ch + 1
-        else:
-            books = [b for b, _ in STORE.books(self.tr)]
-            if self.book in books and books.index(self.book) + 1 < len(books):
-                b2 = books[books.index(self.book) + 1]; c2 = STORE.chapters(self.tr, b2)
-                if c2:
-                    nb, nc = b2, c2[0]
-        rows = STORE.chapter(self.tr, nb, nc) if nb else []
-        if not rows:
-            self.nview.set_visible(False); return
-        self.next_ref = (nb, nc)
-        vb = self.view.get_buffer().get_tag_table(); t = buf.get_tag_table()
-        for nm in ('title', 'vn', 'vt'):
-            o = t.lookup(nm)
-            if o: t.remove(o)
-            src = vb.lookup(nm)
-            if src is None: continue
-            n = buf.create_tag(nm)
-            for prop in ('family', 'weight', 'scale', 'rise', 'foreground-rgba', 'pixels-below-lines'):
-                try:
-                    n.set_property(prop, src.get_property(prop))
-                except Exception:
-                    pass
-        self.nview.set_direction(Gtk.TextDirection.RTL if bible_dir(self.tr) else Gtk.TextDirection.LTR)
-        end = buf.get_end_iter
-        buf.insert_with_tags_by_name(end(), '%s %d\n' % (book_name(nb, tr=self.tr), nc), 'title')
-        for v, txt in rows:
-            buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
-            buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
-        self.nview.set_visible(True)
-
+    # ---------- 4.24: continuous reading (Text size › Continuous reading, or Settings › Reading) ----------
     def top_y(self, w):
         """where a widget starts, inside the scrolled page (None while it has no place yet)"""
         top = self.scroll.get_child()
@@ -656,51 +618,103 @@ class BiblePage(Gtk.Box):
             p = p[1:] if p[0] else None
         return p[1] if p else None
 
-    def cont_layout(self, adj, *_):
-        # 4.23: the text is still being laid out (GTK measures long text bit by bit): note the time, and keep the
-        # chapter that has just taken over exactly where it was on the screen
-        self.lay_t = time.monotonic()
-        if self.anchor is not None:
-            y = self.top_y(self.view)
-            if y is not None and abs(y - self.anchor) >= 1:
-                adj.set_value(adj.get_value() + (y - self.anchor)); self.anchor = y
+    def cont_reset(self, ok):
+        """a chapter was opened: start again from it"""
+        ok = bool(ok) and SET.get('cont') is True
+        # the same chapter drawn again (a verse chosen, a note synced…): the chapters added below stay as they are
+        key = (self.tr, self.book, self.ch, self.size, self.view.get_left_margin()) if ok else None
+        if key == getattr(self, 'cont_key', None) and self.cont_items:
+            self.cont_cur = None   # the title at the top is set again from where you are
+            GLib.idle_add(lambda: (self.cont_scrolled(self.scroll.get_vadjustment()), False)[1])
+            return
+        self.cont_key = key
+        for it in self.cont_items:
+            self.cont_box.remove(it[4])
+        self.cont_items = []; self.cont_cur = None
+        self.cont_ok = ok
+        if self.cont_ok:
+            GLib.idle_add(lambda: (self.cont_add(), False)[1])
 
-    def cont_check(self, adj):
-        if self.switching or not self.next_ref or not self.nview.get_visible():
+    def cont_after(self, b, c):
+        chs = STORE.chapters(self.tr, b)
+        if c + 1 in chs:
+            return b, c + 1
+        books = [x for x, _ in STORE.books(self.tr)]
+        if b in books and books.index(b) + 1 < len(books):
+            b2 = books[books.index(b) + 1]; c2 = STORE.chapters(self.tr, b2)
+            if c2:
+                return b2, c2[0]
+        return None
+
+    def cont_add(self):
+        if not self.cont_ok or len(self.cont_items) >= 150:
             return
-        # 4.23: only once the page has stopped growing: before that, GTK only estimates the height of the text, the
-        # next chapter's title seems higher up than it is, and chapters were skipped (and then it stopped)
-        if time.monotonic() - self.lay_t < 0.35:
-            if not self.cont_wait:
-                def again():
-                    self.cont_wait = 0; self.cont_check(adj); return False
-                self.cont_wait = GLib.timeout_add(200, again)
+        last = (self.cont_items[-1][0], self.cont_items[-1][1]) if self.cont_items else (self.book, self.ch)
+        nx = self.cont_after(*last)
+        rows = STORE.chapter(self.tr, nx[0], nx[1]) if nx else []
+        if not rows:
             return
-        ny = self.top_y(self.nview)
-        if ny is None:
+        b, c = nx
+        tv = Gtk.TextView(editable=False, cursor_visible=False, can_focus=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
+                          left_margin=self.view.get_left_margin(), right_margin=self.view.get_right_margin(),
+                          top_margin=24, bottom_margin=10, pixels_below_lines=6, pixels_inside_wrap=5)
+        tv.add_css_class('kjt-bible')
+        tv.set_direction(Gtk.TextDirection.RTL if bible_dir(self.tr) else Gtk.TextDirection.LTR)
+        buf = tv.get_buffer(); vt = self.view.get_buffer().get_tag_table()
+        for nm in ('title', 'vn', 'vt'):
+            src = vt.lookup(nm)
+            if src is None:
+                continue
+            n = buf.create_tag(nm)
+            for prop in ('family', 'weight', 'scale', 'rise', 'foreground-rgba', 'pixels-below-lines', 'size-points'):
+                try:
+                    if src.get_property(prop.replace('-rgba', '') + '-set' if prop != 'size-points' else 'size-set') or prop in ('family', 'scale', 'weight'):
+                        n.set_property(prop, src.get_property(prop))
+                except Exception:
+                    pass
+        end = buf.get_end_iter
+        buf.insert_with_tags_by_name(end(), '%s %d\n' % (book_name(b, tr=self.tr), c), 'title')
+        for v, txt in rows:
+            buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
+            buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
+        open_btn = Gtk.Button(label='↗ %s %d' % (book_name(b, tr=self.tr), c), tooltip_text=_('Open this chapter (to listen, mark verses, compare)'), halign=Gtk.Align.START, margin_start=24)
+        open_btn.add_css_class('flat')
+        open_btn.connect('clicked', lambda *_: self.go(b, c))
+        from .journey import MarkBar
+        host = self
+        class _P:  # what the "Mark as read" bar needs, for this added chapter
+            book, ch = b, c
+            win = host.win
+            open_ref = host.open_ref
+        bar = MarkBar(_P()); bar.chapter_shown()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); box.add_css_class('kjt-cont')
+        box.append(tv); box.append(bar); box.append(open_btn)
+        self.cont_box.append(box)
+        self.cont_items.append((b, c, tv, bar, box))
+
+    def cont_scrolled(self, adj):
+        if not self.cont_ok:
             return
-        at = ny + self.nview.get_top_margin() - adj.get_value()   # the next title's place on the screen
-        if at > 56:
-            return
-        self.switching = True
-        b, c = self.next_ref
-        self.book, self.ch = b, c; self.sel = []
-        SET.set('book', b); SET.set('ch', c)
-        vy = self.top_y(self.view)
-        self.show(hold=True)
-        # the new chapter's title (the top of the text) goes exactly where the next title was: no jump
-        if vy is not None:
-            adj.set_value(max(0, vy + self.view.get_top_margin() - at))
-            self.anchor = vy
-        if STUDY.user():
-            try:
-                STUDY.send({'op': 'position', 'translation': self.tr, 'book': b, 'chapter': c, 'verse': 1})
-            except Exception:
-                pass
-        self.lay_t = time.monotonic()
-        def settled():
-            self.anchor = None; self.switching = False; return False
-        GLib.timeout_add(900, settled)
+        val, page, up = adj.get_value(), adj.get_page_size(), adj.get_upper()
+        # near the end: add the next chapter (one at a time, while you read; nothing moves)
+        if up - (val + page) < page * 2.5 and not getattr(self, 'cont_pending', 0):
+            def later():
+                self.cont_pending = 0; self.cont_add(); return False
+            self.cont_pending = GLib.idle_add(later)
+        # which chapter is being read: shown at the top, and kept for the next time the app opens
+        cur = (self.book, self.ch)
+        for b, c, tv, bar, box in self.cont_items:
+            y = self.top_y(box)
+            if y is None or box.get_height() <= 0:
+                break   # just added, not placed yet
+            if y <= val + page * 0.4:
+                cur = (b, c)
+            else:
+                break
+        if cur != self.cont_cur:
+            self.cont_cur = cur
+            self.where.set_label('%s %d' % (book_name(cur[0], tr=self.tr), cur[1]))
+            SET.set('book', cur[0]); SET.set('ch', cur[1])
 
     def content_y(self, it):
         """2.15: the place of a piece of text in the scrolled page, counting what is above the text"""

@@ -111,11 +111,8 @@ final class BiblePage implements Main.Page {
         page.addView(text);
         markBar = new LinearLayout(m); markBar.setOrientation(LinearLayout.VERTICAL); markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(90));
         page.addView(markBar);
-        nextView = new TextView(m);
-        nextView.setPadding(K.dp(18), K.dp(18), K.dp(18), K.dp(90));
-        nextView.setTextColor(K.fg()); nextView.setLineSpacing(K.dp(3), 1.12f); nextView.setTypeface(Typeface.SERIF);
-        nextView.setVisibility(View.GONE);
-        page.addView(nextView);
+        contBox = new LinearLayout(m); contBox.setOrientation(LinearLayout.VERTICAL);
+        page.addView(contBox);
         scroll.addView(page);
         Journey.listeners.add(new Journey.Listener() { public void changed() { if (root.isAttachedToWindow()) markBar(); } });
         Dl.listeners.add(new Dl.Listener() { public void changed() {   // 4.6: when the dictionary, the maps or new books arrive, the chapter shows them
@@ -141,7 +138,7 @@ final class BiblePage implements Main.Page {
             for (int[] p : vpos) if (off >= p[1] && off < p[2]) { if (!sel.contains(p[0])) { sel.clear(); sel.add(p[0]); draw(true, 0); } menu(); return true; }
             return false;
         } });
-        scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() { public void onScrollChange(View v, int x, int y, int ox, int oy) { K.ui.removeCallbacks(keepPlace); K.ui.postDelayed(keepPlace, 700); autoMark(); contCheck(y); } });
+        scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() { public void onScrollChange(View v, int x, int y, int ox, int oy) { K.ui.removeCallbacks(keepPlace); K.ui.postDelayed(keepPlace, 700); autoMark(); contScrolled(y); } });
         scroll.setOnTouchListener(sw); text.setOnTouchListener(sw);
         selBar = selectionBar();
         root.addView(selBar);
@@ -151,6 +148,7 @@ final class BiblePage implements Main.Page {
     /** the verse at the top of the screen, kept to continue reading there */
     final Runnable keepPlace = new Runnable() { public void run() {
         if (text.getLayout() == null) return;
+        if (contCurB != null && !(contCurB.equals(book) && contCurC == ch)) { try { K.put("place", new JSONObject().put("tr", tr).put("book", contCurB).put("ch", contCurC).put("v", 1).toString()); } catch (Throwable t) {} return; }
         int off = text.getLayout().getOffsetForHorizontal(text.getLayout().getLineForVertical(scroll.getScrollY() + K.dp(30)), 0);
         for (int[] p : vpos) if (off < p[2]) { try { K.put("place", new JSONObject().put("tr", tr).put("book", book).put("ch", ch).put("v", p[0]).toString()); } catch (Throwable t) {} return; }
     } };
@@ -224,6 +222,7 @@ final class BiblePage implements Main.Page {
     }
 
     void step(int d) {
+        if (contCurB != null && !(contCurB.equals(book) && contCurC == ch)) { book = contCurB; ch = contCurC; }   // continuous reading: from the chapter being read
         List<Integer> chs = Db.get().chapters(tr, book);
         if (chs.contains(ch + d)) { go(book, ch + d, 0); return; }
         List<String[]> bks = Db.get().books(tr);
@@ -309,32 +308,48 @@ final class BiblePage implements Main.Page {
         readSpan = null; if (m.player != null && m.player.active && m.player.verse > 0 && m.player.book.equals(book) && m.player.ch == ch && m.player.tr.equals(tr)) { final int rv = m.player.verse; text.post(new Runnable() { public void run() { reading(rv, false); } }); }
         updateBar();
         markBar(); ppBar(); shownAt = System.currentTimeMillis(); autoDone = false;
-        contNext(rows.isEmpty());
+        contReset(rows.isEmpty());
         final int p = pos;
         if (!keep) scrollTo(p, 10);
-        if (keep && !hold) scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, y); } });
+        if (keep) scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, y); } });
     }
 
-    // ---------- 4.22: continuous reading (More › Continuous reading) ----------
-    // The next chapter follows under this one (and the next book after the last chapter). The "Mark as read"
-    // bar stays between the two chapters, so it is seen before going on. When the next chapter's title reaches
-    // the top of the screen, it becomes the chapter being read, with no jump.
+    // ---------- 4.24: continuous reading (More › Continuous reading) ----------
+    // The next chapters are added under this one as you read (into the next book after the last chapter). Nothing
+    // above is ever replaced, so the page never jumps. Each added chapter has its own "Mark as read", and a link
+    // to open it in full (to listen, mark verses, compare).
     static boolean contOn() { return "1".equals(K.get("cont", "0")); }
-    void contNext(boolean empty) {
-        nextB = null;
-        if (!contOn() || empty || (tr2.length() > 0 && !tr2.equals(tr))) { nextView.setVisibility(View.GONE); nextView.setText(""); markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(90)); return; }
-        String nb = null; int nc = 0;
-        List<Integer> chs = Db.get().chapters(tr, book);
-        if (chs.contains(ch + 1)) { nb = book; nc = ch + 1; }
-        else {
-            List<String[]> bks = Db.get().books(tr);
-            for (int i = 0; i < bks.size() - 1; i++) if (bks.get(i)[0].equals(book)) { List<Integer> c = Db.get().chapters(tr, bks.get(i + 1)[0]); if (!c.isEmpty()) { nb = bks.get(i + 1)[0]; nc = c.get(0); } break; }
-        }
-        List<Object[]> rows = nb == null ? new ArrayList<Object[]>() : Db.get().chapter(tr, nb, nc);
-        if (rows.isEmpty()) { nextView.setVisibility(View.GONE); markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(90)); return; }
-        nextB = nb; nextC = nc;
-        nextView.setTextDirection(K.rtl(tr) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
-        nextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * size);
+    String contKey = "";
+    void contReset(boolean empty) {
+        boolean on = contOn() && !empty && !(tr2.length() > 0 && !tr2.equals(tr));
+        // the same chapter drawn again (a verse chosen, a note synced…): the chapters added below stay as they are
+        String key = on ? tr + "|" + book + "|" + ch + "|" + size + "|" + K.dark() : "";
+        if (key.equals(contKey) && !contItems.isEmpty()) return;
+        contKey = key;
+        contBox.removeAllViews(); contItems.clear(); contCurB = null;
+        markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(on ? 10 : 90));
+        if (on) contAdd();
+    }
+    String[] contAfter(String b, int c) {
+        List<Integer> chs = Db.get().chapters(tr, b);
+        if (chs.contains(c + 1)) return new String[]{b, String.valueOf(c + 1)};
+        List<String[]> bks = Db.get().books(tr);
+        for (int i = 0; i < bks.size() - 1; i++) if (bks.get(i)[0].equals(b)) { List<Integer> cc = Db.get().chapters(tr, bks.get(i + 1)[0]); return cc.isEmpty() ? null : new String[]{bks.get(i + 1)[0], String.valueOf(cc.get(0))}; }
+        return null;
+    }
+    void contAdd() {
+        if (contItems.size() >= 150) return;
+        String lb = contItems.isEmpty() ? book : (String) contItems.get(contItems.size() - 1)[0];
+        int lc = contItems.isEmpty() ? ch : (Integer) contItems.get(contItems.size() - 1)[1];
+        String[] nx = contAfter(lb, lc); if (nx == null) return;
+        final String nb = nx[0]; final int nc = Integer.parseInt(nx[1]);
+        List<Object[]> rows = Db.get().chapter(tr, nb, nc); if (rows.isEmpty()) return;
+        LinearLayout block = new LinearLayout(m); block.setOrientation(LinearLayout.VERTICAL);
+        TextView tv = new TextView(m);
+        tv.setPadding(K.dp(18), K.dp(22), K.dp(18), K.dp(6));
+        tv.setTextColor(K.fg()); tv.setLineSpacing(K.dp(3), 1.12f); tv.setTypeface(Typeface.SERIF);
+        tv.setTextDirection(K.rtl(tr) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * size);
         SpannableStringBuilder s = new SpannableStringBuilder();
         s.append(K.bookName(nb, tr)).append(" ").append(String.valueOf(nc)).append("\n");
         s.setSpan(new RelativeSizeSpan(1.45f), 0, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.brand()), 0, s.length(), 0);
@@ -344,30 +359,48 @@ final class BiblePage implements Main.Page {
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
             s.append(K.strip((String) r[1])).append(" ");
         }
-        nextView.setText(s);
-        nextView.setVisibility(View.VISIBLE);
-        markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(10));
+        tv.setText(s);
+        block.addView(tv);
+        final LinearLayout bar = new LinearLayout(m); bar.setOrientation(LinearLayout.VERTICAL); bar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(4));
+        block.addView(bar);
+        String bc = Db.canon(nb); Journey.init();
+        final String k = Journey.BY.containsKey(bc) ? bc + "." + nc : null;
+        contBar(bar, k);
+        LinearLayout row = new LinearLayout(m); row.setPadding(K.dp(18), 0, K.dp(18), K.dp(8));
+        row.addView(K.pill(m, "↗ " + K.bookName(nb, tr) + " " + nc, false, new View.OnClickListener() { public void onClick(View v) { go(nb, nc, 0); } }));
+        block.addView(row);
+        contBox.addView(block);
+        contItems.add(new Object[]{nb, nc, block});
     }
-    void contCheck(int y) {
-        if (switching || nextB == null || nextView.getVisibility() != View.VISIBLE) return;
-        int at = ((View) nextView.getParent()).getTop() + nextView.getTop() + nextView.getPaddingTop() - y;   // the title's place on the screen
-        if (at > K.dp(56)) return;
-        switching = true;
-        final int keepAt = at;
-        String b = nextB; int c = nextC;
-        book = b; ch = c; sel.clear();
-        K.put("book", b); K.puti("ch", c); K.put("tr", tr);
-        // 4.23: the new chapter's title goes at once exactly where the next title was (no frame at the old place,
-        // no jump to the top), then once more after the layout, in case the box above the text changed height
-        final int top0 = ((View) text.getParent()).getTop() + text.getTop() + text.getPaddingTop();
-        hold = true; draw(true, 0); hold = false;
-        scroll.scrollTo(0, Math.max(0, top0 - keepAt));
-        if (Study.user() != null) try { Study.send(new JSONObject().put("op", "position").put("translation", tr).put("book", b).put("chapter", c).put("verse", 1), false); } catch (Throwable t) {}
-        text.post(new Runnable() { public void run() {
-            int top = ((View) text.getParent()).getTop() + text.getTop() + text.getPaddingTop();
-            if (top != top0) scroll.scrollBy(0, top - top0);
-            scroll.postDelayed(new Runnable() { public void run() { switching = false; } }, 250);
-        } });
+    void contBar(final LinearLayout bar, final String k) {
+        bar.removeAllViews(); if (k == null) return;
+        JSONArray r = Journey.read().optJSONArray(k);
+        if (r == null) {
+            android.widget.Button b = K.button(m, T.t("✓ Mark as read · ") + Journey.label(k), true);
+            b.setBackground(K.round(0xff6d1530, 22)); b.setTextColor(0xffffffff);
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mark(k, "button"); contBar(bar, k); } });
+            bar.addView(b, new LinearLayout.LayoutParams(-2, -2));
+        } else {
+            bar.addView(K.text(m, "✓ " + Journey.label(k) + " read" + (r.optInt(2, 1) > 1 ? " " + r.optInt(2) + "×" : "") + " · " + Journey.fmt(r.optInt(1)), 15, K.dark() ? 0xff9fd59a : 0xff2e7d32, true));
+            if (r.optInt(1) == Journey.today()) bar.addView(K.pill(m, "Undo", false, new View.OnClickListener() { public void onClick(View v) { Journey.unmark(k); contBar(bar, k); } }));
+        }
+    }
+    void contScrolled(int y) {
+        if (contItems.isEmpty()) return;
+        View c = scroll.getChildAt(0); int h = scroll.getHeight();
+        // near the end: add the next chapter (below you, so nothing moves)
+        if (c != null && !contAdding && c.getHeight() - (y + h) < h * 5 / 2) {
+            contAdding = true;
+            K.ui.post(new Runnable() { public void run() { contAdding = false; contAdd(); } });
+        }
+        // which chapter is being read: shown at the top, and kept for the next time
+        String cb = book; int cc = ch;
+        int base = ((View) contBox.getParent()).getTop() + contBox.getTop();
+        for (Object[] it : contItems) { if (base + ((View) it[2]).getTop() <= y + h * 2 / 5) { cb = (String) it[0]; cc = (Integer) it[1]; } else break; }
+        if (!(cb.equals(contCurB == null ? book : contCurB) && cc == (contCurB == null ? ch : contCurC))) {
+            contCurB = cb; contCurC = cc;
+            where.setText(K.bookName(cb, tr) + " " + cc + " ▾");
+        }
     }
 
     void scrollTo(final int off, final int tries) {
@@ -1073,7 +1106,7 @@ final class BiblePage implements Main.Page {
     // ---------- 4.2: Bible Study Journey under each chapter ----------
     LinearLayout markBar; long shownAt; boolean autoDone;
     // 4.22: continuous reading: the next chapter under this one
-    TextView nextView; String nextB; int nextC; boolean switching, hold;
+    LinearLayout contBox; List<Object[]> contItems = new ArrayList<>(); String contCurB; int contCurC; boolean contAdding;
 
     String journeyKey() { String b = Db.canon(book); Journey.init(); return Journey.BY.containsKey(b) ? b + "." + ch : null; }
 

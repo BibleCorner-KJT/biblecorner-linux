@@ -50,6 +50,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.24" date="2026-12-02"><description><p>Continuous reading rebuilt: the next chapters are added below as you read (nothing above ever moves, so no more jumps or stops). Each added chapter has its own "Mark as read" and a link to open it in full. The title at the top follows the chapter you are reading, and the app reopens there.</p></description></release>
     <release version="4.23" date="2026-12-02"><description><p>Continuous reading made smooth and reliable: the next chapter takes over only once the page has finished laying out (chapters were skipped and then it stopped), and the text no longer jumps when it does.</p></description></release>
     <release version="4.22" date="2026-12-02"><description><p>Continuous reading: the next chapter follows under the one you are reading (Text size menu, or Settings › Reading). The "Mark as read" bar stays between the chapters. The Android and Linux apps now share one version number (this is the release after 2.61). St John Chrysostom on children and the family, among his sayings.</p></description></release>
     <release version="2.61" date="2026-11-30"><description><p>Stop in the system's media controls now stops the reading of the Bible (it only paused it before).</p></description></release>

@@ -477,7 +477,7 @@
 
     const/16 v2, 0x258
 
-    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23&kjt_go=plan"
+    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24&kjt_go=plan"
 
     move-object v0, p1
 
@@ -552,7 +552,7 @@
 
     const/16 v2, 0x259
 
-    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23&kjt_go=post"
+    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24&kjt_go=post"
 
     move-object v0, p1
 

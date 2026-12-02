@@ -1355,7 +1355,7 @@
     :cond_0
     invoke-static {p0}, Ltoday/knowingjesus/biblecorner/NoticeJob;->channels(Landroid/content/Context;)V
 
-    const-string v0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23"
+    const-string v0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24"
 
     .line 157
     invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;

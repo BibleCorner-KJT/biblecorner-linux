@@ -178,7 +178,7 @@
     invoke-virtual {v4, v6, v2}, Landroid/widget/RemoteViews;->setTextViewText(ILjava/lang/CharSequence;)V
 
     :goto_0
-    const-string v2, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23"
+    const-string v2, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24"
 
     .line 44
     invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;

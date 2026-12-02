@@ -54,7 +54,7 @@
 
     iget-object v5, p0, Ltoday/knowingjesus/biblecorner/LauncherActivity$Bridge$4;->val$text:Ljava/lang/String;
 
-    const-string v6, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23"
+    const-string v6, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24"
 
     const/16 v3, 0x3e7
 
