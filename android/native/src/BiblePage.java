@@ -312,7 +312,7 @@ final class BiblePage implements Main.Page {
         contNext(rows.isEmpty());
         final int p = pos;
         if (!keep) scrollTo(p, 10);
-        if (keep) scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, y); } });
+        if (keep && !hold) scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, y); } });
     }
 
     // ---------- 4.22: continuous reading (More › Continuous reading) ----------
@@ -357,12 +357,16 @@ final class BiblePage implements Main.Page {
         String b = nextB; int c = nextC;
         book = b; ch = c; sel.clear();
         K.put("book", b); K.puti("ch", c); K.put("tr", tr);
-        draw(true, 0);
+        // 4.23: the new chapter's title goes at once exactly where the next title was (no frame at the old place,
+        // no jump to the top), then once more after the layout, in case the box above the text changed height
+        final int top0 = ((View) text.getParent()).getTop() + text.getTop() + text.getPaddingTop();
+        hold = true; draw(true, 0); hold = false;
+        scroll.scrollTo(0, Math.max(0, top0 - keepAt));
         if (Study.user() != null) try { Study.send(new JSONObject().put("op", "position").put("translation", tr).put("book", b).put("chapter", c).put("verse", 1), false); } catch (Throwable t) {}
         text.post(new Runnable() { public void run() {
             int top = ((View) text.getParent()).getTop() + text.getTop() + text.getPaddingTop();
-            scroll.scrollTo(0, Math.max(0, top - keepAt));
-            scroll.post(new Runnable() { public void run() { switching = false; } });
+            if (top != top0) scroll.scrollBy(0, top - top0);
+            scroll.postDelayed(new Runnable() { public void run() { switching = false; } }, 250);
         } });
     }
 
@@ -1069,7 +1073,7 @@ final class BiblePage implements Main.Page {
     // ---------- 4.2: Bible Study Journey under each chapter ----------
     LinearLayout markBar; long shownAt; boolean autoDone;
     // 4.22: continuous reading: the next chapter under this one
-    TextView nextView; String nextB; int nextC; boolean switching;
+    TextView nextView; String nextB; int nextC; boolean switching, hold;
 
     String journeyKey() { String b = Db.canon(book); Journey.init(); return Journey.BY.containsKey(b) ? b + "." + ch : null; }
 

@@ -144,7 +144,7 @@
 
     move-result-object v4
 
-    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.22"
+    const-string v5, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.23"
 
     iget-object p2, p0, Ltoday/knowingjesus/biblecorner/LauncherActivity$Client;->this$0:Ltoday/knowingjesus/biblecorner/LauncherActivity;
 

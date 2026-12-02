@@ -147,6 +147,8 @@ class BiblePage(Gtk.Box):
         self.nview.add_css_class('kjt-bible'); self.next_ref = None; self.switching = False
         inner.append(self.nview)
         self.scroll.get_vadjustment().connect('value-changed', self.cont_check)
+        self.lay_t = 0.0; self.anchor = None; self.cont_wait = 0
+        self.scroll.get_vadjustment().connect('notify::upper', self.cont_layout)
         # 2.13: the reader scrolling away from the verse being read (not the app following it)
         self.auto_scroll_until = 0
         sc = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
@@ -496,7 +498,7 @@ class BiblePage(Gtk.Box):
         except Exception:
             pass
 
-    def show(self, keep=False, scroll_to=0):
+    def show(self, keep=False, scroll_to=0, hold=False):
         buf = self.view.get_buffer()
         adj = self.scroll.get_vadjustment(); y = adj.get_value()
         buf.set_text('')
@@ -595,7 +597,9 @@ class BiblePage(Gtk.Box):
         self.fill_info(marks)
         if self.osv.get_show_sidebar():
             self.refresh_side()
-        if keep:
+        if hold:
+            pass   # continuous reading places the page itself
+        elif keep:
             GLib.idle_add(lambda: (adj.set_value(y), False)[1])
         elif scroll_to and scroll_to in self.vnum:
             self.scroll_to_verse(scroll_to)
@@ -642,38 +646,61 @@ class BiblePage(Gtk.Box):
             buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
         self.nview.set_visible(True)
 
+    def top_y(self, w):
+        """where a widget starts, inside the scrolled page (None while it has no place yet)"""
+        top = self.scroll.get_child()
+        if isinstance(top, Gtk.Viewport):
+            top = top.get_child()
+        p = w.translate_coordinates(top, 0, 0)
+        if p and len(p) == 3:
+            p = p[1:] if p[0] else None
+        return p[1] if p else None
+
+    def cont_layout(self, adj, *_):
+        # 4.23: the text is still being laid out (GTK measures long text bit by bit): note the time, and keep the
+        # chapter that has just taken over exactly where it was on the screen
+        self.lay_t = time.monotonic()
+        if self.anchor is not None:
+            y = self.top_y(self.view)
+            if y is not None and abs(y - self.anchor) >= 1:
+                adj.set_value(adj.get_value() + (y - self.anchor)); self.anchor = y
+
     def cont_check(self, adj):
         if self.switching or not self.next_ref or not self.nview.get_visible():
             return
-        top = self.scroll.get_child().get_child() if isinstance(self.scroll.get_child(), Gtk.Viewport) else self.scroll.get_child()
-        p = self.nview.translate_coordinates(top, 0, 0)
-        if not p:
+        # 4.23: only once the page has stopped growing: before that, GTK only estimates the height of the text, the
+        # next chapter's title seems higher up than it is, and chapters were skipped (and then it stopped)
+        if time.monotonic() - self.lay_t < 0.35:
+            if not self.cont_wait:
+                def again():
+                    self.cont_wait = 0; self.cont_check(adj); return False
+                self.cont_wait = GLib.timeout_add(200, again)
             return
-        if len(p) == 3:
-            if not p[0]: return
-            p = p[1:]
-        at = p[1] + self.nview.get_top_margin() - adj.get_value()   # the title's place on the screen
+        ny = self.top_y(self.nview)
+        if ny is None:
+            return
+        at = ny + self.nview.get_top_margin() - adj.get_value()   # the next title's place on the screen
         if at > 56:
             return
         self.switching = True
         b, c = self.next_ref
         self.book, self.ch = b, c; self.sel = []
         SET.set('book', b); SET.set('ch', c)
-        self.show(keep=True)
+        vy = self.top_y(self.view)
+        self.show(hold=True)
+        # the new chapter's title (the top of the text) goes exactly where the next title was: no jump
+        if vy is not None:
+            adj.set_value(max(0, vy + self.view.get_top_margin() - at))
+            self.anchor = vy
         if STUDY.user():
-            STUDY.send({'op': 'position', 'translation': self.tr, 'book': b, 'chapter': c, 'verse': 1})
-        def settle(tries=[0]):
-            q = self.view.translate_coordinates(top, 0, 0)
-            if q and len(q) == 3:
-                q = q[1:] if q[0] else None
-            if q:
-                adj.set_value(max(0, q[1] + self.view.get_top_margin() - at))
-            tries[0] += 1
-            if tries[0] < 3:
-                return True
-            self.switching = False
-            return False
-        GLib.timeout_add(40, settle)
+            try:
+                STUDY.send({'op': 'position', 'translation': self.tr, 'book': b, 'chapter': c, 'verse': 1})
+            except Exception:
+                pass
+        self.lay_t = time.monotonic()
+        def settled():
+            self.anchor = None; self.switching = False; return False
+        GLib.timeout_add(900, settled)
 
     def content_y(self, it):
         """2.15: the place of a piece of text in the scrolled page, counting what is above the text"""
