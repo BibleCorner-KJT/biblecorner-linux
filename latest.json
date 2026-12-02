@@ -1,0 +1,10 @@
+{
+ "version": "4.22",
+ "code": 4220,
+ "file": "bible-corner-kjt-4.22.apk",
+ "size": 98738980,
+ "sha256": "c113a19442de33a445aa0c39b0f5fc3a2bf9c064c6eab31217a64cf213bd92f3",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.22/bible-corner-kjt-4.22.apk",
+ "notes": "Continuous reading: tick it in the Bible's More menu and the next chapter follows as you scroll. The Android and Linux apps now share one version number.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
