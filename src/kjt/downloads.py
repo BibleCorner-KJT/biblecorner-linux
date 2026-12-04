@@ -9,6 +9,30 @@ WORKERS = 2    # downloads running at the same time; the others wait their turn
 MAP_FILES = ['base.json', 'places.json', 'stories.json', 'words.json', 'chapters.json', 'ident.json', 'world.json', 'atlas.json', 'countries.json']
 
 
+def good(name, data):
+    """4.26: is what came a whole file of its kind? (else ValueError, and the file here is kept)"""
+    import gzip as _gz
+    if not data or len(data) < 4:
+        raise ValueError('empty')
+    n = name.lower()
+    if n.endswith('.json.gz'):
+        json.loads(_gz.decompress(data).decode('utf-8'))
+    elif n.endswith('.json'):
+        json.loads(data.decode('utf-8'))
+    elif n.endswith(('.jpg', '.jpeg')):
+        if data[:2] != b'\xff\xd8':
+            raise ValueError('not a picture')
+    elif n.endswith('.png'):
+        if data[:4] != b'\x89PNG':
+            raise ValueError('not a picture')
+    elif n.endswith('.mp3'):
+        if not (data[:3] == b'ID3' or data[0] == 0xFF) or len(data) < 1024:
+            raise ValueError('not a recording')
+    elif data.lstrip()[:15].lower().startswith((b'<!doctype', b'<html')):
+        raise ValueError('a web page, not the file')
+    return True
+
+
 class Job:
     """one download: a Bible, the dictionary, the maps, the Church Fathers ..."""
     def __init__(self, kind, arg, title):
@@ -132,7 +156,8 @@ class Downloader:
             if job.kind in ('commentary', 'study'):
                 job.arg = info(refresh=False).get('commentary') or []
             getattr(self, 'get_' + job.kind)(job, job.arg)
-            job.state = 'cancelled' if job.cancel else ('done' if job.errors == 0 or job.done > job.errors else 'failed')
+            # 4.26: a download where some parts came and some did not is "partial" (shown with a Try again), not "done"
+            job.state = 'cancelled' if job.cancel else ('done' if job.errors == 0 else ('partial' if job.done > job.errors else 'failed'))
         except Exception as e:
             print('download', job.kind, job.arg, e)
             job.errors += 1; job.state = 'cancelled' if job.cancel else 'failed'
@@ -157,6 +182,7 @@ class Downloader:
     def retry(self, job):
         with self.lock:
             j = Job(job.kind, job.arg, job.title); j.fresh = job.fresh
+            self.jobs = [x for x in self.jobs if x is not job]
             self.jobs.append(j)
         self.tell(True); self.pump()
 
@@ -181,7 +207,9 @@ class Downloader:
             if not job.fresh and os.path.exists(os.path.join(FILES, dest(f))):   # 2.27: kept already: goes on from where it stopped
                 self.step(job, label); return
             try:
-                write_file(dest(f), NET.file(f))
+                data = NET.file(f)
+                good(f, data)   # 4.26: a broken or empty file never takes the place of a good one
+                write_file(dest(f), data)
             except Exception:
                 if not quiet:
                     job.errors += 1
@@ -207,7 +235,7 @@ class Downloader:
                 rr = NET.ajax('kjtb_data', op='offline_book', tr=tr, book=code)
             except Exception:
                 rr = {}
-            if rr.get('success'):
+            if rr.get('success') and isinstance(rr.get('data'), list) and rr['data']:   # 4.26: an empty answer keeps the book that is here
                 STORE.put_book(tr, code, b.get('book') or code, n, rr['data'])
             else:
                 job.errors += 1
@@ -286,12 +314,15 @@ class Downloader:
                 if not d or not d.get('url'):
                     raise ValueError('none')
                 data = NET.get(d['url'], timeout=180, strict=True)
+                good('x.mp3', data)
                 p = file_path('audio/%s/%s/%d.mp3' % (folder, b, c))
+                # 4.26: the recording and its timing (which verse is heard when) are kept together, or neither
+                with open(p[:-4] + '.json.part', 'w') as f:
+                    json.dump({'v': d.get('v') or []}, f)
                 with open(p + '.part', 'wb') as f:
                     f.write(data)
+                os.replace(p[:-4] + '.json.part', p[:-4] + '.json')
                 os.replace(p + '.part', p)
-                with open(p[:-4] + '.json', 'w') as f:
-                    json.dump({'v': d.get('v') or []}, f)
             except Exception:
                 job.errors += 1
             self.step(job, '%s %d' % (a.get('bnames', {}).get(b, b), c))

@@ -50,6 +50,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.26" date="2026-12-04"><description><p>Your study is never lost: changes wait until the website has received them, signing out keeps them, and each change goes only to its own account. Downloads that come only in part say so, and a broken file never replaces a good one. The small map no longer lays names on top of each other.</p></description></release>
     <release version="4.25" date="2026-12-04"><description><p>Pictures beside the text: under the chapter title, a small map of the places of the chapter (click it for the full map) and the icons of its people (click one for the Bible Dictionary). Turn it off in Settings › Reading.</p></description></release>
     <release version="4.24" date="2026-12-02"><description><p>Continuous reading rebuilt: the next chapters are added below as you read (nothing above ever moves, so no more jumps or stops). Each added chapter has its own "Mark as read" and a link to open it in full. The title at the top follows the chapter you are reading, and the app reopens there.</p></description></release>
     <release version="4.23" date="2026-12-02"><description><p>Continuous reading made smooth and reliable: the next chapter takes over only once the page has finished laying out (chapters were skipped and then it stopped), and the text no longer jumps when it does.</p></description></release>

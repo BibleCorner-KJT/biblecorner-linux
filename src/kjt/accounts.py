@@ -116,6 +116,11 @@ def switch(a):
     """returns 'ok', 'expired' or 'error' (the cookie of the other person comes with the answer)"""
     r = post({'op': 'switch', 'pass': a['pass']})
     if r.get('success'):
+        # 4.26: a copy of the study of the account that leaves this computer's view is kept first
+        old = str(((STORE.kv('info') or {}).get('user') or {}).get('id') or '')
+        if old:
+            import time as _t
+            STORE.set_kv('study_backup_' + old, {'at': int(_t.time()), 'records': STORE.records(), 'pads': STORE.pads()})
         STORE.put_records([], replace=True); STORE.put_pads([], replace=True)
         info(refresh=True)
         return 'ok'

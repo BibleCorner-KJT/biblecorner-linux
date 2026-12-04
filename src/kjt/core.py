@@ -61,8 +61,10 @@ class Settings:
             with open(self.path + '.part', 'w') as f:
                 json.dump(self.d, f)
             os.replace(self.path + '.part', self.path)
-        except Exception:
-            pass
+        except Exception as e:
+            # 4.26: a setting that could not be kept is written down (problems.log), not passed over in silence
+            self.failed = str(e)[:120]
+            log_problem('settings not saved (%s): %s' % (k, self.failed))
 
 
 SET = Settings()
@@ -101,6 +103,25 @@ class Store:
         x('CREATE TABLE IF NOT EXISTS outbox (n INTEGER PRIMARY KEY AUTOINCREMENT, j TEXT)')
         self.db.commit()
 
+    # 4.26: every change to the database is whole or not at all (a failure half-way puts everything back)
+    def tx(self):
+        store = self
+        class _T:
+            def __enter__(self):
+                store.lock.acquire()
+                return store.db
+            def __exit__(self, et, ev, tb):
+                try:
+                    if et is None:
+                        store.db.commit()
+                    else:
+                        store.db.rollback()
+                        log_problem('database change put back: %s' % ev)
+                finally:
+                    store.lock.release()
+                return False
+        return _T()
+
     # small things
     def kv(self, k, default=None):
         if k in self.memo:
@@ -112,21 +133,19 @@ class Store:
         return v if v is not None else default
 
     def set_kv(self, k, v):
-        with self.lock:
-            self.db.execute('INSERT OR REPLACE INTO kv VALUES (?,?)', (k, json.dumps(v)))
-            self.db.commit()
+        with self.tx() as db:
+            db.execute('INSERT OR REPLACE INTO kv VALUES (?,?)', (k, json.dumps(v)))
         self.memo[k] = v
 
     # the Bibles
     def put_book(self, tr, code, name, ord_, rows):
-        with self.lock:
+        with self.tx():
             self.db.execute('DELETE FROM verse WHERE tr=? AND book=?', (tr, code))
             self.db.execute('DELETE FROM vsearch WHERE tr=? AND book=?', (tr, code))
             vals = [(tr, code, int(r['chapter']), int(r['verse']), r['text']) for r in rows if str(r.get('chapter', '')).isdigit() and str(r.get('verse', '')).isdigit()]
             self.db.executemany('INSERT OR REPLACE INTO verse VALUES (?,?,?,?,?)', vals)
             self.db.executemany('INSERT INTO vsearch (text, tr, book, ch, v) VALUES (?,?,?,?,?)', [(strip_tags(v[4]), tr, code, v[2], v[3]) for v in vals])
             self.db.execute('INSERT OR REPLACE INTO book VALUES (?,?,?,?)', (tr, code, name, ord_))
-            self.db.commit()
         self.bookmemo.pop(tr, None)
 
     def has_book(self, tr, code):
@@ -205,10 +224,9 @@ class Store:
             return self.db.execute('SELECT tr, COUNT(DISTINCT code) FROM book GROUP BY tr').fetchall()
 
     def delete_bible(self, tr):
-        with self.lock:
+        with self.tx():
             for t in ('verse', 'book', 'vsearch'):
                 self.db.execute('DELETE FROM %s WHERE tr=?' % t, (tr,))
-            self.db.commit()
         self.bookmemo.pop(tr, None)
 
     # your study
@@ -217,42 +235,45 @@ class Store:
             return [json.loads(r[0]) for r in self.db.execute('SELECT j FROM record')]
 
     def put_records(self, recs, replace=False):
-        with self.lock:
+        with self.tx():
             if replace:
                 self.db.execute('DELETE FROM record')
             self.db.executemany('INSERT OR REPLACE INTO record VALUES (?,?)', [(r['id'], json.dumps(r)) for r in recs])
-            self.db.commit()
 
     def del_record(self, rid):
-        with self.lock:
-            self.db.execute('DELETE FROM record WHERE id=?', (rid,)); self.db.commit()
+        with self.tx() as db:
+            db.execute('DELETE FROM record WHERE id=?', (rid,))
 
     def pads(self):
         with self.lock:
             return [json.loads(r[0]) for r in self.db.execute('SELECT j FROM pad')]
 
     def put_pads(self, pads, replace=False):
-        with self.lock:
+        with self.tx():
             if replace:
                 self.db.execute('DELETE FROM pad')
             self.db.executemany('INSERT OR REPLACE INTO pad VALUES (?,?)', [(p['tag'], json.dumps(p)) for p in pads])
-            self.db.commit()
 
     def del_pad(self, tag):
-        with self.lock:
-            self.db.execute('DELETE FROM pad WHERE tag=?', (tag,)); self.db.commit()
+        with self.tx() as db:
+            db.execute('DELETE FROM pad WHERE tag=?', (tag,))
 
     def queue(self, op):
-        with self.lock:
-            self.db.execute('INSERT INTO outbox (j) VALUES (?)', (json.dumps(op),)); self.db.commit()
+        with self.tx() as db:
+            db.execute('INSERT INTO outbox (j) VALUES (?)', (json.dumps(op),))
 
     def outbox(self):
         with self.lock:
             return [(n, json.loads(j)) for n, j in self.db.execute('SELECT n, j FROM outbox ORDER BY n')]
 
     def done(self, n):
-        with self.lock:
-            self.db.execute('DELETE FROM outbox WHERE n=?', (n,)); self.db.commit()
+        with self.tx() as db:
+            db.execute('DELETE FROM outbox WHERE n=?', (n,))
+
+    def update_job(self, n, op):
+        """4.26: a change still waiting (how many times it was tried)"""
+        with self.tx() as db:
+            db.execute('UPDATE outbox SET j=? WHERE n=?', (json.dumps(op), n))
 
 
 def strip_tags(s):

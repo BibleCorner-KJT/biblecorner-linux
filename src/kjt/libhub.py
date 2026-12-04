@@ -148,7 +148,7 @@ class DownloadBar(Gtk.Revealer):
 
     def update(self, dl):
         jobs = list(dl.jobs)
-        failed = [j for j in jobs if j.state == 'failed']
+        failed = [j for j in jobs if j.state in ('failed', 'partial')]
         if not dl.busy and not failed and jobs:
             GLib.idle_add(lambda: (DL.clear_finished(), False)[1])
         self.set_reveal_child(bool(dl.busy or failed))
@@ -171,6 +171,7 @@ class DownloadBar(Gtk.Revealer):
             st = {'waiting': _('Waiting its turn'),
                   'running': ('%d%% · %d / %d%s' % (int(100 * j.fraction()), j.done, j.total, (' · ' + j.what) if j.what else '')) if j.total else _('Starting…'),
                   'done': _('Done') + (' (%d %s)' % (j.errors, _('not found')) if j.errors else ''),
+                  'partial': _('Partly downloaded') + ' · %d %s · ' % (j.errors, _('not found')) + _('Try again'),
                   'failed': _('Could not be downloaded: try again'), 'cancelled': _('Stopped')}[j.state]
             r['row'].set_subtitle(esc(st))
             r['bar'].set_fraction(j.fraction()); r['bar'].set_visible(j.state in ('running', 'done'))
@@ -180,7 +181,7 @@ class DownloadBar(Gtk.Revealer):
 
 
 def overall(dl):
-    js = [j for j in dl.jobs if j.state in ('waiting', 'running', 'done')]
+    js = [j for j in dl.jobs if j.state in ('waiting', 'running', 'done', 'partial')]
     return (sum(j.fraction() for j in js) / len(js)) if js else 0.0
 
 

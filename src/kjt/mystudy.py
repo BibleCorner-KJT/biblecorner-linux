@@ -451,9 +451,17 @@ class StudyPage(Gtk.Box):
                     if isinstance(m, dict):
                         self.me = m; self.fill()
                 run_bg(lambda: (A.remember(), A.fetch_photo((A.me() or {}).get('avatar')), A.me())[2], got)
-            waiting = len(STORE.outbox())
+            waiting = len(STUDY.pending())
             if waiting:
                 g.add(Adw.ActionRow(title=_('%d changes wait for the internet') % waiting, subtitle=_('They are sent by themselves as soon as the website can be reached.')))
+            # 4.26: changes the website refused are kept, never lost; a copy kept at sign-out can be put back
+            kept = STORE.kv('study_rejected') or []
+            if kept:
+                g.add(Adw.ActionRow(title=_('Changes kept aside') + ' · %d' % len(kept), subtitle=GLib.markup_escape_text(str(kept[-1].get('refused') or ''))))
+            if STORE.kv('study_backup_' + str(u.get('id'))):
+                rb = Adw.ActionRow(title=_('Put back my study from before signing out'))
+                bb = Gtk.Button(label=_('Put back'), valign=Gtk.Align.CENTER); bb.add_css_class('flat')
+                bb.connect('clicked', lambda *_: (STUDY.restore_backup(), self.fill())); rb.add_suffix(bb); g.add(rb)
         else:
             row = Adw.ActionRow(title=_('Not signed in'), subtitle=_('Your bookmarks and notes stay on this computer. Sign in to keep them in step with My KJT on the website and your phone.'))
             row.set_subtitle_lines(4)
@@ -501,10 +509,10 @@ class StudyPage(Gtk.Box):
         def go():
             self.win.toast(_('Opening…'))
             def work():
-                if STORE.outbox():
+                # 4.26: each waiting change carries its account, so it is never sent as the other person;
+                # it waits for its own account
+                if STUDY.pending():
                     STUDY.flush()
-                if STORE.outbox():
-                    return 'waiting'      # never sent as the other person: they wait for this account
                 return A.switch(a)
             def done(r):
                 if r == 'ok':
@@ -531,9 +539,9 @@ class StudyPage(Gtk.Box):
             self.sign_in_dialog(); return
         def work():
             A.remember()
-            if STORE.outbox():
+            if STUDY.pending():
                 STUDY.flush()
-            return not STORE.outbox()
+            return True
         def done(ok):
             if ok is not True:
                 self.win.toast(_('Some changes are still waiting to be sent. Try again in a moment, with the internet.')); return
@@ -680,8 +688,6 @@ class StudyPage(Gtk.Box):
         d.add_response('cancel', 'Cancel'); d.add_response('out', 'Sign out'); d.set_response_appearance('out', Adw.ResponseAppearance.DESTRUCTIVE)
         def resp(_d, res):
             if res == 'out':
-                if STORE.outbox():
-                    STUDY.flush()
                 STUDY.sign_out(lambda: (self.fill(), self.win.toast('Signed out')))
         d.connect('response', resp); d.present(self.win)
 

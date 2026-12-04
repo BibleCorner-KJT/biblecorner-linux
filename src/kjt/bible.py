@@ -1224,16 +1224,32 @@ class BiblePage(Gtk.Box):
             poly(M.land, True); cr.set_source_rgb(0.945, 0.918, 0.847); cr.fill_preserve(); cr.set_source_rgb(0.73, 0.68, 0.56); cr.set_line_width(0.6 / k); cr.stroke()
             poly(M.lakes, True); cr.set_source_rgb(0.84, 0.90, 0.94); cr.fill()
             poly(M.rivers, False); cr.set_source_rgb(0.5, 0.65, 0.77); cr.set_line_width(0.9 / k); cr.stroke()
-            few = len(places) <= 4
+            # 4.26: places at the same spot are one mark; names never lie on top of each other (a name that finds no
+            # free place beside its mark is left out)
+            marks = []
             for p in places:
+                if not any(abs(p['x'] - q['x']) * k < 4 and abs(p['y'] - q['y']) * k < 4 for q in marks):
+                    marks.append(p)
+            for p in marks:
                 cr.arc(p['x'], p['y'], 3.2 / k, 0, 6.2832); cr.set_source_rgb(0.70, 0.15, 0.12); cr.fill_preserve(); cr.set_source_rgb(1, 1, 1); cr.set_line_width(0.8 / k); cr.stroke()
-                if few:
-                    cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(9.5 / k)
+            if len(marks) <= 5:
+                cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(9.5 / k)
+                taken = [((p['x'] - vx) * k - 4, (p['y'] - vy) * k - 4, 8, 8) for p in marks]
+                for p in marks:
                     t = M.nm(p) if hasattr(M, 'nm') else p['en']
-                    ex = cr.text_extents(t); right = p['x'] > vx + w * 0.62
-                    tx = p['x'] - ex.x_advance - 5 / k if right else p['x'] + 5 / k
-                    cr.move_to(tx, p['y'] + 3 / k); cr.text_path(t); cr.set_source_rgb(1, 1, 1); cr.set_line_width(2.4 / k); cr.stroke()
-                    cr.move_to(tx, p['y'] + 3 / k); cr.set_source_rgb(0.16, 0.13, 0.21); cr.show_text(t)
+                    ex = cr.text_extents(t); tw = ex.x_advance * k; th = 10
+                    sx, sy = (p['x'] - vx) * k, (p['y'] - vy) * k
+                    for cx, cy in ((sx + 5, sy - th / 2), (sx - 5 - tw, sy - th / 2), (sx - tw / 2, sy - 6 - th), (sx - tw / 2, sy + 6)):
+                        box = (cx - 1, cy - 1, tw + 2, th + 2)
+                        if cx < 1 or cy < 1 or cx + tw > W - 1 or cy + th > H - 1:
+                            continue
+                        if any(box[0] < o[0] + o[2] and o[0] < box[0] + box[2] and box[1] < o[1] + o[3] and o[1] < box[1] + box[3] for o in taken):
+                            continue
+                        taken.append(box)
+                        bx, by = vx + cx / k, vy + (cy + th - 2) / k
+                        cr.move_to(bx, by); cr.text_path(t); cr.set_source_rgb(1, 1, 1); cr.set_line_width(2.4 / k); cr.stroke()
+                        cr.move_to(bx, by); cr.set_source_rgb(0.16, 0.13, 0.21); cr.show_text(t)
+                        break
             cr.restore()
             cr.rectangle(0.5, 0.5, W - 1, H - 1); cr.set_source_rgb(0.85, 0.80, 0.71); cr.set_line_width(1); cr.stroke()
         da.set_draw_func(draw)

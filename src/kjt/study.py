@@ -1,7 +1,7 @@
 """Your study: bookmarks (with colours and notes) and Study Pads, kept here and in step with My KJT."""
-import hashlib, json, re, time
+import hashlib, json, re, threading, time, uuid
 from gi.repository import GLib
-from .core import STORE, NET, info, run_bg
+from .core import STORE, NET, info, run_bg, log_problem
 
 COLORS = {'yellow': '#f6d365', 'green': '#9be3a4', 'blue': '#9cc9f5', 'pink': '#f7a8c4', 'purple': '#c9a7f0'}
 
@@ -14,6 +14,9 @@ class Study:
     def __init__(self):
         self.listeners = []
         self.syncing = False
+        # 4.26: one sync at a time (sending what waits and taking the website's copy never overlap)
+        self.lock = threading.Lock()
+        self.again = False
 
     def listen(self, fn):
         self.listeners.append(fn)
@@ -35,8 +38,23 @@ class Study:
             if r.get('translation') == tr and r.get('book') == book and int(r.get('chapter', 0)) <= ch <= int(r.get('chapter_end') or r.get('chapter', 0)):
                 c1, v1 = int(r['chapter']), int(r.get('verse') or 1)
                 c2 = int(r.get('chapter_end') or c1); v2 = int(r.get('verse_end') or v1)
+                span = (c2 - c1) * 400 + (v2 - v1)
                 for v in range(1 if ch > c1 else v1, (v2 if ch == c2 else 400) + 1):
-                    out[v] = r
+                    # 4.26: where bookmarks overlap, the one made for that verse (the shortest) shows
+                    o = out.get(v)
+                    if o is None or span < o[0] or (span == o[0] and (r.get('updated') or 0) > (o[1].get('updated') or 0)):
+                        out[v] = (span, r)
+        return {v: x[1] for v, x in out.items()}
+
+    def all_in_chapter(self, tr, book, ch):
+        """4.26: every bookmark on each verse (several may overlap)"""
+        out = {}
+        for r in STORE.records():
+            if r.get('translation') == tr and r.get('book') == book and int(r.get('chapter', 0)) <= ch <= int(r.get('chapter_end') or r.get('chapter', 0)):
+                c1, v1 = int(r['chapter']), int(r.get('verse') or 1)
+                c2 = int(r.get('chapter_end') or c1); v2 = int(r.get('verse_end') or v1)
+                for v in range(1 if ch > c1 else v1, (v2 if ch == c2 else 400) + 1):
+                    out.setdefault(v, []).append(r)
         return out
 
     def pads(self):
@@ -142,12 +160,14 @@ class Study:
                  created=old.get('created', int(time.time())), updated=int(time.time()))
         if v_end and int(v_end) > int(v):
             r['verse_end'] = int(v_end)
+        else:
+            r.pop('verse_end', None)   # 4.26: a range made shorter, down to one verse
+            r.pop('chapter_end', None)
         if color:
             r['color'] = color
         STORE.put_records([r])
         post = {'op': 'save', 'translation': tr, 'book': book, 'chapter': ch, 'verse': v, 'note': r['note']}
-        if r.get('verse_end'):
-            post['verse_end'] = r['verse_end']
+        post['verse_end'] = r.get('verse_end') or 0   # 4.26: always sent, so the website forgets an old end too
         if r.get('color'):
             post['color'] = r['color']
         self.send(post)
@@ -181,31 +201,78 @@ class Study:
         STORE.del_record(r['id']); self.send({'op': 'delete', 'id': r['id']}); self.changed()
 
     # the website
+    def account(self):
+        u = self.user() or {}
+        return str(u.get('id') or '')
+
     def send(self, post, pads=False):
         if not self.user():
             return
-        STORE.queue({'pads': pads, 'post': post})
+        # 4.26: each change carries the account it belongs to and a key of its own
+        STORE.queue({'pads': pads, 'post': post, 'acct': self.account(), 'key': uuid.uuid4().hex, 'tries': 0})
         run_bg(self.flush)
 
+    def pending(self):
+        """the changes of this account that have not reached the website yet"""
+        a = self.account()
+        return [(n, j) for n, j in STORE.outbox() if str(j.get('acct') or a) == a]
+
+    @staticmethod
+    def retry_later(r):
+        """an answer that means "not now" (signed out, a page open too long, no answer): the change waits"""
+        if not isinstance(r, dict) or 'success' not in r:
+            return True
+        d = r.get('data') if isinstance(r.get('data'), dict) else {}
+        m = str(d.get('message') or '')
+        return (not d) or any(w in m for w in ('Sign in', 'long time', 'Account changed', 'unexpected', 'busy', 'again'))
+
     def flush(self):
-        i = STORE.kv('info') or {}
-        if not i.get('nonce_study') or not NET.online():
+        """4.26: send what waits, one at a time and in order; a change leaves the queue only when the website
+        has said yes. "Not now" keeps it for later; a change the website refuses is kept aside (study_rejected),
+        never thrown away."""
+        if not self.lock.acquire(blocking=False):
+            self.again = True
             return False
-        for n, job in STORE.outbox():
+        try:
+            while True:
+                self.again = False
+                ok = self._flush_once()
+                if not ok or not self.again:
+                    return ok
+        finally:
+            self.lock.release()
+
+    def _flush_once(self):
+        i = STORE.kv('info') or {}
+        if not i.get('nonce_study') or not NET.online() or not i.get('user'):
+            return False
+        for n, job in self.pending():
             post = dict(job['post'], nonce=i['nonce_study'])
-            if not job.get('pads') and i.get('user'):
+            if not job.get('pads'):
                 post['clientUser'] = i['user']['id']
             try:
                 r = NET.ajax('kjtb_studypads' if job.get('pads') else 'kjtb_study', post)
             except Exception:
                 return False
+            if r.get('success'):
+                STORE.done(n)
+                continue
+            if self.retry_later(r):
+                job['tries'] = int(job.get('tries') or 0) + 1
+                STORE.update_job(n, job)
+                return False
+            # refused for good (a bookmark already gone, a name too long…): kept aside, so nothing is lost
+            kept = STORE.kv('study_rejected') or []
+            kept.append(dict(job, refused=(r.get('data') or {}).get('message', ''), at=int(time.time())))
+            STORE.set_kv('study_rejected', kept[-200:])
             STORE.done(n)
-            if r.get('success') and isinstance(r.get('data'), dict) and r['data'].get('records') is not None and not job.get('pads'):
-                STORE.put_records(r['data']['records'], replace=True)
+            log_problem('A study change was refused by the website and kept aside: %s' % ((r.get('data') or {}).get('message', '')))
         return True
 
     def sync(self, done=None):
-        """send what waits, then take the website's copy (it is the one shared by all your devices)"""
+        """send what waits, then take the website's copy (it is the one shared by all your devices).
+        4.26: the website's copy replaces this one only when everything here has reached it; otherwise this
+        copy stays as it is, and the next sync tries again."""
         if self.syncing:
             return
         self.syncing = True
@@ -214,14 +281,22 @@ class Study:
             if not i.get('user'):
                 return 'guest'
             self.flush()
-            r = NET.ajax('kjtb_study', {'op': 'list', 'nonce': i['nonce_study'], 'clientUser': i['user']['id']})
-            if r.get('success'):
-                STORE.put_records(r['data'].get('records') or [], replace=True)
-                if r['data'].get('position'):
-                    STORE.set_kv('server_position', r['data']['position'])
-            p = NET.ajax('kjtb_studypads', {'op': 'get', 'nonce': i['nonce_study']})
-            if p.get('success'):
-                STORE.put_pads(p['data'].get('pads') or [], replace=True)
+            if self.pending():
+                self._fill_from_backup()
+                return 'waiting'
+            with self.lock:
+                if self.pending():
+                    return 'waiting'
+                r = NET.ajax('kjtb_study', {'op': 'list', 'nonce': i['nonce_study'], 'clientUser': i['user']['id']})
+                p = NET.ajax('kjtb_studypads', {'op': 'get', 'nonce': i['nonce_study']})
+                if self.pending():
+                    return 'waiting'
+                if r.get('success') and isinstance(r.get('data'), dict):
+                    STORE.put_records(r['data'].get('records') or [], replace=True)
+                    if r['data'].get('position'):
+                        STORE.set_kv('server_position', r['data']['position'])
+                if p.get('success') and isinstance(p.get('data'), dict):
+                    STORE.put_pads(p['data'].get('pads') or [], replace=True)
             STORE.set_kv('synced', int(time.time()))
             return 'ok'
         def fin(res):
@@ -241,18 +316,21 @@ class Study:
             if not r.get('success'):
                 code = (r.get('data') or {}).get('code') if isinstance(r.get('data'), dict) else ''
                 return {'ok': False, 'why': 'wrong' if code == 'wrong' else ('limit' if code == 'limit' else 'error')}
-            # what was kept here as a guest goes up to your account
-            mine = STORE.records()
             i = info(refresh=True)
-            for x in mine:
-                post = {'op': 'save', 'translation': x['translation'], 'book': x['book'], 'chapter': x['chapter'], 'verse': x['verse'], 'note': x.get('note', '')}
-                if x.get('verse_end'):
-                    post['verse_end'] = x['verse_end']
-                if x.get('color'):
-                    post['color'] = x['color']
-                STORE.queue({'pads': False, 'post': post})
-                if x.get('tags'):
-                    STORE.queue({'pads': False, 'post': {'op': 'update_tags', 'id': x['id'], 'tags': ' '.join(x['tags'])}})
+            acct = str(((i.get('user') or {}).get('id')) or '')
+            # what was kept here as a guest goes up to your account: the bookmarks and the whole Study Pads
+            # (4.26: their names, colours, pictures and texts too)
+            if not STORE.kv('study_guest_moved_' + acct):
+                for pad in STORE.pads():
+                    STORE.queue({'pads': True, 'post': {'op': 'save', 'pad': json.dumps(pad), 'merge': 1}, 'acct': acct, 'key': uuid.uuid4().hex, 'tries': 0})
+                for x in STORE.records():
+                    post = {'op': 'save', 'translation': x['translation'], 'book': x['book'], 'chapter': x['chapter'], 'verse': x['verse'], 'note': x.get('note', ''), 'verse_end': x.get('verse_end') or 0}
+                    if x.get('color'):
+                        post['color'] = x['color']
+                    STORE.queue({'pads': False, 'post': post, 'acct': acct, 'key': uuid.uuid4().hex, 'tries': 0})
+                    if x.get('tags'):
+                        STORE.queue({'pads': False, 'post': {'op': 'update_tags', 'id': x['id'], 'tags': ' '.join(x['tags'])}, 'acct': acct, 'key': uuid.uuid4().hex, 'tries': 0})
+                STORE.set_kv('study_guest_moved_' + acct, int(time.time()))
             return {'ok': True, 'name': r['data'].get('name')}
         def fin(res):
             if isinstance(res, dict) and res.get('ok'):
@@ -262,20 +340,43 @@ class Study:
         run_bg(work, fin)
 
     def sign_out(self, done):
+        """4.26: nothing is lost by signing out. Changes that have not reached the website stay in the queue with
+        their account, and go up the next time that account signs in; a copy of your study is kept here too
+        (study_backup_<account>), from which it can be put back."""
         def work():
-            i = STORE.kv('info') or {}
-            try:
-                if i.get('nonce_out'):
-                    NET.ajax('kjtb_app_out', {'nonce': i['nonce_out']})
-            except Exception:
-                pass
-            NET.signed_out()
-            STORE.put_records([], replace=True); STORE.put_pads([], replace=True)
-            for n, _ in STORE.outbox():
-                STORE.done(n)
+            with self.lock:
+                i = STORE.kv('info') or {}
+                acct = self.account()
+                if acct:
+                    STORE.set_kv('study_backup_' + acct, {'at': int(time.time()), 'records': STORE.records(), 'pads': STORE.pads()})
+                try:
+                    if i.get('nonce_out'):
+                        NET.ajax('kjtb_app_out', {'nonce': i['nonce_out']})
+                except Exception:
+                    pass
+                NET.signed_out()
+                STORE.put_records([], replace=True); STORE.put_pads([], replace=True)
             info(refresh=True)
             return True
         run_bg(work, lambda _: (self.changed(), done()))
+
+    def _fill_from_backup(self):
+        """changes still waiting and nothing shown (just signed back in): show the copy kept at sign-out"""
+        if not STORE.records() and not STORE.pads():
+            b = STORE.kv('study_backup_' + self.account()) or {}
+            STORE.put_records(b.get('records') or []); STORE.put_pads(b.get('pads') or [])
+
+    def restore_backup(self):
+        """put back the copy kept when this account signed out (for a change that never reached the website)"""
+        b = STORE.kv('study_backup_' + self.account())
+        if not b:
+            return False
+        have = {r['id'] for r in STORE.records()}
+        STORE.put_records([r for r in b.get('records') or [] if r.get('id') not in have])
+        tags = {p['tag'] for p in STORE.pads()}
+        STORE.put_pads([p for p in b.get('pads') or [] if p.get('tag') not in tags])
+        self.changed()
+        return True
 
 
 STUDY = Study()
