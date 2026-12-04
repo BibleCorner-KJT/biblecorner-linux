@@ -114,6 +114,7 @@ class SettingsPage(Gtk.Box):
         self.switch(g, 'Colour verses by their Study Pads', '', 'pad_colours', True, rd)
         self.switch(g, 'The words of Christ in red', 'In the King James Version', 'red', True, rd)
         self.switch(g, 'Continuous reading', 'The next chapter follows as you scroll', 'cont', False, rd)
+        self.switch(g, 'Pictures beside the text', 'A small map of the places and the icons of the people of each chapter', 'pics', True, rd)
         self.add(g)
         # listening
         g = Adw.PreferencesGroup(title=_('Listening'))

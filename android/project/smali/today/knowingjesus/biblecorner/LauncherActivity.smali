@@ -15,7 +15,7 @@
 
 
 # static fields
-.field static final HOME:Ljava/lang/String; = "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24"
+.field static final HOME:Ljava/lang/String; = "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.25"
 
 .field static final ICON_DEFAULT:Ljava/lang/String; = "Purple"
 
@@ -29,7 +29,7 @@
 
 .field static final REQ_NOTE:I = 0xd
 
-.field static final VER:Ljava/lang/String; = "4.24"
+.field static final VER:Ljava/lang/String; = "4.25"
 
 .field static live:Ltoday/knowingjesus/biblecorner/LauncherActivity; = null
 
@@ -886,7 +886,7 @@
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v4, "4.24"
+    const-string v4, "4.25"
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1628,7 +1628,7 @@
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v1, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24&kg_join="
+    const-string v1, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.25&kg_join="
 
     invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1685,7 +1685,7 @@
 
     const-string p1, "kjt_appv"
 
-    const-string v0, "4.24"
+    const-string v0, "4.25"
 
     invoke-virtual {p0, p1, v0}, Landroid/net/Uri$Builder;->appendQueryParameter(Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri$Builder;
 
@@ -1779,7 +1779,7 @@
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24&lang="
+    const-string v0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.25&lang="
 
     invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1792,7 +1792,7 @@
     goto :goto_2
 
     :cond_8
-    const-string p0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.24"
+    const-string p0, "https://biblecorner.com/read/?kjt_app=1&kjt_appv=4.25"
 
     :goto_2
     return-object p0

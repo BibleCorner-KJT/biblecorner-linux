@@ -1155,6 +1155,9 @@ class BiblePage(Gtk.Box):
             ex.set_child(box)
             ex.connect('notify::expanded', lambda e, _p: SET.set('pp_open', e.get_expanded()))
             self.info.append(ex)
+        strip = self.pictures_strip()
+        if strip:
+            self.info.append(strip)
         d = read_file('fathers/%s.json.gz' % canon(self.book))
         n = len((d or {}).get('e', {}).get(str(self.ch), [])) if d else 0
         if n:
@@ -1163,6 +1166,104 @@ class BiblePage(Gtk.Box):
             b.connect('clicked', lambda *_: (setattr(self, 'sel', []), self.mark_selection(), self.hf_btn.set_active(True), self.side_show('hf')))
             self.info.append(b)
         self.info.set_visible(bool(self.info.get_first_child()))
+
+    # ---------- 4.25: pictures beside the text: a small map of the chapter's places and the icons of its people ----------
+    def pictures_strip(self):
+        if SET.get('pics') is False:
+            return None
+        import os
+        from .chapter_people import PEOPLE
+        key = '%s.%d' % (canon(self.book), self.ch)
+        sdir = os.path.join(os.path.dirname(__file__), 'saints')
+        people = [(r[0], r[1]) for r in PEOPLE if (' ' + r[2] + ' ').find(' ' + key + ' ') >= 0 and os.path.exists(os.path.join(sdir, r[0] + '.jpg'))]
+        from .maps import M
+        if not M.ok:
+            try:
+                M.load()
+            except Exception:
+                pass
+        places = [p for p in getattr(M, 'P', []) if any(v.startswith(key + '.') for v in p['v'])] if M.ok else []
+        if not people and not places:
+            return None
+        row = Gtk.Box(spacing=12, margin_top=4)
+        if places:
+            row.append(self.mini_map(places))
+        if people:
+            names = {}
+            try:
+                idx = read_file('dictionary/%s-index.json' % lang()) or {}
+                names = {e['id']: e['t'] for e in idx.get('entries', [])}
+            except Exception:
+                pass
+            for pid, nm in people[:8]:
+                row.append(self.face(os.path.join(sdir, pid + '.jpg'), (names.get(pid) or nm).split(' (')[0], pid))
+        sw = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.NEVER, hscrollbar_policy=Gtk.PolicyType.AUTOMATIC, propagate_natural_height=True)
+        sw.set_child(row)
+        return sw
+
+    def mini_map(self, places):
+        from .maps import M
+        import cairo
+        xs = [p['x'] for p in places]; ys = [p['y'] for p in places]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        span = max(x1 - x0, (y1 - y0) * 1.4, 60); pad = span * 0.18
+        w = span + 2 * pad; h = w / 1.4; vx = (x0 + x1) / 2 - w / 2; vy = (y0 + y1) / 2 - h / 2
+        da = Gtk.DrawingArea(content_width=168, content_height=120, tooltip_text=_('Open the map of this chapter'))
+        def draw(_a, cr, W, H):
+            k = W / w
+            cr.save(); cr.rectangle(0, 0, W, H); cr.clip()
+            cr.set_source_rgb(0.84, 0.90, 0.94); cr.paint()
+            cr.scale(k, k); cr.translate(-vx, -vy)
+            def poly(parts, close):
+                for pts, closed in parts:
+                    cr.move_to(*pts[0])
+                    for q in pts[1:]:
+                        cr.line_to(*q)
+                    if closed or close:
+                        cr.close_path()
+            poly(M.land, True); cr.set_source_rgb(0.945, 0.918, 0.847); cr.fill_preserve(); cr.set_source_rgb(0.73, 0.68, 0.56); cr.set_line_width(0.6 / k); cr.stroke()
+            poly(M.lakes, True); cr.set_source_rgb(0.84, 0.90, 0.94); cr.fill()
+            poly(M.rivers, False); cr.set_source_rgb(0.5, 0.65, 0.77); cr.set_line_width(0.9 / k); cr.stroke()
+            few = len(places) <= 4
+            for p in places:
+                cr.arc(p['x'], p['y'], 3.2 / k, 0, 6.2832); cr.set_source_rgb(0.70, 0.15, 0.12); cr.fill_preserve(); cr.set_source_rgb(1, 1, 1); cr.set_line_width(0.8 / k); cr.stroke()
+                if few:
+                    cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(9.5 / k)
+                    t = M.nm(p) if hasattr(M, 'nm') else p['en']
+                    ex = cr.text_extents(t); right = p['x'] > vx + w * 0.62
+                    tx = p['x'] - ex.x_advance - 5 / k if right else p['x'] + 5 / k
+                    cr.move_to(tx, p['y'] + 3 / k); cr.text_path(t); cr.set_source_rgb(1, 1, 1); cr.set_line_width(2.4 / k); cr.stroke()
+                    cr.move_to(tx, p['y'] + 3 / k); cr.set_source_rgb(0.16, 0.13, 0.21); cr.show_text(t)
+            cr.restore()
+            cr.rectangle(0.5, 0.5, W - 1, H - 1); cr.set_source_rgb(0.85, 0.80, 0.71); cr.set_line_width(1); cr.stroke()
+        da.set_draw_func(draw)
+        g = Gtk.GestureClick(); g.connect('released', lambda *_a: self.win.map_chapter(self.book, self.ch)); da.add_controller(g)
+        da.set_cursor(Gdk.Cursor.new_from_name('pointer', None))
+        return da
+
+    def face(self, path, name, pid):
+        from gi.repository import GdkPixbuf
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, tooltip_text=name)
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 112, 112, True)
+        except Exception:
+            pb = None
+        da = Gtk.DrawingArea(content_width=56, content_height=56, halign=Gtk.Align.CENTER)
+        def draw(_a, cr, W, H):
+            if pb is None:
+                return
+            r = min(W, H) / 2
+            cr.save(); cr.arc(W / 2, H / 2, r - 1.5, 0, 6.2832); cr.clip()
+            sc = (2 * r) / pb.get_width(); cr.scale(sc, sc)
+            Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0); cr.paint(); cr.restore()
+            cr.arc(W / 2, H / 2, r - 1.5, 0, 6.2832); cr.set_source_rgb(0.79, 0.64, 0.15); cr.set_line_width(2); cr.stroke()
+        da.set_draw_func(draw)
+        box.append(da)
+        lb = Gtk.Label(label=name, wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=10, lines=2, ellipsize=Pango.EllipsizeMode.END)
+        lb.add_css_class('caption'); box.append(lb)
+        g = Gtk.GestureClick(); g.connect('released', lambda *_a: self.win.open_dict(pid)); box.add_controller(g)
+        box.set_cursor(Gdk.Cursor.new_from_name('pointer', None))
+        return box
 
     def choose_range(self, v, ve=0):
         self.anchor = v

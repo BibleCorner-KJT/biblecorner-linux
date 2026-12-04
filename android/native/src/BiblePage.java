@@ -8,7 +8,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Path;
 import android.graphics.Typeface;
+import android.widget.ImageView;
 import android.text.Editable;
 import android.text.Html;
 import android.text.SpannableStringBuilder;
@@ -509,7 +511,92 @@ final class BiblePage implements Main.Page {
         }
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put("pp_open", open ? "0" : "1"); ppBar(); } });
         ppBox.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        View strip = picturesStrip();
+        if (strip != null) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = K.dp(8); ppBox.addView(strip, lp); }
         T.direction(ppBox);
+    }
+
+    // ---------- 4.25: pictures beside the text: a small map of the chapter's places and the icons of its people ----------
+    static Path landPath, lakesPath, riversPath; static boolean baseTried;
+    View picturesStrip() {
+        if (!"1".equals(K.get("pics", "1"))) return null;
+        try {
+            ppLoad();
+            String bk = Db.canon(book), key = " " + bk + "." + ch + ".", ckey = " " + bk + "." + ch + " ";
+            final List<String[]> people = new ArrayList<>();
+            java.util.HashSet<String> icons = new java.util.HashSet<>();
+            try { String[] l = m.getAssets().list("saints"); if (l != null) for (String f : l) if (f.endsWith(".jpg")) icons.add(f.substring(0, f.length() - 4)); } catch (Throwable t) {}
+            if (ppBest != null) for (int i = 0; i < ppBest.length(); i++) { JSONArray r = ppBest.getJSONArray(i); if ((" " + r.optString(2) + " ").contains(ckey) && icons.contains(r.optString(0))) people.add(new String[]{r.optString(0), r.optString(1)}); }
+            final List<float[]> pts = new ArrayList<>(); final List<String> pnames = new ArrayList<>();
+            if (ppPlaces != null) { JSONArray P = ppPlaces.optJSONArray("p"); for (int i = 0; i < P.length(); i++) { JSONArray r = P.getJSONArray(i); if ((" " + r.optString(6)).contains(key)) { pts.add(new float[]{(float) r.optDouble(3), (float) r.optDouble(4)}); String nm = ppNames != null ? ppNames.optString(r.optString(0), "") : ""; pnames.add(nm.length() > 0 ? nm : r.optString(1)); } } }
+            if (people.isEmpty() && pts.isEmpty()) return null;
+            android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(m); hs.setHorizontalScrollBarEnabled(false);
+            LinearLayout row = new LinearLayout(m); row.setGravity(android.view.Gravity.TOP); hs.addView(row);
+            if (!pts.isEmpty()) {
+                if (!baseTried) { baseTried = true; Object b = ppRead("maps/base.json"); if (b instanceof JSONObject) { JSONObject j = (JSONObject) b; landPath = MapPage.path(j.optString("land"), true); lakesPath = MapPage.path(j.optString("lakes"), true); riversPath = MapPage.path(j.optString("rivers"), false); } }
+                View mv = new MiniMap(m, pts, pnames);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(150), K.dp(107)); lp.rightMargin = K.dp(10);
+                mv.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.mapChapter(book, ch); } });
+                row.addView(mv, lp);
+            }
+            JSONObject idx = null; try { Object o = ppRead("dictionary/" + K.lang() + "-index.json"); if (o instanceof JSONObject) idx = (JSONObject) o; } catch (Throwable t) {}
+            java.util.HashMap<String, String> tn = new java.util.HashMap<>();
+            if (idx != null) { JSONArray E = idx.optJSONArray("entries"); if (E != null) for (int i = 0; i < E.length(); i++) { JSONObject e = E.optJSONObject(i); if (e != null) tn.put(e.optString("id"), e.optString("t")); } }
+            for (int i = 0; i < people.size() && i < 8; i++) {
+                final String pid = people.get(i)[0]; String nm = tn.containsKey(pid) ? tn.get(pid) : people.get(i)[1]; int cut = nm.indexOf(" ("); if (cut > 0) nm = nm.substring(0, cut);
+                LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+                ImageView iv = new ImageView(m); iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                try { iv.setImageBitmap(android.graphics.BitmapFactory.decodeStream(m.getAssets().open("saints/" + pid + ".jpg"))); } catch (Throwable t) {}
+                android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable(); ring.setShape(android.graphics.drawable.GradientDrawable.OVAL); ring.setStroke(K.dp(2), 0xffc9a227);
+                iv.setForeground(ring); iv.setPadding(0, 0, 0, 0);
+                iv.setOutlineProvider(new android.view.ViewOutlineProvider() { public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } }); iv.setClipToOutline(true);
+                col.addView(iv, new LinearLayout.LayoutParams(K.dp(54), K.dp(54)));
+                TextView t = K.text(m, nm, 12, K.dark() ? 0xffe9dff0 : 0xff3e093f, true); t.setGravity(android.view.Gravity.CENTER); t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                col.addView(t, new LinearLayout.LayoutParams(K.dp(70), -2));
+                col.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.openDict(pid); } });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.rightMargin = K.dp(6);
+                row.addView(col, lp);
+            }
+            return hs;
+        } catch (Throwable t) { return null; }
+    }
+    /** the small map: the land, the lakes and rivers, and the places of the chapter */
+    static class MiniMap extends View {
+        final List<float[]> pts; final List<String> names; final android.graphics.Paint pa = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        float vx, vy, w, h;
+        MiniMap(android.content.Context c, List<float[]> pts, List<String> names) {
+            super(c); this.pts = pts; this.names = names;
+            float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+            for (float[] p : pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+            float span = Math.max(Math.max(x1 - x0, (y1 - y0) * 1.4f), 60), pad = span * 0.18f;
+            w = span + 2 * pad; h = w / 1.4f; vx = (x0 + x1) / 2 - w / 2; vy = (y0 + y1) / 2 - h / 2;
+        }
+        @Override protected void onDraw(android.graphics.Canvas cv) {
+            float W = getWidth(), H = getHeight(), k = W / w;
+            android.graphics.RectF r = new android.graphics.RectF(0, 0, W, H); float rad = K.dp(8);
+            android.graphics.Path clip = new android.graphics.Path(); clip.addRoundRect(r, rad, rad, android.graphics.Path.Direction.CW);
+            cv.save(); cv.clipPath(clip);
+            cv.drawColor(0xffd7e6ef);
+            cv.save(); cv.scale(k, k); cv.translate(-vx, -vy);
+            pa.setStyle(android.graphics.Paint.Style.FILL);
+            if (landPath != null) { pa.setColor(0xfff1ead8); cv.drawPath(landPath, pa); pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(0.8f / k); pa.setColor(0xffb9ad8f); cv.drawPath(landPath, pa); }
+            if (lakesPath != null) { pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xffd7e6ef); cv.drawPath(lakesPath, pa); }
+            if (riversPath != null) { pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(1.2f / k); pa.setColor(0xff7fa7c4); cv.drawPath(riversPath, pa); }
+            cv.restore();
+            boolean few = pts.size() <= 4; pa.setTextSize(K.dp(10)); pa.setTypeface(Typeface.DEFAULT_BOLD);
+            for (int i = 0; i < pts.size(); i++) {
+                float x = (pts.get(i)[0] - vx) * k, y = (pts.get(i)[1] - vy) * k;
+                pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xffb3261e); cv.drawCircle(x, y, K.dp(3), pa);
+                pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(1)); pa.setColor(0xffffffff); cv.drawCircle(x, y, K.dp(3), pa);
+                if (few) {
+                    String t = names.get(i); float tw = pa.measureText(t); boolean right = x > W * 0.62f; float tx = right ? x - tw - K.dp(5) : x + K.dp(5);
+                    pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(2.5f)); pa.setColor(0xffffffff); cv.drawText(t, tx, y + K.dp(3.5f), pa);
+                    pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xff2a2135); cv.drawText(t, tx, y + K.dp(3.5f), pa);
+                }
+            }
+            cv.restore();
+            pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(1)); pa.setColor(0xffd8cdb5); r.inset(K.dp(0.5f), K.dp(0.5f)); cv.drawRoundRect(r, rad, rad, pa);
+        }
     }
 
     /** a long press on a verse: everything you can do with it */
@@ -854,9 +941,10 @@ final class BiblePage implements Main.Page {
 
     void more() {
         String[] items = {T.t("Compare with another Bible…"), T.t("Map of this chapter"), T.t("Larger text"), T.t("Smaller text"), T.t("Usual text size"),
-            (contOn() ? "☑ " : "☐ ") + T.t("Continuous reading")};
+            (contOn() ? "☑ " : "☐ ") + T.t("Continuous reading"), ("1".equals(K.get("pics", "1")) ? "☑ " : "☐ ") + T.t("Pictures beside the text")};
         new AlertDialog.Builder(m).setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             if (i == 5) { K.put("cont", contOn() ? "0" : "1"); draw(true, 0); return; }
+            if (i == 6) { K.put("pics", "1".equals(K.get("pics", "1")) ? "0" : "1"); ppBar(); return; }
             if (i == 0) chooseBible(true);
             else if (i == 1) m.mapChapter(book, ch);
             else { size = i == 4 ? 1f : Math.max(0.7f, Math.min(2.4f, size * (i == 2 ? 1.12f : 1 / 1.12f))); K.putf("size", size); draw(true, 0); }
