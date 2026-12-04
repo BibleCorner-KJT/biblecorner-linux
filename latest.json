@@ -1,0 +1,10 @@
+{
+ "version": "4.26",
+ "code": 4260,
+ "file": "bible-corner-kjt-4.26.apk",
+ "size": 99073866,
+ "sha256": "d4645b7142f91dad6b9c4a563617af7e5fb7d92a688ffb322d47c853b2820e9d",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.26/bible-corner-kjt-4.26.apk",
+ "notes": "Your study is never lost: changes wait until the website has them, signing out keeps them. The logo in the bottom bar is whole again, the page follows the voice again, and the small map no longer lays names on top of each other. Safer updates and downloads.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
