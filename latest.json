@@ -1,0 +1,10 @@
+{
+ "version": "4.25",
+ "code": 4250,
+ "file": "bible-corner-kjt-4.25.apk",
+ "size": 99069770,
+ "sha256": "506a735d8904d158564098ffcd96c56c07502964070a1d016de2ef88579f4c43",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.25/bible-corner-kjt-4.25.apk",
+ "notes": "Pictures beside the text: a small map of the places of each chapter and the icons of its people. Turn it off in the Bible's More menu.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
