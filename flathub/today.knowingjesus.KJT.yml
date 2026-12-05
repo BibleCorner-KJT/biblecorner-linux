@@ -22,6 +22,7 @@ modules:
       - install -Dm644 kjt/appicons/*.png -t /app/share/kjt/kjt/appicons/
       - install -Dm644 kjt/gameart/*.svg -t /app/share/kjt/kjt/gameart/
       - install -Dm644 kjt/saints/*.jpg -t /app/share/kjt/kjt/saints/   # 4.25: the icons of the saints, beside the text
+      - install -Dm644 kjt/atlas/levant-atlas.html -t /app/share/kjt/kjt/atlas/   # 4.27: the Living Atlas
       - if [ -d kjt/pack ]; then cp -r kjt/pack /app/share/kjt/kjt/pack; fi   # 2.48: everything without the internet
       - mkdir -p /app/share/kjt/kjt/tools && install -Dm644 kjt/tools/* -t /app/share/kjt/kjt/tools/   # 2.49: the Daily Helps
       - install -Dm755 kjt-app /app/bin/kjt
