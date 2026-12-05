@@ -1,0 +1,10 @@
+{
+ "version": "4.27",
+ "code": 4270,
+ "file": "bible-corner-kjt-4.27.apk",
+ "size": 99221398,
+ "sha256": "4139adbaa22af4c2755dc8e1de97505ce1b37ccc4c57cc50ff5c431c34ac9dd1",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.27/bible-corner-kjt-4.27.apk",
+ "notes": "New: the Living Atlas of the Levant \u2014 five thousand years of the land of the Bible, scene by scene. In the menu under Read and learn; it works with no internet.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
