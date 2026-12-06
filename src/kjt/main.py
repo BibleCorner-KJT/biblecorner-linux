@@ -2,7 +2,7 @@
 import os, sys, re
 import gi
 gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1'); gi.require_version('PangoCairo', '1.0')
-from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GObject
+from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GObject, Pango
 
 from .core import STORE, SET, NET, SITE, LANGS, LANG_NAMES, info, lang, canon, run_bg, DEFAULT_BIBLES
 from .i18n import _
@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.27'
+VERSION = '4.28'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -123,6 +123,11 @@ DARK = 'button.kjt-bk-law { background: alpha(#dc2626, 0.16); color: #f2eaf4; }\
 .kjt-ref { color: #8cc4e8; }
 .kjt-nav-icon { color: #e0a8d8; }
 .kjt-map-credit { background: alpha(black, 0.55); color: #ddd; }
+.kjt-bnav { border-top: 1px solid alpha(currentColor, 0.12); padding: 2px 4px 4px; background: @headerbar_bg_color; }
+.kjt-bnav button.kjt-bnav-b { padding: 4px 2px; color: alpha(currentColor, 0.6); min-height: 48px; }
+.kjt-bnav button.kjt-bnav-on { color: @accent_color; }
+.kjt-bnav button.kjt-bnav-logo { padding: 0; min-height: 52px; }
+button.kjt-menu-tile { padding: 4px; min-height: 76px; }
 '''
 
 PAGES = [('today', 'Today with God', 'kjt-today-symbolic'), ('bible', 'The Holy Bible', 'kjt-bible-symbolic'),
@@ -151,6 +156,7 @@ class Window(Adw.ApplicationWindow):
             self.maximize()
         self.compact = False
         self.pages = {}
+        self.side_buttons = []
         self.toasts = Adw.ToastOverlay()
         self.split = Adw.OverlaySplitView(min_sidebar_width=220, max_sidebar_width=260, sidebar_width_unit=Adw.LengthUnit.PX)
         self.toasts.set_child(self.split)
@@ -187,6 +193,9 @@ class Window(Adw.ApplicationWindow):
         # the pages (each made the first time it is opened, so the app starts at once)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120, vexpand=True, hhomogeneous=False, vhomogeneous=False)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); content.append(self.stack); content.append(self.audio)
+        # 4.28: on a phone, the bottom bar: four buttons of your choice, and the menu (the logo) in the middle
+        self.bnav = Gtk.Box(homogeneous=True, visible=False); self.bnav.add_css_class('kjt-bnav'); content.append(self.bnav)
+        self.build_bnav()
         # 2.57: the pages stay inside their own column (the Settings boxes slid over the menu when scrolling)
         content.set_overflow(Gtk.Overflow.HIDDEN); self.stack.set_overflow(Gtk.Overflow.HIDDEN)
         self.split.set_content(content)
@@ -202,6 +211,7 @@ class Window(Adw.ApplicationWindow):
         # the small-screen layout follows the room the pages really have (the window less the sidebar)
         self.connect('notify::default-width', lambda *_: GLib.idle_add(self.fit_layout))
         self.split.connect('notify::collapsed', lambda *_: GLib.idle_add(self.fit_layout))
+        self.split.connect('notify::collapsed', self.side_buttons_shown)
         self.split.connect('notify::show-sidebar', lambda *_: GLib.idle_add(self.fit_layout))
         GLib.timeout_add(300, self.fit_layout)
 
@@ -285,6 +295,7 @@ class Window(Adw.ApplicationWindow):
 
     def set_compact(self, c):
         self.compact = c
+        self.bnav.set_visible(c); self.side_buttons_shown()
         for p in self.pages.values():
             if hasattr(p, 'set_compact'):
                 p.set_compact(c)
@@ -293,9 +304,124 @@ class Window(Adw.ApplicationWindow):
     # helpers the pages use
     def sidebar_button(self, hb):
         b = icon_button('kjt-sidebar-symbolic', 'Show the menu', lambda: self.split.set_show_sidebar(not self.split.get_show_sidebar()))
-        self.split.bind_property('collapsed', b, 'visible', GObject.BindingFlags.SYNC_CREATE)
+        # 4.28: on a phone the bottom bar (with the menu in the middle) takes its place
+        self.side_buttons.append(b); b.set_visible(self.split.get_collapsed() and not self.compact)
         hb.pack_start(b)
         return b
+
+    def side_buttons_shown(self, *_a):
+        for b in self.side_buttons:
+            b.set_visible(self.split.get_collapsed() and not self.compact)
+
+    # ---------- 4.28: the bottom bar on a phone: four buttons of your choice around the menu ----------
+    NAV_CHOICES = [('bible', 'Read', 'kjt-bible-symbolic'), ('listen', 'Listen', 'kjt-listen-symbolic'), ('today', 'Today', 'kjt-today-symbolic'),
+                   ('study', 'Study', 'kjt-study-symbolic'), ('dict', 'Dictionary', 'kjt-dict-symbolic'), ('maps', 'Maps', 'kjt-map-symbolic'),
+                   ('fathers', 'Church Fathers', 'kjt-cross-symbolic'), ('pray', 'Prayer', 'kjt-pray-symbolic'), ('library', 'Library', 'kjt-library-symbolic'),
+                   ('atlas', 'Living Atlas', 'kjt-map-symbolic'), ('fun', 'Good Fun', 'kjt-fun-symbolic'), ('you', 'You Today', 'kjt-you-symbolic'),
+                   ('church', 'Churches', 'kjt-church-symbolic')]
+    NAV_DEFAULT = ['bible', 'listen', 'today', 'study']
+
+    def nav_order(self):
+        o = SET.get('nav') or self.NAV_DEFAULT
+        keys = [c[0] for c in self.NAV_CHOICES]
+        o = [k if k in keys else self.NAV_DEFAULT[i] for i, k in enumerate((list(o) + self.NAV_DEFAULT)[:4])]
+        return o
+
+    def build_bnav(self):
+        bar = self.bnav
+        while (c := bar.get_first_child()) is not None:
+            bar.remove(c)
+        self.bnav_items = {}
+        order = self.nav_order(); choice = {c[0]: c for c in self.NAV_CHOICES}
+        for i in range(5):
+            if i == 2:
+                b = Gtk.Button(tooltip_text=_('Menu')); b.add_css_class('flat'); b.add_css_class('kjt-bnav-logo')
+                path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'appicons', 'purple.png')
+                im = Gtk.Image.new_from_file(path) if os.path.exists(path) else Gtk.Image(icon_name='kjt-cross-symbolic')
+                im.set_pixel_size(44); b.set_child(im)
+                b.connect('clicked', lambda *_a: self.open_menu())
+            else:
+                key, title, icon = choice[order[i if i < 2 else i - 1]]
+                b = Gtk.Button(); b.add_css_class('flat'); b.add_css_class('kjt-bnav-b')
+                col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+                col.append(Gtk.Image(icon_name=icon)); lb = Gtk.Label(label=_(title), ellipsize=Pango.EllipsizeMode.END); lb.add_css_class('caption'); col.append(lb)
+                b.set_child(col); b.set_tooltip_text(_(title))
+                b.connect('clicked', lambda _b, k=key: self.nav_go(k))
+                self.bnav_items[key] = b
+            lp = Gtk.GestureLongPress(); lp.connect('pressed', lambda *_a: self.arrange_nav()); b.add_controller(lp)
+            bar.append(b)
+        self.mark_bnav()
+
+    def nav_go(self, key):
+        if key == 'listen':
+            self.bible.listen(); return
+        self.show(key)
+
+    def mark_bnav(self):
+        cur = self.stack.get_visible_child_name() if hasattr(self, 'stack') else ''
+        for k, b in getattr(self, 'bnav_items', {}).items():
+            (b.add_css_class if k == cur else b.remove_css_class)('kjt-bnav-on')
+
+    def arrange_nav(self):
+        """choose the four buttons of the bottom bar (the menu in the middle always stays)"""
+        d = Adw.Dialog(title=_('Bottom bar'), content_width=360)
+        tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar()); d.set_child(tv)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=18, margin_start=18, margin_end=18)
+        box.append(Gtk.Label(label=_('Choose its four buttons'), xalign=0, wrap=True, css_classes=['dim-label']))
+        g = Adw.PreferencesGroup(); box.append(g)
+        names = [_(c[1]) for c in self.NAV_CHOICES]; keys = [c[0] for c in self.NAV_CHOICES]
+        order = self.nav_order(); rows = []
+        for i, slot in enumerate(('First button', 'Second button', 'Fourth button', 'Fifth button')):
+            r = Adw.ComboRow(title=_(slot), model=Gtk.StringList.new(names)); r.set_selected(keys.index(order[i])); g.add(r); rows.append(r)
+        def changed(row, _p):
+            i = rows.index(row); pick = keys[row.get_selected()]; o = self.nav_order()
+            if pick == o[i]:
+                return
+            if pick in o:   # already in the bar: the two swap places
+                j = o.index(pick); o[j] = o[i]; rows[j].handler_block(rows[j]._h); rows[j].set_selected(keys.index(o[j])); rows[j].handler_unblock(rows[j]._h)
+            o[i] = pick; SET.set('nav', o); self.build_bnav()
+        for r in rows:
+            r._h = r.connect('notify::selected', changed)
+        reset = Gtk.Button(label=_('As at first'), halign=Gtk.Align.START); reset.add_css_class('flat')
+        def do_reset(*_a):
+            SET.set('nav', list(self.NAV_DEFAULT)); self.build_bnav(); d.close()
+        reset.connect('clicked', do_reset); box.append(reset)
+        tv.set_content(box); d.present(self)
+
+    def open_menu(self):
+        """the menu (the logo in the middle of the bottom bar): the tools of the chapter you read, then every page"""
+        d = Adw.Dialog(title=_('Menu'), content_width=420, content_height=620)
+        tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar()); d.set_child(tv)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=6, margin_bottom=18, margin_start=14, margin_end=14)
+        def tile(icon, label, fn, close=True):
+            b = Gtk.Button(); b.add_css_class('kjt-menu-tile')
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8, margin_bottom=8)
+            col.append(Gtk.Image(icon_name=icon, pixel_size=22)); lb = Gtk.Label(label=label, wrap=True, justify=Gtk.Justification.CENTER); lb.add_css_class('caption'); col.append(lb)
+            b.set_child(col)
+            b.connect('clicked', lambda *_a: ((d.close() if close else None), fn()))
+            return b
+        def grid():
+            return Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=3, max_children_per_line=4, homogeneous=True, row_spacing=6, column_spacing=6)
+        if self.stack.get_visible_child_name() == 'bible':
+            bp = self.bible
+            h = Gtk.Label(label=_('This chapter') + ' · ' + bp.where.get_label(), xalign=0, ellipsize=Pango.EllipsizeMode.END); h.add_css_class('heading'); box.append(h)
+            fb = grid()
+            for icon, label, fn in bp.chapter_tools():
+                fb.append(tile(icon, label if label.startswith('A') and len(label) == 2 else _(label), fn, close=not label.startswith('A') or len(label) != 2))
+            box.append(fb)
+            sw = Adw.PreferencesGroup()
+            for key, label, default in (('cont', 'Continuous reading', False), ('pics', 'Pictures beside the text', True)):
+                r = Adw.SwitchRow(title=_(label)); r.set_active(SET.get(key) is True if not default else SET.get(key) is not False)
+                r.connect('notify::active', lambda row, _p, k=key: bp.set_option(k, row.get_active())); sw.add(r)
+            box.append(sw)
+        h = Gtk.Label(label=_('All of Bible Corner'), xalign=0); h.add_css_class('heading'); box.append(h)
+        fb = grid()
+        for key, title, icon in PAGES:
+            fb.append(tile(icon, _(title), lambda k=key: self.show(k)))
+        fb.append(tile('kjt-settings-symbolic', _('Bottom bar'), self.arrange_nav))
+        box.append(fb)
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(box)
+        tv.set_content(sc); d.present(self)
 
     def toast(self, text, undo=None):
         t = Adw.Toast(title=GLib.markup_escape_text(text), timeout=5 if undo else 3)
@@ -312,6 +438,7 @@ class Window(Adw.ApplicationWindow):
         try:
             page = self.page(key)
             self.stack.set_visible_child_name(key)
+            self.mark_bnav()
             SET.set('page', key)
             if getattr(page, 'fresh', False) or key in ('study', 'library', 'settings', 'today', 'you', 'pray', 'fun', 'church', 'helps'):
                 page.fresh = False

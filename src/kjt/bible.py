@@ -83,7 +83,9 @@ class BiblePage(Gtk.Box):
 
         tv = Adw.ToolbarView(); self.append(tv); tv.set_vexpand(True)
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); self.hb = hb
-        win.sidebar_button(hb)
+        self.side_btn = win.sidebar_button(hb)
+        # 4.28: on a phone the top bar keeps only where you are and search (the rest is in the menu of the bottom bar)
+        self.p_search = ib('kjt-search-symbolic', _('Search the Bible (Ctrl+F)'), toggle=True); self.p_search.set_visible(False); hb.pack_end(self.p_search)
         self.trbtn = Gtk.MenuButton(tooltip_text=_('Choose the Bible')); self.trbtn.set_popover(self.make_tr_menu(False)); hb.pack_start(self.trbtn)
         # a long Bible name is cut short (the whole name is in the tooltip and the list)
         self.trlabel = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, max_width_chars=18, width_chars=4); self.trbtn.set_child(self.trlabel)
@@ -106,6 +108,7 @@ class BiblePage(Gtk.Box):
                   self.size_button()):
             self.tools.append(w)
         hb.pack_end(self.tools)
+        self.p_search.bind_property('active', self.search_btn, 'active', 1 | 2)
 
         self.sbar = Gtk.SearchBar(); self.sentry = Gtk.SearchEntry(placeholder_text=_('Search words in this Bible'), hexpand=True)
         self.sbar.set_child(self.sentry); self.sbar.connect_entry(self.sentry); tv.add_top_bar(self.sbar)
@@ -259,8 +262,8 @@ class BiblePage(Gtk.Box):
     def set_compact(self, c):
         self.compact = c
         self.tools.set_visible(not c)
-        self.prev.set_visible(not c); self.next.set_visible(not c)
-        self.cbar.set_revealed(c)
+        self.p_search.set_visible(c)
+        self.cbar.set_revealed(False)   # 4.28: the chapter's tools are in the menu of the bottom bar
         self.osv.set_collapsed(c)
         for lb in getattr(self, 'act_labels', []):
             lb.set_visible(not c)
@@ -268,7 +271,28 @@ class BiblePage(Gtk.Box):
         self.view.set_left_margin(m); self.view.set_right_margin(m)
         for it in getattr(self, 'cont_items', []):
             it[2].set_left_margin(m); it[2].set_right_margin(m)
-        self.trbtn.set_visible(True)
+        self.trbtn.set_visible(not c)
+        self.where_label()
+
+    def where_label(self):
+        """the book and chapter (on a phone with the Bible's short name: the Bible is chosen in the same place)"""
+        try:
+            name = book_name(self.book, tr=self.tr)
+        except Exception:
+            return
+        self.where.set_label('%s %d' % (name, self.ch) + (' · ' + self.abbr(self.tr) if getattr(self, 'compact', False) else ''))
+
+    # ---------- chapter tools, for the menu of the bottom bar (4.28) ----------
+    def chapter_tools(self):
+        return [('kjt-cross-symbolic', 'Church Fathers', lambda: self.hf_btn.set_active(True)),
+                ('kjt-map-symbolic', 'Map', self.map),
+                ('kjt-compare-symbolic', 'Compare', lambda: GLib.timeout_add(150, lambda: (self.cmp_btn.popup(), False)[1])),
+                ('kjt-listen-symbolic', 'Listen', self.listen),
+                ('kjt-minus-symbolic', 'A−', lambda: self.zoom(1 / 1.1)),
+                ('kjt-plus-symbolic', 'A+', lambda: self.zoom(1.1))]
+
+    def set_option(self, key, on):
+        SET.set(key, on); self.show(keep=True)
 
     # ---------- choosing ----------
     def make_tr_menu(self, compare):
@@ -316,6 +340,10 @@ class BiblePage(Gtk.Box):
             self.pstack.remove(c)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=8, margin_start=8, margin_end=8)
         q = Gtk.SearchEntry(placeholder_text=_('Type a book…')); box.append(q)
+        # 4.28: which Bible, at the top of the chooser
+        bb = Gtk.MenuButton(always_show_arrow=True, tooltip_text=_('Choose the Bible')); bb.add_css_class('flat')
+        bb.set_child(Gtk.Label(label=_('Bible') + ': ' + bible_name(self.tr).split(' · ')[0], xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        bb.set_popover(self.make_tr_menu(False)); box.append(bb)
         books = STORE.books(self.tr)
         legend = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=6, min_children_per_line=1, column_spacing=10, row_spacing=2)
         present = {cat_of(c) for c, _ in books}
@@ -434,6 +462,11 @@ class BiblePage(Gtk.Box):
             return
         self.set_tr2s(ts)
 
+    def abbr(self, t):
+        """4.28: a Bible's short name for the top bar (KJV, NKJV…)"""
+        t = str(t or '')
+        return t.upper() if len(t) <= 6 else self.short_name(t)[:12]
+
     def short_name(self, t):
         return bible_name(t).split(' · ')[0]
 
@@ -529,7 +562,7 @@ class BiblePage(Gtk.Box):
         self.view.set_direction(Gtk.TextDirection.RTL if rtl else Gtk.TextDirection.LTR)
         rows = STORE.chapter(self.tr, self.book, self.ch)
         name = book_name(self.book, tr=self.tr)
-        self.where.set_label('%s %d' % (name, self.ch))
+        self.where_label()
         full = bible_name(self.tr); self.trlabel.set_label(full.split(' · ')[0]); self.trbtn.set_tooltip_text('Choose the Bible · ' + full)
         end = buf.get_end_iter
         buf.insert_with_tags_by_name(end(), '%s %d\n' % (name, self.ch), 'title')
@@ -713,7 +746,7 @@ class BiblePage(Gtk.Box):
                 break
         if cur != self.cont_cur:
             self.cont_cur = cur
-            self.where.set_label('%s %d' % (book_name(cur[0], tr=self.tr), cur[1]))
+            self.where.set_label('%s %d' % (book_name(cur[0], tr=self.tr), cur[1]) + (' · ' + self.abbr(self.tr) if self.compact else ''))
             SET.set('book', cur[0]); SET.set('ch', cur[1])
 
     def content_y(self, it):

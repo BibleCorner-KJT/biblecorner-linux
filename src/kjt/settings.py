@@ -115,6 +115,9 @@ class SettingsPage(Gtk.Box):
         self.switch(g, 'The words of Christ in red', 'In the King James Version', 'red', True, rd)
         self.switch(g, 'Continuous reading', 'The next chapter follows as you scroll', 'cont', False, rd)
         self.switch(g, 'Pictures beside the text', 'A small map of the places and the icons of the people of each chapter', 'pics', True, rd)
+        # 4.28: the bottom bar on a phone screen
+        r = Adw.ActionRow(title=_('Bottom bar'), subtitle=_('Choose its four buttons'), activatable=True)
+        r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); r.connect('activated', lambda *_a: self.win.arrange_nav()); g.add(r)
         self.add(g)
         # listening
         g = Adw.PreferencesGroup(title=_('Listening'))
