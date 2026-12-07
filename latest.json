@@ -1,0 +1,10 @@
+{
+ "version": "4.29",
+ "code": 4290,
+ "file": "bible-corner-kjt-4.29.apk",
+ "size": 99229655,
+ "sha256": "9cf6f2a94121f953c8cc606377cf1df615e5801cbb7720169021d4f439a08b4e",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.29/bible-corner-kjt-4.29.apk",
+ "notes": "Every Orthodox cross is now drawn right (the slanted bar raised on the left as you look at it). Choosing verses: with a verse chosen, a tap on another chooses everything between, even when the first has scrolled away. In continuous reading, the verses of the chapters added below can be chosen and show their colours.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
