@@ -94,7 +94,7 @@ final class PrayPage implements Main.Page {
         if (crd != null) {
             Html.Node h3 = crd.first(Html.tag("h3")), h2 = cr.first(Html.tag("h2"));
             JSONArray blocks = new JSONArray(); for (Html.Node x : crd.all(Html.tag("p"))) { String tx = Html.keepLines(x); if (tx.length() > 0) blocks.put(new JSONObject().put("t", tx)); }
-            prayers.put(new JSONObject().put("id", "creed").put("title", h3 != null && h3.text().length() > 0 ? h3.text() : h2 != null ? h2.text() : "The Creed").put("icon", "☦️").put("blocks", blocks));
+            prayers.put(new JSONObject().put("id", "creed").put("title", h3 != null && h3.text().length() > 0 ? h3.text() : h2 != null ? h2.text() : "The Creed").put("icon", "☦").put("blocks", blocks));
         }
         Html.Node pm = r.first(Html.id("poem")); Html.Node art = pm == null ? null : pm.first(Html.tag("article"));
         if (art != null) {

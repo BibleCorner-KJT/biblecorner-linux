@@ -29,16 +29,20 @@ final class Study {
 
     static long now() { return System.currentTimeMillis() / 1000; }
 
-    /** verse -> its record, for one chapter */
+    /** verse -> its record, for one chapter. 4.26: where bookmarks overlap, the one made for that verse (the shortest) shows */
     static Map<Integer, JSONObject> inChapter(String tr, String book, int ch) {
-        Map<Integer, JSONObject> out = new HashMap<>();
+        Map<Integer, JSONObject> out = new HashMap<>(); Map<Integer, Integer> span = new HashMap<>();
         for (JSONObject r : Db.get().records()) {
             if (!tr.equals(r.optString("translation")) || !book.equals(r.optString("book"))) continue;
             int c1 = r.optInt("chapter"), v1 = Math.max(1, r.optInt("verse", 1));
             int c2 = r.optInt("chapter_end", 0) > 0 ? r.optInt("chapter_end") : c1;
             int v2 = r.optInt("verse_end", 0) > 0 ? r.optInt("verse_end") : v1;
             if (ch < c1 || ch > c2) continue;
-            for (int v = (ch > c1 ? 1 : v1); v <= (ch == c2 ? v2 : 400); v++) out.put(v, r);
+            int sp = (c2 - c1) * 400 + (v2 - v1);
+            for (int v = (ch > c1 ? 1 : v1); v <= (ch == c2 ? v2 : 400); v++) {
+                JSONObject o = out.get(v); Integer os = span.get(v);
+                if (o == null || sp < os || (sp == os && r.optLong("updated") > o.optLong("updated"))) { out.put(v, r); span.put(v, sp); }
+            }
         }
         return out;
     }
@@ -51,11 +55,11 @@ final class Study {
             JSONObject r = old != null ? new JSONObject(old.toString()) : new JSONObject();
             r.put("id", id).put("translation", tr).put("book", book).put("chapter", ch).put("verse", v)
              .put("note", old != null ? old.optString("note") : "").put("created", old != null ? old.optLong("created", now()) : now()).put("updated", now());
-            if (vEnd > v) r.put("verse_end", vEnd);
+            if (vEnd > v) r.put("verse_end", vEnd); else { r.remove("verse_end"); r.remove("chapter_end"); }   // 4.26: a range made shorter
             if (color != null) r.put("color", color);
             Db.get().putRecords(new JSONArray().put(r), false);
             JSONObject post = new JSONObject().put("op", "save").put("translation", tr).put("book", book).put("chapter", ch).put("verse", v).put("note", r.optString("note"));
-            if (r.has("verse_end")) post.put("verse_end", r.getInt("verse_end"));
+            post.put("verse_end", r.optInt("verse_end", 0));   // 4.26: always sent, so the website forgets an old end too
             if (r.has("color")) post.put("color", r.getString("color"));
             send(post, false);
             changed();
@@ -100,37 +104,74 @@ final class Study {
     }
 
     // the website: now, or as soon as it can be reached
+    static String account() { JSONObject u = user(); return u != null ? "" + u.optInt("id") : ""; }
+
+    static JSONObject job(JSONObject post, boolean pads, String acct) throws Exception {
+        // 4.26: each change carries the account it belongs to and a key of its own
+        return new JSONObject().put("pads", pads).put("post", post).put("acct", acct).put("key", java.util.UUID.randomUUID().toString()).put("tries", 0);
+    }
+
     static void send(JSONObject post, boolean pads) {
         if (user() == null) return;
-        try { Db.get().queue(new JSONObject().put("pads", pads).put("post", post)); } catch (Throwable t) {}
+        try { Db.get().queue(job(post, pads, account())); } catch (Throwable t) {}
         K.bg.execute(new Runnable() { public void run() { flush(); } });
     }
 
-    static synchronized boolean flush() {
-        JSONObject i = K.info();
-        if (i.optString("nonce_study").isEmpty() || !Net.online()) return false;
-        for (Object[] job : Db.get().outbox()) {
-            JSONObject j = (JSONObject) job[1];
-            try {
-                JSONObject p = j.getJSONObject("post");
-                Map<String, String> post = new HashMap<>();
-                java.util.Iterator<String> it = p.keys();
-                while (it.hasNext()) { String k = it.next(); post.put(k, p.get(k).toString()); }
-                post.put("nonce", i.getString("nonce_study"));
+    /** the changes of this account that have not reached the website yet */
+    static List<Object[]> pending() {
+        String a = account(); List<Object[]> out = new ArrayList<>();
+        for (Object[] j : Db.get().outbox()) { String ja = ((JSONObject) j[1]).optString("acct", a); if (ja.isEmpty() || ja.equals(a)) out.add(j); }
+        return out;
+    }
+
+    /** an answer that means "not now" (signed out, a page open too long, no answer): the change waits */
+    static boolean retryLater(JSONObject r) {
+        if (r == null || !r.has("success")) return true;
+        JSONObject d = r.optJSONObject("data"); if (d == null) return true;
+        String m = d.optString("message");
+        return m.contains("Sign in") || m.contains("long time") || m.contains("Account changed") || m.contains("unexpected") || m.contains("busy") || m.contains("again");
+    }
+
+    static final Object LOCK = new Object();
+
+    /** 4.26: send what waits, one at a time and in order; a change leaves the queue only when the website has said
+     *  yes. "Not now" keeps it for later; a change the website refuses is kept aside (study_rejected), never lost. */
+    static boolean flush() {
+        synchronized (LOCK) {
+            JSONObject i = K.info();
+            if (i.optString("nonce_study").isEmpty() || !Net.online() || i.optJSONObject("user") == null) return false;
+            for (Object[] job : pending()) {
+                JSONObject j = (JSONObject) job[1];
+                JSONObject r;
                 boolean pads = j.optBoolean("pads");
-                if (!pads && i.optJSONObject("user") != null) post.put("clientUser", "" + i.getJSONObject("user").optInt("id"));
-                JSONObject r = Net.ajax(pads ? "kjtb_studypads" : "kjtb_study", null, post);
-                Db.get().done((Long) job[0]);
-                JSONObject d = r.optJSONObject("data");
-                if (!pads && r.optBoolean("success") && d != null && d.optJSONArray("records") != null) Db.get().putRecords(d.getJSONArray("records"), true);
-            } catch (Throwable t) { return false; }
+                try {
+                    JSONObject p = j.getJSONObject("post");
+                    Map<String, String> post = new HashMap<>();
+                    java.util.Iterator<String> it = p.keys();
+                    while (it.hasNext()) { String k = it.next(); post.put(k, p.get(k).toString()); }
+                    post.put("nonce", i.getString("nonce_study"));
+                    if (!pads) post.put("clientUser", "" + i.getJSONObject("user").optInt("id"));
+                    r = Net.ajax(pads ? "kjtb_studypads" : "kjtb_study", null, post);
+                } catch (Throwable t) { return false; }
+                try {
+                    if (r.optBoolean("success")) { Db.get().done((Long) job[0]); continue; }
+                    if (retryLater(r)) { j.put("tries", j.optInt("tries") + 1); Db.get().updateJob((Long) job[0], j); return false; }
+                    JSONArray kept; try { kept = new JSONArray(Db.get().kv("study_rejected")); } catch (Throwable t) { kept = new JSONArray(); }
+                    JSONObject d = r.optJSONObject("data");
+                    kept.put(new JSONObject(j.toString()).put("refused", d != null ? d.optString("message") : "").put("at", now()));
+                    while (kept.length() > 200) kept.remove(0);
+                    Db.get().setKv("study_rejected", kept.toString());
+                    Db.get().done((Long) job[0]);
+                } catch (Throwable t) { return false; }
+            }
+            return true;
         }
-        return true;
     }
 
     interface Done { void done(String result); }
 
-    /** send what waits, then take the website's copy (shared by all your devices) */
+    /** send what waits, then take the website's copy (shared by all your devices).
+     *  4.26: the website's copy replaces this one only when everything here has reached it. */
     static void sync(final Done done) {
         if (syncing) return;
         syncing = true;
@@ -138,10 +179,14 @@ final class Study {
             JSONObject i = Net.info(true);
             if (i.optJSONObject("user") == null) return "guest";
             flush();
-            JSONObject r = Net.ajax("kjtb_study", null, Net.map("op", "list", "nonce", i.getString("nonce_study"), "clientUser", "" + i.getJSONObject("user").optInt("id")));
-            if (r.optBoolean("success")) Db.get().putRecords(r.getJSONObject("data").optJSONArray("records") != null ? r.getJSONObject("data").getJSONArray("records") : new JSONArray(), true);
-            JSONObject p = Net.ajax("kjtb_studypads", null, Net.map("op", "get", "nonce", i.getString("nonce_study")));
-            if (p.optBoolean("success") && p.optJSONObject("data") != null) Db.get().putPads(p.getJSONObject("data").optJSONArray("pads") != null ? p.getJSONObject("data").getJSONArray("pads") : new JSONArray(), true);
+            if (!pending().isEmpty()) { fillFromBackup(); return "waiting"; }
+            synchronized (LOCK) {
+                JSONObject r = Net.ajax("kjtb_study", null, Net.map("op", "list", "nonce", i.getString("nonce_study"), "clientUser", "" + i.getJSONObject("user").optInt("id")));
+                JSONObject p = Net.ajax("kjtb_studypads", null, Net.map("op", "get", "nonce", i.getString("nonce_study")));
+                if (!pending().isEmpty()) return "waiting";
+                if (r.optBoolean("success") && r.optJSONObject("data") != null) Db.get().putRecords(r.getJSONObject("data").optJSONArray("records") != null ? r.getJSONObject("data").getJSONArray("records") : new JSONArray(), true);
+                if (p.optBoolean("success") && p.optJSONObject("data") != null) Db.get().putPads(p.getJSONObject("data").optJSONArray("pads") != null ? p.getJSONObject("data").getJSONArray("pads") : new JSONArray(), true);
+            }
             Db.get().setKv("synced", "" + now());
             return "ok";
         } }, new K.Done<String>() { public void done(String r, Throwable e) {
@@ -162,20 +207,25 @@ final class Study {
                 JSONObject d = r.optJSONObject("data"); String code = d != null ? d.optString("code") : "";
                 return "wrong".equals(code) ? "wrong" : "limit".equals(code) ? "limit" : "error";
             }
-            // what was kept here as a guest goes up to the account
+            // what was kept here as a guest goes up to the account: the bookmarks and (4.26) the whole Study Pads
             List<JSONObject> mine = Db.get().records();
-            Net.info(true);
-            for (JSONObject x : mine) {
-                JSONObject post = new JSONObject().put("op", "save").put("translation", x.optString("translation")).put("book", x.optString("book"))
-                        .put("chapter", x.optInt("chapter")).put("verse", x.optInt("verse")).put("note", x.optString("note"));
-                if (x.has("verse_end")) post.put("verse_end", x.optInt("verse_end"));
-                if (x.has("color")) post.put("color", x.optString("color"));
-                Db.get().queue(new JSONObject().put("pads", false).put("post", post));
-                if (x.optJSONArray("tags") != null && x.getJSONArray("tags").length() > 0) {
-                    StringBuilder j = new StringBuilder(); JSONArray a = x.getJSONArray("tags");
-                    for (int k = 0; k < a.length(); k++) { if (j.length() > 0) j.append(' '); j.append(a.getString(k)); }
-                    Db.get().queue(new JSONObject().put("pads", false).put("post", new JSONObject().put("op", "update_tags").put("id", x.getString("id")).put("tags", j.toString())));
+            List<JSONObject> pads = Db.get().pads();
+            JSONObject ni = Net.info(true);
+            String acct = ni.optJSONObject("user") != null ? "" + ni.getJSONObject("user").optInt("id") : "";
+            if (Db.get().kv("study_guest_moved_" + acct) == null) {
+                for (JSONObject pad : pads) Db.get().queue(job(new JSONObject().put("op", "save").put("pad", pad.toString()).put("merge", 1), true, acct));
+                for (JSONObject x : mine) {
+                    JSONObject post = new JSONObject().put("op", "save").put("translation", x.optString("translation")).put("book", x.optString("book"))
+                            .put("chapter", x.optInt("chapter")).put("verse", x.optInt("verse")).put("note", x.optString("note")).put("verse_end", x.optInt("verse_end", 0));
+                    if (x.has("color")) post.put("color", x.optString("color"));
+                    Db.get().queue(job(post, false, acct));
+                    if (x.optJSONArray("tags") != null && x.getJSONArray("tags").length() > 0) {
+                        StringBuilder j = new StringBuilder(); JSONArray a = x.getJSONArray("tags");
+                        for (int k = 0; k < a.length(); k++) { if (j.length() > 0) j.append(' '); j.append(a.getString(k)); }
+                        Db.get().queue(job(new JSONObject().put("op", "update_tags").put("id", x.getString("id")).put("tags", j.toString()), false, acct));
+                    }
                 }
+                Db.get().setKv("study_guest_moved_" + acct, "" + now());
             }
             return "ok";
         } }, new K.Done<String>() { public void done(String r, Throwable e) {
@@ -185,16 +235,57 @@ final class Study {
         } });
     }
 
+    /** 4.26: nothing is lost by signing out. Changes not yet on the website stay in the queue with their account and
+     *  go up when that account signs in again; a copy of the study is kept here (study_backup_<account>). */
     static void signOut(final Runnable done) {
         K.bg(new K.Work<Boolean>() { public Boolean run() throws Exception {
-            JSONObject i = K.info();
-            try { if (!i.optString("nonce_out").isEmpty()) Net.ajax("kjtb_app_out", null, Net.map("nonce", i.getString("nonce_out"))); } catch (Throwable t) {}
-            Net.signedOut();
-            Db.get().putRecords(new JSONArray(), true); Db.get().putPads(new JSONArray(), true);
-            for (Object[] j : Db.get().outbox()) Db.get().done((Long) j[0]);
+            synchronized (LOCK) {
+                JSONObject i = K.info();
+                String acct = account();
+                if (!acct.isEmpty()) backup(acct);
+                try { if (!i.optString("nonce_out").isEmpty()) Net.ajax("kjtb_app_out", null, Net.map("nonce", i.getString("nonce_out"))); } catch (Throwable t) {}
+                Net.signedOut();
+                Db.get().putRecords(new JSONArray(), true); Db.get().putPads(new JSONArray(), true);
+            }
             Net.info(true);
             return true;
         } }, new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { changed(); done.run(); } });
+    }
+
+    static void backup(String acct) {
+        try {
+            JSONArray rs = new JSONArray(); for (JSONObject x : Db.get().records()) rs.put(x);
+            JSONArray ps = new JSONArray(); for (JSONObject x : Db.get().pads()) ps.put(x);
+            Db.get().setKv("study_backup_" + acct, new JSONObject().put("at", now()).put("records", rs).put("pads", ps).toString());
+        } catch (Throwable t) {}
+    }
+
+    static JSONObject backupOf(String acct) { try { String s = Db.get().kv("study_backup_" + acct); return s != null ? new JSONObject(s) : null; } catch (Throwable t) { return null; } }
+
+    /** changes still waiting and nothing shown (just signed back in): show the copy kept at sign-out */
+    static void fillFromBackup() {
+        try {
+            if (!Db.get().records().isEmpty() || !Db.get().pads().isEmpty()) return;
+            JSONObject b = backupOf(account()); if (b == null) return;
+            if (b.optJSONArray("records") != null) Db.get().putRecords(b.getJSONArray("records"), false);
+            if (b.optJSONArray("pads") != null) Db.get().putPads(b.getJSONArray("pads"), false);
+        } catch (Throwable t) {}
+    }
+
+    /** put back the copy kept when this account signed out (what never reached the website) */
+    static boolean restoreBackup() {
+        try {
+            JSONObject b = backupOf(account()); if (b == null) return false;
+            java.util.Set<String> have = new java.util.HashSet<>(); for (JSONObject x : Db.get().records()) have.add(x.optString("id"));
+            JSONArray add = new JSONArray(); JSONArray rs = b.optJSONArray("records");
+            if (rs != null) for (int k = 0; k < rs.length(); k++) if (!have.contains(rs.getJSONObject(k).optString("id"))) add.put(rs.getJSONObject(k));
+            Db.get().putRecords(add, false);
+            java.util.Set<String> tags = new java.util.HashSet<>(); for (JSONObject x : Db.get().pads()) tags.add(x.optString("tag"));
+            JSONArray padd = new JSONArray(); JSONArray ps = b.optJSONArray("pads");
+            if (ps != null) for (int k = 0; k < ps.length(); k++) if (!tags.contains(ps.getJSONObject(k).optString("tag"))) padd.put(ps.getJSONObject(k));
+            Db.get().putPads(padd, false);
+            changed(); return true;
+        } catch (Throwable t) { return false; }
     }
 
 
@@ -273,9 +364,9 @@ final class Study {
         String[] items = new String[rows.size()];
         for (int i = 0; i < rows.size(); i++) { String q = rows.get(i)[2]; items[i] = "☦ " + rows.get(i)[0] + "\n" + (q.length() > 220 ? q.substring(0, 210) + "…" : q); }
         new android.app.AlertDialog.Builder(a).setTitle(T.t("The Church Fathers on this verse"))
-            .setItems(items, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface dd, int i) {
+            .setItems(K.cx(items), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface dd, int i) {
                 final String[] r = rows.get(i);
-                new android.app.AlertDialog.Builder(a).setTitle("☦ " + r[0]).setMessage(r[2] + (r[1].isEmpty() ? "" : "\n\n— " + r[1]))
+                new android.app.AlertDialog.Builder(a).setTitle(K.cx("☦ " + r[0])).setMessage(r[2] + (r[1].isEmpty() ? "" : "\n\n— " + r[1]))
                     .setPositiveButton("＋ " + T.t("Study Pad"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d3, int w) { pick(a, fathersHtml(r[2], r[0], r[1], null)); } })
                     .setNegativeButton(T.t("Close"), null).show();
             } }).setNegativeButton(T.t("Close"), null).show();

@@ -26,6 +26,24 @@ final class Dl {
         K.ui.post(new Runnable() { public void run() { for (Listener l : new ArrayList<>(listeners)) l.changed(); } });
     }
 
+    /** 4.26: is what came a whole file of its kind? (else an exception, and the file here is kept) */
+    static void good(String name, byte[] d) throws Exception {
+        if (d == null || d.length < 4) throw new Exception("empty");
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".json.gz")) {
+            java.io.InputStream in = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(d));
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[65536]; int k;
+            while ((k = in.read(b)) > 0) o.write(b, 0, k);
+            json(new String(o.toByteArray(), "UTF-8"));
+        } else if (n.endsWith(".json")) json(new String(d, "UTF-8"));
+        else if (n.endsWith(".jpg") || n.endsWith(".jpeg")) { if ((d[0] & 0xff) != 0xFF || (d[1] & 0xff) != 0xD8) throw new Exception("not a picture"); }
+        else if (n.endsWith(".mp3")) { if (d.length < 1024 || !((d[0] == 'I' && d[1] == 'D' && d[2] == '3') || (d[0] & 0xff) == 0xFF)) throw new Exception("not a recording"); }
+    }
+    private static void json(String s) throws Exception {
+        String t = s.trim();
+        if (t.startsWith("[")) new JSONArray(t); else new JSONObject(t);
+    }
+
     static void step(String w) { done.incrementAndGet(); what = w; tell(false); }
 
     /** bibles: codes; langs: the dictionary, maps and Today in these languages; fathers: their writings and commentary */
@@ -77,7 +95,7 @@ final class Dl {
                 String code = b.optString("book_code"), name = b.optString("book", code);
                 try {
                     JSONObject rr = Net.ajax("kjtb_data", Net.map("op", "offline_book", "tr", tr, "book", code), null);
-                    if (rr.optBoolean("success")) Db.get().putBook(tr, code, name, n, rr.getJSONArray("data")); else errors.incrementAndGet();
+                    if (rr.optBoolean("success") && rr.optJSONArray("data") != null && rr.getJSONArray("data").length() > 0) Db.get().putBook(tr, code, name, n, rr.getJSONArray("data")); else errors.incrementAndGet();
                 } catch (Throwable t) { errors.incrementAndGet(); }
                 step("The Holy Bible · " + name);
             } });
@@ -90,7 +108,7 @@ final class Dl {
         List<Runnable> jobs = new ArrayList<>();
         for (final String rel : rels) jobs.add(new Runnable() { public void run() {
             if (stop) return;
-            try { Db.get().writeFile(rel, Net.file(rel)); } catch (Throwable t) { errors.incrementAndGet(); }
+            try { byte[] d = Net.file(rel); good(rel, d); Db.get().writeFile(rel, d); } catch (Throwable t) { errors.incrementAndGet(); }   // 4.26: a broken file never replaces a good one
             step(label);
         } });
         pool(jobs);
@@ -115,6 +133,7 @@ final class Dl {
 
     private static void library() throws Exception {
         byte[] idx = Net.file("library/index.json");
+        good("library/index.json", idx);
         Db.get().writeFile("library/index.json", idx);
         JSONArray a = new JSONArray(new String(idx, "UTF-8"));
         List<String> f = new ArrayList<>();

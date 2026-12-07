@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.28'
+VERSION = '4.29'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -1017,4 +1017,6 @@ def main():
         GLib.timeout_add_seconds(20, alive)
     except Exception:
         pass
+    from . import crossfont   # 4.29: every ☦ drawn with our own, right cross
+    crossfont.install()
     return App().run(sys.argv)

@@ -27,6 +27,8 @@ public class Updater extends BroadcastReceiver {
     /** the app's bar: percent (0-100, or -1 while the size is not known), bytes so far, all bytes; "ask", "fail" when it ends */
     interface Watch { void progress(int pct, long got, long len); void end(String how); }
     static volatile Watch watch;
+    /** 4.26: the fingerprint (SHA-256) of the new version, from the website, when it gives one */
+    static volatile String sha = "";
 
     static boolean ours(String host) {
         if (host == null) return false;
@@ -71,18 +73,32 @@ public class Updater extends BroadcastReceiver {
                 h.setRequestProperty("User-Agent", "BibleCornerApp/" + Main.VER);
                 if (h.getResponseCode() != 200) throw new Exception("http " + h.getResponseCode());
                 long len = h.getContentLength();
-                PackageInstaller pi = c.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                int id = pi.createSession(sp);
-                s = pi.openSession(id);
-                InputStream in = h.getInputStream(); OutputStream out = s.openWrite("app.apk", 0, len > 0 ? len : -1);
+                // 4.26: the file is first kept in the app's own folder and checked: its fingerprint (when the website
+                // gives one), that it is Bible Corner (the same name), a newer version, and signed with the same key
+                java.io.File tmp = new java.io.File(c.getCacheDir(), "update.apk");
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                InputStream in = h.getInputStream(); OutputStream fo = new java.io.FileOutputStream(tmp);
                 byte[] buf = new byte[65536]; int n; long got = 0; int last = -2; long lastAt = 0;
                 while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n); got += n;
+                    fo.write(buf, 0, n); md.update(buf, 0, n); got += n;
                     int p = len > 0 ? (int) (got * 100 / len) : -1; long now = System.currentTimeMillis();
                     if (p != last || now - lastAt > 700) { last = p; lastAt = now; tell(p, got, len, null); note(c, p, got, len, null); }
                 }
-                in.close(); s.fsync(out); out.close();
+                in.close(); fo.close();
+                if (len > 0 && got != len) throw new Exception("incomplete");
+                StringBuilder hx = new StringBuilder(); for (byte b : md.digest()) hx.append(String.format("%02x", b));
+                String want = sha == null ? "" : sha.replaceAll("[^0-9a-fA-F]", "").toLowerCase(java.util.Locale.ROOT);
+                if (want.length() == 64 && !want.equals(hx.toString())) throw new Exception("fingerprint");
+                check(c, tmp);
+                PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+                PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                sp.setAppPackageName(c.getPackageName());
+                int id = pi.createSession(sp);
+                s = pi.openSession(id);
+                InputStream fi = new java.io.FileInputStream(tmp); OutputStream out = s.openWrite("app.apk", 0, tmp.length());
+                while ((n = fi.read(buf)) > 0) out.write(buf, 0, n);
+                fi.close(); s.fsync(out); out.close();
+                tmp.delete();
                 Intent done = new Intent(c, Updater.class); done.setAction(DONE);
                 PendingIntent back = PendingIntent.getBroadcast(c, 62, done, (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0) | PendingIntent.FLAG_UPDATE_CURRENT);
                 s.commit(back.getIntentSender());
@@ -90,10 +106,34 @@ public class Updater extends BroadcastReceiver {
                 note(c, 101, 0, 0, null); tell(100, len, len, "ask");
             } catch (Throwable t) {
                 try { if (s != null) s.abandon(); } catch (Throwable x) {}
+                try { new java.io.File(c.getCacheDir(), "update.apk").delete(); } catch (Throwable x) {}
                 note(c, 0, 0, 0, T.t("The new version could not be downloaded")); tell(0, 0, 0, "fail");
             }
             busy = false;
         } }.start();
+    }
+
+    /** the downloaded file must be Bible Corner itself, newer than this one, and signed with the same key */
+    @SuppressWarnings("deprecation")
+    static void check(Context c, java.io.File f) throws Exception {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        int flags = Build.VERSION.SDK_INT >= 28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES;
+        android.content.pm.PackageInfo nw = pm.getPackageArchiveInfo(f.getPath(), flags);
+        android.content.pm.PackageInfo me = pm.getPackageInfo(c.getPackageName(), flags);
+        if (nw == null || !c.getPackageName().equals(nw.packageName)) throw new Exception("not Bible Corner");
+        long nv = Build.VERSION.SDK_INT >= 28 ? nw.getLongVersionCode() : nw.versionCode, mv = Build.VERSION.SDK_INT >= 28 ? me.getLongVersionCode() : me.versionCode;
+        if (nv <= mv) throw new Exception("not newer");
+        java.util.Set<String> a = sigs(nw), b = sigs(me);
+        if (a.isEmpty() || !b.containsAll(a) || !a.containsAll(b)) throw new Exception("another key");
+    }
+    @SuppressWarnings("deprecation")
+    static java.util.Set<String> sigs(android.content.pm.PackageInfo p) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        android.content.pm.Signature[] s = null;
+        if (Build.VERSION.SDK_INT >= 28 && p.signingInfo != null) s = p.signingInfo.hasMultipleSigners() ? p.signingInfo.getApkContentsSigners() : p.signingInfo.getSigningCertificateHistory();
+        if (s == null) s = p.signatures;
+        if (s != null) for (android.content.pm.Signature x : s) out.add(x.toCharsString());
+        return out;
     }
 
     @Override

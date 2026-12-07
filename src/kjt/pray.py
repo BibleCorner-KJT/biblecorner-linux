@@ -41,7 +41,7 @@ def parse_pray(html):
     crd = cr.first(lambda n: n.tag == 'details') if cr else None
     if crd:
         h3 = crd.first(lambda n: n.tag == 'h3'); h2 = cr.first(lambda n: n.tag == 'h2')
-        out['prayers'].append({'id': 'creed', 'title': (h3.text() if h3 else '') or (h2.text() if h2 else ''), 'icon': '☦️',
+        out['prayers'].append({'id': 'creed', 'title': (h3.text() if h3 else '') or (h2.text() if h2 else ''), 'icon': '☦',
                                'blocks': [{'t': keep_lines(x)} for x in crd.all(lambda n: n.tag == 'p') if keep_lines(x)]})
     pm = by_id(root, 'poem')
     art = pm.first(lambda n: n.tag == 'article') if pm else None

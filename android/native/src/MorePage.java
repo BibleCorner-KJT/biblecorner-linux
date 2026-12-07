@@ -28,11 +28,34 @@ final class MorePage implements Main.Page {
 
     public void show() {
         box.removeAllViews();
+        // 4.28: opened from the Bible, the menu starts with the tools of the chapter you are reading
+        final BiblePage bp = "bible".equals(m.moreFrom) ? m.bible() : null;
+        if (bp != null) {
+            section(T.t("This chapter") + " · " + K.bookName(bp.book, bp.tr) + " " + bp.ch);
+            GridLayout g = new GridLayout(m); g.setColumnCount(3);
+            for (final Object[] it : bp.chapterTools()) {
+                LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setPadding(K.dp(6), K.dp(12), K.dp(6), K.dp(12));
+                c.setBackground(K.round(K.card(), 14)); c.setElevation(K.dp(1.5f));
+                ImageView im = new ImageView(m); im.setImageResource(m.icon((String) it[0])); im.setImageTintList(ColorStateList.valueOf(K.dark() ? 0xffe0a8d8 : 0xff7a1f6b));
+                c.addView(im, new LinearLayout.LayoutParams(K.dp(24), K.dp(24)));
+                TextView a = K.text(m, (String) it[1], 13.5f, K.fg(), true); a.setGravity(Gravity.CENTER); a.setPadding(0, K.dp(6), 0, 0); c.addView(a);
+                c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ((Runnable) it[2]).run(); } });
+                c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
+                GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+                lp.width = 0; lp.setMargins(K.dp(4), K.dp(4), K.dp(4), K.dp(4));
+                g.addView(c, lp);
+            }
+            box.addView(g);
+            LinearLayout sw = K.cardIn(m, box);
+            toggle(sw, T.t("Continuous reading"), bp.contOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setCont(on); } });
+            toggle(sw, T.t("Pictures beside the text"), bp.picsOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setPics(on); } });
+        }
         section(T.t("Read and learn"));
         grid(new Object[][]{
             {"ic_cross", T.t("The Church Fathers"), "Their writings, like books", "m.show(\"fathers\", true)"},
             {"ic_dict", T.t("Bible Dictionary"), "Names, places, people", "m.show(\"dict\", true)"},
             {"ic_map", T.t("Bible Maps"), "Places and journeys", "m.show(\"maps\", true)"},
+            {"ic_map", T.t("Living Atlas"), "Five thousand years of the land", "atlas()"},
             {"ic_today", T.t("You Today"), "God's word for your day", "m.show(\"you\", true)"},
         });
         section(T.t("Daily Helps"));   // 4.8
@@ -56,11 +79,17 @@ final class MorePage implements Main.Page {
         grid(new Object[][]{
             {"ic_download", T.t("Downloads and language"), "What the phone keeps", "m.show(\"downloads\", true)"},
             {"ic_more", T.t("Settings"), "Notifications, reading, account", "m.show(\"settings\", true)"},
+            {"ic_more", T.t("Bottom bar"), "Choose its four buttons", "nav()"},
             {"ic_refresh", T.t("Look for an update"), "Bible Corner " + Main.VER, "update()"},
             {"ic_heart", T.t("Daily verse post"), "For the website's administrators", "m.show(\"post\", true)"},
         });
         TextView t = K.text(m, "Bible Corner – KJT " + Main.VER + " · biblecorner.com\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
         t.setGravity(Gravity.CENTER); t.setPadding(0, K.dp(18), 0, 0); box.addView(t);
+    }
+
+    void toggle(LinearLayout c, String label, boolean on, android.widget.CompoundButton.OnCheckedChangeListener l) {
+        android.widget.Switch s = new android.widget.Switch(m); s.setText(label); s.setTextSize(15); s.setTextColor(K.fg()); s.setChecked(on);
+        s.setPadding(0, K.dp(8), 0, K.dp(8)); s.setOnCheckedChangeListener(l); c.addView(s);
     }
 
     void section(String s) { TextView t = K.text(m, s, 14, K.brand(), true); t.setPadding(K.dp(4), K.dp(14), 0, K.dp(6)); box.addView(t); }
@@ -92,6 +121,8 @@ final class MorePage implements Main.Page {
         else if (a.startsWith("m.openWeb(")) m.openWeb(a.replaceAll("^m.openWeb\\(\"|\"\\)$", ""));
         else if (a.startsWith("update")) update();
         else if (a.equals("agenda()")) GameActivity.tools(m, "agenda");
+        else if (a.equals("atlas()")) PageActivity.open(m, PageActivity.ATLAS);
+        else if (a.equals("nav()")) m.arrangeNav();   // 4.27: the Living Atlas, kept in the app
         else if (a.startsWith("tools(")) GameActivity.tools(m, a.substring(6, a.length() - 1));
         else PageActivity.open(m, Net.site());
     }

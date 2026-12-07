@@ -37,6 +37,9 @@ import org.json.JSONObject;
 public class PageActivity extends Activity {
     FrameLayout body; TextView title; WebView web; String url;
 
+    /** 4.27: the Living Atlas of the Levant, kept inside the app (works with no internet) */
+    static final String ATLAS = "file:///android_asset/atlas/levant-atlas.html";
+
     static void open(Activity from, String url) { Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
 
     static boolean ours(Uri u) { String h = u.getHost() == null ? "" : u.getHost(); return h.endsWith("biblecorner.com") || h.endsWith("knowingjesus.today"); }
@@ -59,6 +62,7 @@ public class PageActivity extends Activity {
         body = new FrameLayout(this); root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         url = getIntent().getData() != null ? getIntent().getData().toString() : Net.site();
+        if (url.equals(ATLAS)) { out.setVisibility(View.GONE); title.setText(T.t("Living Atlas")); webPage(url); return; }
         Uri u = Uri.parse(url);
         if (ours(u)) article(u); else webPage(url);
     }
@@ -110,7 +114,7 @@ public class PageActivity extends Activity {
             final String href = us.getURL(); int a = sp.getSpanStart(us), z = sp.getSpanEnd(us); sp.removeSpan(us);
             sp.setSpan(new ClickableSpan() { public void onClick(View w) { link(href); } }, a, z, 0);
         }
-        t.setText(sp); t.setMovementMethod(LinkMovementMethod.getInstance());
+        t.setText(K.cx(sp)); t.setMovementMethod(LinkMovementMethod.getInstance());
         box.addView(t);
         sv.addView(box); body.addView(sv);
     }
@@ -133,12 +137,13 @@ public class PageActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri x = r.getUrl(); String sc = x.getScheme() == null ? "" : x.getScheme();
                 if (!sc.startsWith("http")) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
+                if (ATLAS.equals(url)) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
                 return false;
             }
-            @Override public void onPageFinished(WebView v, String s) { if (v.getTitle() != null) title.setText(v.getTitle()); }
+            @Override public void onPageFinished(WebView v, String s) { v.evaluateJavascript(K.crossJs(PageActivity.this), null); if (v.getTitle() != null && !ATLAS.equals(url)) title.setText(v.getTitle()); }
         });
         body.addView(web);
-        title.setText(Uri.parse(u).getHost());
+        if (!ATLAS.equals(u)) title.setText(Uri.parse(u).getHost());
         web.loadUrl(u);
     }
 

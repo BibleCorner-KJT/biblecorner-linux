@@ -284,6 +284,8 @@ final class Db extends SQLiteOpenHelper {
     }
 
     void done(long n) { getWritableDatabase().delete("outbox", "n=?", new String[]{"" + n}); }
+    /** 4.26: a change still waiting (how many times it was tried) */
+    void updateJob(long n, JSONObject job) { ContentValues cv = new ContentValues(); cv.put("j", job.toString()); getWritableDatabase().update("outbox", cv, "n=?", new String[]{"" + n}); }
 
     // ---------- files ----------
     File file(String rel) { return new File(files, rel); }

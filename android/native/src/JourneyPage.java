@@ -40,7 +40,7 @@ final class JourneyPage implements Main.Page {
 
     void go(String t) { tab = t; K.put("journey_tab", t); fill(); View p = (View) box.getParent(); if (p instanceof android.widget.ScrollView) ((android.widget.ScrollView) p).scrollTo(0, 0); }
 
-    TextView lab(CharSequence s, float sp, int color, boolean bold) { TextView t = K.text(m, "", sp, color, bold); t.setText(s); return t; }
+    TextView lab(CharSequence s, float sp, int color, boolean bold) { TextView t = K.text(m, "", sp, color, bold); t.setText(K.cx(s)); return t; }
 
     LinearLayout card() { LinearLayout c = K.cardIn(m, box); return c; }
 

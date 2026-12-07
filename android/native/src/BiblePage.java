@@ -89,14 +89,12 @@ final class BiblePage implements Main.Page {
         trBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { chooseBible(false); } });
         where = m.barTitle(""); where.setGravity(Gravity.CENTER);
         where.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pickBook(); } });
+        // 4.28: the top bar shows only where you are (book, chapter and Bible: tap to change) and search;
+        // the chapter's tools are in the menu (the logo in the middle of the bottom bar), under "This chapter"
         LinearLayout title = new LinearLayout(m); title.setGravity(Gravity.CENTER_VERTICAL);
-        title.addView(trBtn, new LinearLayout.LayoutParams(-2, -1));
         title.addView(where, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(m.bar(title,
-            m.barButton("ic_search", T.t("Search the Bible"), new View.OnClickListener() { public void onClick(View v) { search(); } }),
-            m.barButton("ic_cross", T.t("The Church Fathers on this chapter"), new View.OnClickListener() { public void onClick(View v) { fathers(); } }),
-            m.barButton("ic_map", T.t("Places of this chapter on the map"), new View.OnClickListener() { public void onClick(View v) { m.mapChapter(book, ch); } }),
-            m.barButton("ic_more", T.t("More"), new View.OnClickListener() { public void onClick(View v) { more(); } })));
+            m.barButton("ic_search", T.t("Search the Bible"), new View.OnClickListener() { public void onClick(View v) { search(); } })));
         FrameLayout body = new FrameLayout(m);
         scroll = new ScrollView(m);
         text = new TextView(m);
@@ -151,7 +149,7 @@ final class BiblePage implements Main.Page {
     final Runnable keepPlace = new Runnable() { public void run() {
         if (text.getLayout() == null) return;
         if (contCurB != null && !(contCurB.equals(book) && contCurC == ch)) { try { K.put("place", new JSONObject().put("tr", tr).put("book", contCurB).put("ch", contCurC).put("v", 1).toString()); } catch (Throwable t) {} return; }
-        int off = text.getLayout().getOffsetForHorizontal(text.getLayout().getLineForVertical(scroll.getScrollY() + K.dp(30)), 0);
+        int off = text.getLayout().getOffsetForHorizontal(text.getLayout().getLineForVertical(Math.max(0, scroll.getScrollY() - text.getTop()) + K.dp(30)), 0);
         for (int[] p : vpos) if (off < p[2]) { try { K.put("place", new JSONObject().put("tr", tr).put("book", book).put("ch", ch).put("v", p[0]).toString()); } catch (Throwable t) {} return; }
     } };
 
@@ -239,7 +237,7 @@ final class BiblePage implements Main.Page {
     void draw(boolean keep, final int scrollTo) {
         final int y = scroll.getScrollY();
         String name = K.bookName(book, tr);
-        where.setText(name + " " + ch + " ▾");
+        where.setText(name + " " + ch + " · " + K.shortBible(tr) + " ▾");
         trBtn.setText(K.shortBible(tr) + " ▾");
         boolean rtl = K.rtl(tr);
         text.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
@@ -355,13 +353,37 @@ final class BiblePage implements Main.Page {
         SpannableStringBuilder s = new SpannableStringBuilder();
         s.append(K.bookName(nb, tr)).append(" ").append(String.valueOf(nc)).append("\n");
         s.setSpan(new RelativeSizeSpan(1.45f), 0, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.brand()), 0, s.length(), 0);
+        Map<Integer, JSONObject> marks = Study.inChapter(tr, nb, nc);
         for (Object[] r : rows) {
-            int a = s.length(); s.append(" ").append(String.valueOf(r[0])).append(" ");
+            final int v = (Integer) r[0];
+            final int a = s.length(); s.append(" ").append(String.valueOf(v)).append(" ");
             s.setSpan(new SuperscriptSpan(), a, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.6f), a, s.length(), 0);
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
-            s.append(K.strip((String) r[1])).append(" ");
+            int t0 = s.length();
+            s.append(K.strip((String) r[1]));
+            // 4.29: its bookmarks in their colours, as in the chapter above
+            JSONObject rec = marks.get(v);
+            if (rec != null) {
+                List<Integer> cols = Study.colorsOf(rec);
+                if (!cols.isEmpty()) s.setSpan(new BackgroundColorSpan((cols.get(0) & 0x00ffffff) | (K.dark() ? 0x8c000000 : 0x55000000)), t0, s.length(), 0);
+                else if (rec.has("color")) s.setSpan(new BackgroundColorSpan(K.color(rec.optString("color", "yellow"))), t0, s.length(), 0);
+                else s.setSpan(new android.text.style.UnderlineSpan(), t0, s.length(), 0);
+            }
+            // 4.29: a tap on a verse chooses it here, as in the chapter above: this chapter becomes the one in full,
+            // with the verse at the same place on the screen (nothing jumps)
+            s.setSpan(new ClickableSpan() {
+                public void onClick(View w) {
+                    int y = K.dp(40);
+                    try { android.text.Layout L = ((TextView) w).getLayout(); int[] p1 = new int[2], p2 = new int[2]; w.getLocationInWindow(p1); scroll.getLocationInWindow(p2);
+                        y = p1[1] - p2[1] + w.getPaddingTop() + L.getLineTop(L.getLineForOffset(a)); } catch (Throwable t) {}
+                    keepAt = Math.max(0, y); go(nb, nc, v);
+                }
+                public void updateDrawState(TextPaint p) { p.setUnderlineText(false); }
+            }, a, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.append(" ");
         }
-        tv.setText(s);
+        tv.setText(s, TextView.BufferType.SPANNABLE);
+        tv.setMovementMethod(LinkMovementMethod.getInstance()); tv.setHighlightColor(0x00000000);
         block.addView(tv);
         final LinearLayout bar = new LinearLayout(m); bar.setOrientation(LinearLayout.VERTICAL); bar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(4));
         block.addView(bar);
@@ -401,15 +423,17 @@ final class BiblePage implements Main.Page {
         for (Object[] it : contItems) { if (base + ((View) it[2]).getTop() <= y + h * 2 / 5) { cb = (String) it[0]; cc = (Integer) it[1]; } else break; }
         if (!(cb.equals(contCurB == null ? book : contCurB) && cc == (contCurB == null ? ch : contCurC))) {
             contCurB = cb; contCurC = cc;
-            where.setText(K.bookName(cb, tr) + " " + cc + " ▾");
+            where.setText(K.bookName(cb, tr) + " " + cc + " · " + K.shortBible(tr) + " ▾");
         }
     }
 
+    int keepAt = -1;   // 4.29: where on the screen the verse should stay (a verse tapped in a chapter added below)
     void scrollTo(final int off, final int tries) {
         scroll.postDelayed(new Runnable() { public void run() {
             if (off < 0) { scroll.scrollTo(0, 0); return; }
             if (text.getLayout() == null) { if (tries > 0) scrollTo(off, tries - 1); return; }
-            scroll.scrollTo(0, Math.max(0, text.getLayout().getLineTop(text.getLayout().getLineForOffset(off)) - K.dp(40)));
+            int at = keepAt >= 0 ? keepAt : K.dp(40); keepAt = -1;
+            scroll.scrollTo(0, Math.max(0, text.getTop() + text.getLayout().getLineTop(text.getLayout().getLineForOffset(off)) - at));
         } }, 60);
     }
 
@@ -583,15 +607,36 @@ final class BiblePage implements Main.Page {
             if (lakesPath != null) { pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xffd7e6ef); cv.drawPath(lakesPath, pa); }
             if (riversPath != null) { pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(1.2f / k); pa.setColor(0xff7fa7c4); cv.drawPath(riversPath, pa); }
             cv.restore();
-            boolean few = pts.size() <= 4; pa.setTextSize(K.dp(10)); pa.setTypeface(Typeface.DEFAULT_BOLD);
+            // 4.26: places at the same spot are one mark; names never lie on top of each other (a name with no free
+            // place beside its mark is left out)
+            pa.setTextSize(K.dp(10)); pa.setTypeface(Typeface.DEFAULT_BOLD);
+            List<float[]> mk = new ArrayList<>(); List<String> mn = new ArrayList<>();
             for (int i = 0; i < pts.size(); i++) {
-                float x = (pts.get(i)[0] - vx) * k, y = (pts.get(i)[1] - vy) * k;
+                float x = (pts.get(i)[0] - vx) * k, y = (pts.get(i)[1] - vy) * k; boolean dup = false;
+                for (float[] q : mk) if (Math.abs(q[0] - x) < K.dp(4) && Math.abs(q[1] - y) < K.dp(4)) { dup = true; break; }
+                if (dup) continue;
+                mk.add(new float[]{x, y}); mn.add(names.get(i));
                 pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xffb3261e); cv.drawCircle(x, y, K.dp(3), pa);
                 pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(1)); pa.setColor(0xffffffff); cv.drawCircle(x, y, K.dp(3), pa);
-                if (few) {
-                    String t = names.get(i); float tw = pa.measureText(t); boolean right = x > W * 0.62f; float tx = right ? x - tw - K.dp(5) : x + K.dp(5);
-                    pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(2.5f)); pa.setColor(0xffffffff); cv.drawText(t, tx, y + K.dp(3.5f), pa);
-                    pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xff2a2135); cv.drawText(t, tx, y + K.dp(3.5f), pa);
+            }
+            if (mk.size() <= 5) {
+                List<android.graphics.RectF> taken = new ArrayList<>();
+                for (float[] q : mk) taken.add(new android.graphics.RectF(q[0] - K.dp(4), q[1] - K.dp(4), q[0] + K.dp(4), q[1] + K.dp(4)));
+                float th = K.dp(11), g = K.dp(5);
+                for (int i = 0; i < mk.size(); i++) {
+                    float x = mk.get(i)[0], y = mk.get(i)[1]; String t = mn.get(i); float tw = pa.measureText(t);
+                    float[][] c = {{x + g, y - th / 2}, {x - g - tw, y - th / 2}, {x - tw / 2, y - g - th}, {x - tw / 2, y + g}};
+                    for (float[] cc : c) {
+                        android.graphics.RectF bx = new android.graphics.RectF(cc[0] - 1, cc[1] - 1, cc[0] + tw + 1, cc[1] + th + 1);
+                        if (bx.left < 1 || bx.top < 1 || bx.right > W - 1 || bx.bottom > H - 1) continue;
+                        boolean hit = false; for (android.graphics.RectF o : taken) if (android.graphics.RectF.intersects(o, bx)) { hit = true; break; }
+                        if (hit) continue;
+                        taken.add(bx);
+                        float by = cc[1] + th - K.dp(2.5f);
+                        pa.setStyle(android.graphics.Paint.Style.STROKE); pa.setStrokeWidth(K.dp(2.5f)); pa.setColor(0xffffffff); cv.drawText(t, cc[0], by, pa);
+                        pa.setStyle(android.graphics.Paint.Style.FILL); pa.setColor(0xff2a2135); cv.drawText(t, cc[0], by, pa);
+                        break;
+                    }
                 }
             }
             cv.restore();
@@ -703,9 +748,14 @@ final class BiblePage implements Main.Page {
     }
 
     void choose(int v) {
-        if (sel.contains(v)) sel.remove(v);
-        else if (!sel.isEmpty() && (v == sel.first() - 1 || v == sel.last() + 1)) sel.add(v);   // the next verse joins the choice
-        else { sel.clear(); sel.add(v); }
+        // 4.29: with verses chosen, a tap on another verse chooses everything between (even when the first verse has
+        // scrolled out of sight); a tap on the first or last chosen verse lets it go; a tap inside the choice keeps only that verse.
+        // To start afresh: ✕ on the bar of the chosen verses, or Back.
+        if (sel.isEmpty()) sel.add(v);
+        else if (sel.contains(v)) {
+            if (v == sel.first() || v == sel.last()) sel.remove(v);
+            else { sel.clear(); sel.add(v); }
+        } else { int a = Math.min(v, sel.first()), b = Math.max(v, sel.last()); for (int i = a; i <= b; i++) sel.add(i); }
         draw(true, 0);
     }
 
@@ -853,6 +903,12 @@ final class BiblePage implements Main.Page {
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
         head.addView(q, new LinearLayout.LayoutParams(0, -2, 1)); head.addView(close, new LinearLayout.LayoutParams(K.dp(48), K.dp(48)));
         box.addView(head);
+        // 4.28: which Bible, at the top of the chooser
+        TextView bib = K.text(m, T.t("Bible") + ": " + K.shortBible(tr) + "  ▾", 16, K.brand(), true);
+        bib.setPadding(K.dp(16), K.dp(10), K.dp(16), K.dp(10)); bib.setBackgroundResource(android.R.drawable.list_selector_background);
+        bib.setContentDescription(T.t("Choose the Bible"));
+        bib.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); chooseBible(false); } });
+        box.addView(bib);
         final ScrollView sv = new ScrollView(m);
         final LinearLayout list = new LinearLayout(m); list.setOrientation(LinearLayout.VERTICAL); list.setPadding(K.dp(10), 0, K.dp(10), K.dp(20));
         sv.addView(list); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -939,6 +995,22 @@ final class BiblePage implements Main.Page {
         list.addView(g);
     }
 
+    /** 4.28: the tools of this chapter, shown at the top of the menu when it is opened from the Bible */
+    Object[][] chapterTools() {
+        return new Object[][]{
+            {"ic_cross", T.t("Church Fathers"), new Runnable() { public void run() { m.show("bible", false); fathers(); } }},
+            {"ic_map", T.t("Map"), new Runnable() { public void run() { m.mapChapter(book, ch); } }},
+            {"ic_compare", T.t("Compare"), new Runnable() { public void run() { m.show("bible", false); chooseBible(true); } }},
+            {"ic_listen", T.t("Listen"), new Runnable() { public void run() { m.show("bible", false); m.listen(tr, book, ch); } }},
+            {"ic_minus", "A−", new Runnable() { public void run() { textSize(1 / 1.12f); } }},
+            {"ic_plus", "A+", new Runnable() { public void run() { textSize(1.12f); } }},
+        };
+    }
+    boolean picsOn() { return "1".equals(K.get("pics", "1")); }
+    void setCont(boolean on) { K.put("cont", on ? "1" : "0"); draw(true, 0); }
+    void setPics(boolean on) { K.put("pics", on ? "1" : "0"); ppBar(); }
+    void textSize(float f) { size = Math.max(0.7f, Math.min(2.4f, size * f)); K.putf("size", size); draw(true, 0); }
+
     void more() {
         String[] items = {T.t("Compare with another Bible…"), T.t("Map of this chapter"), T.t("Larger text"), T.t("Smaller text"), T.t("Usual text size"),
             (contOn() ? "☑ " : "☐ ") + T.t("Continuous reading"), ("1".equals(K.get("pics", "1")) ? "☑ " : "☐ ") + T.t("Pictures beside the text")};
@@ -990,7 +1062,7 @@ final class BiblePage implements Main.Page {
         box.addView(m.bar(m.barTitle(title), close));
         ScrollView sv = new ScrollView(m);
         TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); t.setTextSize(16 * size); t.setLineSpacing(K.dp(2), 1.1f);
-        t.setText(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)); t.setTextIsSelectable(true);
+        t.setText(K.cx(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT))); t.setTextIsSelectable(true);
         sv.addView(t); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         d.setContentView(box); d.show();
     }
@@ -1184,7 +1256,9 @@ final class BiblePage implements Main.Page {
             readSpan = new BackgroundColorSpan(K.dark() ? 0x66c9a227 : 0x55f3c548);
             sp.setSpan(readSpan, p[1], p[2], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (follow && K.get("audio_follow", "1").equals("1") && System.currentTimeMillis() > awayUntil && text.getLayout() != null) {
-                int y = text.getLayout().getLineTop(text.getLayout().getLineForOffset(p[1]));
+                // 4.26: counted from the top of the page (the people, places and pictures above the text pushed it down,
+                // so the page no longer followed the voice)
+                int y = text.getTop() + text.getLayout().getLineTop(text.getLayout().getLineForOffset(p[1]));
                 if (y < scroll.getScrollY() + K.dp(30) || y > scroll.getScrollY() + scroll.getHeight() * 2 / 3) scroll.smoothScrollTo(0, Math.max(0, y - K.dp(60)));
             }
             return;

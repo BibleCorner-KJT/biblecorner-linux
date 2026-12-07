@@ -150,7 +150,7 @@ final class PostPage implements Main.Page {
                     ByteArrayOutputStream o = new ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, o); png = o.toByteArray();
                     boolean rtl = v.optString("text").matches("(?s).*[\\u0590-\\u08ff].*");
                     String date = new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(new Date());
-                    cap.setText("☦ " + L[3] + " · " + date + "\n\n" + (rtl ? "«" + v.optString("text") + "»" : "“" + v.optString("text") + "”") + "\n— " + v.optString("ref") + "\n\nhttps://biblecorner.com/");
+                    cap.setText(K.cx("☦ " + L[3] + " · " + date + "\n\n" + (rtl ? "«" + v.optString("text") + "»" : "“" + v.optString("text") + "”") + "\n— " + v.optString("ref") + "\n\nhttps://biblecorner.com/"));
                     if (v.optString("tr").length() > 0 && !v.optString("tr").equals(L[2])) st.setText("⚠ " + L[2] + " is not on the website: the verse is in another Bible (" + v.optString("tr") + ").");
                 } });
         }

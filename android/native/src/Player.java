@@ -373,9 +373,12 @@ final class Player {
         K.toast(T.t("Keeping the recording…"));
         K.bg(new K.Work<Boolean>() { public Boolean run() throws Exception {
             String rel = local(t, tk, b, c).getPath().substring(Db.get().files.getPath().length() + 1);
-            Db.get().writeFile(rel, Net.get(u, null, 180000, true));
+            // 4.26: the recording and its timing are kept together, or neither (the timing first: the recording is what is looked for)
+            byte[] mp3 = Net.get(u, null, 180000, true);
+            Dl.good("x.mp3", mp3);
             JSONArray v = new JSONArray(); for (int[] x : tm) v.put(new JSONArray().put(x[0]).put(x[1] / 1000.0));
             Db.get().writeFile(rel.replace(".mp3", ".json"), new JSONObject().put("v", v).toString().getBytes("UTF-8"));
+            Db.get().writeFile(rel, mp3);
             return true;
         } }, new K.Done<Boolean>() { public void done(Boolean r, Throwable e) {
             K.toast(e == null ? T.t("Kept on the phone: ") + K.bookName(b, t) + " " + c : T.t("Could not keep the recording"));

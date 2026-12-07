@@ -131,7 +131,7 @@ final class StudyPage implements Main.Page {
                 JSONObject it = its.optJSONObject(i); if (it == null || !"text".equals(it.optString("t"))) continue;
                 TextView tv = new TextView(m); tv.setTextColor(K.fg()); tv.setTextSize(15.5f); tv.setLineSpacing(K.dp(2), 1.08f);
                 tv.setPadding(K.dp(16 + 14 * Math.min(4, it.optInt("indent"))), K.dp(10), K.dp(16), K.dp(10));
-                tv.setText(android.text.Html.fromHtml(it.optString("html"), android.text.Html.FROM_HTML_MODE_COMPACT)); tv.setTextIsSelectable(true);
+                tv.setText(K.cx(android.text.Html.fromHtml(it.optString("html"), android.text.Html.FROM_HTML_MODE_COMPACT))); tv.setTextIsSelectable(true);
                 tv.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
                 list.addView(tv); list.addView(K.divider(m));
             }
@@ -183,7 +183,7 @@ final class StudyPage implements Main.Page {
     void actions(final JSONObject r) {
         final String ref = refOf(r), txt = textOf(r), note = r.optString("note").trim();
         final String words = "“" + txt + "”\n— " + ref + " (" + K.shortBible(r.optString("translation")) + ")" + (note.length() > 0 ? "\n\n" + note : "");
-        new AlertDialog.Builder(m).setTitle(ref).setItems(new String[]{T.t("Open in the Bible"), "☦ " + T.t("The Church Fathers on this verse"), T.t("Share"), T.t("Share as a picture"), T.t("Copy"), T.t("Remove")}, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new AlertDialog.Builder(m).setTitle(ref).setItems(K.cx(new String[]{T.t("Open in the Bible"), "☦ " + T.t("The Church Fathers on this verse"), T.t("Share"), T.t("Share as a picture"), T.t("Copy"), T.t("Remove")}), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             switch (i) {
                 case 0: m.openPassage(r.optString("book"), r.optInt("chapter"), Math.max(1, r.optInt("verse")), r.optString("translation")); break;
                 case 1: Study.fathersOn(m, r.optString("book"), r.optInt("chapter"), r.optInt("verse"), r.optInt("verse_end")); break; /* 4.17 */
@@ -221,8 +221,16 @@ final class StudyPage implements Main.Page {
             String sub = "Kept in step with My KJT";
             try { if (when != null) sub += " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(Long.parseLong(when) * 1000)); } catch (Throwable t) {}
             c.addView(K.text(m, sub, 14, K.dim(), false));
-            int waiting = Db.get().outbox().size();
+            int waiting = Study.pending().size();
             if (waiting > 0) c.addView(K.text(m, waiting + T.t(" changes wait for the internet; they go by themselves."), 13, K.dim(), false));
+            // 4.26: changes the website refused are kept, never lost; a copy kept at sign-out can be put back
+            try { String kr = Db.get().kv("study_rejected"); int nk = kr != null ? new org.json.JSONArray(kr).length() : 0;
+                if (nk > 0) c.addView(K.text(m, T.t("Changes kept aside") + " · " + nk, 13, K.dim(), false)); } catch (Throwable t) {}
+            if (Study.backupOf(Study.account()) != null) {
+                android.widget.Button pb = K.button(m, T.t("Put back my study from before signing out"), false);
+                pb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.bg.execute(new Runnable() { public void run() { Study.restoreBackup(); K.ui.post(new Runnable() { public void run() { show(); } }); } }); } });
+                c.addView(pb);
+            }
             android.widget.Button out = K.button(m, T.t("Sign out"), false);
             out.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { signOut(); } });
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); bp.setMargins(0, K.dp(10), 0, 0); bp.gravity = Gravity.END;
@@ -301,7 +309,7 @@ final class StudyPage implements Main.Page {
     void signOut() {
         new AlertDialog.Builder(m).setTitle(T.t("Sign out?")).setMessage(T.t("Your study stays safe in My KJT on the website. This phone forgets it until you sign in again."))
             .setPositiveButton(T.t("Sign out"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                K.bg.execute(new Runnable() { public void run() { Study.flush(); Study.signOut(new Runnable() { public void run() { K.toast(T.t("Signed out")); show(); } }); } });
+                K.bg.execute(new Runnable() { public void run() { Study.signOut(new Runnable() { public void run() { K.toast(T.t("Signed out")); show(); } }); } });
             } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }

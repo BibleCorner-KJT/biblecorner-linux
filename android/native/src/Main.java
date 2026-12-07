@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.25";
+    static final String VER = "4.29";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -98,22 +98,39 @@ public class Main extends Activity {
         } catch (Throwable t) {}
     }
 
-    // ---------- the bottom bar: Read · Listen · (the app: the menu) · Today · Study ----------
+    // ---------- the bottom bar: four buttons of your choice around the menu (the logo in the middle) ----------
     final Map<String, View> navItems = new HashMap<>();
+    /** 4.28: what can go in the bottom bar: key, label, icon */
+    static final String[][] NAV_CHOICES = {{"bible", "Read", "ic_bible"}, {"listen", "Listen", "ic_listen"}, {"today", "Today", "ic_today"}, {"study", "Study", "ic_study"},
+        {"dict", "Dictionary", "ic_dict"}, {"maps", "Maps", "ic_map"}, {"fathers", "Church Fathers", "ic_cross"}, {"pray", "Prayer", "ic_heart"},
+        {"downloads", "Library", "ic_download"}, {"atlas", "Living Atlas", "ic_map"}, {"fun", "Good Fun", "ic_route"}, {"you", "You Today", "ic_today"}, {"church", "Churches", "ic_pin"}};
+    static final String NAV_DEFAULT = "bible,listen,today,study";
+    static String[] navChoice(String key) { for (String[] c : NAV_CHOICES) if (c[0].equals(key)) return c; return null; }
+    static String[] navOrder() {
+        String[] o = K.get("nav", NAV_DEFAULT).split(",");
+        if (o.length != 4) o = NAV_DEFAULT.split(",");
+        for (int i = 0; i < 4; i++) if (navChoice(o[i]) == null) o[i] = NAV_DEFAULT.split(",")[i];
+        return o;
+    }
+    String moreFrom = "bible";   // the page the menu was opened from (its tools come first in the menu)
 
     LinearLayout navBar() {
         LinearLayout n = new LinearLayout(this); n.setOrientation(LinearLayout.HORIZONTAL); n.setGravity(Gravity.CENTER_VERTICAL);
         n.setBackgroundColor(K.card()); n.setElevation(K.dp(8));
         n.setPadding(0, K.dp(4), 0, K.dp(4));
-        String[][] items = {{"bible", T.t("Read"), "ic_bible"}, {"listen", T.t("Listen"), "ic_listen"}, {"more", "", ""}, {"today", T.t("Today"), "ic_today"}, {"study", T.t("Study"), "ic_study"}};
+        String[] o = navOrder(); String[][] items = new String[5][];
+        for (int i = 0, j = 0; i < 5; i++) {
+            if (i == 2) { items[i] = new String[]{"more", "", ""}; continue; }
+            String[] c = navChoice(o[j++]); items[i] = new String[]{c[0], T.t(c[1]), c[2]};
+        }
         for (final String[] it : items) {
             LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER);
             if (it[0].equals("more")) {
                 ImageView im = new ImageView(this); im.setImageResource(getResources().getIdentifier("ic_purple", "mipmap", getPackageName()));
                 im.setBackground(K.round(0xff3e093f, 30)); im.setPadding(K.dp(2), K.dp(2), K.dp(2), K.dp(2)); im.setElevation(K.dp(4));
                 im.setContentDescription(T.t("Menu"));
-                b.addView(im, new LinearLayout.LayoutParams(K.dp(54), K.dp(54)));
-                b.setTranslationY(-K.dp(10));
+                // 4.26: the logo sits whole inside the bar (it was lifted above it and its top was cut off)
+                b.addView(im, new LinearLayout.LayoutParams(K.dp(50), K.dp(50)));
             } else {
                 ImageView im = new ImageView(this); im.setImageResource(icon(it[2]));
                 b.addView(im, new LinearLayout.LayoutParams(K.dp(24), K.dp(24)));
@@ -121,13 +138,39 @@ public class Main extends Activity {
             }
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 if (it[0].equals("listen")) { BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); return; }
+                if (it[0].equals("atlas")) { PageActivity.open(Main.this, PageActivity.ATLAS); return; }
                 show(it[0], true);
             } });
-            b.setBackgroundResource(android.R.drawable.list_selector_background);
+            // 4.28: press and hold the bar to choose its buttons
+            b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { arrangeNav(); return true; } });
+            if (!it[0].equals("more")) b.setBackgroundResource(android.R.drawable.list_selector_background);
             n.addView(b, new LinearLayout.LayoutParams(0, K.dp(56), 1));
             navItems.put(it[0], b);
         }
         return n;
+    }
+
+    /** 4.28: choose the four buttons of the bottom bar (the menu in the middle always stays) */
+    void arrangeNav() {
+        final String[] o = navOrder();
+        String[] rows = new String[5];
+        String[] names = {T.t("First button"), T.t("Second button"), T.t("Fourth button"), T.t("Fifth button")};
+        for (int i = 0; i < 4; i++) rows[i] = names[i] + ": " + T.t(navChoice(o[i])[1]);
+        rows[4] = T.t("As at first");
+        new android.app.AlertDialog.Builder(this).setTitle(T.t("Bottom bar")).setItems(rows, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, final int slot) {
+            if (slot == 4) { K.put("nav", NAV_DEFAULT); rebuildNav(); return; }
+            String[] labels = new String[NAV_CHOICES.length]; int cur = 0;
+            for (int i = 0; i < NAV_CHOICES.length; i++) { labels[i] = T.t(NAV_CHOICES[i][1]); if (NAV_CHOICES[i][0].equals(o[slot])) cur = i; }
+            new android.app.AlertDialog.Builder(Main.this).setTitle(names[slot]).setSingleChoiceItems(labels, cur, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
+                String pick = NAV_CHOICES[w][0];
+                for (int i = 0; i < 4; i++) if (o[i].equals(pick)) o[i] = o[slot];   // already in the bar: the two swap places
+                o[slot] = pick; K.put("nav", android.text.TextUtils.join(",", o)); d2.dismiss(); rebuildNav(); arrangeNav();
+            } }).show();
+        } }).setNegativeButton(T.t("Done"), null).show();
+    }
+    void rebuildNav() {
+        ViewGroup parent = (ViewGroup) nav.getParent(); int at = parent.indexOfChild(nav);
+        parent.removeView(nav); navItems.clear(); nav = navBar(); parent.addView(nav, at); markNav();
     }
 
     void markNav() {
@@ -171,6 +214,7 @@ public class Main extends Activity {
         if (key.equals("plan") || key.equals("journey")) { ((StudyHub) page("study")).tab = "journey"; K.put("study_tab", "journey"); key = "study"; }   // 4.11
         T.direction(getWindow().getDecorView());   // 4.8 (the language can change in Downloads)
         Page p = page(key);
+        if (key.equals("more") && current != null && !current.equals("more")) moreFrom = current;   // 4.28
         if (current != null && remember && !current.equals(key)) { history.remove(key); history.add(current); }
         current = pages.containsKey(key) ? key : "bible";
         content.removeAllViews();
@@ -341,7 +385,7 @@ public class Main extends Activity {
                 Dl.start(b, l, hp, false);
             }
             JSONObject a = i.optJSONObject("android");
-            if (a != null && newer(a.optString("ver"), VER) && !a.optString("ver").equals(K.get("skip_update", ""))) offerUpdate(a.optString("ver"), a.optString("url"));
+            if (a != null && newer(a.optString("ver"), VER) && !a.optString("ver").equals(K.get("skip_update", ""))) { Updater.sha = a.optString("sha256"); offerUpdate(a.optString("ver"), a.optString("url")); }
         } });
     }
 

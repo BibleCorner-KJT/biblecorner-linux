@@ -341,7 +341,7 @@ final class Journey {
         {"catholic", "🤝", "The Catholic Epistles", "Read James to Jude", "Beloved, let us love one another: for love is of God.", "1 John 4:7"},
         {"revelation", "👑", "The Revelation", "Read the Revelation of St John", "Even so, come, Lord Jesus.", "Revelation 22:20"},
         {"nt", "📖", "The New Testament", "Read the whole New Testament", "For the word of God is quick, and powerful, and sharper than any twoedged sword.", "Hebrews 4:12"},
-        {"bible", "☦️", "The whole Holy Bible", "Read every chapter of the Bible. Glory to God for all things!", "The grass withereth, the flower fadeth: but the word of our God shall stand for ever.", "Isaiah 40:8"},
+        {"bible", "☦", "The whole Holy Bible", "Read every chapter of the Bible. Glory to God for all things!", "The grass withereth, the flower fadeth: but the word of our God shall stand for ever.", "Isaiah 40:8"},
         {"streak7", "🌅", "New every morning", "Read on 7 days in a row", "His compassions fail not. They are new every morning.", "Lamentations 3:22-23"},
         {"streak40", "🏔️", "Forty days", "Read on 40 days in a row, like the forty days of the Fast", "Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God.", "Matthew 4:4"},
         {"plan", "🏁", "A plan completed", "Finish a reading plan", "I press toward the mark for the prize of the high calling of God in Christ Jesus.", "Philippians 3:14"}};

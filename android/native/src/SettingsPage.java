@@ -76,6 +76,7 @@ final class SettingsPage implements Main.Page {
         } }));
         c.addView(sz);
         check(c, "Study Pads colour their verses", "The verses in a Study Pad take its colour in the Bible.", K.get("pad_colours", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("pad_colours", v ? "1" : "0"); Study.changed(); } });
+        c.addView(K.pill(m, T.t("Bottom bar") + ": " + T.t("Choose its four buttons"), false, new View.OnClickListener() { public void onClick(View v) { m.arrangeNav(); } }));   // 4.28
         c.addView(K.pill(m, "Bible Study Journey settings", false, new View.OnClickListener() { public void onClick(View v) { K.put("journey_tab", "settings"); m.show("plan", true); } }));
         // listening
         head(T.t("Listening"));

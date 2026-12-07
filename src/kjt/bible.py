@@ -636,7 +636,8 @@ class BiblePage(Gtk.Box):
         elif keep:
             GLib.idle_add(lambda: (adj.set_value(y), False)[1])
         elif scroll_to and scroll_to in self.vnum:
-            self.scroll_to_verse(scroll_to)
+            at = getattr(self, 'keep_at', None); self.keep_at = None
+            self.scroll_to_verse(scroll_to, at=70 if at is None else at)
         else:
             GLib.idle_add(lambda: (adj.set_value(0), False)[1])
 
@@ -707,9 +708,52 @@ class BiblePage(Gtk.Box):
                     pass
         end = buf.get_end_iter
         buf.insert_with_tags_by_name(end(), '%s %d\n' % (book_name(b, tr=self.tr), c), 'title')
+        starts = []
+        marks = STUDY.in_chapter(self.tr, b, c)
         for v, txt in rows:
+            starts.append((end().get_offset(), v))
             buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
+            t0 = end().get_offset()
             buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
+            rec = marks.get(v)   # 4.29: its bookmarks in their Study Pads' colour, as in the chapter above
+            if rec:
+                from . import paper
+                cols = [STUDY.pad_color(x) for x in (rec.get('tags') or [])] if SET.get('pad_colours') is not False else []
+                cols = [k.lstrip('#') for k in cols if k and len(k.lstrip('#')) == 6]
+                if cols:
+                    hx = cols[0]; dk = paper.is_dark(); nm = 'pad-' + hx + ('d' if dk else '')
+                    tg = buf.get_tag_table().lookup(nm)
+                    if not tg:
+                        rgb_ = tuple(int(hx[k:k + 2], 16) for k in (0, 2, 4))
+                        tg = buf.create_tag(nm, background='rgba(%d,%d,%d,%.2f)' % (rgb_ + ((0.55,) if dk else (0.33,))))
+                else:
+                    tg = buf.get_tag_table().lookup('bm') or buf.create_tag('bm', underline=Pango.Underline.SINGLE, underline_rgba=Gdk.RGBA(red=0.79, green=0.64, blue=0.15, alpha=0.9))
+                buf.apply_tag(tg, buf.get_iter_at_offset(t0), end())
+        # 4.29: a click on a verse chooses it, as in the chapter above: this chapter becomes the one in full, with the
+        # verse at the same place on the screen (nothing jumps)
+        def clicked(g, n, x, y, tv=tv, starts=starts, b=b, c=c):
+            if n != 1 or tv.get_buffer().get_has_selection():
+                return
+            bx, by = tv.window_to_buffer_coords(Gtk.TextWindowType.WIDGET, int(x), int(y))
+            ok, it = tv.get_iter_at_location(bx, by)
+            if not ok:
+                return
+            off = it.get_offset(); v = 0; so = 0
+            for o, vv in starts:
+                if o <= off:
+                    v, so = vv, o
+            if not v:
+                return
+            try:
+                r = tv.get_iter_location(tv.get_buffer().get_iter_at_offset(so))
+                wx, wy = tv.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, r.x, r.y)
+                p = tv.translate_coordinates(self.scroll, wx, wy)
+                yy = (p[2] if len(p) == 3 else p[1]) if p else None
+                self.keep_at = max(0, int(yy)) if yy is not None else None
+            except Exception:
+                self.keep_at = None
+            self.go(b, c, v)
+        gc = Gtk.GestureClick(); gc.connect('released', clicked); tv.add_controller(gc)
         open_btn = Gtk.Button(label='↗ %s %d' % (book_name(b, tr=self.tr), c), tooltip_text=_('Open this chapter (to listen, mark verses, compare)'), halign=Gtk.Align.START, margin_start=24)
         open_btn.add_css_class('flat')
         open_btn.connect('clicked', lambda *_: self.go(b, c))
@@ -898,7 +942,7 @@ class BiblePage(Gtk.Box):
 
     def tap(self, v, st=0):
         """as on the website: click the first verse, then the last one, and everything between is chosen.
-        Click the chosen verse again to let it go; a click after a range starts again with that verse.
+        Click the chosen verse again to let it go; another verse after a range makes the range reach it.
         Shift+click: from the first chosen verse to this one. Ctrl+click: add or take away one verse."""
         anchor = getattr(self, 'anchor', 0)
         if st & Gdk.ModifierType.SHIFT_MASK and self.sel and anchor:
@@ -906,13 +950,22 @@ class BiblePage(Gtk.Box):
             self.sel = list(range(a, b + 1))
         elif st & Gdk.ModifierType.CONTROL_MASK:
             self.sel = sorted(set(self.sel) ^ {v}); self.anchor = v
-        elif self.sel == [v]:
-            self.sel = []                                      # click the chosen verse again: let it go
-        elif len(self.sel) == 1:
-            a, b = min(self.sel[0], v), max(self.sel[0], v)    # the first, then the last: all between
-            self.anchor = self.sel[0]; self.sel = list(range(a, b + 1))
-        else:
+        elif not self.sel:
             self.sel = [v]; self.anchor = v
+        elif v in self.sel:
+            # 4.29: the chosen verse again: let it go; the first or last of several: it is left out;
+            # one in the middle: only that one stays chosen
+            if self.sel == [v]:
+                self.sel = []
+            elif v in (min(self.sel), max(self.sel)):
+                self.sel = [x for x in self.sel if x != v]
+            else:
+                self.sel = [v]; self.anchor = v
+        else:
+            # 4.29: verses chosen and another one clicked: everything between (even when the first has scrolled out of
+            # sight). To start afresh: ✕ on the bar of the chosen verses
+            a, b = min(min(self.sel), v), max(max(self.sel), v)
+            self.anchor = min(self.sel) if v > min(self.sel) else max(self.sel); self.sel = list(range(a, b + 1))
         self.mark_selection()
         if self.osv.get_show_sidebar():
             self.refresh_side()

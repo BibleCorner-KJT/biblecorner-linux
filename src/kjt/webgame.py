@@ -40,6 +40,7 @@ def view_url(u):
     from . import sitecache
     sitecache.register(WebKit)
     wv = WebKit.WebView(network_session=session(), vexpand=True, hexpand=True)
+    from . import crossfont; crossfont.add_to(wv)   # 4.29: the crosses on the page, right
     try:   # 2.50: My Agenda gives its coming reminders to the app
         from . import agenda_alarm
         ucm = wv.get_user_content_manager()
@@ -66,6 +67,7 @@ def view(game, on_title=None):
     from . import sitecache
     sitecache.register(WebKit)
     wv = WebKit.WebView(network_session=session(), vexpand=True, hexpand=True)
+    from . import crossfont; crossfont.add_to(wv)   # 4.29: the crosses on the page, right
     st = wv.get_settings()
     try:
         st.set_enable_developer_extras(False); st.set_media_playback_requires_user_gesture(False)

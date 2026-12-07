@@ -25,6 +25,7 @@ class AtlasPage(Gtk.Box):
         from . import webgame
         if webgame.WebKit and os.path.exists(FILE):
             wv = webgame.WebKit.WebView(vexpand=True, hexpand=True)
+            from . import crossfont; crossfont.add_to(wv)
             def decide(v, dec, kind):   # the atlas's source links open in the browser, never inside the app
                 try:
                     if kind in (webgame.WebKit.PolicyDecisionType.NAVIGATION_ACTION, webgame.WebKit.PolicyDecisionType.NEW_WINDOW_ACTION):

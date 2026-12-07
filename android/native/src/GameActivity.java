@@ -48,12 +48,20 @@ public class GameActivity extends Activity {
     }
 
     /** what the Daily Helps can ask the app */
+    /** 4.26: the bridge answers only while a page of Bible Corner's own website is shown */
+    static volatile boolean ours;
+    static boolean ourUrl(String url) {
+        try { Uri u = Uri.parse(url); String h = u.getHost() == null ? "" : u.getHost().toLowerCase(java.util.Locale.ROOT);
+            String site = ""; try { site = Uri.parse(Net.site()).getHost(); } catch (Throwable t) {}
+            return "https".equals(u.getScheme()) && (h.equals(site) || h.equals("biblecorner.com") || h.endsWith(".biblecorner.com") || h.equals("knowingjesus.today") || h.endsWith(".knowingjesus.today")); }
+        catch (Throwable t) { return false; }
+    }
     public static class Bridge {
         /** 4.9: the Church's days from a given day (for the month and year views) */
-        @android.webkit.JavascriptInterface public String days(String lang, String from, int n) { try { return Pack.daysJson(lang == null || lang.length() != 2 ? K.lang() : lang, from, Math.max(1, Math.min(400, n))); } catch (Throwable t) { return "[]"; } }
+        @android.webkit.JavascriptInterface public String days(String lang, String from, int n) { if (!ours) return "[]"; try { return Pack.daysJson(lang == null || lang.length() != 2 ? K.lang() : lang, from, Math.max(1, Math.min(400, n))); } catch (Throwable t) { return "[]"; } }
         /** 4.9: My Agenda's coming reminders, set with the phone's alarm clock */
-        @android.webkit.JavascriptInterface public void reminders(String json) { AgendaAlarm.set(K.app, json); }
-        @android.webkit.JavascriptInterface public String today(String lang) { try { return Pack.daysJson(lang == null || lang.length() != 2 ? K.lang() : lang); } catch (Throwable t) { return "[]"; } }
+        @android.webkit.JavascriptInterface public void reminders(String json) { if (ours && json != null && json.length() < 200000) AgendaAlarm.set(K.app, json); }
+        @android.webkit.JavascriptInterface public String today(String lang) { if (!ours) return "[]"; try { return Pack.daysJson(lang == null || lang.length() != 2 ? K.lang() : lang); } catch (Throwable t) { return "[]"; } }
     }
 
     static String game(String id) { return Net.site() + "/fun-and-games/" + (id == null || id.isEmpty() ? "" : "#play-" + id); }
@@ -108,7 +116,10 @@ public class GameActivity extends Activity {
                     return new android.webkit.WebResourceResponse(mime, mime.startsWith("text") || mime.contains("javascript") || mime.contains("json") ? "UTF-8" : null, in);
                 } catch (Throwable t) { return null; }
             }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { ours = url != null && ourUrl(url); }
+            @Override public void doUpdateVisitedHistory(WebView v, String url, boolean re) { ours = url != null && ourUrl(url); }
             @Override public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript(K.crossJs(GameActivity.this), null);   // 4.29: every ☦ on the page drawn right
                 if (url != null && url.contains(TOOLS)) return;   // 4.8: the Daily Helps need no offline helper
                 // the website's offline helper, so the games are kept on the phone
                 v.evaluateJavascript("try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/read/?kjtb_sw=1',{scope:'/',updateViaCache:'none'}).catch(function(){})}catch(e){}", null);
@@ -116,10 +127,10 @@ public class GameActivity extends Activity {
         });
         setContentView(web);
         Uri u = getIntent().getData();
-        web.loadUrl(u != null ? u.toString() : game(""));
+        web.loadUrl(u != null && ourUrl(u.toString()) ? u.toString() : game(""));   // 4.26: only our own pages here
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getData() != null) web.loadUrl(i.getData().toString()); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getData() != null && ourUrl(i.getData().toString())) web.loadUrl(i.getData().toString()); }
 
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else finish(); }
 

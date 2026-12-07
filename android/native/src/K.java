@@ -121,9 +121,49 @@ final class K {
 
     static int dp(float v) { return Math.round(v * density); }
 
+    /** 4.29: every Orthodox cross (☦) drawn by us, never by the phone's font: the slanted bar raised on the
+        viewer's left (Christ's right, toward the penitent thief), as in the app icon */
+    static CharSequence cx(CharSequence s) {
+        if (s == null) return s;
+        String t = s.toString(); int i = t.indexOf('\u2626'); if (i < 0) return s;
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(s);
+        for (; i >= 0; i = t.indexOf('\u2626', i + 1)) {
+            int e = i + 1; if (e < t.length() && t.charAt(e) == '\ufe0f') e++;
+            b.setSpan(new CrossSpan(), i, e, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return b;
+    }
+    static String crossJs;
+    /** the same, for the web pages shown in the app (assets/kjt-cross.js, the website's own) */
+    static String crossJs(Context c) {
+        if (crossJs == null) { try { java.io.InputStream in = c.getAssets().open("kjt-cross.js"); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); crossJs = o.toString("UTF-8"); } catch (Exception e) { crossJs = ""; } }
+        return crossJs;
+    }
+    static CharSequence[] cx(CharSequence[] a) { CharSequence[] o = new CharSequence[a.length]; for (int i = 0; i < a.length; i++) o[i] = cx(a[i]); return o; }
+    /** the cross itself, in the text's colour and size (the same shape as the website's and the Linux app's cross font) */
+    static final class CrossSpan extends android.text.style.ReplacementSpan {
+        // in thousandths of the text size, y upwards from the baseline: the stem, the title, the arms, the footrest
+        static final float[][] R = {{284, -150, 376, 800}, {205, 640, 455, 712}, {60, 470, 600, 552}};
+        static final float[] FOOT = {160, 171, 160, 259, 500, 99, 500, 11};   // left end high, right end low
+        @Override public int getSize(android.graphics.Paint p, CharSequence text, int start, int end, android.graphics.Paint.FontMetricsInt fm) {
+            if (fm != null) p.getFontMetricsInt(fm);
+            return Math.round(p.getTextSize() * 0.66f);
+        }
+        @Override public void draw(android.graphics.Canvas c, CharSequence text, int start, int end, float x, int top, int y, int bottom, android.graphics.Paint p) {
+            float k = p.getTextSize() / 1000f;
+            android.graphics.Paint.Style st = p.getStyle(); p.setStyle(android.graphics.Paint.Style.FILL);
+            android.graphics.Path path = new android.graphics.Path();
+            for (float[] r : R) path.addRect(x + r[0] * k, y - r[3] * k, x + r[2] * k, y - r[1] * k, android.graphics.Path.Direction.CW);
+            path.moveTo(x + FOOT[0] * k, y - FOOT[1] * k);
+            for (int i = 2; i < FOOT.length; i += 2) path.lineTo(x + FOOT[i] * k, y - FOOT[i + 1] * k);
+            path.close(); path.setFillType(android.graphics.Path.FillType.WINDING);
+            c.drawPath(path, p); p.setStyle(st);
+        }
+    }
+
     static TextView text(Context c, String s, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color);
+        t.setText(cx(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }
