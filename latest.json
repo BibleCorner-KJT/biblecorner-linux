@@ -1,0 +1,10 @@
+{
+ "version": "4.30",
+ "code": 4300,
+ "file": "bible-corner-kjt-4.30.apk",
+ "size": 99229655,
+ "sha256": "dcc93648d8c68b8b039e7ef14ca1c0ef98e136bbc26f4bd25cd0f5f0cc79d86d",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.30/bible-corner-kjt-4.30.apk",
+ "notes": "Same as 4.29, with the version number kept in step with the Linux app (4.30: its search works again).",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
