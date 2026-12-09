@@ -1,0 +1,10 @@
+{
+ "version": "4.31",
+ "code": 4310,
+ "file": "bible-corner-kjt-4.31.apk",
+ "size": 99229655,
+ "sha256": "37465f2a567b577bc9360a878a269920772c6eef107f379a6074ff829a38461b",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.31/bible-corner-kjt-4.31.apk",
+ "notes": "The Living Atlas names its sources: every figure of \"Christians in the land\" and of the persecutions lists where it comes from; counts by Muslim-ruled states are marked and checked; where sources disagree, a second line or a range is shown.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
