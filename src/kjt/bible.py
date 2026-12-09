@@ -1599,7 +1599,7 @@ class BiblePage(Gtk.Box):
         if r or len(q) >= 3 or cjk:
             self.do_search(live=True)
 
-    def do_search(self, *_, live=False):
+    def do_search(self, *args, live=False):   # 4.30: not *_ (that hid the translations, and every search stopped)
         q = self.sentry.get_text().strip()
         if not live:
             r = self.ref_of(q)

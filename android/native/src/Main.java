@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.29";
+    static final String VER = "4.30";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
