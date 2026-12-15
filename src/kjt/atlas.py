@@ -1,4 +1,4 @@
-"""4.27 · The Living Atlas of the Levant: five thousand years of the land of the Bible, scene by scene — the same
+"""4.27 · (4.32: in the reader's language) The Living Atlas of the Levant: five thousand years of the land of the Bible, scene by scene — the same
 atlas as on the website's History & Meaning page, kept inside this app (kjt/atlas), so it works with no internet."""
 import os
 from gi.repository import Gtk, Adw, Gio
@@ -19,7 +19,9 @@ class AtlasPage(Gtk.Box):
         self.draw()
 
     def uri(self):
-        return Gio.File.new_for_path(FILE).get_uri()
+        from .i18n import lang
+        l = lang()
+        return Gio.File.new_for_path(FILE).get_uri() + ('#lang=' + l if l and l != 'en' else '')
 
     def draw(self):
         from . import webgame

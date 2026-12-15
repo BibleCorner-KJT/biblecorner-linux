@@ -144,7 +144,7 @@ public class PageActivity extends Activity {
         });
         body.addView(web);
         if (!ATLAS.equals(u)) title.setText(Uri.parse(u).getHost());
-        web.loadUrl(u);
+        web.loadUrl(ATLAS.equals(u) && !"en".equals(K.lang()) ? u + "#lang=" + K.lang() : u);
     }
 
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
