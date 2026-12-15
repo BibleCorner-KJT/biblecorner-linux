@@ -877,11 +877,11 @@ const FAITH = {
     alt: { name: 'Pew Research (with North Africa)', pts: [[1900, 10], [2010, 5]] } },
   holy: { name: 'Holy Land', why: 'A Christian majority from about the 5th century; when and how fast it was lost under Muslim rule is debated — the Israeli historian Ronnie Ellenblum showed that Christians were still numerous in the villages of central Palestine when the Crusaders came (1099). The Ottoman tax registers of the 1500s already show only a few per cent. The 1948 war and the Nakba scattered many Arab Christians of Jaffa, Haifa, Lydda and Ramla; emigration has continued since.',
     src: ['c. 400–600: estimates (Jews and Samaritans subtracted).',
-      '1535–1690 ◆: Ottoman tax registers (tahrir), as read by the historians Amnon Cohen and Bernard Lewis (Population and Revenue in the Towns of Palestine in the Sixteenth Century, 1978).',
+      '1535–1690 ◆: Ottoman tax registers (tahrir), as read by the historians Amnon Cohen and Bernard Lewis (1978). Not independently verified.',
       '1800–1914: Justin McCarthy (The Population of Palestine, 1990), who corrects the Ottoman counts ◆ (1878) for under-counting; Roberto Bachi and Sergio DellaPergola. Checked against the World Christian Database for 1910: 9.5% (Israel and Palestine together).',
       '1922, 1931: British Mandate censuses. 1946: A Survey of Palestine (British Mandate government).',
       '2024 ◆: Israel Central Bureau of Statistics (180,300 Christians, 1.8%) with the Palestinian census of 2017 (about 47,000) — checked against the World Christian Database for 2025: 1.8% in Israel, 1.0% in Palestine.'],
-    pts: [[30, 0, 'est'], [400, 50, 'est'], [600, 77, 'est'], [1535, 4, 'gov'], [1690, 5, 'gov'], [1800, 8, 'est'], [1878, 9, 'gov'], [1890, 11], [1910, 9.5], [1914, 10], [1922, 9.5], [1931, 8.8], [1946, 7.9], [2024, 1.5, 'gov']] },
+    pts: [[30, 0, 'est'], [400, 50, 'est'], [600, 77, 'est'], [1535, 4, 'govu'], [1690, 5, 'govu'], [1800, 8, 'est'], [1878, 9, 'gov'], [1890, 11], [1910, 9.5], [1914, 10], [1922, 9.5], [1931, 8.8], [1946, 7.9], [2024, 1.5, 'gov']] },
   egypt: { name: 'Egypt', why: 'Egypt was overwhelmingly Christian when the Arabs came (641) and probably kept a Christian majority until about the Fatimid age (10th–12th centuries); scholars differ. The Copts remain the largest Christian community of the Middle East. Egyptian censuses record far fewer Christians than the Church and the World Christian Database do — so two lines are shown.',
     src: ['Gold line: World Christian Database (Zurlo & Johnson) — 18.7% in 1910, 10.1% in 2010, 8.5% expected in 2025. The Coptic Church counts 10% or more; Philip Jenkins (The Lost History of Christianity, 2008): "at least 10 percent".',
       'Blue line ◆: Egyptian censuses — 8.3% in 1927, falling to 5.7% in 1996 — which Pew Research Center (2011) accepts, with the 2008 Demographic and Health Survey (about 5%) and its own estimate (about 5% in 2010).',
@@ -906,9 +906,9 @@ const FAITH = {
   turkey: { name: 'Anatolia', why: 'The heartland of the Eastern Roman Empire and of the first seven Ecumenical Councils. About one in five people of Anatolia was still Christian before the First World War; the genocides of 1914–23 and the 1923 population exchange left about one in forty, and fewer than one in five hundred today.',
     src: ['1910: World Christian Database (21.7%).',
       '1914 ◆: the Ottoman count gives about 16% (about 1.0 million Greek Orthodox, 0.97 million Armenians and 0.24 million others among 13.5 million); the Churches’ own counts are higher — the Ecumenical Patriarchate 1,782,582 Greeks in Asia Minor (1912), the Armenian Patriarchate 1,914,620 Armenians (1913–14), with Toynbee, Britannica and German official figures near 1.75–2 million — about 26%. Shown as a range.',
-      '1927 ◆: Turkish census (about 2.5%); the same census by mother tongue gives Greek 0.9% and Armenian 0.5%. No independent count found — kept, marked.',
+      '1927 ◆: Turkish census (about 2.5%). Not independently verified.',
       '2010, 2025: World Christian Database (0.3%, 0.2%).'],
-    pts: [[1910, 21.7], [1914, 21, 'est', 16, 26], [1927, 2.5, 'gov'], [2010, 0.3], [2025, 0.2, 'proj']] }
+    pts: [[1910, 21.7], [1914, 21, 'est', 16, 26], [1927, 2.5, 'govu'], [2010, 0.3], [2025, 0.2, 'proj']] }
 };
 let faithKey = 'region';
 const fx = y => y <= 1500 ? 34 + y / 1500 * 96 : 130 + (y - 1500) / 525 * 196; // AD 0–1500 squeezed, 1500–2025 wide
@@ -929,10 +929,10 @@ function drawFaith() {
     add(c, 'line', { x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], stroke: '#e5bf7c', 'stroke-width': 2.2, 'stroke-dasharray': est ? '4 4' : '', 'stroke-linecap': 'round' });
   }
   add(c, 'path', { d: `M${pts[0][0]} 150` + pts.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('') + `L${pts.at(-1)[0]} 150Z`, fill: '#e5bf7c', opacity: .1 });
-  const tip = p => `${p[0] < 0 ? date(p[0]) : (p[0] < 1000 ? 'c. AD ' : '') + p[0]}: ${p[1]}%${p[3] != null ? ` (sources: ${p[3]}–${p[4]}%)` : ''}${p[2] === 'est' ? ' — estimate' : p[2] === 'proj' ? ' — projection' : p[2] === 'gov' ? ' — count by a Muslim-ruled state, checked: see the sources' : ''}`;
+  const tip = p => `${p[0] < 0 ? date(p[0]) : (p[0] < 1000 ? 'c. AD ' : '') + p[0]}: ${p[1]}%${p[3] != null ? ` (sources: ${p[3]}–${p[4]}%)` : ''}${p[2] === 'est' ? ' — estimate' : p[2] === 'proj' ? ' — projection' : p[2] === 'gov' ? ' — count by a Muslim-ruled state, checked: see the sources' : p[2] === 'govu' ? ' — not independently verified' : ''}`;
   const mark = (g, x, yy, p, col, fill) => {
     if (p[3] != null) { add(g, 'line', { x1: x, x2: x, y1: Y(p[4]), y2: Y(p[3]), stroke: col, 'stroke-width': 1.4, opacity: .8 }); for (const v of [p[3], p[4]]) add(g, 'line', { x1: x - 4, x2: x + 4, y1: Y(v), y2: Y(v), stroke: col, 'stroke-width': 1.4, opacity: .8 }); }
-    const d = p[2] === 'gov' ? add(g, 'rect', { x: x - 3.4, y: yy - 3.4, width: 6.8, height: 6.8, transform: `rotate(45 ${x} ${yy})`, fill: '#142330', stroke: col, 'stroke-width': 1.5 })
+    const d = (p[2] === 'gov' || p[2] === 'govu') ? add(g, 'rect', { x: x - 3.4, y: yy - 3.4, width: 6.8, height: 6.8, transform: `rotate(45 ${x} ${yy})`, fill: '#142330', stroke: col, 'stroke-width': 1.5 })
       : add(g, 'circle', { cx: x, cy: yy, r: 3.2, fill: p[2] ? '#142330' : fill, stroke: col, 'stroke-width': 1.5 });
     add(d, 'title', {}, tip(p));
   };
@@ -948,7 +948,7 @@ function drawFaith() {
   if (v) { now.append(h('b', '', (v[0] < 1 ? v[0].toFixed(1) : Math.round(v[0])) + '%'), document.createTextNode(`of the people of ${/^(Near East|Holy Land)$/.test(F.name) ? 'the ' + F.name : F.name}${v[1] === 'est' || v[1] === 'proj' ? ' (an estimate)' : ''} around ${date(y)}`)); }
   else now.append(document.createTextNode(y < 30 ? 'Before Christ: the Church is not yet born.' : `No count for ${date(y)} — see below.`));
   $('faithWhy').textContent = F.why;
-  const sc = $('faithSrc'); sc.replaceChildren(h('div', 'legend', 'dashed line = estimate · ◆ = a count made by a Muslim-ruled state, kept only where other sources agree · ⟊ = sources differ'), h('b', '', 'Sources (none by Muslim authors)')); const ul = h('ul', ''); for (const t of [].concat(F.src)) ul.append(h('li', '', t)); sc.append(ul);
+  const sc = $('faithSrc'); sc.replaceChildren(h('div', 'legend', 'dashed line = estimate · ◆ = a count made by a Muslim-ruled state · ⟊ = sources differ'), h('b', '', 'Sources (none by Muslim authors)')); const ul = h('ul', ''); for (const t of [].concat(F.src)) ul.append(h('li', '', t)); sc.append(ul);
   $('faithYear').textContent = '';
   for (const b of $('faithTabs').children) b.setAttribute('aria-pressed', String(b.dataset.k === faithKey));
 }
