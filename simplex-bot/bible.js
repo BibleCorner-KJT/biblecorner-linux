@@ -1,0 +1,143 @@
+/* Bible Corner – KJT, SimpleX bot: the Bibles, the references and the days of the Church year.
+   Everything is read from the apps' offline pack (the branch "pack" of biblecorner-linux): nothing is asked of
+   the website, and nothing about anyone is sent anywhere. */
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+
+const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh'];
+const ALT = { JOH: 'JHN', MAR: 'MRK', JAM: 'JAS', '1JO': '1JN', '2JO': '2JN', '3JO': '3JN', EZE: 'EZK', JOE: 'JOL', PHI: 'PHP', NAH: 'NAM', SON: 'SNG' };
+const canon = c => ALT[c] || c;
+
+/* English short names people type, besides the full names */
+const EN_SHORT = {
+  GEN: 'gen|ge|gn', EXO: 'ex|exo|exod', LEV: 'lev|lv', NUM: 'num|nm|nb', DEU: 'deut|dt|deu', JOS: 'josh|jos', JDG: 'judg|jdg|jg', RUT: 'ruth|rth|ru',
+  '1SA': '1sam|1sa|1 sam|i samuel', '2SA': '2sam|2sa|2 sam|ii samuel', '1KI': '1kgs|1ki|1 kings|1kings|i kings', '2KI': '2kgs|2ki|2 kings|2kings|ii kings',
+  '1CH': '1chr|1ch|1 chron', '2CH': '2chr|2ch|2 chron', EZR: 'ezra|ezr', NEH: 'neh|ne', EST: 'esth|est', JOB: 'job|jb', PSA: 'ps|psa|psalm|pss|psalms', PRO: 'prov|pr|prv',
+  ECC: 'eccl|ecc|qoh', SNG: 'song|sos|song of songs|canticles', ISA: 'isa|is', JER: 'jer|je', LAM: 'lam|la', EZK: 'ezek|eze|ezk', DAN: 'dan|dn', HOS: 'hos|ho', JOL: 'joel|jl',
+  AMO: 'amos|am', OBA: 'obad|ob', JON: 'jonah|jnh', MIC: 'mic|mi', NAM: 'nah|na', HAB: 'hab', ZEP: 'zeph|zep', HAG: 'hag|hg', ZEC: 'zech|zec', MAL: 'mal|ml',
+  MAT: 'matt|mt|mat', MRK: 'mark|mk|mrk|mar', LUK: 'luke|lk|luk', JHN: 'john|jn|jhn|joh', ACT: 'acts|ac', ROM: 'rom|ro|rm', '1CO': '1cor|1co|1 cor|i corinthians', '2CO': '2cor|2co|2 cor|ii corinthians',
+  GAL: 'gal|ga', EPH: 'eph|ephes', PHP: 'phil|php', COL: 'col', '1TH': '1thess|1th|1 thess', '2TH': '2thess|2th|2 thess', '1TI': '1tim|1ti|1 tim', '2TI': '2tim|2ti|2 tim',
+  TIT: 'titus|tit', PHM: 'philem|phm|phlm', HEB: 'heb', JAS: 'jas|jm|jam|james', '1PE': '1pet|1pe|1 pet', '2PE': '2pet|2pe|2 pet', '1JN': '1jn|1jo|1 jn|1 john|i john',
+  '2JN': '2jn|2jo|2 jn|2 john', '3JN': '3jn|3jo|3 jn|3 john', JUD: 'jude|jud', REV: 'rev|re|rv|apocalypse|revelation',
+  TOB: 'tob|tobit', JDT: 'jdt|judith', WIS: 'wis|wisdom', SIR: 'sir|sirach|ecclesiasticus', BAR: 'bar|baruch', '1MA': '1macc|1ma|1 maccabees', '2MA': '2macc|2ma|2 maccabees'
+};
+
+/* the short names used in Russian and Greek */
+const SHORT = {
+  ru: { GEN: 'быт', EXO: 'исх', PSA: 'пс|псалом', ISA: 'ис', MAT: 'мф|матфей', MRK: 'мк|марк', LUK: 'лк|лука', JHN: 'ин|иоанн', ACT: 'деян', ROM: 'рим', '1CO': '1кор', '2CO': '2кор', GAL: 'гал', EPH: 'еф', PHP: 'флп', COL: 'кол', HEB: 'евр', REV: 'откр', JAS: 'иак' },
+  tl: { PSA: 'awit|aw', SNG: 'awit ng mga awit' },
+  es: { PSA: 'sal|salmo|salmos' }, fr: { PSA: 'psaume|psaumes' },
+  el: { GEN: 'γεν', PSA: 'ψαλ|ψαλμος', MAT: 'μτ|ματθαιος', MRK: 'μκ|μαρκος', LUK: 'λκ|λουκας', JHN: 'ιω|ιωαννης', ACT: 'πραξ', ROM: 'ρωμ', '1CO': '1κορ', '2CO': '2κορ', HEB: 'εβρ', REV: 'αποκ' }
+};
+
+class Pack {
+  constructor(dir) {
+    this.dir = dir;
+    this.info = this.json('info.json') || {};
+    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
+    this.books = {};      /* lang -> {CODE: name} (the site's book names in each language) */
+    this.cache = {};      /* "tr/CODE" -> {c: {v: text}} */
+    this.days = {};       /* lang -> {date: day} */
+    this.index = new Map(); /* normalised name -> [code, lang] */
+    for (const l of LANGS) {
+      let b = (this.info.books || {})[l];
+      if (Array.isArray(b)) { const o = {}; b.forEach(x => { if (x && x.code) o[canon(x.code)] = x.name; }); b = o; }
+      const own = {};
+      const bk = this.json(`bibles/${this.defaults[l]}/books.json`) || [];
+      bk.forEach(x => { own[canon(x.code)] = x.name; });
+      this.books[l] = Object.assign({}, own, b || {});
+      for (const [c, n] of Object.entries(this.books[l])) this.add(n, c, l);
+      for (const [c, n] of Object.entries(own)) this.add(n, c, l);
+    }
+    for (const [c, s] of Object.entries(EN_SHORT)) { this.add(c, c, 'en'); s.split('|').forEach(n => this.add(n, c, 'en')); }
+    for (const [l, m] of Object.entries(SHORT)) for (const [c, s] of Object.entries(m)) s.split('|').forEach(n => this.add(n, c, l));
+    this.keys = [...this.index.keys()];
+  }
+  file(rel) { return path.join(this.dir, rel); }
+  json(rel) {
+    try {
+      const f = this.file(rel); if (!fs.existsSync(f)) return null;
+      const buf = fs.readFileSync(f); return JSON.parse((rel.endsWith('.gz') ? zlib.gunzipSync(buf) : buf).toString('utf8'));
+    } catch (e) { return null; }
+  }
+  add(name, code, lang) {
+    const k = norm(name); if (k.length < 2) return;
+    if (!this.index.has(k)) this.index.set(k, [code, lang]);
+    /* "От Иоанна" → "Иоанна", "Κατά Ιωάννην" → "Ιωάννην", "Προς Ρωμαίους" → "Ρωμαίους" */
+    const bare = k.replace(/^(\d?)(от|кщ|κατα|προς|ευαγγελιο|посланиек|посланиеапостолаК)/, '$1');
+    if (bare !== k && bare.length >= 3 && !this.index.has(bare)) this.index.set(bare, [code, lang]);
+  }
+  /* the book of a name, exactly or by a beginning that only one book has */
+  book(name) {
+    const k = norm(name); if (!k) return null;
+    if (this.index.has(k)) return this.index.get(k);
+    if (k.length < 3) return null;
+    const hits = new Map();
+    for (const key of this.keys) if (key.startsWith(k)) { const v = this.index.get(key); hits.set(v[0], v); }
+    if (hits.size === 1) return [...hits.values()][0];
+    /* a name in another case (Ιωάννης / Ιωάννην, Иоанн / Иоанна): the same stem */
+    if (!hits.size && k.length >= 5) for (let cut = 1; cut <= 2 && !hits.size; cut++) {
+      const st = k.slice(0, -cut);
+      for (const key of this.keys) if (key.startsWith(st) && key.length <= k.length + 2) { const v = this.index.get(key); hits.set(v[0], v); }
+    }
+    return hits.size === 1 ? [...hits.values()][0] : null;
+  }
+  chapter(tr, code, c) {
+    const key = tr + '/' + code;
+    if (!this.cache[key]) {
+      let rows = this.json(`bibles/${tr}/${code}.json.gz`);
+      if (!rows) { const old = Object.keys(ALT).find(k => ALT[k] === code); if (old) rows = this.json(`bibles/${tr}/${old}.json.gz`); }
+      const m = {}; (rows || []).forEach(r => { (m[r[0]] = m[r[0]] || {})[r[1]] = clean(r[2]); });
+      this.cache[key] = m;
+      const ks = Object.keys(this.cache); if (ks.length > 60) delete this.cache[ks[0]];
+    }
+    return this.cache[key][c] || null;
+  }
+  /* the verses of a passage: [[c, v, text]…], at most `max` */
+  passage(tr, code, c1, v1, c2, v2, max = 40) {
+    const out = [];
+    for (let c = c1; c <= c2 && out.length < max; c++) {
+      const ch = this.chapter(tr, code, c); if (!ch) break;
+      const vs = Object.keys(ch).map(Number).sort((a, b) => a - b);
+      for (const v of vs) {
+        if (c === c1 && v1 && v < v1) continue;
+        if (c === c2 && v2 && v > v2) break;
+        out.push([c, v, ch[v]]); if (out.length >= max) break;
+      }
+    }
+    return out;
+  }
+  day(lang, iso) {
+    if (!this.days[lang]) {
+      const d = this.json(`today/${lang}.json.gz`) || this.json('today/en.json.gz') || {};
+      this.days[lang] = {}; (d.days || []).forEach(x => { this.days[lang][x.date] = x; });
+    }
+    return this.days[lang][iso] || null;
+  }
+  name(lang, code) { return (this.books[lang] || {})[code] || this.books.en[code] || code; }
+}
+
+function norm(s) {
+  return String(s || '').toLowerCase().trim().replace(/^([αβγ])[\u0374\u02b9\u0384\u00b4'΄]\s*/, (m, r) => ' αβγ'.indexOf(r) + ' ').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[.\s ·]+/g, ' ').replace(/^(i{1,3})\s+(?=\D)/, (m, r) => r.length + ' ').replace(/\s+/g, '').trim();
+}
+function clean(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim(); }
+
+/* "John 3:16", "Jn 3:16-18", "Psalm 23", "1 Cor 13", "Иоанн 3:16", "يوحنا 3:16", "约翰福音3:16", "Jean 3,16", "Mt 5:3-12; 6:1" (first part) */
+function parseRef(pack, text) {
+  let s = String(text || '').trim().replace(/[：]/g, ':').replace(/[–—]/g, '-').replace(/\s+/g, ' ');
+  s = s.replace(/^\/(v|verse|bible)\s+/i, '');
+  if (s.length > 60) return null;
+  const m = s.match(/^(.+?)\s*(\d{1,3})(?:\s*[:.,]\s*(\d{1,3})(?:\s*-\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?)?|\s*-\s*(\d{1,3}))?\s*$/u);
+  if (!m) return null;
+  const b = pack.book(m[1]); if (!b) return null;
+  const c1 = +m[2]; let v1 = m[3] ? +m[3] : 0, c2 = c1, v2 = 0;
+  if (m[3] && m[4] && m[5]) { c2 = +m[4]; v2 = +m[5]; }
+  else if (m[3] && m[4]) v2 = +m[4];
+  else if (m[3]) v2 = v1;
+  else if (m[6]) c2 = +m[6];
+  if (c2 < c1 || (c2 === c1 && v2 && v2 < v1)) return null;
+  return { code: b[0], lang: b[1], c1, v1, c2: Math.min(c2, c1 + 2), v2 };
+}
+
+module.exports = { Pack, parseRef, LANGS, norm };

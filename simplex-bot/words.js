@@ -1,0 +1,42 @@
+/* The bot's own words, in the nine languages of Bible Corner. */
+'use strict';
+const W = {
+  en: { name: 'English', help: '☦ *Bible Corner – KJT*\n\nSend a Bible reference and I send the passage: _John 3:16_, _Psalm 23_, _1 Cor 13:4-8_, _Mt 5:3-12_.\n\n/today – the day in the Church: feast, saints, fast, readings and the verse of the day\n/morning – a morning message every day (send it again to stop)\n/lang – the language and Bible (for example /lang fr)\n\nRead and listen: https://biblecorner.com · The apps: https://knowingjesus.today/app/',
+    notref: 'I did not recognise that. Send a Bible reference such as _John 3:16_, or /today, or /help.', nobook: 'That passage is not in this Bible.',
+    votd: 'Verse of the day', readings: 'Readings', more: 'Read the whole passage', morningOn: '☀️ Every morning I will send you the day in the Church and the verse of the day. Send /morning again to stop.',
+    morningOff: 'The morning message is stopped. Send /morning to start it again.', lang: 'Language and Bible: English, King James Version.', cut: '(The rest is on Bible Corner.)', noday: 'I have no calendar for this day.' },
+  ar: { name: 'العربية', help: '☦ *ركن الكتاب المقدس – KJT*\n\nأرسل شاهدًا من الكتاب المقدس فأرسل لك النص: _يوحنا 3:16_، _مزمور 23_.\n\n/today – اليوم في الكنيسة: العيد والقديسون والصوم والقراءات وآية اليوم\n/morning – رسالة صباحية كل يوم (أرسلها مرة أخرى للإيقاف)\n/lang – اللغة والكتاب المقدس (مثلًا /lang ar)\n\nاقرأ واستمع: https://biblecorner.com',
+    notref: 'لم أفهم ذلك. أرسل شاهدًا مثل _يوحنا 3:16_، أو /today، أو /help.', nobook: 'هذا المقطع غير موجود في هذا الكتاب المقدس.',
+    votd: 'آية اليوم', readings: 'القراءات', more: 'اقرأ المقطع كاملًا', morningOn: '☀️ سأرسل لك كل صباح اليوم في الكنيسة وآية اليوم. أرسل /morning مرة أخرى للإيقاف.',
+    morningOff: 'توقفت الرسالة الصباحية. أرسل /morning لتشغيلها من جديد.', lang: 'اللغة والكتاب المقدس: العربية، ترجمة فاندايك.', cut: '(البقية في ركن الكتاب المقدس.)', noday: 'لا يوجد تقويم لهذا اليوم.' },
+  el: { name: 'Ελληνικά', help: '☦ *Γωνιά της Αγίας Γραφής – KJT*\n\nΣτείλε μια παραπομπή και σου στέλνω το κείμενο: _Ιωάννης 3:16_, _Ψαλμός 23_.\n\n/today – η ημέρα στην Εκκλησία: εορτή, άγιοι, νηστεία, αναγνώσματα και το εδάφιο της ημέρας\n/morning – ένα πρωινό μήνυμα κάθε μέρα (στείλ’ το ξανά για να σταματήσει)\n/lang – η γλώσσα και η Βίβλος (π.χ. /lang el)\n\nΔιάβασε και άκουσε: https://biblecorner.com',
+    notref: 'Δεν το αναγνώρισα. Στείλε μια παραπομπή όπως _Ιωάννης 3:16_, ή /today, ή /help.', nobook: 'Αυτό το χωρίο δεν υπάρχει σε αυτή τη Βίβλο.',
+    votd: 'Εδάφιο της ημέρας', readings: 'Αναγνώσματα', more: 'Διάβασε όλο το χωρίο', morningOn: '☀️ Κάθε πρωί θα σου στέλνω την ημέρα στην Εκκλησία και το εδάφιο της ημέρας. Στείλε ξανά /morning για να σταματήσει.',
+    morningOff: 'Το πρωινό μήνυμα σταμάτησε. Στείλε /morning για να ξαναρχίσει.', lang: 'Γλώσσα και Βίβλος: Ελληνικά.', cut: '(Τα υπόλοιπα στη Γωνιά της Αγίας Γραφής.)', noday: 'Δεν υπάρχει ημερολόγιο για αυτή την ημέρα.' },
+  ru: { name: 'Русский', help: '☦ *Библейский уголок – KJT*\n\nПришлите ссылку на Писание, и я пришлю текст: _Ин. 3:16_, _Псалом 22_.\n\n/today – день в Церкви: праздник, святые, пост, чтения и стих дня\n/morning – утреннее сообщение каждый день (пришлите снова, чтобы остановить)\n/lang – язык и Библия (например /lang ru)\n\nЧитать и слушать: https://biblecorner.com',
+    notref: 'Я не понял. Пришлите ссылку, например _Ин. 3:16_, или /today, или /help.', nobook: 'Этого места нет в этой Библии.',
+    votd: 'Стих дня', readings: 'Чтения', more: 'Читать весь отрывок', morningOn: '☀️ Каждое утро я буду присылать вам день в Церкви и стих дня. Пришлите /morning ещё раз, чтобы остановить.',
+    morningOff: 'Утреннее сообщение остановлено. Пришлите /morning, чтобы снова включить.', lang: 'Язык и Библия: русский, Синодальный перевод.', cut: '(Продолжение — в Библейском уголке.)', noday: 'Для этого дня календаря нет.' },
+  es: { name: 'Español', help: '☦ *Rincón Bíblico – KJT*\n\nEnvía una cita bíblica y te envío el pasaje: _Juan 3:16_, _Salmo 23_.\n\n/today – el día en la Iglesia: fiesta, santos, ayuno, lecturas y el versículo del día\n/morning – un mensaje cada mañana (envíalo otra vez para parar)\n/lang – el idioma y la Biblia (por ejemplo /lang es)\n\nLee y escucha: https://biblecorner.com',
+    notref: 'No lo reconocí. Envía una cita como _Juan 3:16_, o /today, o /help.', nobook: 'Ese pasaje no está en esta Biblia.',
+    votd: 'Versículo del día', readings: 'Lecturas', more: 'Leer el pasaje completo', morningOn: '☀️ Cada mañana te enviaré el día en la Iglesia y el versículo del día. Envía /morning otra vez para parar.',
+    morningOff: 'El mensaje de la mañana se detuvo. Envía /morning para empezar de nuevo.', lang: 'Idioma y Biblia: español, Reina-Valera 1909.', cut: '(El resto está en Rincón Bíblico.)', noday: 'No hay calendario para este día.' },
+  fr: { name: 'Français', help: '☦ *Le Coin de la Bible – KJT*\n\nEnvoyez une référence biblique et je vous envoie le passage : _Jean 3:16_, _Psaume 23_.\n\n/today – le jour dans l’Église : fête, saints, jeûne, lectures et le verset du jour\n/morning – un message chaque matin (renvoyez-le pour arrêter)\n/lang – la langue et la Bible (par exemple /lang fr)\n\nLire et écouter : https://biblecorner.com',
+    notref: 'Je n’ai pas compris. Envoyez une référence comme _Jean 3:16_, ou /today, ou /help.', nobook: 'Ce passage n’est pas dans cette Bible.',
+    votd: 'Verset du jour', readings: 'Lectures', more: 'Lire tout le passage', morningOn: '☀️ Chaque matin je vous enverrai le jour dans l’Église et le verset du jour. Renvoyez /morning pour arrêter.',
+    morningOff: 'Le message du matin est arrêté. Envoyez /morning pour le reprendre.', lang: 'Langue et Bible : français, Louis Segond.', cut: '(La suite est sur le Coin de la Bible.)', noday: 'Pas de calendrier pour ce jour.' },
+  hi: { name: 'हिन्दी', help: '☦ *बाइबल कॉर्नर – KJT*\n\nबाइबल का कोई संदर्भ भेजें और मैं वह अंश भेजूँगा: _यूहन्ना 3:16_, _भजन संहिता 23_।\n\n/today – कलीसिया में आज का दिन: पर्व, संत, उपवास, पाठ और आज का वचन\n/morning – हर सुबह एक संदेश (रोकने के लिए फिर भेजें)\n/lang – भाषा और बाइबल (जैसे /lang hi)\n\nपढ़ें और सुनें: https://biblecorner.com',
+    notref: 'मैं समझ नहीं पाया। _यूहन्ना 3:16_ जैसा संदर्भ भेजें, या /today, या /help।', nobook: 'यह अंश इस बाइबल में नहीं है।',
+    votd: 'आज का वचन', readings: 'पाठ', more: 'पूरा अंश पढ़ें', morningOn: '☀️ हर सुबह मैं आपको कलीसिया में आज का दिन और आज का वचन भेजूँगा। रोकने के लिए /morning फिर भेजें।',
+    morningOff: 'सुबह का संदेश बंद हो गया। फिर से शुरू करने के लिए /morning भेजें।', lang: 'भाषा और बाइबल: हिन्दी।', cut: '(बाकी बाइबल कॉर्नर पर है।)', noday: 'इस दिन का कैलेंडर नहीं है।' },
+  tl: { name: 'Tagalog', help: '☦ *Bible Corner – KJT*\n\nMagpadala ng sanggunian sa Biblia at ipapadala ko ang talata: _Juan 3:16_, _Awit 23_.\n\n/today – ang araw sa Iglesya: kapistahan, mga santo, pag-aayuno, mga pagbasa at ang talata ng araw\n/morning – isang mensahe tuwing umaga (ipadala muli para itigil)\n/lang – ang wika at Biblia (halimbawa /lang tl)\n\nBasahin at pakinggan: https://biblecorner.com',
+    notref: 'Hindi ko ito nakilala. Magpadala ng sanggunian tulad ng _Juan 3:16_, o /today, o /help.', nobook: 'Wala ang talatang iyon sa Bibliang ito.',
+    votd: 'Talata ng araw', readings: 'Mga pagbasa', more: 'Basahin ang buong talata', morningOn: '☀️ Tuwing umaga ipapadala ko sa iyo ang araw sa Iglesya at ang talata ng araw. Ipadala muli ang /morning para itigil.',
+    morningOff: 'Itinigil ang mensahe sa umaga. Ipadala ang /morning para simulan muli.', lang: 'Wika at Biblia: Tagalog.', cut: '(Ang iba ay nasa Bible Corner.)', noday: 'Walang kalendaryo para sa araw na ito.' },
+  zh: { name: '中文', help: '☦ *圣经角 – KJT*\n\n发送经文出处，我就发给您经文：_约翰福音3:16_、_诗篇23_。\n\n/today – 教会中的今天：节期、圣人、斋戒、读经和每日经文\n/morning – 每天早晨的消息（再发一次即停止）\n/lang – 语言和圣经（例如 /lang zh）\n\n阅读和收听：https://biblecorner.com',
+    notref: '我没有看懂。请发送经文出处，如 _约翰福音3:16_，或 /today、/help。', nobook: '这本圣经里没有这段经文。',
+    votd: '每日经文', readings: '读经', more: '阅读整段经文', morningOn: '☀️ 每天早晨我会把教会中的今天和每日经文发给您。再发一次 /morning 即停止。',
+    morningOff: '早晨消息已停止。发送 /morning 可重新开始。', lang: '语言和圣经：中文，和合本。', cut: '（其余部分在圣经角。）', noday: '这一天没有日历。' }
+};
+module.exports = (lang) => W[lang] || W.en;
+module.exports.all = W;

@@ -1,0 +1,11 @@
+{
+  "name": "bible-corner-simplex-bot",
+  "version": "1.0.0",
+  "description": "Bible Corner – KJT on SimpleX: send a Bible reference, get the passage; today's readings; a morning message.",
+  "main": "bot.js",
+  "private": true,
+  "license": "AGPL-3.0",
+  "engines": { "node": ">=20" },
+  "dependencies": { "simplex-chat": "7.2.0" },
+  "scripts": { "start": "node bot.js", "test": "node test.js" }
+}
