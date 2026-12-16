@@ -1,0 +1,10 @@
+{
+ "version": "4.34",
+ "code": 4340,
+ "file": "bible-corner-kjt-4.34.apk",
+ "size": 99438621,
+ "sha256": "8e6d9e78d82f2b8e815dd0c6789defd11956f836c46f3c00c85132cd8c6c20ce",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.34/bible-corner-kjt-4.34.apk",
+ "notes": "The app updates itself as KJT Finance does: a new version is downloaded quietly and installed when you leave the app (the first time, Android asks once). Settings: Update the app by itself.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
