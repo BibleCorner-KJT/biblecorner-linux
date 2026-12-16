@@ -89,6 +89,7 @@ final class Db extends SQLiteOpenHelper {
     }
 
     void putBook(String tr, String code, String name, int ord, JSONArray rows) throws Exception {
+        Search.forget(tr);
         SQLiteDatabase d = getWritableDatabase();
         d.beginTransaction();
         try {
@@ -146,6 +147,7 @@ final class Db extends SQLiteOpenHelper {
     }
 
     void deleteBible(String tr) {
+        Search.forget(tr);
         getWritableDatabase().delete("verse", "tr=?", new String[]{tr});
         getWritableDatabase().delete("book", "tr=?", new String[]{tr});
         synchronized (this) { bookMemo.remove(tr); }
@@ -201,6 +203,27 @@ final class Db extends SQLiteOpenHelper {
         }
         c.close();
         return out;
+    }
+
+    /** 4.33: every verse of a Bible, in its order (for the smarter search, Search.java) */
+    List<Object[]> allVerses(String tr) {
+        List<Object[]> out = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT v.book, v.ch, v.v, v.text FROM verse v LEFT JOIN book b ON b.tr=v.tr AND b.code=v.book WHERE v.tr=? ORDER BY b.ord, v.ch, v.v", new String[]{tr});
+        while (c.moveToNext()) out.add(new Object[]{c.getString(0), c.getInt(1), c.getInt(2), c.getString(3)});
+        c.close();
+        return out;
+    }
+
+    /** the language a Bible is written in (en, ar, el …) */
+    String bibleLang(String tr) {
+        for (String[] b : K.DEFAULT_BIBLES) if (b[1].equals(tr)) return b[0];
+        try {
+            JSONArray v = K.info().optJSONObject("versions").optJSONArray(tr);
+            String n = v != null ? v.getString(0) : "";
+            String[][] L = {{"English", "en"}, {"Arabic", "ar"}, {"Greek", "el"}, {"Russian", "ru"}, {"Chinese", "zh"}, {"French", "fr"}, {"Hindi", "hi"}, {"Spanish", "es"}, {"Tagalog", "tl"}, {"Filipino", "tl"}};
+            for (String[] x : L) if (x[0].equals(n)) return x[1];
+        } catch (Throwable t) {}
+        return tr.startsWith("eng") ? "en" : "";
     }
 
     /** [book, chapter, verse, text] */

@@ -91,6 +91,7 @@ class Store:
         self.lock = threading.RLock()
         self.memo = {}  # small settings read once
         self.bookmemo = {}
+        self.smartmemo = {}; self.smartlock = threading.Lock()
         self.db = sqlite3.connect(os.path.join(DATA, 'kjt.db'), check_same_thread=False)
         self.db.execute('PRAGMA journal_mode=WAL')
         x = self.db.execute
@@ -146,7 +147,7 @@ class Store:
             self.db.executemany('INSERT OR REPLACE INTO verse VALUES (?,?,?,?,?)', vals)
             self.db.executemany('INSERT INTO vsearch (text, tr, book, ch, v) VALUES (?,?,?,?,?)', [(strip_tags(v[4]), tr, code, v[2], v[3]) for v in vals])
             self.db.execute('INSERT OR REPLACE INTO book VALUES (?,?,?,?)', (tr, code, name, ord_))
-        self.bookmemo.pop(tr, None)
+        self.bookmemo.pop(tr, None); self.smartmemo.pop(tr, None)
 
     def has_book(self, tr, code):
         with self.lock:
@@ -219,6 +220,38 @@ class Store:
             except sqlite3.OperationalError:
                 return []
 
+    # 4.33: the smarter search (spelling forgiven, every form of a word, modern English finds the King James words, best first)
+    def smart_index(self, tr, wait=True):
+        """the Bible ready to search (about a second to make, once, then kept); wait=False: None while it is made in the background"""
+        ix = self.smartmemo.get(tr)
+        if ix is not None or not wait and not self.smartlock.acquire(blocking=False):
+            return ix
+        if wait:
+            self.smartlock.acquire()
+        try:
+            ix = self.smartmemo.get(tr)
+            if ix is None:
+                from . import smartsearch
+                with self.lock:
+                    rows = self.db.execute('SELECT v.book, v.ch, v.v, v.text FROM verse v LEFT JOIN book b ON b.tr=v.tr AND b.code=v.book '
+                                           'WHERE v.tr=? ORDER BY b.ord, v.ch, v.v', (tr,)).fetchall()
+                if not rows:
+                    return None
+                ix = self.smartmemo[tr] = smartsearch.Index(rows, (bible_lang(tr) or ('en' if tr.startswith('eng') else '')) == 'en')
+            return ix
+        finally:
+            self.smartlock.release()
+
+    def smart_ready(self, tr):
+        """make the search ready in the background (when the search opens), so the first search is quick"""
+        if tr not in self.smartmemo:
+            threading.Thread(target=self.smart_index, args=(tr,), daemon=True).start()
+
+    def smart_search(self, tr, q, limit=300):
+        """-> dict(rows, total, full, fixed, marks), or None when this Bible is not on this device"""
+        ix = self.smart_index(tr)
+        return ix.search(q, limit) if ix else None
+
     def bible_size(self):
         with self.lock:
             return self.db.execute('SELECT tr, COUNT(DISTINCT code) FROM book GROUP BY tr').fetchall()
@@ -227,7 +260,7 @@ class Store:
         with self.tx():
             for t in ('verse', 'book', 'vsearch'):
                 self.db.execute('DELETE FROM %s WHERE tr=?' % t, (tr,))
-        self.bookmemo.pop(tr, None)
+        self.bookmemo.pop(tr, None); self.smartmemo.pop(tr, None)
 
     # your study
     def records(self):

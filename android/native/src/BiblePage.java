@@ -1089,6 +1089,12 @@ final class BiblePage implements Main.Page {
         if (!Db.get().chapters(tr, best).contains(c)) return null;
         return new Object[]{best, c, v};
     }
+    /** 4.33: the words the smarter search found, marked (every form, compared without accents or marks) */
+    static CharSequence marked(String text, java.util.Set<String> marks) {
+        String t = K.strip(text); SpannableStringBuilder sb = new SpannableStringBuilder(t);
+        for (int[] sp : Search.spans(t, marks)) sb.setSpan(new BackgroundColorSpan(K.dark() ? 0x88806010 : 0xffffe9a8), sp[0], sp[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
+    }
     static CharSequence marked(String text, String q) {
         String t = K.strip(text); SpannableStringBuilder sb = new SpannableStringBuilder(t);
         String ft = fold(t);
@@ -1175,6 +1181,7 @@ final class BiblePage implements Main.Page {
     }
 
     void search() {
+        Search.ready(tr);   // 4.33: made ready while the words are typed
         final Dialog d = new Dialog(m, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
         final EditText q = new EditText(m); q.setHint(T.t("Search words in ") + K.shortBible(tr)); q.setSingleLine(true); q.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
@@ -1201,16 +1208,34 @@ final class BiblePage implements Main.Page {
             boolean cjk = s.matches(".*[\\u3400-\\u9fff\\u3040-\\u30ff\\uac00-\\ud7af].*");
             if (s.length() < 3 && !cjk) return;
             final TextView wait = K.text(m, T.t("Searching…"), 14, K.dim(), false); wait.setPadding(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(wait);
-            K.bg(new K.Work<List<Object[]>>() { public List<Object[]> run() { return gen == searchGen ? Db.get().search(tr, s, limit) : null; } }, new K.Done<List<Object[]>>() { public void done(List<Object[]> res, Throwable err) {
+            K.bg(new K.Work<Search.Result>() { public Search.Result run() {   /* 4.33: the smarter search (spelling forgiven, every form of a word, best first) */
+                if (gen != searchGen) return null;
+                Search ix = Search.of(tr);
+                if (ix != null) return ix.search(s, limit);
+                Search.Result r = new Search.Result(); List<Object[]> rows = Db.get().search(tr, s, limit);
+                for (Object[] x : rows) { r.rows.add(x); r.every.add(true); }
+                r.total = r.full = rows.size(); r.marks.add("\u0000");
+                return r;
+            } }, new K.Done<Search.Result>() { public void done(Search.Result res, Throwable err) {
                 if (gen != searchGen) return;
                 list.removeView(wait);
+                if (res != null && !res.fixed.isEmpty()) {
+                    StringBuilder fx = new StringBuilder();
+                    for (String w : Search.words(s)) { String u = w; for (String[] f : res.fixed) if (f[0].equals(w)) u = f[1]; fx.append(fx.length() > 0 ? " " : "").append(u); }
+                    TextView sf = K.text(m, T.t("Showing results for") + ": " + fx, 15, K.fg(), true); sf.setPadding(K.dp(16), K.dp(10), K.dp(16), 0); list.addView(sf);
+                }
                 final JSONObject topic = topicOf(s); /* 4.18: chosen verses on a topic first, as on the website */
                 if (topic != null) addTopic(list, topic, d);
-                String cnt = res == null || res.isEmpty() ? T.t("Nothing found") : res.size() + (res.size() >= limit ? "+ " : " ") + T.t("found");
-                if (limit < 400 && res != null && res.size() >= limit) cnt += " · " + T.t("Press Enter for all the results");
+                int total = res == null ? 0 : res.total;
+                String cnt = total == 0 ? T.t("Nothing found") : total + (res.marks.contains("\u0000") && total >= limit ? "+ " : " ") + T.t("found");
+                if (limit < 400 && res != null && res.rows.size() >= limit) cnt += " · " + T.t("Press Enter for all the results");
                 TextView n = K.text(m, cnt, 14, K.dim(), false); n.setPadding(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(n);
-                if (res != null) for (final Object[] x : res) {
-                    list.addView(K.row(m, K.bookName((String) x[0], tr) + " " + x[1] + ":" + x[2], marked((String) x[3], s), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go((String) x[0], (Integer) x[1], (Integer) x[2]); } }));
+                boolean most = false;
+                if (res != null) for (int i = 0; i < res.rows.size(); i++) {
+                    final Object[] x = res.rows.get(i);
+                    if (!res.every.get(i) && !most) { most = true; TextView h2 = K.text(m, T.t("Verses with most of the words"), 15, K.brand(), true); h2.setPadding(K.dp(16), K.dp(14), 0, K.dp(4)); list.addView(h2); }
+                    CharSequence body = res.marks.contains("\u0000") ? marked((String) x[3], s) : marked((String) x[3], res.marks);
+                    list.addView(K.row(m, K.bookName((String) x[0], tr) + " " + x[1] + ":" + x[2], body, new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go((String) x[0], (Integer) x[1], (Integer) x[2]); } }));
                     list.addView(K.divider(m));
                 }
                 addFathers(list, s, gen, d); /* 4.18: what the Church Fathers said (sayings on the phone; their writings online) */

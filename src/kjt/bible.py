@@ -5,6 +5,7 @@ from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, lang, re
 from .i18n import _
 from .study import STUDY, COLORS
 from .richtext import html_into, make_view, setup_tags
+from . import smartsearch
 
 
 CATS = [('law', 'Law (Pentateuch)', 'GEN EXO LEV NUM DEU'), ('hist', 'History', 'JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST'),
@@ -1497,6 +1498,7 @@ class BiblePage(Gtk.Box):
     def toggle_search(self, on):
         self.sbar.set_search_mode(on)
         if on:
+            STORE.smart_ready(self.tr)   # 4.33: the search made ready while the words are typed
             self.sentry.grab_focus()
             if self.results.get_first_child():
                 self.side_show('search')
@@ -1618,22 +1620,32 @@ class BiblePage(Gtk.Box):
             self.side_show('search')
             return
         limit = 60 if live else 300
-        res = STORE.search(self.tr, q, limit, prefix=live)
+        sm = STORE.smart_search(self.tr, q, limit)   # 4.33: spelling forgiven, every form of a word, best first
+        if sm is None:
+            res = STORE.search(self.tr, q, limit, prefix=live); every = [True] * len(res); total = len(res)
+            words = [fold(w) for w in q.split() if len(w) > 1]; mk = lambda t: marked(re.sub(r'<[^>]+>', '', t), words)
+        else:
+            res, every, total = sm['rows'], sm['every'], sm['total']
+            mk = lambda t, m=sm['marks']: smartsearch.mark(t, m)
+            if sm['fixed']:
+                self.results.append(Gtk.Label(label='%s: %s' % (_('Showing results for'), ' '.join(dict(sm['fixed']).get(w, w) for w in q.split() for w in [smartsearch.norm(w)])),
+                                              xalign=0, css_classes=['heading'], margin_start=12, margin_top=8, wrap=True))
         topic = topic_of(q)   # 2.59: chosen verses on a topic first, as on the website
         if topic:
             self.add_topic(topic)
-        cnt = ('%d%s %s' % (len(res), '+' if len(res) >= limit else '', _('found'))) if res else _('Nothing found')
+        cnt = ('%d%s %s' % (total, '+' if total > len(res) or len(res) >= limit and sm is None else '', _('found'))) if res else _('Nothing found')
         if live and len(res) >= limit:
             cnt += ' · ' + _('Press Enter for all the results')
         self.results.append(Gtk.Label(label=cnt, xalign=0, css_classes=['dim-label'], margin_start=12, margin_top=8, margin_bottom=4, wrap=True))
-        words = [fold(w) for w in q.split() if len(w) > 1]
-        names = {}
-        for b, c, v, t in res:
+        names = {}; most = False
+        for (b, c, v, t), e in zip(res, every):
+            if not e and not most:
+                most = True; self._head(_('Verses with most of the words'))
             nm = names.get(b) or names.setdefault(b, book_name(b, tr=self.tr))
             row = Gtk.Button(); row.add_css_class('flat')
             bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             bx.append(Gtk.Label(label='%s %d:%d' % (nm, c, v), xalign=0, css_classes=['heading']))
-            bx.append(Gtk.Label(label=marked(re.sub(r'<[^>]+>', '', t), words), use_markup=True, xalign=0, wrap=True, lines=3, ellipsize=Pango.EllipsizeMode.END, max_width_chars=40))
+            bx.append(Gtk.Label(label=mk(t), use_markup=True, xalign=0, wrap=True, lines=3, ellipsize=Pango.EllipsizeMode.END, max_width_chars=40))
             row.set_child(bx)
             row.connect('clicked', lambda _b, b=b, c=c, v=v: (self.go(b, c, v), self.compact and self.close_side()))
             self.results.append(row)
