@@ -1,0 +1,10 @@
+{
+ "version": "4.33",
+ "code": 4330,
+ "file": "bible-corner-kjt-4.33.apk",
+ "size": 99434525,
+ "sha256": "7ec6ef7a6470cbc84e340dee3e7cb294efb7d863844fd616506b9e3375d14704",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.33/bible-corner-kjt-4.33.apk",
+ "notes": "A smarter Bible search: spelling mistakes forgiven (\"Showing results for\"), every form of a word, modern English finds the King James words (you finds thee and thou; tomorrow finds morrow), and the verses with most of the words when none has them all, best first. Without the internet.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
