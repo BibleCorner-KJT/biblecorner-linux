@@ -58,13 +58,57 @@ public class Updater extends BroadcastReceiver {
         K.ui.post(new Runnable() { public void run() { try { if (end != null) w.end(end); else w.progress(pct, got, len); } catch (Throwable t) {} } });
     }
 
-    static void start(final Context ctx, final String url) {
-        if (busy) return;
+    /** 4.34: as KJT Finance: once Bible Corner installed itself (Android 12 and newer), its next updates need no tap.
+        The new version is downloaded quietly and installed when you leave the app (never while you read). */
+    static volatile int waiting = -1;
+    static volatile String waitingVer = "";
+    @SuppressWarnings("deprecation")
+    static boolean silentOk(Context c) {
+        if (Build.VERSION.SDK_INT < 31) return false;
+        try { return c.getPackageName().equals(c.getPackageManager().getInstallerPackageName(c.getPackageName())); } catch (Throwable t) { return false; }
+    }
+    /** 4.34: how many of the app's screens are open; none: the app was left (moving between its own screens is not leaving) */
+    static volatile int started = 0;
+    static boolean watching = false;
+    static void watchApp(android.app.Application app) {
+        if (watching) return; watching = true;
+        app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+            public void onActivityStarted(android.app.Activity a) { started++; }
+            public void onActivityStopped(final android.app.Activity a) {
+                started = Math.max(0, started - 1);
+                if (started == 0 && waiting >= 0) K.ui.postDelayed(new Runnable() { public void run() { if (started == 0) commitWaiting(a); } }, 1500);
+            }
+            public void onActivityCreated(android.app.Activity a, android.os.Bundle b) {}
+            public void onActivityResumed(android.app.Activity a) {}
+            public void onActivityPaused(android.app.Activity a) {}
+            public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) {}
+            public void onActivityDestroyed(android.app.Activity a) {}
+        });
+    }
+
+    /** the app was left: the waiting new version is installed now */
+    static void commitWaiting(Context ctx) {
+        final int id = waiting; if (id < 0) return;
+        waiting = -1;
+        final Context c = ctx.getApplicationContext();
+        try {
+            PackageInstaller.Session s = c.getPackageManager().getPackageInstaller().openSession(id);
+            Intent done = new Intent(c, Updater.class); done.setAction(DONE);
+            PendingIntent back = PendingIntent.getBroadcast(c, 62, done, (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0) | PendingIntent.FLAG_UPDATE_CURRENT);
+            s.commit(back.getIntentSender()); s.close();
+        } catch (Throwable t) {}
+    }
+
+    static void start(final Context ctx, final String url) { start(ctx, url, false, ""); }
+    static void start(final Context ctx, final String url, final boolean quiet, final String ver) {
+        if (busy || waiting >= 0) return;
         Uri u; try { u = Uri.parse(url); } catch (Throwable t) { return; }
         if (u == null || !"https".equals(u.getScheme()) || !ours(u.getHost()) || u.getPath() == null || !u.getPath().endsWith(".apk")) { tell(0, 0, 0, "fail"); return; }
         busy = true;
         final Context c = ctx.getApplicationContext();
-        note(c, -1, 0, 0, null); tell(-1, 0, 0, null);
+        // sessions left from an earlier start (the app was closed before it could install) go away
+        try { PackageInstaller pi0 = c.getPackageManager().getPackageInstaller(); for (PackageInstaller.SessionInfo si : pi0.getMySessions()) try { pi0.abandonSession(si.getSessionId()); } catch (Throwable x) {} } catch (Throwable t) {}
+        if (!quiet) { note(c, -1, 0, 0, null); tell(-1, 0, 0, null); }
         new Thread() { public void run() {
             PackageInstaller.Session s = null;
             try {
@@ -82,7 +126,7 @@ public class Updater extends BroadcastReceiver {
                 while ((n = in.read(buf)) > 0) {
                     fo.write(buf, 0, n); md.update(buf, 0, n); got += n;
                     int p = len > 0 ? (int) (got * 100 / len) : -1; long now = System.currentTimeMillis();
-                    if (p != last || now - lastAt > 700) { last = p; lastAt = now; tell(p, got, len, null); note(c, p, got, len, null); }
+                    if (!quiet && (p != last || now - lastAt > 700)) { last = p; lastAt = now; tell(p, got, len, null); note(c, p, got, len, null); }
                 }
                 in.close(); fo.close();
                 if (len > 0 && got != len) throw new Exception("incomplete");
@@ -93,12 +137,22 @@ public class Updater extends BroadcastReceiver {
                 PackageInstaller pi = c.getPackageManager().getPackageInstaller();
                 PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 sp.setAppPackageName(c.getPackageName());
+                // 4.34: Android 12 and newer: no tap needed once Bible Corner installed itself (USER_ACTION_NOT_REQUIRED)
+                if (Build.VERSION.SDK_INT >= 31) try { sp.getClass().getMethod("setRequireUserAction", int.class).invoke(sp, 2); } catch (Throwable x) {}
                 int id = pi.createSession(sp);
                 s = pi.openSession(id);
                 InputStream fi = new java.io.FileInputStream(tmp); OutputStream out = s.openWrite("app.apk", 0, tmp.length());
                 while ((n = fi.read(buf)) > 0) out.write(buf, 0, n);
                 fi.close(); s.fsync(out); out.close();
                 tmp.delete();
+                if (quiet) {   // installed when the app is left
+                    s.close(); s = null; waiting = id; waitingVer = ver; busy = false;
+                    K.ui.post(new Runnable() { public void run() {
+                        if (started == 0) commitWaiting(c);   // the app was already left
+                        else K.toast(String.format(T.t("Bible Corner %s is ready: it is installed when you leave the app"), ver));
+                    } });
+                    return;
+                }
                 Intent done = new Intent(c, Updater.class); done.setAction(DONE);
                 PendingIntent back = PendingIntent.getBroadcast(c, 62, done, (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0) | PendingIntent.FLAG_UPDATE_CURRENT);
                 s.commit(back.getIntentSender());
@@ -107,7 +161,7 @@ public class Updater extends BroadcastReceiver {
             } catch (Throwable t) {
                 try { if (s != null) s.abandon(); } catch (Throwable x) {}
                 try { new java.io.File(c.getCacheDir(), "update.apk").delete(); } catch (Throwable x) {}
-                note(c, 0, 0, 0, T.t("The new version could not be downloaded")); tell(0, 0, 0, "fail");
+                if (!quiet) { note(c, 0, 0, 0, T.t("The new version could not be downloaded")); tell(0, 0, 0, "fail"); }
             }
             busy = false;
         } }.start();
@@ -141,7 +195,20 @@ public class Updater extends BroadcastReceiver {
         int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); try { c.startActivity(confirm); } catch (Throwable t) {} }
+            if (confirm != null) {
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (started > 0) { try { c.startActivity(confirm); } catch (Throwable t) {} }
+                else {   // 4.34: the app was left (the first time Android still asks): a notification to tap
+                    try {
+                        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                        if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", "Updates", NotificationManager.IMPORTANCE_DEFAULT); nm.createNotificationChannel(ch); }
+                        Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "update") : new Notification.Builder(c);
+                        n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle(T.t("A new version of the app is ready. Install it now?")).setAutoCancel(true)
+                         .setContentIntent(PendingIntent.getActivity(c, 65, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                        nm.notify(NID, n.build());
+                    } catch (Throwable t) {}
+                }
+            }
         } else if (st != PackageInstaller.STATUS_SUCCESS) { note(c, 0, 0, 0, T.t("The new version could not be installed")); tell(0, 0, 0, "fail"); }
     }
 }

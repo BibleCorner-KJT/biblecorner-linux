@@ -104,6 +104,7 @@ final class SettingsPage implements Main.Page {
         head("About");
         c = K.cardIn(m, box);
         c.addView(K.text(m, "Bible Corner – KJT " + Main.VER, 15, K.fg(), true));
+        check(c, "Update the app by itself", "A new version is downloaded quietly and installed when you leave the app. The first time, Android asks you once.", K.get("auto_update", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("auto_update", v ? "1" : "0"); } });
         c.addView(K.pill(m, "Look for an update", false, new View.OnClickListener() { public void onClick(View v) { new MorePage(m).update(); } }));
     }
 

@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.33'
+VERSION = '4.34'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -560,7 +560,7 @@ class Window(Adw.ApplicationWindow):
         for key, title in (('kjt', 'KJT Website'),):
             site.append(_(title) + ' ↗', 'app.page::' + key)
         menu.append_section(_('On the website'), site)
-        more = Gio.Menu(); (more.append(_('Close to the background'), 'app.hide') if SET.get('bg_keep') else None); more.append(_('Report a problem'), 'app.report'); more.append(_('Daily verse post (administrators)'), 'app.dpost'); more.append(_('Keyboard shortcuts'), 'app.keys'); more.append(_('About Bible Corner - KJT'), 'app.about'); menu.append_section(None, more)
+        more = Gio.Menu(); (more.append(_('Close to the background'), 'app.hide') if SET.get('bg_keep') else None); more.append(_('Look for an update'), 'app.update'); more.append(_('Report a problem'), 'app.report'); more.append(_('Daily verse post (administrators)'), 'app.dpost'); more.append(_('Keyboard shortcuts'), 'app.keys'); more.append(_('About Bible Corner - KJT'), 'app.about'); menu.append_section(None, more)
         return menu
 
     def language_changed(self):
@@ -797,6 +797,10 @@ class App(Adw.Application):
                 self.set_accels_for_action('app.' + name, keys)
         a = Gio.SimpleAction.new('page', GLib.VariantType.new('s')); a.connect('activate', lambda _a, v: self.open_page(v.get_string())); self.add_action(a)
         a = Gio.SimpleAction.new('report', None); a.connect('activate', lambda *_: self.report()); self.add_action(a)
+        # 4.34: the app updates itself from inside (as KJT Finance does): quietly, then a Restart button
+        from .update import Updater
+        self.updater = Updater(self)
+        a = Gio.SimpleAction.new('update', None); a.connect('activate', lambda *_: self.updater.look()); self.add_action(a)
         a = Gio.SimpleAction.new('notice', GLib.VariantType.new('s')); a.connect('activate', lambda _a, v: self.open_notice(v.get_string())); self.add_action(a)
 
     def open_notice(self, target):
@@ -1019,4 +1023,11 @@ def main():
         pass
     from . import crossfont   # 4.29: every ☦ drawn with our own, right cross
     crossfont.install()
+    # 4.34: opened again after an update: the old version first closes (else this one would only show its window)
+    try:
+        w = float(os.environ.pop('KJT_WAIT_START', '0') or 0)
+        if w > 0:
+            import time; time.sleep(min(w, 10))
+    except Exception:
+        pass
     return App().run(sys.argv)

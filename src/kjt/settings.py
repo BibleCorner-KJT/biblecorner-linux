@@ -141,6 +141,13 @@ class SettingsPage(Gtk.Box):
         self.switch(g, 'Notifications', 'When someone asks for prayer (🙏 New Prayer Request), and now and then news from Bible Corner. Checked about every half hour while the app runs.', 'n_news', True)
         self.switch(g, 'Keep running in the background', 'Closing the window hides it: the app keeps running, so notifications still come. Your computer asks you once to allow it. Open the app again from your list of apps; on GNOME it is also under Background Apps in the top-right menu. Quit closes it fully (Ctrl+Q).', 'bg_keep', False, bg)
         self.add(g)
+        # 4.34: updates, from inside the app
+        g = Adw.PreferencesGroup(title=_('Updates'))
+        self.switch(g, 'Update the app by itself', 'A new version is installed quietly while you read; a Restart button then appears. Your Bibles, notes and reading stay.', 'auto_update', True)
+        r = Adw.ActionRow(title=_('Look for an update'), subtitle=_('This version') + ': ' + __import__('kjt.main', fromlist=['VERSION']).VERSION, activatable=True)
+        r.add_suffix(Gtk.Image(icon_name='view-refresh-symbolic'))
+        r.connect('activated', lambda *_a: self.win.get_application().activate_action('update', None)); g.add(r)
+        self.add(g)
         # the rest
         g = Adw.PreferencesGroup(title=_('Help'))
         r = Adw.ActionRow(title=_('Report a problem'), activatable=True); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))

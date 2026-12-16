@@ -1,0 +1,155 @@
+"""4.34 · The app updates itself from inside, as KJT Finance does.
+
+The app installed from its channel (https://biblecorner-kjt.github.io/biblecorner-linux/, what build.sh and the
+.flatpak files set up) asks Flatpak's own update portal for the new version: a short while after it opens, and then
+every few hours while it stays open. When there is one, it is installed quietly (no password, no extra permission:
+only this app, only from its own signed channel), and a bar says "Bible Corner X is installed" with a Restart button.
+Your Bibles, notes, bookmarks and reading stay: they belong to the app, not to the version.
+A copy built from the files (build.sh --local) or not in Flatpak cannot update itself: it is left alone.
+"""
+import os, threading
+from gi.repository import Gio, GLib
+
+from .core import SET
+from .i18n import _
+
+PORTAL, BASE = 'org.freedesktop.portal.Flatpak', '/org/freedesktop/portal/Flatpak'
+IN_FLATPAK = os.path.exists('/.flatpak-info')
+EVERY = 6 * 3600   # while the app stays open: once every six hours
+
+
+def auto():
+    return SET.get('auto_update', True)
+
+
+def portal_update(progress=None):
+    """installs the new version through Flatpak's update portal; -> 'installed', 'none' (already the newest) or 'failed'"""
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    portal = Gio.DBusProxy.new_sync(bus, Gio.DBusProxyFlags.NONE, None, PORTAL, BASE, PORTAL, None)
+    path = portal.call_sync('CreateUpdateMonitor', GLib.Variant('(a{sv})', ({},)), Gio.DBusCallFlags.NONE, 20000, None).unpack()[0]
+    done, result = threading.Event(), {'how': 'failed'}
+
+    def on_progress(conn, sender, obj, iface, signal, params):
+        info = params.unpack()[0]
+        st = info.get('status', 0)
+        if progress and st == 0:
+            try:
+                progress(info.get('progress', 0))
+            except Exception:
+                pass
+        if st in (1, 2, 3):   # 1 nothing to do, 2 done, 3 failed
+            result['how'] = {1: 'none', 2: 'installed', 3: 'failed'}[st]
+            done.set()
+    sub = bus.signal_subscribe(PORTAL, PORTAL + '.UpdateMonitor', 'Progress', path, None, Gio.DBusSignalFlags.NONE, on_progress)
+    try:
+        bus.call_sync(PORTAL, path, PORTAL + '.UpdateMonitor', 'Update', GLib.Variant('(sa{sv})', ('', {})), None, Gio.DBusCallFlags.NONE, 20000, None)
+        done.wait(1800)
+    finally:
+        bus.signal_unsubscribe(sub)
+        try:
+            bus.call_sync(PORTAL, path, PORTAL + '.UpdateMonitor', 'Close', None, None, Gio.DBusCallFlags.NONE, 5000, None)
+        except Exception:
+            pass
+    return result['how']
+
+
+def restart_latest():
+    """opens the newest installed version (the portal's own restart), then this one closes"""
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    bus.call_sync(PORTAL, BASE, PORTAL, 'Spawn',
+                  GLib.Variant('(ayaaya{uh}a{ss}ua{sv})', (b'/\x00', [b'kjt\x00'], {}, {'KJT_WAIT_START': '2'}, 2, {})),   # 2: the latest version
+                  None, Gio.DBusCallFlags.NONE, 10000, None)
+
+
+def installed_version():
+    """the version the update brought (from the app's files, which the new version replaced on disk)"""
+    try:
+        import re
+        f = '/var/lib/flatpak/app/today.knowingjesus.KJT/current/active/files/share/metainfo/today.knowingjesus.KJT.metainfo.xml'
+        home = os.path.expanduser('~/.local/share/flatpak/app/today.knowingjesus.KJT/current/active/files/share/metainfo/today.knowingjesus.KJT.metainfo.xml')
+        for p in (home, f):
+            if os.path.exists(p):
+                m = re.search(r'<release version="([^"]+)"', open(p, encoding='utf-8').read())
+                if m:
+                    return m.group(1)
+    except Exception:
+        pass
+    return ''
+
+
+class Updater:
+    """one per app: looks, installs, and shows the Restart bar in the window"""
+
+    def __init__(self, app):
+        self.app = app
+        self.busy = False
+        self.ready = False
+        if IN_FLATPAK:
+            GLib.timeout_add_seconds(25, self.tick)
+            GLib.timeout_add_seconds(EVERY, self.tick_again)
+
+    def tick_again(self):
+        self.tick()
+        return True
+
+    def tick(self):
+        if auto() and not self.ready:
+            self.look(quiet=True)
+        return False
+
+    def look(self, quiet=False):
+        """quiet: nothing is said unless a new version was installed (Settings' "Look for an update" says what it found)"""
+        if not IN_FLATPAK:
+            if not quiet:
+                self.say(_('This copy of the app cannot update itself. Install it from its channel (bash build.sh) to receive updates.'))
+            return
+        if self.ready:
+            return self.offer_restart()
+        if self.busy:
+            return
+        self.busy = True
+        if not quiet:
+            self.say(_('Looking for an update…'))
+
+        def work():
+            try:
+                how = portal_update()
+            except Exception:
+                how = 'failed'
+            GLib.idle_add(self.done, how, quiet)
+        threading.Thread(target=work, daemon=True).start()
+
+    def done(self, how, quiet):
+        self.busy = False
+        if how == 'installed':
+            self.ready = True
+            self.offer_restart()
+        elif not quiet:
+            self.say(_('This is the newest Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
+        return False
+
+    def offer_restart(self):
+        from gi.repository import Adw
+        w = self.app.props.active_window
+        if not w or not hasattr(w, 'toasts'):
+            return
+        v = installed_version()
+        t = Adw.Toast(title=GLib.markup_escape_text((_('Bible Corner %s is installed') % v) if v else _('A new version of Bible Corner is installed')),
+                      timeout=0, button_label=_('Restart'))
+        t.connect('button-clicked', lambda *_a: self.restart())
+        w.toasts.add_toast(t)
+
+    def restart(self):
+        """the new version opens (where you were reading: that is kept as always) and this one closes fully"""
+        try:
+            restart_latest()
+        except Exception:
+            w = self.app.props.active_window
+            if w and hasattr(w, 'restart'):
+                return w.restart()
+        GLib.timeout_add(300, lambda: self.app.really_quit() or False)
+
+    def say(self, text):
+        w = self.app.props.active_window
+        if w and hasattr(w, 'toast'):
+            w.toast(text)

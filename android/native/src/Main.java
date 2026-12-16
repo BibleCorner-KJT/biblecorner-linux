@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.33";
+    static final String VER = "4.34";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -44,6 +44,7 @@ public class Main extends Activity {
     String current;
 
     @Override protected void onCreate(Bundle b) {
+        Updater.watchApp(getApplication());   // 4.34: a new version is installed when the app is left
         K.init(this);
         Pack.start();   // 4.7: the offline pack: everything works with no internet, even the first time
         setTheme(K.dark() ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);   // 4.0: after the splash
@@ -364,6 +365,7 @@ public class Main extends Activity {
 
     /** now and then: what the website offers, Today with God, your study, and the app's own update */
     void background() {
+        lastLook = System.currentTimeMillis();
         if (!Net.online()) return;
         K.bg(new K.Work<JSONObject>() { public JSONObject run() { return Net.info(true); } }, new K.Done<JSONObject>() { public void done(JSONObject i, Throwable e) {
             if (i == null) return;
@@ -385,7 +387,12 @@ public class Main extends Activity {
                 Dl.start(b, l, hp, false);
             }
             JSONObject a = i.optJSONObject("android");
-            if (a != null && newer(a.optString("ver"), VER) && !a.optString("ver").equals(K.get("skip_update", ""))) { Updater.sha = a.optString("sha256"); offerUpdate(a.optString("ver"), a.optString("url")); }
+            if (a != null && newer(a.optString("ver"), VER)) {
+                Updater.sha = a.optString("sha256");
+                // 4.34: as KJT Finance: downloaded quietly and installed when you leave the app (once Android allows it)
+                if (K.get("auto_update", "1").equals("1") && Updater.silentOk(Main.this)) Updater.start(Main.this, a.optString("url"), true, a.optString("ver"));
+                else if (!a.optString("ver").equals(K.get("skip_update", "")) || System.currentTimeMillis() - Long.parseLong(K.get("skip_at", "0")) > 2L * 86400000L) offerUpdate(a.optString("ver"), a.optString("url"));
+            }
         } });
     }
 
@@ -405,7 +412,7 @@ public class Main extends Activity {
             .setPositiveButton(T.t("Install"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 download(ver, url);
             } })
-            .setNegativeButton("Not now", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { K.put("skip_update", ver); } })
+            .setNegativeButton(T.t("Not now"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { K.put("skip_update", ver); K.put("skip_at", "" + System.currentTimeMillis()); } })   // 4.34: asked again two days later (before: never again for that version)
             .show();
     }
 
@@ -442,5 +449,11 @@ public class Main extends Activity {
         if (code == ChurchPage.LOC_ASK && pages.get("church") != null) { boolean ok = false; for (int r : res) if (r == android.content.pm.PackageManager.PERMISSION_GRANTED) ok = true; ((ChurchPage) pages.get("church")).permission(ok); }
     }
 
-    @Override protected void onResume() { super.onResume(); K.act = this; T.direction(getWindow().getDecorView()); }
+    @Override protected void onResume() {
+        super.onResume(); K.act = this; T.direction(getWindow().getDecorView());
+        // 4.34: back in the app: it looks for a new version again (at most every half hour)
+        if (System.currentTimeMillis() - lastLook > 30 * 60000L && lastLook > 0) background();
+        lastLook = Math.max(lastLook, 1);
+    }
+    long lastLook = 0;
 }
