@@ -9,7 +9,7 @@ import java.io.InputStream;
 /** 4.7 · the app's own words in the language chosen in Downloads (the same words as the Linux app, assets/i18n.json:
     {"English words": [ar, el, es, fr, hi, ru, tl, zh]}). Words not yet translated stay in English. */
 final class T {
-    static final String ORDER = "ar el es fr hi ru tl zh";
+    static final String ORDER = "ar el es fr hi ru tl zh de";
     static JSONObject words;
 
     static synchronized JSONObject words() {

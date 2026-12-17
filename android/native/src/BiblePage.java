@@ -496,6 +496,7 @@ final class BiblePage implements Main.Page {
             case "hi": w = new String[]{"लोग", "स्थान", "इस अध्याय में"}; break;
             case "tl": w = new String[]{"Mga tao", "Mga lugar", "sa kabanatang ito"}; break;
             case "zh": w = new String[]{"人物", "地点", "本章中"}; break;
+            case "de": w = new String[]{"Person", "Personen", "Ort", "Orte", " und ", " in diesem Kapitel"}; break;
             default: w = new String[]{"person", "people", "place", "places", " & ", " in this chapter"};
         }
         List<String> a = new ArrayList<>();

@@ -28,9 +28,9 @@ import java.util.concurrent.Executors;
 /** Small things the whole app uses: the website, settings, colours, sizes, work in the background. */
 final class K {
     static final String SITE = "https://biblecorner.com";
-    static final String[] LANGS = {"en", "ar", "el", "ru", "es", "fr", "hi", "tl", "zh"};
-    static final String[] LANG_NAMES = {T.t("English"), "العربية", "Ελληνικά", "Русский", "Español", "Français", "हिन्दी", T.t("Tagalog"), "中文"};
-    static final String[][] DEFAULT_BIBLES = {{"en", "eng-kjv"}, {"ar", "arb-vd"}, {"el", "grcorth"}, {"ru", "russyn"}, {"es", "spaRV1909"}, {"fr", "fraLSG"}, {"hi", "hin2017"}, {"tl", "tglulb"}, {"zh", "cmn-cu89s"}};
+    static final String[] LANGS = {"en", "ar", "el", "ru", "es", "fr", "de", "hi", "tl", "zh"};
+    static final String[] LANG_NAMES = {T.t("English"), "العربية", "Ελληνικά", "Русский", "Español", "Français", "Deutsch", "हिन्दी", T.t("Tagalog"), "中文"};
+    static final String[][] DEFAULT_BIBLES = {{"en", "eng-kjv"}, {"ar", "arb-vd"}, {"el", "grcorth"}, {"ru", "russyn"}, {"es", "spaRV1909"}, {"fr", "fraLSG"}, {"hi", "hin2017"}, {"tl", "tglulb"}, {"zh", "cmn-cu89s"}, {"de", "deu1912"}};
     static final String[] NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 
     static Context app;

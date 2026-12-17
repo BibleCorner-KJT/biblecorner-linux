@@ -51,6 +51,7 @@ def ib(icon, tip, fn=None, toggle=False):
 PPW = {
     'en': ('person', 'people', 'place', 'places', ' & ', ' in this chapter'), 'fr': ('personne', 'personnes', 'lieu', 'lieux', ' et ', ' dans ce chapitre'),
     'es': ('persona', 'personas', 'lugar', 'lugares', ' y ', ' en este capítulo'),
+    'de': ('Person', 'Personen', 'Ort', 'Orte', ' und ', ' in diesem Kapitel'),
     'ar': ('الأشخاص', 'الأماكن', 'في هذا الأصحاح'), 'el': ('Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'), 'ru': ('Люди', 'Места', 'в этой главе'),
     'hi': ('लोग', 'स्थान', 'इस अध्याय में'), 'tl': ('Mga tao', 'Mga lugar', 'sa kabanatang ito'), 'zh': ('人物', '地点', '本章中')}
 
@@ -1513,7 +1514,7 @@ class BiblePage(Gtk.Box):
 
     def side_show(self, what):
         self.side.set_visible_child_name(what)
-        self.side_title.set_label({'hf': 'The Church Fathers', 'search': 'Found in this Bible', 'xref': 'Cross-references', 'words': 'The words of the original'}[what])
+        self.side_title.set_label(_({'hf': 'The Church Fathers', 'search': 'Found in this Bible', 'xref': 'Cross-references', 'words': 'The words of the original'}[what]))
         self.osv.set_show_sidebar(True)
         if what == 'hf':
             self.show_fathers()

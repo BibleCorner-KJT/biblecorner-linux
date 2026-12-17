@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
-const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh'];
+const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh', 'de'];
 const ALT = { JOH: 'JHN', MAR: 'MRK', JAM: 'JAS', '1JO': '1JN', '2JO': '2JN', '3JO': '3JN', EZE: 'EZK', JOE: 'JOL', PHI: 'PHP', NAH: 'NAM', SON: 'SNG' };
 const canon = c => ALT[c] || c;
 
@@ -27,6 +27,18 @@ const SHORT = {
   ru: { GEN: 'быт', EXO: 'исх', PSA: 'пс|псалом', ISA: 'ис', MAT: 'мф|матфей', MRK: 'мк|марк', LUK: 'лк|лука', JHN: 'ин|иоанн', ACT: 'деян', ROM: 'рим', '1CO': '1кор', '2CO': '2кор', GAL: 'гал', EPH: 'еф', PHP: 'флп', COL: 'кол', HEB: 'евр', REV: 'откр', JAS: 'иак' },
   tl: { PSA: 'awit|aw', SNG: 'awit ng mga awit' },
   es: { PSA: 'sal|salmo|salmos' }, fr: { PSA: 'psaume|psaumes' },
+  de: { GEN: 'genesis|gen|1mo|1 mose|1. mose', EXO: 'exodus|ex|2mo|2 mose|2. mose', LEV: 'levitikus|lev|3mo|3 mose|3. mose', NUM: 'numeri|num|4mo|4 mose|4. mose', DEU: 'deuteronomium|dtn|5mo|5 mose|5. mose',
+    JOS: 'josua|jos', JDG: 'richter|ri', RUT: 'rut|ruth', '1SA': '1 samuel|1 sam', '2SA': '2 samuel|2 sam', '1KI': '1 könige|1 koenige|1 kön|1 koen|1 kön', '2KI': '2 könige|2 koenige|2 kön|2 koen',
+    '1CH': '1 chronik|1 chr', '2CH': '2 chronik|2 chr', EZR: 'esra|esr', NEH: 'nehemia|neh', TOB: 'tobit|tobias|tob', JDT: 'judit|judith|jdt', EST: 'ester|esther|est',
+    '1MA': '1 makkabäer|1 makkabaeer|1 makk', '2MA': '2 makkabäer|2 makkabaeer|2 makk', '3MA': '3 makkabäer|3 makkabaeer|3 makk', '4MA': '4 makkabäer|4 makkabaeer|4 makk',
+    JOB: 'hiob|ijob|hi', PSA: 'psalmen|psalm|ps', PRO: 'sprüche|sprueche|spr', ECC: 'prediger|kohelet|pred|koh', SNG: 'hoheslied|hohelied|hld|hl', WIS: 'weisheit|weish', SIR: 'jesus sirach|sirach|sir',
+    ISA: 'jesaja|jes', JER: 'jeremia|jer', LAM: 'klagelieder|klgl', BAR: 'baruch|bar', EZK: 'hesekiel|ezechiel|hes|ez', DAN: 'daniel|dan', HOS: 'hosea|hos', JOL: 'joel', AMO: 'amos|am',
+    OBA: 'obadja|obd', JON: 'jona|jon', MIC: 'micha|mi', NAM: 'nahum|nah', HAB: 'habakuk|hab', ZEP: 'zefanja|zephanja|zef', HAG: 'haggai|hag', ZEC: 'sacharja|sach', MAL: 'maleachi|mal',
+    MAT: 'matthäus|matthaeus|mt|mat', MRK: 'markus|mk', LUK: 'lukas|lk', JHN: 'johannes|joh', ACT: 'apostelgeschichte|apg', ROM: 'römer|roemer|röm|roem',
+    '1CO': '1 korinther|1 kor', '2CO': '2 korinther|2 kor', GAL: 'galater|gal', EPH: 'epheser|eph', PHP: 'philipper|phil', COL: 'kolosser|kol',
+    '1TH': '1 thessalonicher|1 thess', '2TH': '2 thessalonicher|2 thess', '1TI': '1 timotheus|1 tim', '2TI': '2 timotheus|2 tim', TIT: 'titus|tit', PHM: 'philemon|phlm',
+    HEB: 'hebräer|hebraeer|hebr', JAS: 'jakobus|jak', '1PE': '1 petrus|1 petr', '2PE': '2 petrus|2 petr', '1JN': '1 johannes|1 joh', '2JN': '2 johannes|2 joh', '3JN': '3 johannes|3 joh',
+    JUD: 'judas|jud', REV: 'offenbarung|offb|apokalypse' },
   el: { GEN: 'γεν', PSA: 'ψαλ|ψαλμος', MAT: 'μτ|ματθαιος', MRK: 'μκ|μαρκος', LUK: 'λκ|λουκας', JHN: 'ιω|ιωαννης', ACT: 'πραξ', ROM: 'ρωμ', '1CO': '1κορ', '2CO': '2κορ', HEB: 'εβρ', REV: 'αποκ' }
 };
 
@@ -34,7 +46,7 @@ class Pack {
   constructor(dir) {
     this.dir = dir;
     this.info = this.json('info.json') || {};
-    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
+    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', de: 'deu1912', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
     this.books = {};      /* lang -> {CODE: name} (the site's book names in each language) */
     this.cache = {};      /* "tr/CODE" -> {c: {v: text}} */
     this.days = {};       /* lang -> {date: day} */
@@ -64,7 +76,7 @@ class Pack {
     const k = norm(name); if (k.length < 2) return;
     if (!this.index.has(k)) this.index.set(k, [code, lang]);
     /* "От Иоанна" → "Иоанна", "Κατά Ιωάννην" → "Ιωάννην", "Προς Ρωμαίους" → "Ρωμαίους" */
-    const bare = k.replace(/^(\d?)(от|кщ|κατα|προς|ευαγγελιο|посланиек|посланиеапостолаК)/, '$1');
+    const bare = k.replace(/^(\d?)(от|кщ|κατα|προς|ευαγγελιο|посланиек|посланиеапостолаК|dasevangeliumnach|evangeliumnach|derbriefdespaulusandie|briefdespaulusandie|derbriefandie|briefandie|derbriefdes|briefdes|derbriefan|briefan|dieoffenbarungdes|buchder|buchdes|dasbuch|buch)/, '$1');
     if (bare !== k && bare.length >= 3 && !this.index.has(bare)) this.index.set(bare, [code, lang]);
   }
   /* the book of a name, exactly or by a beginning that only one book has */

@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 SITE = os.environ.get('KJT_SITE', 'https://biblecorner.com')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'pack'
-LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl']
+LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de']
 UA = 'BibleCornerPack/1.0 (+https://biblecorner.com)'
 DAYS = int(os.environ.get('KJT_DAYS', '760'))
 log = lambda *a: print(*a, flush=True)
@@ -68,7 +68,7 @@ def main():
     defaults = info.get('defaults') or {}
     trs = []
     for l in LANGS:
-        tr = defaults.get(l) or {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb'}[l]
+        tr = defaults.get(l) or {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912'}[l]
         if tr not in trs:
             trs.append(tr)
     # the Bibles

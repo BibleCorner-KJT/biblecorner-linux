@@ -9,7 +9,7 @@
   var Q = new URLSearchParams(location.search);
   var LANG = (Q.get('lang') || root.getAttribute('data-lang') || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   var ONLY = root.getAttribute('data-only') || Q.get('only') || '';
-  var ORDER = ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh'];
+  var ORDER = ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de'];
   var WORDS = window.KJT_TOOLS_WORDS || {};
   function t(s) { var a = WORDS[s], i = ORDER.indexOf(LANG); return a && i >= 0 && a[i] ? a[i] : s; }
   if (LANG === 'ar') root.setAttribute('dir', 'rtl');
@@ -643,9 +643,9 @@
   /* ======================= FASTING HELPER ======================= */
   var FAST_KINDS = [   // matched on the calendar's words in each language (the website's own wording)
     { k: 'none', test: /^$/, icon: '🥳', name: 'No fasting', what: 'All foods are allowed. A day of joy.' },
-    { k: 'fish', test: /fish|ιχθύος|рыба|pescado|poisson|isda|मछली|鱼|السمك/i, icon: '🐟', name: 'Fish allowed', what: 'No meat, eggs or milk foods. Fish, oil and wine are allowed.' },
-    { k: 'oil', test: /oil|ελαίου|елей|aceite|huile|langis|तेल|油|الزيت/i, icon: '🫒', name: 'Oil and wine', what: 'No meat, fish, eggs or milk foods. Olive oil and wine are allowed.' },
-    { k: 'dairy', test: /meat fast|κρέας|без мяса|sin carne|sans viande|walang karne|मांस|戒肉|اللحم/i, icon: '🧀', name: 'No meat', what: 'No meat. Eggs, milk foods and fish are allowed.' },
+    { k: 'fish', test: /fish|ιχθύος|рыба|pescado|poisson|isda|मछली|鱼|السمك|fisch/i, icon: '🐟', name: 'Fish allowed', what: 'No meat, eggs or milk foods. Fish, oil and wine are allowed.' },
+    { k: 'oil', test: /oil|ελαίου|елей|aceite|huile|langis|तेल|油|الزيت|öl/i, icon: '🫒', name: 'Oil and wine', what: 'No meat, fish, eggs or milk foods. Olive oil and wine are allowed.' },
+    { k: 'dairy', test: /meat fast|κρέας|без мяса|sin carne|sans viande|walang karne|मांस|戒肉|اللحم|ohne fleisch|fleischfasten|fleischlos|kein fleisch/i, icon: '🧀', name: 'No meat', what: 'No meat. Eggs, milk foods and fish are allowed.' },
     { k: 'strict', test: /./, icon: '🍞', name: 'Fast', what: 'No meat, fish, eggs or milk foods; no oil or wine on strict days.' }
   ];
   var MEALS = {

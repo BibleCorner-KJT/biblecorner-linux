@@ -522,7 +522,7 @@ def open_module(c):
 # ------------------------------------------------------------------------------------------------
 # a CrossWire Bible becomes one of the app's Bibles (reading, search, compare, bookmarks all work)
 # ------------------------------------------------------------------------------------------------
-LANG_NAMES = {'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'grc': 'Greek', 'ru': 'Russian', 'zh': 'Chinese', 'fr': 'French', 'hi': 'Hindi', 'es': 'Spanish', 'tl': 'Tagalog'}
+LANG_NAMES = {'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'grc': 'Greek', 'ru': 'Russian', 'zh': 'Chinese', 'fr': 'French', 'hi': 'Hindi', 'es': 'Spanish', 'tl': 'Tagalog', 'de': 'German'}
 
 
 def to_store(c, step=None, cancelled=lambda: False):
