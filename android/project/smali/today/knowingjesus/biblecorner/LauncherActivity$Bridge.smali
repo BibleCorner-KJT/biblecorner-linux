@@ -2415,7 +2415,7 @@
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
 
-    const-string p0, "4.35"
+    const-string p0, "4.36"
 
     return-object p0
 .end method

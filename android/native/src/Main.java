@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.35";
+    static final String VER = "4.36";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -81,6 +81,8 @@ public class Main extends Activity {
     void openUrl(Uri u) {
         try {
             String host = u.getHost() == null ? "" : u.getHost(), frag = u.getFragment() == null ? "" : u.getFragment(), path = u.getPath() == null ? "" : u.getPath();
+            /* 4.36: a verse sent from the website when you chose "In the Bible Corner app" (the website asks first; the app no longer takes over its links) */
+            String kp = u.getQueryParameter("kjt_p"); if (kp != null && !kp.isEmpty()) frag = kp;
             if (!host.endsWith("biblecorner.com") && !host.endsWith("knowingjesus.today")) return;
             java.util.regex.Matcher mm = java.util.regex.Pattern.compile("^/(?:p|read)/([^/]+)/([^/]+)/(\\d+)(?:/(\\d+))?").matcher(frag);
             if (mm.find()) { openPassage(Uri.decode(mm.group(2)), Integer.parseInt(mm.group(3)), mm.group(4) != null ? Integer.parseInt(mm.group(4)) : 0, Uri.decode(mm.group(1))); return; }
