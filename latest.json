@@ -1,0 +1,10 @@
+{
+ "version": "4.35",
+ "code": 4350,
+ "file": "bible-corner-kjt-4.35.apk",
+ "size": 99664132,
+ "sha256": "da58f3bda36f747b24f32bdbdbf6c95473e73d951a0412cbd6d7537444e9df47",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.35/bible-corner-kjt-4.35.apk",
+ "notes": "German, the tenth language: the whole app in German with the Luther 1912 Bible, the Bible Dictionary, the Bible Maps, the Living Atlas and the Church calendar in German.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
