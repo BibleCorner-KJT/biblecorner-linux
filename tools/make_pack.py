@@ -87,7 +87,7 @@ def main():
     en = (info.get('books') or {}).get('en') or {}
     OT = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split()
     NT = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
-    files = ['dictionary/%s.json' % l for l in LANGS] + ['dictionary/people.json']
+    files = ['dictionary/%s.json' % l for l in LANGS] + ['dictionary/people.json', 'dictionary/names.json'] + ['dictionary/names-%s.json' % l for l in LANGS if l != 'en']
     files += ['maps/' + f for f in ['base.json', 'places.json', 'stories.json', 'words.json', 'chapters.json', 'ident.json', 'world.json', 'atlas.json', 'countries.json']]
     files += ['maps/names-%s.json' % l for l in LANGS if l != 'en'] + ['maps/relief/overview.jpg'] + ['maps/relief/t%d-%d.jpg' % (r, c) for r in range(3) for c in range(6)]
     files += ['xref/%s.json' % b for b in OT + NT] + ['words/%s.json.gz' % b for b in OT + NT] + ['words/lexicon.json.gz', 'words/morph.json.gz']
