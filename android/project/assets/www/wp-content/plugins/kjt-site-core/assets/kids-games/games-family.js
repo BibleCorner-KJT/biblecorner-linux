@@ -39,13 +39,13 @@
     }
     if (opts.cpu != null) { setTimeout(function () { var ok = K.rand() < opts.cpu, target = ok ? right : K.pick(answers.filter(function (x) { return x !== right; })); var b = [].slice.call(list.children).filter(function (x) { return x.textContent === target; })[0]; choose(target, b); }, 1400); [].slice.call(list.children).forEach(function (b) { b.disabled = true; }); }
   }
-  function setupPlayers(box, title, text, allowCpu, min, onGo) {
+  function setupPlayers(box, title, text, allowCpu, min, onGo, choices) {
     var count = allowCpu ? 1 : 2, names = [];
     var form = el('div', { class: 'kg-setup' }, [el('h5', { text: title }), el('p', { class: 'kt-note', text: text })]);
     var chips = el('div', { class: 'kg-levels', role: 'group', 'aria-label': 'Players' }), inputs = el('div', { class: 'kg-names' });
     function draw() {
       chips.innerHTML = '';
-      (allowCpu ? [1, 2, 3, 4] : [2]).forEach(function (n) { chips.appendChild(el('button', { class: 'kg-level', type: 'button', 'aria-pressed': n === count ? 'true' : 'false', text: n === 1 ? 'Me vs computer' : n + ' players', onclick: function () { count = n; draw(); } })); });
+      (choices || (allowCpu ? [1, 2, 3, 4] : [2])).forEach(function (n) { chips.appendChild(el('button', { class: 'kg-level', type: 'button', 'aria-pressed': n === count ? 'true' : 'false', text: n === 1 ? 'Me vs computer' : n + ' players', onclick: function () { count = n; draw(); } })); });
       inputs.innerHTML = '';
       for (var i = 0; i < Math.max(count, min); i++) {
         (function (i) { var inp = el('input', { class: 'kg-name', type: 'text', maxlength: '14', value: names[i] || ('Player ' + (i + 1)), 'aria-label': 'Name of player ' + (i + 1), style: 'border-color:' + COLORS[i][0] }); inp.addEventListener('input', function () { names[i] = inp.value; }); inputs.appendChild(el('label', { class: 'kg-name-row' }, [el('span', { class: 'kg-dot', style: 'background:' + COLORS[i][0] }), inp])); })(i);
@@ -181,7 +181,8 @@
     function drawCats() { catRow.innerHTML = ''; [['mixed', 'Mixed'], ['ot', 'Old Testament'], ['nt', 'New Testament'], ['church', 'Church & Saints']].forEach(function (c) { catRow.appendChild(el('button', { class: 'kg-level', type: 'button', 'aria-pressed': cat === c[0] ? 'true' : 'false', text: c[1], onclick: function () { cat = c[0]; drawCats(); } })); }); }
     drawCats();
     box.appendChild(el('p', { class: 'kg-theme', text: 'Choose a category:' })); box.appendChild(catRow);
-    setupPlayers(box, '\u2694\ufe0f Quiz Duel', 'Two players take turns on this device. ' + rounds + ' questions each' + (secs ? ', ' + secs + ' seconds per question' : '') + '. Three right in a row earns a bonus point, and each player has one \ud83d\udcd6 Scripture help.', false, 2, function (ps) { play(ps.slice(0, 2)); });
+    /* 7.24.1: also one player against the computer */
+    setupPlayers(box, '\u2694\ufe0f Quiz Duel', 'Play the computer, or two players take turns on this device. ' + rounds + ' questions each' + (secs ? ', ' + secs + ' seconds per question' : '') + '. Three right in a row earns a bonus point, and each player has one \ud83d\udcd6 Scripture help.', true, 1, function (ps) { play(ps.slice(0, 2)); }, [1, 2]);
     function play(ps) {
       var QS = qPool(level, cat), qi = 0, turn = 0, asked = [0, 0], streak = [0, 0], life = [true, true];
       var board = el('div', { class: 'kg-scores' }), area = el('div', { class: 'kg-duel' });
@@ -189,12 +190,13 @@
       function drawBoard() { board.innerHTML = ''; ps.forEach(function (p, i) { board.appendChild(el('div', { class: 'kg-score' + (i === turn ? ' on' : ''), style: 'border-color:' + p.color }, [el('strong', { text: p.name }), el('span', { text: p.score + ' pts' }), streak[i] >= 2 ? el('small', { text: '\ud83d\udd25 ' + streak[i] }) : null])); }); }
       function handoff() {
         drawBoard(); var p = ps[turn];
+        if (p.cpu) { area.innerHTML = ''; area.appendChild(el('p', { class: 'kg-board-who', text: 'The computer answers:' })); var ca = el('div'); area.appendChild(ca); setTimeout(function () { ask(ca); }, 700); return; }
         area.innerHTML = '';
         area.appendChild(el('div', { class: 'kg-handoff' }, [el('p', { text: 'Question ' + (asked[turn] + 1) + ' of ' + rounds }), el('h5', { text: p.name + '\u2019s turn', style: 'color:' + p.color }), el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: 'I\u2019m ready \u2192', onclick: ask })]));
       }
-      function ask() {
-        var q = QS[qi++ % QS.length], i = turn;
-        askQuestion(area, q, { lifeline: life[i], onLifeline: function () { life[i] = false; }, timer: secs }, function (ok) {
+      function ask(where) {
+        var q = QS[qi++ % QS.length], i = turn, cpu = ps[i].cpu;
+        askQuestion(where && where.nodeType ? where : area, q, { lifeline: life[i] && !cpu, onLifeline: function () { life[i] = false; }, timer: cpu ? 0 : secs, cpu: cpu ? { easy: 0.45, medium: 0.6, hard: 0.75 }[level] : null }, function (ok) {
           asked[i]++;
           if (ok) { ps[i].score++; streak[i]++; if (streak[i] === 3) { ps[i].score++; streak[i] = 0; K.sound('collect'); } } else streak[i] = 0;
           if (asked[0] >= rounds && asked[1] >= rounds) return end();
@@ -204,6 +206,8 @@
       function end() {
         drawBoard(); area.innerHTML = '';
         var a = ps[0], b = ps[1], text = a.score === b.score ? 'It\u2019s a tie, ' + a.score + ' to ' + b.score + '! Well played, both of you.' : (a.score > b.score ? a : b).name + ' wins, ' + Math.max(a.score, b.score) + ' to ' + Math.min(a.score, b.score) + '!';
+        var cpuWon = ps.some(function (p) { return p.cpu; }) && (a.cpu ? a.score > b.score : b.cpu ? b.score > a.score : false);
+        if (cpuWon) { K.sound('miss'); area.appendChild(el('div', { class: 'kg-done' }, [el('p', { class: 'kg-done__text', text: 'The computer won this time, ' + Math.max(a.score, b.score) + ' to ' + Math.min(a.score, b.score) + '. Try again!' }), el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: 'Play again \u2192', onclick: function () { K.start(); } })])); return; }
         K.award('duel', level); K.celebrate(box, text);
       }
       handoff();
@@ -211,5 +215,5 @@
   }
 
   /* 7.9.9: Journey to Jerusalem moved to games-journey.js (the new big board) */
-  window.KJTGames.register({ id: 'duel', cat: 'family', icon: '\u2694\ufe0f', name: 'Quiz Duel', blurb: 'Two players, one device, who knows the Bible best?', run: duel });
+  window.KJTGames.register({ id: 'duel', cat: 'family', icon: '\u2694\ufe0f', name: 'Quiz Duel', blurb: 'Who knows the Bible best? Play the computer or a friend', run: duel });
 })();

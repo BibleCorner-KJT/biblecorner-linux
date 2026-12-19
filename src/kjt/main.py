@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.37'
+VERSION = '4.38'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -740,6 +740,8 @@ class Window(Adw.ApplicationWindow):
             plan['bibles'] = ['eng-kjv']
         if STORE.bibles() and (not read_file('maps/places.json') or not read_file('dictionary/people.json')):
             plan['dict'] = [lang()]; plan['maps'] = True
+        elif STORE.bibles() and not read_file('dictionary/names.json'):
+            plan['dict'] = [lang()]   # 4.38: the meanings of the names and the new people
         if plan:
             DL.start(plan)
 

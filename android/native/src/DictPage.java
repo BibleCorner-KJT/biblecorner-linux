@@ -160,7 +160,7 @@ final class DictPage implements Main.Page {
         StringBuilder src = new StringBuilder();
         JSONArray cs = e.optJSONArray("c");
         if (cs != null) for (int i = 0; i < cs.length(); i++) { JSONArray c = cs.optJSONArray(i); if (c != null && c.length() > 2 && c.optString(2).length() > 0) src.append("<br>• <a href=\"").append(K.esc(c.optString(2))).append("\">").append(K.esc(c.optString(0))).append("</a>"); }
-        String html = "<h2>" + K.esc(e.optString("t")) + "</h2>" + b + (src.length() > 0 ? "<p><small><b>Sources</b>" + src + "</small></p>" : "");
+        String html = "<h2>" + K.esc(e.optString("t")) + "</h2>" + nameHtml(e.optString("id"), K.lang()) + b + (src.length() > 0 ? "<p><small><b>Sources</b>" + src + "</small></p>" : "");
         Spanned sp = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT);
         SpannableStringBuilder s = new SpannableStringBuilder(sp);
         for (URLSpan u : s.getSpans(0, s.length(), URLSpan.class)) {
@@ -299,7 +299,8 @@ final class DictPage implements Main.Page {
                 for (int k = 0; k < Math.min(4, vs.length); k++) { String[] p = vs[k].split("\\."); h.append("<blockquote><span class=\"kd-v\" data-v=\"").append(p[0]).append('.').append(p[1]).append('.').append(p[2]).append('.').append(p[2]).append('.').append(p[1]).append("\"></span> — ").append(link(vs[k], en, l)).append("</blockquote>"); }
                 if (vs.length > 4) { h.append("<p>").append(K.esc(W.getString("more"))).append(": "); for (int k = 4; k < Math.min(40, vs.length); k++) h.append(k > 4 ? ", " : "").append(link(vs[k], en, l)); h.append(n > 40 ? " …" : "").append("</p>"); }
             }
-            JSONArray k = new JSONArray().put(r.optString(1)); if (r.optString(4).length() > 0) k.put(r.optString(4));
+            JSONArray k = new JSONArray().put(r.optString(1)); if (r.optString(4).length() > 0) for (String a : r.optString(4).split(",")) k.put(a);
+            JSONArray sp12 = r.optJSONArray(12); if (sp12 != null) for (int q = 0; q < sp12.length(); q++) k.put(sp12.optString(q));
             out.add(new JSONObject().put("id", r.getString(0)).put("t", title.get(r.getString(0))).put("g", "name").put("k", k).put("x", x).put("h", h.toString())
                 .put("c", new JSONArray().put(new JSONArray().put("Theographic Bible Metadata (CC BY-SA 4.0)").put("").put("https://github.com/robertrouse/theographic-bible-metadata"))));
         }
@@ -307,4 +308,44 @@ final class DictPage implements Main.Page {
     }
 
     static String make(JSONObject e) { return e.optString("h"); }
+
+    /* 4.38: the meaning of every name, first in the entry (dictionary/names.json; names-<l>.json in that language) */
+    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de"};
+    static final String[][] NMW = {
+        {"Meaning of the name", "uncertain", "The meaning of this name is not known for certain.", "Hebrew", "Aramaic", "Greek", "Latin", "Persian", "Egyptian", "Akkadian", "Strong's · STEPBible", "Hitchcock's Bible Names (1869)"},
+        {"معنى الاسم", "غير مؤكد", "معنى هذا الاسم غير معروف على وجه اليقين.", "العبرية", "الآرامية", "اليونانية", "اللاتينية", "الفارسية", "المصرية", "الأكادية", "قاموس سترونغ · STEPBible", "قاموس هيتشكوك لأسماء الكتاب المقدس (1869)"},
+        {"Σημασία του ονόματος", "αβέβαιο", "Η σημασία αυτού του ονόματος δεν είναι γνωστή με βεβαιότητα.", "Εβραϊκά", "Αραμαϊκά", "Ελληνικά", "Λατινικά", "Περσικά", "Αιγυπτιακά", "Ακκαδικά", "Λεξικό Strong · STEPBible", "Λεξικό βιβλικών ονομάτων Hitchcock (1869)"},
+        {"Значение имени", "не установлено", "Значение этого имени точно не известно.", "еврейский", "арамейский", "греческий", "латынь", "персидский", "египетский", "аккадский", "Словарь Стронга · STEPBible", "Словарь библейских имён Хичкока (1869)"},
+        {"名字的含义", "不确定", "这个名字的含义无法确定。", "希伯来文", "亚兰文", "希腊文", "拉丁文", "波斯文", "埃及文", "阿卡德文", "斯特朗词典 · STEPBible", "希区柯克圣经人名词典（1869）"},
+        {"Sens du nom", "incertain", "Le sens de ce nom n’est pas connu avec certitude.", "hébreu", "araméen", "grec", "latin", "perse", "égyptien", "akkadien", "Dictionnaire de Strong · STEPBible", "Dictionnaire des noms bibliques de Hitchcock (1869)"},
+        {"नाम का अर्थ", "अनिश्चित", "इस नाम का अर्थ निश्चित रूप से ज्ञात नहीं है।", "इब्रानी", "अरामी", "यूनानी", "लातीनी", "फ़ारसी", "मिस्री", "अक्कादी", "स्ट्रॉन्ग शब्दकोश · STEPBible", "हिचकॉक बाइबल नाम शब्दकोश (1869)"},
+        {"Significado del nombre", "incierto", "El significado de este nombre no se conoce con certeza.", "hebreo", "arameo", "griego", "latín", "persa", "egipcio", "acadio", "Diccionario de Strong · STEPBible", "Diccionario de nombres bíblicos de Hitchcock (1869)"},
+        {"Kahulugan ng pangalan", "hindi tiyak", "Hindi tiyak na alam ang kahulugan ng pangalang ito.", "Hebreo", "Arameo", "Griyego", "Latin", "Persiano", "Ehipsiyo", "Akkadiano", "Diksiyunaryo ni Strong · STEPBible", "Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)"},
+        {"Bedeutung des Namens", "unsicher", "Die Bedeutung dieses Namens ist nicht sicher bekannt.", "Hebräisch", "Aramäisch", "Griechisch", "Latein", "Persisch", "Ägyptisch", "Akkadisch", "Strongs Wörterbuch · STEPBible", "Hitchcocks Wörterbuch der biblischen Namen (1869)"}
+    };
+    static JSONObject nmData; static JSONArray nmS; static String nmLang;
+    static String nameHtml(String id, String l) {
+        try {
+            if (nmData == null) { Object o = Db.get().readJson("dictionary/names.json"); if (!(o instanceof JSONObject)) return ""; nmData = (JSONObject) o; nmLang = null; }
+            if (!l.equals(nmLang)) {
+                nmS = nmData.optJSONArray("s");
+                if (!l.equals("en")) { Object t = Db.get().readJson("dictionary/names-" + l + ".json"); if (t instanceof JSONArray && nmS != null && ((JSONArray) t).length() == nmS.length()) nmS = (JSONArray) t; }
+                nmLang = l;
+            }
+            JSONObject E = nmData.optJSONObject("e"); if (E == null || !E.has(id)) return "";
+            JSONArray r = nmData.getJSONArray("m").getJSONArray(E.getInt(id));
+            int li = java.util.Arrays.asList(NML).indexOf(l); String[] W = NMW[li < 0 ? 0 : li];
+            int si = r.optInt(0, -1); String m = si >= 0 && nmS != null ? nmS.optString(si) : "";
+            String[] q = l.equals("de") ? new String[]{"„", "“"} : l.equals("fr") ? new String[]{"« ", " »"} : (l.equals("ru") || l.equals("el") || l.equals("es") || l.equals("ar")) ? new String[]{"«", "»"} : new String[]{"“", "”"};
+            StringBuilder h = new StringBuilder("<blockquote><small><b>").append(K.esc(W[0])).append("</b></small><br>");
+            if (m.length() > 0) h.append("<big>").append(K.esc(m.contains(":") || m.contains("：") ? m : q[0] + m + q[1])).append("</big>").append(r.optInt(5) == 1 ? "" : " <small><i>(" + K.esc(W[1]) + ")</i></small>");
+            else h.append(K.esc(W[2]));
+            String lg = r.optString(1), orig = r.optString(2), tl = r.optString(3);
+            int lk = java.util.Arrays.asList("he", "ar", "gr", "la", "pe", "eg", "ak").indexOf(lg);
+            if (orig.length() > 0) h.append("<br><small>").append(lk >= 0 ? K.esc(W[3 + lk]) + ": " : "").append("\u2068" + K.esc(orig).replace(" · ", "\u2069 · \u2068") + "\u2069").append(tl.length() > 0 ? " (" + K.esc(tl) + ")" : "").append("</small>");
+            String sr = r.optString(4);
+            if (m.length() > 0 && (sr.equals("s") || sr.equals("h"))) h.append("<br><small><i>").append(K.esc(W[sr.equals("s") ? 10 : 11])).append("</i></small>");
+            return h.append("</blockquote>").toString();
+        } catch (Throwable t) { return ""; }
+    }
 }

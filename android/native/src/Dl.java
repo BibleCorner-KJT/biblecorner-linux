@@ -119,6 +119,8 @@ final class Dl {
         if (!langs.contains("en")) f.add("dictionary/en.json");
         for (String l : langs) f.add("dictionary/" + l + ".json");
         f.add("dictionary/people.json");
+        f.add("dictionary/names.json");   // 4.38: the meaning of every name
+        for (String l : langs) if (!l.equals("en")) f.add("dictionary/names-" + l + ".json");
         files(f, T.t("Bible Dictionary"));
     }
 

@@ -245,7 +245,7 @@ class Downloader:
 
     def get_dict(self, job, langs):
         ls = sorted(set(['en'] + list(langs)))
-        self.files(job, ['dictionary/%s.json' % lg for lg in ls] + ['dictionary/people.json'], 'Bible Dictionary')
+        self.files(job, ['dictionary/%s.json' % lg for lg in ls] + ['dictionary/people.json', 'dictionary/names.json'] + ['dictionary/names-%s.json' % lg for lg in ls if lg != 'en'], 'Bible Dictionary')
 
     def get_maps(self, job, langs):
         files = MAP_FILES + ['names-%s.json' % l for l in set(langs) if l != 'en'] + ['relief/overview.jpg'] + ['relief/t%d-%d.jpg' % (r, c) for r in range(3) for c in range(6)]

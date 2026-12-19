@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.37";
+    static final String VER = "4.38";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -383,10 +383,12 @@ public class Main extends Activity {
             // 4.6: the Bible Dictionary and the maps (the people and places under each chapter), once, when they are missing
             // (one download for both)
             boolean kj = !Db.get().hasBook("eng-kjv", "1MA") && !kjvaTried, hp = !helpsTried && (!Db.get().file("maps/places.json").exists() || !Db.get().file("dictionary/people.json").exists());
-            if (!Dl.busy && (kj || hp)) {
+            // 4.38: the meanings of the names (and the people added): once, for a dictionary kept before
+            boolean nm = !helpsTried && !hp && Db.get().file("dictionary/people.json").exists() && !Db.get().file("dictionary/names.json").exists();
+            if (!Dl.busy && (kj || hp || nm)) {
                 kjvaTried = true; helpsTried = true;
                 List<String> b = new ArrayList<>(); if (kj) b.add("eng-kjv");
-                List<String> l = null; if (hp) { l = new ArrayList<>(); l.add(K.lang()); }
+                List<String> l = null; if (hp || nm) { l = new ArrayList<>(); l.add(K.lang()); }
                 Dl.start(b, l, hp, false);
             }
             JSONObject a = i.optJSONObject("android");

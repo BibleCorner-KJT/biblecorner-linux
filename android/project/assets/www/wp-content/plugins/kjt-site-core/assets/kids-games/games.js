@@ -25,7 +25,7 @@
   var SEG = null; try { if (window.Intl && Intl.Segmenter) SEG = new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) {}
   function G(s) { s = String(s || ''); if (SEG) return Array.from(SEG.segment(s), function (x) { return x.segment; }); try { return s.match(/\P{M}\p{M}*/gu) || []; } catch (e) { return s.split(''); } }
   function T(s) { return (PL !== 'en' && window.KJT_LANG) ? window.KJT_LANG.t(s) : s; }
-  var FILL = { en: 'ABCDEFGHIJKLMNOPRSTUVWY', tl: 'ABDEGHIKLMNOPRSTUWY', ru: 'АБВГДЕИКЛМНОПРСТУЯ', el: 'ΑΒΓΔΕΗΙΚΛΜΝΟΠΡΣΤΥΩ', fr: 'ABCDEFGHIJLMNOPRSTUVE', es: 'ABCDEFGHIJLMNOPRSTUVYZ', ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', zh: '主神爱光人天王山水火日月心生羊石', hi: 'कखगचजतदनपबमयरलवसह' };
+  var FILL = { en: 'ABCDEFGHIJKLMNOPRSTUVWY', tl: 'ABDEGHIKLMNOPRSTUWY', ru: 'АБВГДЕИКЛМНОПРСТУЯ', el: 'ΑΒΓΔΕΗΙΚΛΜΝΟΠΡΣΤΥΩ', fr: 'ABCDEFGHIJLMNOPRSTUVE', de: 'ABCDEFGHIKLMNOPRSTUWZE', es: 'ABCDEFGHIJLMNOPRSTUVYZ', ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', zh: '主神爱光人天王山水火日月心生羊石', hi: 'कखगचजतदनपबमयरलवसह' };
 
   /* ---------- helpers shared by every game (the "kit") ---------- */
   var seed = 0;
@@ -48,7 +48,7 @@
   function ri(a, b) { return Math.floor(rnd(a, b + 1)); }
   function pick(a) { return a[Math.floor(rand() * a.length)]; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('kjt_games_' + k)); localStorage.setItem('kjt_games_' + k, JSON.stringify(v)); } catch (e) { return null; } }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('kjt_games_' + k)); localStorage.setItem('kjt_games_' + k, JSON.stringify(v)); if (/^mp_/.test(k) && window.KJTGamesSync) KJTGamesSync(); } catch (e) { return null; } }
   function sound(n) { if (window.KJTSound) window.KJTSound.play(n); }
   var PRAISE = ['Wonderful!', 'Well done!', 'Brilliant!', 'Great job!', 'Super!', 'Amazing!', 'Glory to God!'];
   function celebrate(box, text, again, extra) {
@@ -118,10 +118,17 @@
   var net = {
     ok: function () { return !!MP; },
     saved: function (game) { var x = store('mp_' + game); return x && x.code ? x : null; },
-    forget: function (game) { store('mp_' + game, null); },
-    create: function (game, state, seats) { return mpPost({ op: 'new', game: game, state: state, seats: seats || 2 }).then(function (s) { store('mp_' + game, s); return s; }); },
-    join: function (game, code) { return mpPost({ op: 'join', code: code }).then(function (s) { if (s.game !== game) { var e = new Error('other'); e.why = 'other'; e.game = s.game; throw e; } store('mp_' + game, { code: s.code, key: s.key, seat: s.seat, v: s.v, game: s.game }); return s; }); },
-    get: function (s) { return fetch(MP.f + s.code + '.json?n=' + Date.now(), { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (r.status === 404) return mpPost({ op: 'get', code: s.code }); if (!r.ok) throw new Error('net'); return r.json(); }); },
+    /* 7.25.0: leaving a game keeps your place in it, so you can come back (after a crash, or later): "Continue the online
+       game". It is let go only when the game is over on the site (24 hours without a move) or moved to another device. */
+    forget: function (game) { var x = store('mp_' + game); if (x && x.code) { x.left = 1; store('mp_' + game, x); } },
+    drop: function (game) { store('mp_' + game, null); },
+    create: function (game, state, seats) { return mpPost({ op: 'new', game: game, state: state, seats: seats || 2, name: myName() }).then(function (s) { store('mp_' + game, s); return s; }); },
+    /* 7.25.0: a code of 8 is a move code: this device takes over the player's place from the other device */
+    join: function (game, code) { return mpPost({ op: 'join', code: code, game: game, name: myName() }).then(function (s) { if (s.game !== game) { var e = new Error('other'); e.why = 'other'; e.game = s.game; throw e; } store('mp_' + game, { code: s.code, key: s.key, seat: s.seat, v: s.v, game: s.game, id: s.id || '' }); return s; }); },
+    get: function (s) { return fetch(MP.f + s.code + '.json?n=' + Date.now(), { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (r.status === 404) return mpPost({ op: 'get', code: s.code }); if (!r.ok) throw new Error('net'); return r.json(); })
+      /* 7.25.0: 24 hours without a move: the game is over (the site removes it) */
+      .then(function (d) { if (d && d.t && Date.now() / 1000 - d.t > 86400) return mpPost({ op: 'get', code: s.code }); return d; })
+      .catch(function (e) { if (e && e.why === 'gone' && s.game) { var x = store('mp_' + s.game); if (x && x.code === s.code) net.drop(s.game); } throw e; }); },
     /* 7.21.0: change the shared game with fn(state) (both players at once: tried again on the latest) */
     update: function (s, fn, tries) {
       tries = tries || 0;
@@ -134,14 +141,22 @@
       function tick() {
         timer = null; if (stopped) return;
         if (document.hidden) { timer = setTimeout(tick, 6000); return; }
-        net.get(s).then(function (d) { fails = 0; if (stopped) return; if (d && d.v > s.v) { s.v = d.v; store('mp_' + s.game, s); cb(d); } else if (d && d.seats) cb(d, true); })
+        net.get(s).then(function (d) { fails = 0; if (stopped) return;
+          /* 7.25.0: this player's place was taken over on another device */
+          if (d && d.ids && s.id && d.ids[s.seat] && d.ids[s.seat] !== s.id) { stop(); net.drop(s.game); movedAway(); cb(null); return; }
+          if (d) { s.last = d; if (mbar && mbar.names) mbar.names(d); }
+          if (d && d.v > s.v) { s.v = d.v; store('mp_' + s.game, s); cb(d); } else if (d && d.seats) cb(d, true);
+          if (d) friendName(here, s, d); })
           .catch(function (e) { fails++; if (e && e.why === 'gone') { stopped = true; cb(null); } })
           .then(function () { if (!stopped) timer = setTimeout(tick, fails ? Math.min(15000, 2500 * (fails + 1)) : 2500); });
       }
       function vis() { if (!document.hidden && !stopped && timer) { clearTimeout(timer); tick(); } }
       document.addEventListener('visibilitychange', vis); tick();
-      var stop = function () { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', vis); };
-      onLeave(stop); return stop;
+      var here = stage, mbar = moveBar(s);
+      if (s.left) { delete s.left; store('mp_' + s.game, s); }
+      function movedAway() { if (here && document.body.contains(here)) here.insertBefore(el('p', { class: 'kg-net__moved', text: '📲 ' + T('This game now goes on on your other device.') }), here.firstChild); }
+      var stop = function () { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', vis); if (mbar) mbar.remove(); };
+      cur = s; onLeave(stop); onLeave(function () { if (cur === s) cur = null; }); return stop;
     },
     link: function (game, code) { return location.origin + '/fun-and-games/?kg_join=' + code + '#play-' + game; },
     /* a game code asked for in the address (?kg_join=CODE), used once */
@@ -150,6 +165,9 @@
     },
     why: function (e) {
       var w = e && e.why;
+      if (w === 'move') return T('This move code is not valid any more. Make a new one on your other device.');
+      if (w === 'key') return T('This game now goes on on your other device.');
+      if (w === 'rude') return T('Please choose a kind name.');
       return T(w === 'full' ? 'This game is already full.' : w === 'gone' || w === 'code' ? 'No game has this code. Check the code, or start a new game.' : w === 'other' ? 'This code is for a different game.' : w === 'busy' ? 'Too many new games just now. Try again in a little while.' : 'There is no internet connection. Playing with a friend online needs the internet on both phones.');
     },
     /* the code, big, with Copy and Share */
@@ -171,40 +189,241 @@
     /* the "Play with a friend" choices: start a game, or join one with a code */
     chooser: function (game, onNew, onJoin, code0) {
       var msg = el('p', { class: 'kg-net__msg', 'aria-live': 'polite' });
-      var inp = el('input', { class: 'kg-net__in', type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '7', placeholder: 'ABC 123', 'aria-label': T('Game code') });
+      var inp = el('input', { class: 'kg-net__in', type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '9', placeholder: 'ABC 123', 'aria-label': T('Game code') });
       if (code0) inp.value = code0;
       var busy = false;
-      function run(p) { if (busy) return; if (!navigator.onLine) { msg.textContent = net.why({}); return; } busy = true; msg.textContent = T('One moment…'); p().catch(function (e) { msg.textContent = net.why(e); }).then(function () { busy = false; }); }
+      /* 7.25.0: opened from a "your turn" notice: go straight on with the saved game */
+      if (autoResume === game) { autoResume = ''; setTimeout(function () { var p = box.parentNode, c = p && [].filter.call(p.querySelectorAll('button'), function (b) { return /^\u21bb/.test((b.textContent || '').trim()); })[0]; if (c) c.click(); }, 30); }
+      function run(p) { if (busy) return; if (!navigator.onLine) { msg.textContent = net.why({}); return; } store('myname', nm.value.trim().slice(0, 16)); askNotes(); busy = true; msg.textContent = T('One moment…'); p().catch(function (e) { msg.textContent = net.why(e); }).then(function () { busy = false; }); }
+      var nm = el('input', { class: 'kg-net__name', type: 'text', maxlength: '16', autocomplete: 'nickname', placeholder: T('Your name (optional)'), 'aria-label': T('Your name (optional)') });
+      nm.value = myName(); nm.addEventListener('change', function () { store('myname', nm.value.trim().slice(0, 16)); });
       var box = el('div', { class: 'kg-net kg-net--choose' }, [
         el('p', { class: 'kg-net__t', text: '🌐 ' + T('Play with a friend online') }),
+        el('label', { class: 'kg-net__namel' }, [el('span', { text: '🙂 ' + T('Your name') }), nm]),
         el('p', { class: 'kg-net__how', text: T('On two phones, near or far. Both need the internet. No account is needed.') }),
         el('div', { class: 'kt-row', style: 'justify-content:center' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '➕ ' + T('Start a new game'), onclick: function () { run(onNew); } })]),
         el('p', { class: 'kg-net__or', text: T('or join your friend’s game:') }),
-        el('div', { class: 'kg-net__join' }, [inp, el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: T('Join'), onclick: function () { var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { msg.textContent = T('The code has 6 letters and numbers.'); return; } run(function () { return onJoin(c); }); } })]),
+        el('div', { class: 'kg-net__join' }, [inp, el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: T('Join'), onclick: function () { var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6 && c.length !== 8) { msg.textContent = T('The code has 6 letters and numbers.'); return; } run(function () { return onJoin(c); }); } })]),
+        el('p', { class: 'kg-net__small', text: '📲 ' + T('Playing on another device? Make a move code there ("Continue on another device") and type it here.') }),
         msg
       ]);
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') box.querySelector('.kg-net__join button').click(); });
       return box;
     },
-    /* your turn: a sound and a little buzz */
-    nudge: function () { sound('bell'); try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} }
+    /* your turn: a sound and a little buzz (7.25.0: and a notice when the page is not in view) */
+    nudge: function () { sound('bell'); try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} turnNote(); }
   };
+  /* ---------- 7.25.0: "Your turn" notices, and moving a game to another device ----------
+     The game being played online (cur); a notice when it becomes your turn while the page is hidden (the browser's own
+     notices, or the Bible Corner app's). The app also checks the games by itself while it is closed (KJTNative.games). */
+  var cur = null, autoResume = '';
+  /* 7.25.0: the name you choose for online games (kept on this device; the site refuses unkind names) */
+  function myName() { var n = store('myname'); return typeof n === 'string' ? n : ''; }
+  function nameOf(d, seat) { return (d && d.names && d.names[seat]) || ''; }
+  /* in a game for two, where it says "Your friend", the friend's name */
+  function friendName(box, s, d) {
+    if (!box || !d || !d.seats || d.seats.length !== 2) return; var nm = nameOf(d, 1 - s.seat); if (!nm) return;
+    var want = [T('Your friend'), 'Your friend'], w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (t && want.indexOf(t) >= 0 && !(n.parentNode && n.parentNode.closest && n.parentNode.closest('.kg-move'))) n.nodeValue = n.nodeValue.replace(t, nm); }
+  }
+  function gameName(id) { var g = find(id); return g ? (g.icon ? g.icon + ' ' : '') + g.name : T('Games'); }
+  function askNotes() {
+    try { if (window.KJTNative) return; if (window.Notification && Notification.permission === 'default') Notification.requestPermission().catch(function () {}); } catch (e) {}
+  }
+  var titleWas = '';
+  function turnNote() {
+    if (!cur || (!document.hidden && document.hasFocus && document.hasFocus())) return;
+    var by = cur.last && typeof cur.last.by === 'number' && cur.last.by !== cur.seat ? nameOf(cur.last, cur.last.by) : '';
+    var t = gameName(cur.game), x = (by ? by + ' · ' : '') + T('It is your turn.'), u = location.origin + '/fun-and-games/?kg_resume=1#play-' + cur.game;
+    try {
+      if (window.KJTNative && KJTNative.gameNote) KJTNative.gameNote(t, x, u);
+      else if (window.Notification && Notification.permission === 'granted') { var n = new Notification(t, { body: x, tag: 'kjt-game-' + cur.code, renotify: true, icon: (document.querySelector('link[rel~="icon"]') || {}).href }); n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); }; }
+    } catch (e) {}
+    if (document.hidden) { if (!titleWas) titleWas = document.title; document.title = '🔔 ' + x + ' · ' + t; }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && titleWas) { document.title = titleWas; titleWas = ''; } });
+  /* the app keeps the list of games going on, and looks at them itself every few minutes while it is closed */
+  window.KJTGamesSync = function () {
+    clearTimeout(window.KJTGamesSync.t); window.KJTGamesSync.t = setTimeout(function () {
+      if (!window.KJTNative || !KJTNative.games || !MP) return;
+      var out = [];
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^kjt_games_mp_/.test(k)) continue; var s = JSON.parse(localStorage.getItem(k)); if (!s || !s.code || s.left) continue;
+        out.push({ c: s.code, s: s.seat, v: s.v || 0, i: s.id || '', n: gameName(s.game), f: location.origin + MP.f + s.code + '.json', u: location.origin + '/fun-and-games/?kg_resume=1#play-' + s.game }); } } catch (e) {}
+      try { KJTNative.games(JSON.stringify(out)); } catch (e) {}
+    }, 50);
+  };
+  /* "Continue on another device": a move code for this place in the game (30 minutes, used once) */
+  function moveBar(s) {
+    if (!stage || !s || !s.key || stage.querySelector('.kg-move')) return null;
+    var box = el('div', { class: 'kg-move' }), msg = el('div', { class: 'kg-move__out', 'aria-live': 'polite' });
+    /* the players' names, and yours to change */
+    var who = el('p', { class: 'kg-move__who' }), ren = el('div', { class: 'kg-move__ren', hidden: 'hidden' });
+    var rin = el('input', { class: 'kg-net__name', type: 'text', maxlength: '16', placeholder: T('Your name'), 'aria-label': T('Your name') }), rmsg = el('span', { class: 'kg-net__msg' });
+    ren.appendChild(rin); ren.appendChild(el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: T('Save'), onclick: function () {
+      var v = rin.value.trim().slice(0, 16); rmsg.textContent = T('One moment…');
+      mpPost({ op: 'name', code: s.code, seat: s.seat, key: s.key, name: v }).then(function (r) { store('myname', v); ren.hidden = true; rmsg.textContent = ''; if (s.last) { s.last.names = r.names; box.names(s.last); } }, function (e) { rmsg.textContent = net.why(e); });
+    } })); ren.appendChild(rmsg);
+    box.names = function (d) {
+      who.innerHTML = ''; if (!d || !d.seats) return;
+      who.appendChild(el('span', { text: '👥 ' }));
+      d.seats.forEach(function (on, i) { if (!on) return; var nm = nameOf(d, i) || (i === s.seat ? T('You') : T('Player') + ' ' + (i + 1));
+        who.appendChild(el('span', { class: 'kg-move__p' + (i === s.seat ? ' me' : ''), text: nm + (i === s.seat && nameOf(d, i) ? ' (' + T('you') + ')' : '') })); });
+      who.appendChild(el('button', { class: 'kg-move__edit', type: 'button', title: T('Your name'), 'aria-label': T('Your name'), text: '✏️', onclick: function () { ren.hidden = !ren.hidden; rin.value = nameOf(d, s.seat) || myName(); if (!ren.hidden) rin.focus(); } }));
+    };
+    box.appendChild(who); box.appendChild(ren);
+    var b = el('button', { class: 'kt-btn kt-btn--ghost kg-move__b', type: 'button', text: '📲 ' + T('Continue on another device'), onclick: function () {
+      if (b.disabled) return; b.disabled = true; msg.textContent = T('One moment…');
+      mpPost({ op: 'pass', code: s.code, seat: s.seat, key: s.key }).then(function (r) {
+        var link = location.origin + '/fun-and-games/?kg_join=' + r.move + '#play-' + s.game; msg.innerHTML = '';
+        msg.appendChild(el('p', { class: 'kg-net__t', text: T('Your move code') }));
+        msg.appendChild(el('p', { class: 'kg-net__code', text: r.move.replace(/(....)(....)/, '$1 $2') }));
+        msg.appendChild(el('p', { class: 'kg-net__how', text: T('On the other device (phone, computer, at home or at work), open this game, choose to play with a friend online, and type this code where you join a game. Or open the link there. Your place in the game moves there; this device stops playing it. The code works once, for 30 minutes.') }));
+        msg.appendChild(el('div', { class: 'kt-row', style: 'justify-content:center' }, [
+          navigator.share ? el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '📤 ' + T('Send the link'), onclick: function () { navigator.share({ title: gameName(s.game), text: T('Your move code') + ': ' + r.move, url: link }).catch(function () {}); } }) : null,
+          el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '📋 ' + T('Copy the link'), onclick: function () { if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { b.textContent = '✓ ' + T('Copied.'); }, function () {}); } })
+        ]));
+      }, function (e) { msg.textContent = net.why(e); }).then(function () { b.disabled = false; });
+    } });
+    box.appendChild(b); box.appendChild(msg); stage.appendChild(box); return box;
+  }
   var KIT = { net: net, el: el, rnd: rnd, ri: ri, pick: pick, shuffle: shuffle, store: store, sound: sound, celebrate: celebrate, note: note, rand: rand,
     nextImages: nextImages, rememberImage: rememberImage, loadImage: loadImage, award: award, best: best, bestOf: bestOf, onLeave: onLeave, questions: questions,
     words: THEMES, images: IMAGES, pics: DATA.pics || [], data: EXTRA, G: G, T: T, lang: PL, lw: function () { return LW; }, start: function () { start(); }, menu: function () { showMenu(); } };
   window.KJTGames = { register: function (g) { REG.push(g); }, kit: KIT };
 
   /* ---------- the menu, the Daily Challenge and the trophy shelf ---------- */
-  /* 7.9.18: colourful drawn icons for games whose emoji looked grey and dull */
-  var ART = {
-    seek: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="7" fill="#FFF3C4" stroke="#3E093F" stroke-width="2.5"/><g font-family="Georgia,serif" font-weight="800" font-size="9" text-anchor="middle" fill="#3E093F"><text x="10" y="15">J</text><text x="20" y="15">O</text><text x="30" y="15">Y</text><text x="10" y="25">K</text><text x="20" y="25">I</text><text x="30" y="25">N</text><text x="10" y="35">G</text><text x="20" y="35">A</text><text x="30" y="35">B</text></g><rect x="4.5" y="7" width="31" height="11" rx="5.5" fill="none" stroke="#0B9A8C" stroke-width="2.5"/><circle cx="31" cy="31" r="9" fill="#BDE6FF" fill-opacity=".75" stroke="#2E86C1" stroke-width="3.5"/><path d="M37.5 37.5 L45 45" stroke="#C0392B" stroke-width="5.5" stroke-linecap="round"/></svg>',
-    sudoku: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="8" fill="#3E093F"/><g><rect x="5" y="5" width="12" height="12" rx="3" fill="#F3C548"/><rect x="18" y="5" width="12" height="12" rx="3" fill="#2E86C1"/><rect x="31" y="5" width="12" height="12" rx="3" fill="#5DC1B9"/><rect x="5" y="18" width="12" height="12" rx="3" fill="#2E9E6B"/><rect x="18" y="18" width="12" height="12" rx="3" fill="#FF9F4A"/><rect x="31" y="18" width="12" height="12" rx="3" fill="#7A5BB5"/><rect x="5" y="31" width="12" height="12" rx="3" fill="#C0392B"/><rect x="18" y="31" width="12" height="12" rx="3" fill="#F3C548"/><rect x="31" y="31" width="12" height="12" rx="3" fill="#2E86C1"/></g><g font-family="Georgia,serif" font-weight="800" font-size="10" text-anchor="middle" fill="#fff"><text x="11" y="15">5</text><text x="24" y="15">3</text><text x="37" y="15">9</text><text x="11" y="28">1</text><text x="24" y="28">7</text><text x="37" y="28">4</text><text x="11" y="41">8</text><text x="24" y="41">2</text><text x="37" y="41">6</text></g></svg>',
-    words: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="kgwt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7DA"/><stop offset="1" stop-color="#F3C548"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="9" fill="#0B7778"/><g stroke="#3E093F" stroke-width="2.2"><rect x="5" y="7" width="18" height="18" rx="3.5" fill="url(#kgwt)"/><rect x="25" y="7" width="18" height="18" rx="3.5" fill="url(#kgwt)"/><rect x="15" y="25" width="18" height="18" rx="3.5" fill="url(#kgwt)"/></g><g font-family="Georgia,serif" font-weight="900" font-size="14" text-anchor="middle" fill="#3E093F"><text x="14" y="21">J</text><text x="34" y="21">O</text><text x="24" y="39">Y</text></g></svg>',
-    solitaire: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#0E5E4A"/><g transform="rotate(-12 17 26)"><rect x="6" y="9" width="20" height="28" rx="3" fill="#25458F" stroke="#fff" stroke-width="1.6"/><path d="M15 15h2v16h-2z M12.5 19h7v2h-7z M13 25.5l6 1.5v1.6l-6-1.5z" fill="#F3C548"/></g><rect x="20" y="10" width="20" height="28" rx="3" fill="#FFFDF5" stroke="#BFA66C" stroke-width="1.2"/><text x="23" y="18" font-family="Georgia,serif" font-weight="800" font-size="7" fill="#B0182E">7</text><path d="M30 20l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#B0182E"/><rect x="24" y="31" width="20" height="14" rx="3" fill="#F7ECD0" stroke="#9A7536" stroke-width="1.4"/><path d="M28 38 C31 34 37 34 39 37.5 L42 35 41.4 38 42 41 39 38.6 C37 42 31 42 28 38Z" fill="#0B7778"/></svg>',
-    chess: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#F3C548"/><path d="M2 24 H46 V37 a9 9 0 0 1 -9 9 H11 a9 9 0 0 1 -9 -9Z" fill="#2E86C1"/><path d="M14 40 H34 L32 34 H16Z" fill="#3E093F"/><path d="M17 34 C17 27 21 24 22 20 L15 23 L12 19 L20 9 L22 6 L24 9 C31 9 35 15 34 22 C33 28 31 31 31 34Z" fill="#fff" stroke="#3E093F" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="13.5" r="1.8" fill="#3E093F"/><path d="M26 6 v-4 M24 4 h4" stroke="#C0392B" stroke-width="2" stroke-linecap="round"/></svg>'
-  };
+  /* 7.24.0: a drawn icon for every game (64×64, its own coloured tile) that shows what the game is: the board, the grid,
+     the cards… The race games (the same board for two, timed) carry a stopwatch. */
+  var ART = (function () {
+    var P = '#3E093F', GOLD = '#F3C548', CREAM = '#FFF7DA', W = '#fff';
+    function tile(bg, body, bg2) { return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="' + bg + '"/>' + (bg2 ? '<path d="M0 40 C18 34 40 48 64 38 V50 a14 14 0 0 1 -14 14 H14 A14 14 0 0 1 0 50Z" fill="' + bg2 + '" opacity=".55"/>' : '') + body + '</svg>'; }
+    /* a stopwatch in the corner: the "race" games (the same board for two, timed) */
+    var WATCH = '<g transform="translate(44 44)"><circle r="13" fill="' + W + '" stroke="' + P + '" stroke-width="3"/><rect x="-3" y="-19" width="6" height="5" rx="1.5" fill="' + P + '"/><path d="M0 0 V-8 M0 0 L6 4" stroke="#C0392B" stroke-width="3" stroke-linecap="round"/><circle r="2" fill="' + P + '"/></g>';
+    function race(svg) { return svg.replace('</svg>', WATCH + '</svg>'); }
+    function txt(x, y, t, size, fill, weight) { return '<text x="' + x + '" y="' + y + '" font-family="Georgia,serif" font-weight="' + (weight || 800) + '" font-size="' + size + '" text-anchor="middle" fill="' + fill + '">' + t + '</text>'; }
+    function letters(x0, y0, step, rows, size, fill) { var s = ''; rows.forEach(function (r, i) { r.split('').forEach(function (ch, j) { s += txt(x0 + j * step, y0 + i * step, ch, size, fill); }); }); return s; }
+
+    var A = {};
+    /* ---- word games ---- */
+    A.seek = tile('#5DC1B9', '<rect x="7" y="7" width="40" height="40" rx="6" fill="' + CREAM + '" stroke="' + P + '" stroke-width="2.5"/>'
+      + '<rect x="9" y="12.5" width="36" height="9" rx="4.5" fill="' + GOLD + '"/>'
+      + letters(14, 20, 9, ['JOYS', 'KAEP', 'LIFE', 'MNOR'], 8.5, P)
+      + '<circle cx="45" cy="45" r="9" fill="rgba(255,255,255,.55)" stroke="' + P + '" stroke-width="3.5"/><path d="M51.5 51.5 L58 58" stroke="' + P + '" stroke-width="5" stroke-linecap="round"/>');
+    A.seekrace = race(A.seek);
+    A.hunt = tile('#2E86C1', (function () { var s = '', L = 'GRACEHOPE'; for (var i = 0; i < 9; i++) { var x = 8 + (i % 3) * 17, y = 8 + Math.floor(i / 3) * 17; s += '<rect x="' + x + '" y="' + y + '" width="14" height="14" rx="3.5" fill="' + (i === 0 || i === 1 || i === 4 ? GOLD : CREAM) + '" stroke="' + P + '" stroke-width="1.8"/>' + txt(x + 7, y + 11, L[i], 10, P); } return s; })()
+      + '<path d="M15 15 L32 15 L32 32" fill="none" stroke="#C0392B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="32" cy="32" r="3" fill="#C0392B"/>');
+    A.crossword = tile('#7A5BB5', (function () {
+      var s = '<rect x="6" y="6" width="44" height="44" rx="4" fill="' + P + '"/>', g = ['.C...', 'CROSS', '.O..H', '.S..E', '.SHEEP'.slice(0, 5)];
+      g = ['.C...', 'CROSS', '.O..E', '.S..E', '.SEED'];
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) { var ch = g[r][c]; if (ch === '.') continue; var x = 7 + c * 8.6, y = 7 + r * 8.6; s += '<rect x="' + x + '" y="' + y + '" width="7.8" height="7.8" fill="' + W + '"/>' + txt(x + 3.9, y + 6.6, ch, 6.5, P); }
+      return s; })()
+      + '<g transform="rotate(40 48 44)"><rect x="42" y="22" width="9" height="30" rx="2" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/><path d="M42 52 L46.5 61 L51 52Z" fill="#F6D9B0" stroke="' + P + '" stroke-width="2" stroke-linejoin="round"/><rect x="42" y="19" width="9" height="5" rx="1.5" fill="#F08AA8" stroke="' + P + '" stroke-width="2"/></g>');
+    A.xwrace = race(A.crossword);
+    A.words = tile('#0B7778', '<rect x="5" y="40" width="54" height="10" rx="3" fill="#8B5A2B" stroke="' + P + '" stroke-width="2"/>'
+      + [['W', 4, 8], ['O', 1, 21], ['R', 1, 34], ['D', 2, 47]].map(function (t, i) { var x = 5 + i * 13.5, y = i % 2 ? 22 : 24; return '<rect x="' + x + '" y="' + y + '" width="12" height="15" rx="2.5" fill="#FFE8A8" stroke="' + P + '" stroke-width="2"/>' + txt(x + 6, y + 11, t[0], 10, P) + '<text x="' + (x + 10) + '" y="' + (y + 13.5) + '" font-family="system-ui,sans-serif" font-size="4.5" font-weight="700" text-anchor="end" fill="' + P + '">' + t[1] + '</text>'; }).join('')
+      + '<path d="M10 14 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z" fill="' + GOLD + '"/>');
+    /* ---- number & picture puzzles ---- */
+    A.sudoku = tile(P, (function () {
+      var s = '<rect x="7" y="7" width="50" height="50" rx="4" fill="' + W + '"/>', d = { 0: '5', 2: '3', 4: '7', 10: '6', 12: '1', 14: '9', 19: '9', 20: '8', 24: '6', 27: '8', 31: '6', 35: '3', 40: '4', 44: '1', 45: '7', 49: '2', 53: '6', 60: '2', 62: '8', 66: '4', 68: '1', 70: '9', 76: '8', 78: '7', 80: '9' };
+      for (var i = 1; i < 9; i++) { var p = 7 + i * 50 / 9, th = i % 3 ? .6 : 2; s += '<path d="M' + p + ' 7 V57 M7 ' + p + ' H57" stroke="' + P + '" stroke-width="' + th + '"/>'; }
+      Object.keys(d).forEach(function (k) { var r = Math.floor(k / 9), c = k % 9; s += txt(7 + (c + .5) * 50 / 9, 7 + (r + .5) * 50 / 9 + 2.2, d[k], 5.4, (k == 40 || k == 20) ? '#C0392B' : P, 700); });
+      s += '<rect x="7" y="7" width="50" height="50" rx="4" fill="none" stroke="' + GOLD + '" stroke-width="2.5"/>';
+      return s; })());
+    A.sudokurace = race(A.sudoku);
+    A.puzzle = tile('#2E9E6B', '<rect x="8" y="10" width="44" height="40" rx="3" fill="#BFE6FF"/><circle cx="40" cy="20" r="5" fill="' + GOLD + '"/><path d="M8 40 L22 26 L32 36 L40 30 L52 42 V50 H8Z" fill="#4FA35B"/><path d="M8 50 V44 C20 40 38 46 52 42 V50Z" fill="#2E7D3E"/>'
+      + '<path d="M30 30 H40 a4 4 0 1 1 8 0 H52 V50 H30Z" fill="#2E9E6B" stroke="' + W + '" stroke-width="1.5" stroke-dasharray="2 2"/>'
+      + '<g transform="translate(36 34) rotate(14)"><path d="M0 0 H10 a4 4 0 1 1 8 0 H22 V20 H0Z" fill="#4FA35B" stroke="' + P + '" stroke-width="2" stroke-linejoin="round"/><path d="M0 12 C8 9 14 14 22 11 V20 H0Z" fill="#2E7D3E"/></g>');
+    A.diff = tile('#FF9F4A', ['<g>', '<g transform="translate(31 0)">'].map(function (g, i) { return g + '<rect x="4" y="12" width="26" height="34" rx="3" fill="#BFE6FF" stroke="' + P + '" stroke-width="2"/><path d="M4 36 L13 27 L19 33 L24 29 L30 35 V46 H4Z" fill="#4FA35B"/><rect x="6" y="40" width="22" height="4" fill="#2E7D3E"/>' + (i ? '' : '<circle cx="23" cy="19" r="3.5" fill="' + GOLD + '"/>') + '<path d="M9 18 c2-2 4-2 6 0" stroke="' + P + '" stroke-width="1.5" fill="none"/></g>'; }).join('')
+      + '<circle cx="54" cy="19" r="6.5" fill="none" stroke="#C0392B" stroke-width="2.8"/>' + txt(32, 58, '≠', 10, P));
+    A.memory = tile('#7A5BB5', [0, 1, 2, 3, 4, 5].map(function (i) { var x = 7 + (i % 3) * 17.5, y = 9 + Math.floor(i / 3) * 24, up = i === 0 || i === 4; return '<rect x="' + x + '" y="' + y + '" width="15" height="21" rx="3" fill="' + (up ? W : '#3E093F') + '" stroke="' + (up ? GOLD : '#B59BE0') + '" stroke-width="2"/>' + (up ? '<path transform="translate(' + (x + 7.5) + ' ' + (y + 11) + ')" d="M-5 1 C-1 1 1 -1 2 -4 C3 -6 5 -6 6 -5 L7 -4 L6 -3 C6 2 3 5 -2 5 L-4 7 L-4 5 C-6 4 -6 2 -5 1Z" fill="#5DA9E9"/>' : '<path d="M' + (x + 7.5) + ' ' + (y + 6) + ' v9 M' + (x + 4.5) + ' ' + (y + 9) + ' h6" stroke="' + GOLD + '" stroke-width="1.6" stroke-linecap="round"/>'); }).join('')
+      + '<path d="M22 22 C28 14 38 14 42 30" stroke="' + GOLD + '" stroke-width="2" fill="none" stroke-dasharray="2 2.5"/>');
+    A.solitaire = tile('#0E5E4A', '<g transform="rotate(-14 22 34)"><rect x="8" y="12" width="22" height="31" rx="3" fill="#25458F" stroke="' + W + '" stroke-width="1.8"/><path d="M19 18 v19 M14 23 h10" stroke="' + GOLD + '" stroke-width="2.4" stroke-linecap="round"/></g>'
+      + '<rect x="24" y="10" width="22" height="31" rx="3" fill="' + W + '" stroke="' + P + '" stroke-width="1.8"/>' + txt(29, 19, 'A', 7, '#C0392B') + '<path d="M35 30 c-4-3-6-5-6-7 a3 3 0 0 1 6 -1 a3 3 0 0 1 6 1 c0 2-2 4-6 7z" fill="#C0392B"/>'
+      + '<g transform="translate(36 36)"><rect x="0" y="0" width="20" height="23" rx="3" fill="#EAD9B5"/><rect x="0" y="0" width="20" height="20" rx="3" fill="' + CREAM + '" stroke="' + P + '" stroke-width="1.8"/><path d="M5 6 c3 3 7 3 10 0 M10 6 v9" stroke="#2E9E6B" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="6" cy="14" r="2" fill="#C0392B"/><circle cx="14" cy="14" r="2" fill="#2E86C1"/></g>');
+    /* ---- Bible knowledge ---- */
+    A.whoami = tile('#2E86C1', '<circle cx="28" cy="24" r="11" fill="' + CREAM + '"/><path d="M8 56 C8 40 18 36 28 36 C38 36 48 40 48 56Z" fill="' + CREAM + '"/><path d="M17 22 C17 12 39 12 39 22 L39 18 C34 10 22 10 17 18Z" fill="#8B5A2B"/>'
+      + '<circle cx="47" cy="17" r="11" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2.5"/>' + txt(47, 22.5, '?', 15, P, 900));
+    A.whoami2 = tile('#E08A1E', '<g><circle cx="16" cy="28" r="8" fill="' + CREAM + '"/><path d="M3 56 C3 44 9 39 16 39 C23 39 29 44 29 56Z" fill="' + CREAM + '"/></g><g><circle cx="48" cy="28" r="8" fill="' + W + '"/><path d="M35 56 C35 44 41 39 48 39 C55 39 61 44 61 56Z" fill="' + W + '"/></g>'
+      + '<path d="M10 8 h16 a4 4 0 0 1 4 4 v6 a4 4 0 0 1 -4 4 h-8 l-5 4 v-4 h-3 a4 4 0 0 1 -4 -4 v-6 a4 4 0 0 1 4 -4z" fill="' + W + '" stroke="' + P + '" stroke-width="2"/>' + txt(18, 19.5, '?', 11, P, 900)
+      + '<path d="M38 8 h16 a4 4 0 0 1 4 4 v6 a4 4 0 0 1 -4 4 h-3 v4 l-5 -4 h-8 a4 4 0 0 1 -4 -4 v-6 a4 4 0 0 1 4 -4z" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/>' + txt(46, 19.5, '!', 11, P, 900));
+    A.verse = tile('#E08A1E', '<path d="M10 8 H48 a6 6 0 0 1 0 12 H50 V52 a6 6 0 0 1 -6 6 H16 a6 6 0 0 1 0 -12 H14 V14 a6 6 0 0 0 -4 -6Z" fill="' + CREAM + '" stroke="' + P + '" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<g font-family="system-ui,sans-serif" font-weight="800" font-size="6.5" fill="' + P + '"><rect x="18" y="22" width="12" height="9" rx="2" fill="' + GOLD + '"/><text x="24" y="28.6" text-anchor="middle">God</text><rect x="32" y="22" width="12" height="9" rx="2" fill="' + GOLD + '"/><text x="38" y="28.6" text-anchor="middle">is</text>'
+      + '<rect x="18" y="35" width="16" height="9" rx="2" fill="#fff" stroke="' + P + '" stroke-width="1.2" stroke-dasharray="2 1.5"/><rect x="25" y="47" width="14" height="9" rx="2" fill="#5DC1B9" transform="rotate(-8 32 51)"/><text x="32" y="53.5" text-anchor="middle" transform="rotate(-8 32 51)">love</text></g>'
+      + '<path d="M40 50 C44 46 42 42 36 41" stroke="#C0392B" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 41 l3 -2 -0.5 3.5z" fill="#C0392B"/>');
+    A.verserace = race(A.verse);
+    A.timeline = tile('#5DC1B9', '<path d="M6 36 H56" stroke="' + P + '" stroke-width="3" stroke-linecap="round"/><path d="M56 36 l-6 -4 v8z" fill="' + P + '"/>'
+      + '<circle cx="12" cy="36" r="4" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/><circle cx="26" cy="36" r="4" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/><circle cx="40" cy="36" r="4" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/>'
+      + '<g transform="translate(12 20)"><circle r="6" fill="' + GOLD + '"/><path d="M0 -10 v3 M0 7 v3 M-10 0 h3 M7 0 h3 M-7 -7 l2 2 M5 5 l2 2 M-7 7 l2 -2 M5 -5 l2 -2" stroke="' + GOLD + '" stroke-width="1.8" stroke-linecap="round"/></g>'
+      + '<g transform="translate(26 50)"><path d="M-8 -4 H8 L5 3 H-5Z" fill="#8B5A2B" stroke="' + P + '" stroke-width="1.5"/><rect x="-4" y="-9" width="8" height="5" fill="#C9944F" stroke="' + P + '" stroke-width="1.5"/></g>'
+      + '<g transform="translate(40 20)"><path d="M0 -9 V9 M-6 -3 H6" stroke="' + W + '" stroke-width="3.5" stroke-linecap="round"/><path d="M0 -9 V9 M-6 -3 H6" stroke="' + P + '" stroke-width="1.6" stroke-linecap="round"/></g>'
+      + '<g transform="translate(52 50)"><path d="M-7 1 C-2 1 0 -1 1 -4 C2 -6 4 -6 5 -5 L6 -4 L5 -3 C5 2 2 5 -3 5 L-5 7 L-5 5 C-7 4 -7 2 -7 1Z" fill="' + W + '" stroke="' + P + '" stroke-width="1.3"/></g>');
+    A.books = tile('#C0392B', '<rect x="4" y="46" width="56" height="5" rx="1.5" fill="#8B5A2B"/>'
+      + [['#7A5BB5', 7, 8, 18], ['#2E86C1', 16, 7, 22], ['#2E9E6B', 24, 9, 16], ['' + GOLD, 34, 8, 24], ['#FF9F4A', 43, 7, 20], ['#5DC1B9', 51, 7, 17]].map(function (b) { return '<rect x="' + b[1] + '" y="' + (46 - b[3] - 6) + '" width="' + b[2] + '" height="' + (b[3] + 6) + '" rx="1.5" fill="' + b[0] + '" stroke="' + P + '" stroke-width="1.6"/><path d="M' + (b[1] + 1.5) + ' ' + (46 - b[3] - 1) + ' h' + (b[2] - 3) + '" stroke="' + W + '" stroke-width="1.3" opacity=".8"/>'; }).join('')
+      + '<rect x="6" y="6" width="20" height="13" rx="3" fill="' + CREAM + '" stroke="' + P + '" stroke-width="1.8"/>' + txt(16, 15.5, 'OT', 8, P) + '<rect x="38" y="6" width="20" height="13" rx="3" fill="' + CREAM + '" stroke="' + P + '" stroke-width="1.8"/>' + txt(48, 15.5, 'NT', 8, P)
+      + '<path d="M28 12.5 h8" stroke="' + W + '" stroke-width="2.4" stroke-linecap="round"/>');
+    A.duel = tile('#C0392B', '<path d="M5 9 h22 a5 5 0 0 1 5 5 v10 a5 5 0 0 1 -5 5 h-12 l-6 6 v-6 h-4 a5 5 0 0 1 -5 -5 v-10 a5 5 0 0 1 5 -5z" fill="' + W + '" stroke="' + P + '" stroke-width="2"/>' + txt(16, 25, '?', 14, P, 900)
+      + '<path d="M59 29 h-22 a5 5 0 0 0 -5 5 v10 a5 5 0 0 0 5 5 h12 l6 6 v-6 h4 a5 5 0 0 0 5 -5 v-10 a5 5 0 0 0 -5 -5z" fill="' + GOLD + '" stroke="' + P + '" stroke-width="2"/>' + txt(47, 45, '!', 14, P, 900)
+      + '<circle cx="47" cy="15" r="9" fill="' + P + '"/>' + txt(47, 19, 'VS', 8, GOLD, 900));
+    A.icons = tile(P, '<rect x="9" y="7" width="34" height="44" rx="3" fill="#B8862E" stroke="' + GOLD + '" stroke-width="2"/><rect x="12" y="10" width="28" height="38" rx="2" fill="#E9C46A"/>'
+      + '<circle cx="26" cy="23" r="10" fill="' + GOLD + '" stroke="#B8862E" stroke-width="1.5"/><circle cx="26" cy="24" r="6" fill="#E8B98E"/><path d="M20 22 c1 -5 11 -5 12 0 c-2 -2 -10 -2 -12 0z" fill="#5A3A1F"/><path d="M14 48 C14 36 19 32 26 32 C33 32 38 36 38 48Z" fill="#8E2438"/><path d="M26 32 V48 M21 38 H31" stroke="' + GOLD + '" stroke-width="1.6"/>'
+      + '<circle cx="45" cy="44" r="9" fill="rgba(255,255,255,.4)" stroke="' + W + '" stroke-width="3.5"/><path d="M51.5 50.5 L58 57" stroke="' + W + '" stroke-width="5" stroke-linecap="round"/>');
+    A.paul = tile('#2E86C1', '<path d="M0 46 C10 40 14 46 22 42 C28 39 26 30 36 30 C44 30 46 22 54 20 L64 18 V50 a14 14 0 0 1 -14 14 H14 A14 14 0 0 1 0 50Z" fill="#E9D3A1"/><path d="M0 14 a14 14 0 0 1 14 -14 H30 C26 6 20 8 14 12 C8 16 4 14 0 18Z" fill="#E9D3A1"/>'
+      + '<path d="M50 24 C40 18 30 20 22 26 C14 32 12 22 8 18" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="50" cy="24" r="3" fill="#C0392B"/>'
+      + '<g transform="translate(26 30)"><path d="M-9 0 H9 L6 5 H-6Z" fill="#8B5A2B" stroke="' + P + '" stroke-width="1.5"/><path d="M0 0 V-13" stroke="' + P + '" stroke-width="1.5"/><path d="M1 -12 L9 -2 H1Z" fill="' + W + '" stroke="' + P + '" stroke-width="1.2"/></g>'
+      + '<path d="M44 50 c3-2 6-2 9 0 M38 56 c3-2 6-2 9 0" stroke="#2E86C1" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + '<path d="M8 6 l2 5" stroke="none"/>');
+    /* ---- board games ---- */
+    A.chess = tile('#F3C548', (function () { var s = '<rect x="5" y="33" width="54" height="26" rx="4" fill="#BFE6FF"/>'; for (var r = 0; r < 3; r++) for (var c = 0; c < 6; c++) if ((r + c) % 2) s += '<rect x="' + (5 + c * 9) + '" y="' + (33 + r * 8.67) + '" width="9" height="8.67" fill="#2E86C1"/>'; return s; })()
+      + '<path d="M18 52 H46 L43 44 H21Z" fill="' + P + '"/><path d="M23 44 C23 35 28 31 29 26 L20 30 L16 25 L26 12 L29 8 L32 12 C41 12 46 20 45 29 C44 37 41 41 41 44Z" fill="' + W + '" stroke="' + P + '" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="20" r="2.5" fill="' + P + '"/><path d="M34 8 V1 M30.5 4.5 H37.5" stroke="#C0392B" stroke-width="2.6" stroke-linecap="round"/>');
+    A.checkers = tile('#8B5A2B', (function () { var s = '<rect x="6" y="6" width="52" height="52" rx="4" fill="#F6E3B4"/>'; for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) if ((r + c) % 2) s += '<rect x="' + (6 + c * 13) + '" y="' + (6 + r * 13) + '" width="13" height="13" fill="#5A3A1F"/>'; return s; })()
+      + '<g stroke="' + P + '" stroke-width="1.6"><circle cx="25.5" cy="12.5" r="5" fill="#C0392B"/><circle cx="51.5" cy="12.5" r="5" fill="#C0392B"/><circle cx="12.5" cy="51.5" r="5" fill="#222"/><circle cx="38.5" cy="38.5" r="5" fill="#222"/><circle cx="25.5" cy="38.5" r="5.5" fill="#C0392B"/></g>'
+      + '<path d="M21 39 l1.5 -4 2 2.5 1 -3.5 1 3.5 2 -2.5 1.5 4z" fill="' + GOLD + '"/>');
+    A.tavli = tile('#8B5A2B', '<rect x="5" y="5" width="54" height="54" rx="5" fill="#E9C99A" stroke="' + P + '" stroke-width="2"/><path d="M31 5 V59" stroke="' + P + '" stroke-width="2.5"/>'
+      + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var x = (i < 4 ? 7 : 34) + (i % 4) * 6, col = i % 2 ? '#C0392B' : '#2E86C1'; return '<path d="M' + x + ' 6 L' + (x + 6) + ' 6 L' + (x + 3) + ' 26Z" fill="' + col + '"/><path d="M' + x + ' 58 L' + (x + 6) + ' 58 L' + (x + 3) + ' 38Z" fill="' + (i % 2 ? '#2E86C1' : '#C0392B') + '"/>'; }).join('')
+      + '<circle cx="10" cy="54" r="3" fill="' + W + '" stroke="' + P + '"/><circle cx="10" cy="48" r="3" fill="' + W + '" stroke="' + P + '"/><circle cx="49" cy="10" r="3" fill="#222" stroke="' + P + '"/>'
+      + '<g transform="rotate(-12 22 32)"><rect x="14" y="25" width="15" height="15" rx="3" fill="' + W + '" stroke="' + P + '" stroke-width="1.8"/><circle cx="18" cy="29" r="1.6" fill="' + P + '"/><circle cx="25" cy="36" r="1.6" fill="' + P + '"/><circle cx="21.5" cy="32.5" r="1.6" fill="' + P + '"/></g>'
+      + '<g transform="rotate(14 44 32)"><rect x="37" y="25" width="15" height="15" rx="3" fill="' + W + '" stroke="' + P + '" stroke-width="1.8"/><circle cx="41" cy="29" r="1.6" fill="' + P + '"/><circle cx="48" cy="36" r="1.6" fill="' + P + '"/><circle cx="48" cy="29" r="1.6" fill="' + P + '"/><circle cx="41" cy="36" r="1.6" fill="' + P + '"/></g>');
+    A.morris = tile('#5A3A1F', '<g fill="none" stroke="' + GOLD + '" stroke-width="2.2"><rect x="8" y="8" width="48" height="48"/><rect x="17" y="17" width="30" height="30"/><rect x="26" y="26" width="12" height="12"/><path d="M32 8 V26 M32 38 V56 M8 32 H26 M38 32 H56"/></g>'
+      + [[8, 8, 1], [32, 8, 1], [56, 8, 1], [17, 32, 0], [47, 47, 0], [38, 32, 0], [26, 38, 1]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.6" fill="' + (p[2] ? W : '#222') + '" stroke="' + (p[2] ? P : GOLD) + '" stroke-width="1.6"/>'; }).join('')
+      + '<path d="M8 8 H56" stroke="#C0392B" stroke-width="1.6" opacity=".0"/>');
+    A.mancala = tile('#2E9E6B', '<rect x="4" y="16" width="56" height="32" rx="16" fill="#A86B32" stroke="' + P + '" stroke-width="2"/>'
+      + '<ellipse cx="11" cy="32" rx="4.5" ry="11" fill="#6E4220"/><ellipse cx="53" cy="32" rx="4.5" ry="11" fill="#6E4220"/>'
+      + [0, 1, 2, 3].map(function (i) { var x = 21 + i * 7.4; return '<circle cx="' + x + '" cy="25" r="3.4" fill="#6E4220"/><circle cx="' + x + '" cy="39" r="3.4" fill="#6E4220"/>'; }).join('')
+      + '<g fill="' + GOLD + '"><circle cx="20" cy="24.5" r="1.2"/><circle cx="22" cy="26" r="1.2"/><circle cx="28.6" cy="38.5" r="1.2"/><circle cx="43.6" cy="25" r="1.2"/><circle cx="51.5" cy="29" r="1.3"/><circle cx="54" cy="33" r="1.3"/><circle cx="52" cy="36.5" r="1.3"/><circle cx="36" cy="40" r="1.2"/></g>'
+      + '<g fill="#E8C07A" stroke="' + P + '" stroke-width="1"><ellipse cx="32" cy="9" rx="3" ry="2.2"/><ellipse cx="25" cy="6" rx="3" ry="2.2"/><ellipse cx="39" cy="6" rx="3" ry="2.2"/></g>');
+    A.c4 = tile('#2E86C1', '<rect x="6" y="10" width="52" height="44" rx="5" fill="#1F5F99" stroke="' + P + '" stroke-width="2"/>'
+      + (function () { var s = '', b = ['....', '...F', '..FB', 'BFBB']; for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) { var x = 14 + c * 12, y = 18 + r * 10.5, v = b[r][c]; s += '<circle cx="' + x + '" cy="' + y + '" r="4.6" fill="' + (v === 'F' ? GOLD : v === 'B' ? '#C0392B' : '#BFE6FF') + '"/>'; if (v === 'F') s += '<path d="M' + (x - 3) + ' ' + y + ' c2 -2.5 4 -2.5 6 0 c-2 2.5 -4 2.5 -6 0z M' + (x + 3) + ' ' + y + ' l1.5 -1.5 v3z" fill="' + P + '"/>'; } return s; })()
+      + '<path d="M14 49.5 L50 18" stroke="' + W + '" stroke-width="2" stroke-dasharray="3 3" opacity=".9"/>' + '<path d="M2 54 H62" stroke="' + P + '" stroke-width="3" stroke-linecap="round"/>');
+    A.ttt = tile('#5DC1B9', '<g stroke="' + P + '" stroke-width="3" stroke-linecap="round"><path d="M25 8 V56 M41 8 V56 M8 25 H56 M8 41 H56"/></g>'
+      + '<g fill="none" stroke="#1F5F99" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.5 C14 11 20 11 22 16.5 C20 22 14 22 10 16.5Z M22 16.5 L24 13.5 M22 16.5 L24 19.5"/><path d="M42 48.5 C46 43 52 43 54 48.5 C52 54 46 54 42 48.5Z M54 48.5 L56 45.5 M54 48.5 L56 51.5"/></g>'
+      + '<g fill="' + W + '" stroke="' + P + '" stroke-width="1.2"><path d="M27 37 C31 37 33 35 34 32 C35 30 37 30 38 31 L39 32 L38 33 C38 38 35 40 30 40 L28 42 L28 40 C26 39 26 38 27 37Z"/><path d="M43 21 C47 21 49 19 50 16 C51 14 53 14 54 15 L55 16 L54 17 C54 22 51 24 46 24 L44 26 L44 24 C42 23 42 22 43 21Z"/></g>');
+    A.journey = tile('#E08A1E', (function () { var s = ''; for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) s += '<rect x="' + (6 + c * 13) + '" y="' + (26 + r * 11) + '" width="12" height="10" rx="2" fill="' + ((r + c) % 2 ? CREAM : '#FFE08A') + '" stroke="' + P + '" stroke-width="1"/>'; return s; })()
+      + '<g transform="translate(16 30) rotate(-20)"><path d="M0 0 V24 M7 0 V24" stroke="#8B5A2B" stroke-width="2.2"/><path d="M0 4 H7 M0 10 H7 M0 16 H7 M0 22 H7" stroke="#8B5A2B" stroke-width="1.8"/></g>'
+      + '<path d="M38 30 C48 32 36 40 46 44 C54 47 46 54 54 56" fill="none" stroke="#2E9E6B" stroke-width="3.4" stroke-linecap="round"/><circle cx="38" cy="30" r="2.6" fill="#2E9E6B"/>'
+      + '<g transform="translate(32 4)"><path d="M-14 10 L0 2 L14 10Z" fill="' + GOLD + '" stroke="' + P + '" stroke-width="1.6" stroke-linejoin="round"/><rect x="-12" y="10" width="24" height="2.4" fill="' + W + '" stroke="' + P + '" stroke-width="1"/><path d="M-9 13 V21 M-3 13 V21 M3 13 V21 M9 13 V21" stroke="' + W + '" stroke-width="2.6"/><rect x="-13" y="21" width="26" height="2.6" fill="' + W + '" stroke="' + P + '" stroke-width="1"/></g>');
+    /* ---- Little Lambs ---- */
+    A.manna = tile('#2E86C1', '<path d="M0 48 C16 42 46 46 64 42 V50 a14 14 0 0 1 -14 14 H14 A14 14 0 0 1 0 50Z" fill="#E9C99A"/>'
+      + '<g fill="' + W + '" stroke="#C9A06A" stroke-width="1"><ellipse cx="14" cy="12" rx="5" ry="3.4"/><ellipse cx="34" cy="8" rx="5" ry="3.4"/><ellipse cx="50" cy="16" rx="5" ry="3.4"/><ellipse cx="24" cy="24" rx="5" ry="3.4"/><ellipse cx="44" cy="28" rx="5" ry="3.4"/></g>'
+      + '<path d="M18 40 H46 L42 56 H22Z" fill="#B8762F" stroke="' + P + '" stroke-width="2" stroke-linejoin="round"/><path d="M20 46 H44 M21 51 H43" stroke="#8B5A2B" stroke-width="1.6"/><path d="M18 40 C18 32 46 32 46 40" fill="none" stroke="' + P + '" stroke-width="2"/>'
+      + '<g fill="' + W + '"><ellipse cx="27" cy="38" rx="4" ry="2.6"/><ellipse cx="35" cy="37" rx="4" ry="2.6"/></g>');
+    A.jonah = tile('#1F5F99', '<path d="M0 36 C8 30 16 42 24 36 C32 30 40 42 48 36 C54 32 60 34 64 36 V50 a14 14 0 0 1 -14 14 H14 A14 14 0 0 1 0 50Z" fill="#2E86C1"/>'
+      + '<g transform="translate(22 30)"><path d="M-14 0 H14 L9 9 H-9Z" fill="#8B5A2B" stroke="' + P + '" stroke-width="1.8"/><path d="M0 0 V-22" stroke="' + P + '" stroke-width="2"/><path d="M1 -21 L14 -4 H1Z" fill="' + W + '" stroke="' + P + '" stroke-width="1.4"/><path d="M-1 -18 L-11 -4 H-1Z" fill="' + CREAM + '" stroke="' + P + '" stroke-width="1.4"/></g>'
+      + '<path d="M44 52 C44 44 50 42 54 46 L58 40 L60 48 L54 50 C52 54 46 56 44 52Z" fill="#5A7FA6" stroke="' + P + '" stroke-width="1.6"/>'
+      + '<path d="M0 44 C8 38 16 50 24 44 C32 38 40 50 48 44 C54 40 60 42 64 44" fill="none" stroke="#BFE6FF" stroke-width="2" stroke-linecap="round"/><path d="M40 8 l-4 8 h5 l-4 9" stroke="' + GOLD + '" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
+    A.twobytwo = tile('#5DC1B9', '<path d="M4 38 H60 L52 52 H12Z" fill="#8B5A2B" stroke="' + P + '" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="26" width="28" height="12" fill="#B8762F" stroke="' + P + '" stroke-width="2"/><path d="M14 26 L32 16 L50 26Z" fill="#C0392B" stroke="' + P + '" stroke-width="2" stroke-linejoin="round"/><rect x="28" y="29" width="8" height="9" rx="1" fill="#5A3A1F"/>'
+      + '<path d="M8 38 C20 36 44 36 56 38" stroke="#6E4220" stroke-width="1.4" fill="none"/>'
+      + '<g fill="' + GOLD + '" stroke="' + P + '" stroke-width="1.3"><path d="M6 37 V26 l3 -4 h3 l-1 3 h-2 V37Z"/><path d="M13 37 V28 l3 -4 h3 l-1 3 h-2 V37Z"/></g>'
+      + '<g fill="#A0A0A0" stroke="' + P + '" stroke-width="1.3"><ellipse cx="51" cy="34" rx="5" ry="3.5"/><ellipse cx="58" cy="34" rx="4" ry="3"/></g>'
+      + '<path d="M0 54 C16 50 48 58 64 52 V50 a14 14 0 0 1 -14 14 H14 A14 14 0 0 1 0 50Z" fill="#2E86C1"/>' + '<path d="M44 8 a10 10 0 0 1 16 6" stroke="#FF9F4A" stroke-width="2.4" fill="none"/><path d="M42 11 a13 13 0 0 1 20 7" stroke="' + GOLD + '" stroke-width="2.4" fill="none"/><path d="M40 14 a16 16 0 0 1 24 8" stroke="#2E9E6B" stroke-width="2.4" fill="none"/>');
+    return A;
+  })();
   /* 7.20.2: games for more than one player say so on their card (👥), and those you can play with a friend online too (🌐) */
-  var MULTI = { chess: ['2 players', 1], words: ['2 players', 1], ttt: ['2 players', 1], duel: ['2 players', 1], journey: ['1–4 players', 1], c4: ['2 players', 1], checkers: ['2 players', 1], mancala: ['2 players', 1], morris: ['2 players', 1], hunt: ['1–2 players', 1], tavli: ['2 players', 1], whoami2: ['2 players', 1], verserace: ['2 players', 1], seekrace: ['2 players', 1] };
+  /* 7.24.1: every game that more than one can play says so from 1 (you can always play alone: against the computer, or by yourself) */
+  var MULTI = { chess: ['1–2 players', 1], words: ['1–4 players', 1], ttt: ['1–2 players', 1], duel: ['1–2 players', 1], journey: ['1–4 players', 1], c4: ['1–2 players', 1], checkers: ['1–2 players', 1], mancala: ['1–2 players', 1], morris: ['1–2 players', 1], hunt: ['1–2 players', 1], tavli: ['1–2 players', 1],
+    whoami: ['1–2 players', 1], verse: ['1–2 players', 1], seek: ['1–2 players', 1], sudoku: ['1–2 players', 1], crossword: ['1–2 players', 1] };
+  /* 7.24.1: one game, not two: a game played alone and its version for friends (the same board for both, timed; or Who Am I? for two)
+     are one card; inside, "Alone" or "With a friend". The friends' version keeps its own id (its online games and links). */
+  var RACE = { sudoku: 'sudokurace', crossword: 'xwrace', seek: 'seekrace', verse: 'verserace', whoami: 'whoami2' };
+  function soloOf(id) { return Object.keys(RACE).filter(function (k) { return RACE[k] === id; })[0] || ''; }
   function multiBadge(id) {
     var m = MULTI[id]; if (!m) return null;
     var b = el('span', { class: 'kg-card__multi' }, [el('span', { class: 'kg-card__multi-i', 'aria-hidden': 'true', text: '👥' }), el('span', { text: T(m[0]) })]);
@@ -213,6 +432,19 @@
   }
   function iconEl(g) { var s = el('span', { class: 'kg-card__icon' + (ART[g.id] ? ' kg-card__icon--art' : ''), 'aria-hidden': 'true' }); if (ART[g.id]) s.innerHTML = ART[g.id]; else s.textContent = g.icon; return s; }
   var CATS = [['action', '\ud83d\udc11', 'Little Lambs: early learning', 'Gentle, simple games made for little ones (about ages 3 to 7).'], ['think', '\ud83e\udde0', 'Thinking & Puzzles'], ['family', '\ud83c\udfb2', 'Family & Board Games'], ['explore', '\ud83d\uddfa\ufe0f', 'Explore']];
+  /* 7.24.0: the games in groups of like games, each next to its race for two */
+  var GROUPS = [['word', '🔤', 'Word Games', ['crossword', 'seek', 'hunt', 'words']],
+    ['puzzle', '🧩', 'Puzzles & Numbers', ['sudoku', 'puzzle', 'diff', 'memory', 'solitaire']],
+    ['bible', '📖', 'Bible Knowledge', ['whoami', 'verse', 'timeline', 'books', 'duel']],
+    ['board', '♟️', 'Board Games', ['chess', 'checkers', 'tavli', 'morris', 'mancala', 'c4', 'ttt', 'journey']],
+    ['explore', '🗺️', 'Explore', ['paul', 'icons']]];
+  var GROUP_OF = { think: 'puzzle', family: 'board', explore: 'explore' };
+  function groupGames(key) {
+    var gr = GROUPS.filter(function (x) { return x[0] === key; })[0], listed = {}; GROUPS.forEach(function (x) { x[3].forEach(function (id) { listed[id] = 1; }); });
+    var out = gr[3].map(find).filter(Boolean);
+    REG.forEach(function (g) { if (!listed[g.id] && !soloOf(g.id) && GROUP_OF[g.cat] === key) out.push(g); });
+    return out;
+  }
   var LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
   /* 7.9.16: a game can have its own levels (Sudoku adds Ultra Hard) and can be for one language only (Word Builder: English) */
   function levelsOf(g) { return (g && g.levels) || LEVELS; }
@@ -245,8 +477,8 @@
       el('span', { class: 'kg-daily__go', text: '\u2192', 'aria-hidden': 'true' })
     ]));
     root.appendChild(el('p', { class: 'kg-shelf' }, [el('strong', { text: '\ud83c\udfc6 My trophies: ' }), '\ud83e\udd47 ' + counts[3] + '   \ud83e\udd48 ' + counts[2] + '   \ud83e\udd49 ' + counts[1], el('small', { text: '   Easy = bronze, Medium = silver, Hard = gold' })]));
-    CATS.forEach(function (c) {
-      var games = REG.filter(function (g) { return g.cat === c[0] && shown(g) && rootOf(g) === root; }); if (!games.length) return;
+    GROUPS.forEach(function (c) {
+      var games = groupGames(c[0]).filter(function (g) { return shown(g) && rootOf(g) === root; }); if (!games.length) return;
       var grid = el('div', { class: 'kg-menu' });
       games.forEach(function (g) {
         var m = t[g.id] || 0;
@@ -258,7 +490,7 @@
           multiBadge(g.id)
         ]));
       });
-      root.appendChild(el('div', { class: 'kg-group' + (c[3] ? ' kg-group--young' : '') }, [el('h4', { class: 'kg-group__title', text: c[1] + ' ' + c[2] }), c[3] ? el('p', { class: 'kg-group__note', text: c[3] }) : null, grid]));
+      root.appendChild(el('div', { class: 'kg-group kg-group--' + c[0] }, [el('h4', { class: 'kg-group__title', text: c[1] + ' ' + c[2] }), grid]));
     });
   }
   /* the Little Lambs menu: big, friendly cards, no trophies talk */
@@ -279,6 +511,7 @@
   }
   function open(id, level, dailySpec) {
     var g = find(id); if (!g) return showMenu();
+    var solo0 = soloOf(id); if (solo0 && find(solo0)) g = find(solo0); /* the friends' version opens inside its game */
     var was = root; leave(); root = rootOf(g);
     if (was && was !== root && ROOT_MAIN && ROOT_EARLY) drawMenu(was, was === ROOT_EARLY);
     state.game = id; daily = dailySpec || null;
@@ -299,7 +532,15 @@
       el('button', { class: 'kt-btn kt-btn--ghost kg-back', type: 'button', text: root === ROOT_EARLY && ROOT_MAIN ? '\ud83d\udc11 All Little Lambs games' : '\ud83c\udfae All games', onclick: showMenu }),
       el('h4', { class: 'kg-title', text: g.icon + ' ' + g.name + (daily ? '  \u00b7  \ud83d\udcc5 Daily Challenge' : '') })
     ]));
-    root.appendChild(el('div', { class: 'kg-bar' }, [levels, el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '\ud83d\udd04 New game', onclick: function () { start(); } })]));
+    /* 7.24.1: Alone or With a friend, in the same game */
+    var duoG = !daily && find(RACE[g.id] || ''), who = null;
+    if (duoG && shown(duoG)) {
+      who = el('div', { class: 'kg-who', role: 'group', 'aria-label': 'Who is playing?' });
+      [[g.id, '👤 Alone'], [duoG.id, '👥 With a friend']].forEach(function (x) {
+        who.appendChild(el('button', { class: 'kg-who__b', type: 'button', 'aria-pressed': state.game === x[0] ? 'true' : 'false', text: x[1], onclick: function () { if (state.game === x[0]) return; state.game = x[0]; [].forEach.call(who.children, function (b, k) { b.setAttribute('aria-pressed', k === (x[0] === g.id ? 0 : 1) ? 'true' : 'false'); }); drawLevels(); start(); } }));
+      });
+    }
+    root.appendChild(el('div', { class: 'kg-bar' }, [who, levels, el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '\ud83d\udd04 New game', onclick: function () { start(); } })]));
     stage = el('div', { class: 'kg-stage' });
     root.appendChild(stage);
     start();
@@ -629,7 +870,10 @@
   }
   function boot() {
     /* 7.20.0: a friend's game link opened by the Bible Corner app: show it inside the app, not as a web page */
-    try { var jm = /[?&]kg_join=([A-Za-z0-9]{6})/.exec(location.search), gm = /^#play-([a-z]+)$/.exec(location.hash); if (jm && gm && window.top === window && /^android-app:\/\/today\.knowingjesus\.biblecorner/.test(document.referrer)) { location.replace(location.origin + '/read/?kjt_app=1&kg_join=' + jm[1] + '&kg_game=' + gm[1]); return; } } catch (e) {}
+    try { var rs = /[?&]kg_resume=1/.test(location.search), rm = /^#play-([a-z0-9]+)$/.exec(location.hash); if (rs && rm) { autoResume = rm[1]; var uu = new URL(location.href); uu.searchParams.delete('kg_resume'); history.replaceState(history.state, '', uu.pathname + uu.search + uu.hash); } } catch (e) {}
+    try { var jm = /[?&]kg_join=([A-Za-z0-9]{6}(?:[A-Za-z0-9]{2})?)(?![A-Za-z0-9])/.exec(location.search), gm = /^#play-([a-z]+)$/.exec(location.hash); if (jm && gm && window.top === window && /^android-app:\/\/today\.knowingjesus\.biblecorner/.test(document.referrer)) { location.replace(location.origin + '/read/?kjt_app=1&kg_join=' + jm[1] + '&kg_game=' + gm[1]); return; } } catch (e) {}
+    /* 7.25.0: tell the app which online games are going on (it looks at them while closed) */
+    if (window.KJTNative) KJTGamesSync(); else window.addEventListener('kjt-native', function () { KJTGamesSync(); });
     if (!root) return;
     showMenu();
     fromHash(); window.addEventListener('hashchange', function () { asked = ''; fromHash(); });

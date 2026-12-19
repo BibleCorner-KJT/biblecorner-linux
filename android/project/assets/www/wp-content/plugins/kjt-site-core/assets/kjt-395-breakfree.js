@@ -9,7 +9,12 @@
    const button=card.querySelector('button:is([aria-label^="Play "],[data-kjt-en-label^="Play "])');if(!button)return;
    const image=document.createElement('img');image.src=thumbs[index]||(window.KJT_THUMB?window.KJT_THUMB(id):'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');
    image.alt='';image.loading='lazy';image.decoding='async';image.className='absolute inset-0 h-full w-full object-cover';
-   button.prepend(image);
+   /* 7.42.0: the page may already hold a stand-in picture for this card (added by
+      includes/media-pictures.php); the real picture takes its place instead of
+      going underneath it. A placeholder stays only if the real picture fails. */
+   const old=button.querySelector('img[data-kjt-added-picture]');
+   if(old){image.addEventListener('error',()=>{if(!image.dataset.kjtFallback){image.dataset.kjtFallback='1';image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}else{image.replaceWith(old)}});old.replaceWith(image)}
+   else button.prepend(image);
   });
   let modal=document.getElementById('kjt395-music-player');
   if(!modal){modal=document.createElement('div');modal.id='kjt395-music-player';modal.innerHTML='<div class="shell"><button type="button" class="close" aria-label="Close music video">Close</button><div class="screen"><iframe title="Break Free music video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>';document.body.append(modal)}

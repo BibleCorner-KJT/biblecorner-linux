@@ -15,7 +15,7 @@
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\bst\.?\s/g, 'saint ').replace(/\s+/g, ' ').trim(); }
   var $ = function (s) { return root.querySelector(s); };
   var form = $('.kjt-ch__search'), input = $('#kjt-ch-q'), near = $('#kjt-ch-near'), jurSel = $('#kjt-ch-jur'), status = $('#kjt-ch-status'), list = $('#kjt-ch-list'), mapBox = $('#kjt-ch-map');
-  var fsc = null, auto = false, viewMode = false, full = false, all = [], byId = {}, kind = '', jur = '', center = null, centerLabel = '', shown = [], map = null, mapReady = false, popup = null;
+  var LY = null, fsc = null, auto = false, viewMode = false, full = false, all = [], byId = {}, kind = '', jur = '', center = null, centerLabel = '', shown = [], map = null, mapReady = false, popup = null;
 
   function say(t) { status.textContent = t; }
   function dist(a, b) { var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
@@ -28,9 +28,14 @@
   function key(la, lo) { var b = Math.floor(lo / size), n = Math.round(360 / size); b = ((b + n / 2) % n + n) % n - n / 2; return Math.floor(la / size) + '_' + b; }
   function add(a) {
     if (byId[a[0]]) return;
-    var c = { id: a[0], name: a[1] || T('Orthodox church'), kind: C.kinds[a[2]] || 'church', jur: a[3], addr: a[4], city: a[5], region: a[6], post: a[7], cc: a[8], lat: a[9], lon: a[10], web: a[11], phone: a[12], times: a[13], en: a[14] || '', mail: a[15] || '', contact: a[16] || '' };
-    c.k = norm([c.name, c.en, c.city, c.region, c.post, c.addr].join(' '));
+    var c = { id: a[0], name: a[1] || T('Orthodox church'), kind: C.kinds[a[2]] || 'church', jur: a[3], addr: a[4], city: a[5], region: a[6], post: a[7], cc: a[8], lat: a[9], lon: a[10], web: a[11], phone: a[12], times: a[13], en: a[14] || '', mail: a[15] || '', contact: a[16] || '', names: a[17] || null, pic: a[18] || 0 };
+    c.k = norm([c.name, c.en, c.city, c.region, c.post, c.addr].concat(c.names ? Object.keys(c.names).map(function (k) { return c.names[k]; }) : []).join(' ')); c.raw = a;
     if (c.lat || c.lon) { all.push(c); byId[c.id] = c; }
+  }
+  /* 7.47.0: the church's name in the visitor's language when OpenStreetMap has it (the name as the church writes it underneath) */
+  function names(c) {
+    var L = (window.KJT_LANG && KJT_LANG.lang) || 'en', loc = c.names && c.names[L];
+    return loc && loc !== c.name ? [loc, c.name] : [c.name, c.en];
   }
   function load(keys) {
     var want = keys.filter(function (k) { return idx[k] && !loaded[k]; });
@@ -121,6 +126,7 @@
         map.addLayer({ id: 'cl', type: 'circle', source: 'ch', minzoom: DETAIL, filter: ['has', 'point_count'], paint: { 'circle-color': '#3e093f', 'circle-opacity': 0.88, 'circle-radius': ['step', ['get', 'point_count'], 15, 10, 19, 50, 24, 200, 30], 'circle-stroke-width': 2, 'circle-stroke-color': '#ffd166' } });
         try { map.addLayer({ id: 'cl-n', type: 'symbol', source: 'ch', minzoom: DETAIL, filter: ['has', 'point_count'], layout: { 'text-field': '{point_count_abbreviated}', 'text-font': ['Noto Sans Bold'], 'text-size': 12 }, paint: { 'text-color': '#ffffff' } }); } catch (e) {}
         map.addLayer({ id: 'pt', type: 'circle', source: 'ch', minzoom: DETAIL, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['case', ['==', ['get', 'm'], 1], '#0b7778', '#7a1f6b'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 5, 12, 8, 16, 11], 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' } });
+        if (window.KJT_CH_POS && KJT_CH_POS.layers) LY = KJT_CH_POS.layers(map, { T: T, before: 'sq' }); /* 7.47.0: Map or Satellite */
         map.on('click', 'sq', function (e) { var f = e.features && e.features[0]; if (f) map.easeTo({ center: f.geometry.coordinates, zoom: Math.max(map.getZoom() + 2.5, f.properties.cluster ? 0 : DETAIL + 1) }); });
         map.on('click', 'cl', function (e) {
           var f = map.queryRenderedFeatures(e.point, { layers: ['cl'] })[0]; if (!f) return;
@@ -152,11 +158,29 @@
     auto = true;
     if (cam) { cam.zoom = Math.max(cam.zoom, DETAIL + 0.5); cam.duration = 700; map.easeTo(cam); } else map.fitBounds(b, { padding: 50, maxZoom: 13, duration: 700 });
   }
+  /* 7.47.0: a photo of the church, served by this website (from Wikimedia Commons, or a street photo taken beside it),
+     with its author and licence. Nothing here sends the visitor to another website. */
+  var pics = {};
+  function photo(c, box) {
+    if (!C.photo) return;
+    var fig = el('figure', 'kjt-ch__photo'); fig.hidden = true; box.appendChild(fig);
+    function put(p) {
+      if (!p || !p.src) return;
+      var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.src = p.src;
+      im.addEventListener('load', function () { fig.hidden = false; if (popup) popup._update && popup._update(); });
+      fig.appendChild(im);
+      var cap = el('figcaption', '', (p.kind === 'street' ? T('Street photo beside the church') : T('Photo')) + ': ' + p.credit); cap.setAttribute('data-kjt-notr', ''); fig.appendChild(cap);
+    }
+    if (pics[c.id]) { put(pics[c.id]); return; }
+    fetch(C.photo + (C.photo.indexOf('?') < 0 ? '?' : '&') + 'id=' + c.id, { credentials: 'omit' }).then(function (r) { return r.json(); })
+      .then(function (p) { if (!p.later) pics[c.id] = p; put(p); }).catch(function () {});
+  }
   function pop(c) {
     if (!mapReady) return;
     if (popup) popup.remove();
     var box = el('div', 'kjt-ch__pop'); box.setAttribute('data-kjt-notr', '');
-    box.appendChild(el('strong', '', c.name)); if (c.en) box.appendChild(el('em', '', c.en));
+    photo(c, box); /* 7.47.0 */
+    var NN = names(c); box.appendChild(el('strong', '', NN[0])); if (NN[1]) box.appendChild(el('em', '', NN[1]));
     var a = place(c); if (a) box.appendChild(el('span', '', a));
     if (C.jurNotes && C.jurNotes[c.jur]) { box.appendChild(el('span', 'kjt-ch__jur-p', T(C.jurs[c.jur]))); box.appendChild(el('span', 'kjt-ch__jnote', 'ⓘ ' + T(C.jurNotes[c.jur]))); }
     /* 7.14.1: the website, phone, email and contact page in the bubble too */
@@ -166,24 +190,123 @@
     if (c.phone) { var ph = el('a', '', '☎ ' + c.phone); ph.href = 'tel:' + c.phone.replace(/[^\d+]/g, ''); links.appendChild(ph); }
     if (c.mail) { var m = el('a', '', '✉ ' + T('Email')); m.href = 'mailto:' + c.mail; links.appendChild(m); }
     if (c.contact) { var ct = el('a', '', T(site(c.contact)) + ' ↗'); ct.href = c.contact; ct.target = '_blank'; ct.rel = 'noopener nofollow'; links.appendChild(ct); }
+    /* 7.53.0: the church seen from above, here on this map (satellite photos, no Google); and Google Earth for its 3-D view */
+    if (LY && LY.show) { var up = el('a', '', '🛰 ' + T('See it from above')); up.href = '#'; up.addEventListener('click', function (e) { e.preventDefault(); LY.show(true); map.flyTo({ center: [c.lon, c.lat], zoom: Math.max(map.getZoom(), 18), duration: 900 }); }); links.appendChild(up); }
+    var ge = el('a', '', '🌍 Google Earth ↗'); ge.href = 'https://earth.google.com/web/@' + (+c.lat).toFixed(6) + ',' + (+c.lon).toFixed(6) + ',120a,350d,35y,0h,45t,0r'; ge.target = '_blank'; ge.rel = 'noopener nofollow'; ge.title = T('Opens Google Earth in a new tab'); links.appendChild(ge);
+    var fx = el('a', 'kjt-ch__popfix', '⚠ ' + T('Error? Fix it here')); fx.href = '#'; fx.addEventListener('click', function (e) { e.preventDefault(); if (popup) popup.remove(); correct(c); }); links.appendChild(fx); /* 7.46.0 */
     box.appendChild(links);
     popup = new maplibregl.Popup({ offset: 12, maxWidth: '260px' }).setLngLat([c.lon, c.lat]).setDOMContent(box).addTo(map);
   }
 
   /* ---------- the list ---------- */
   function place(c) { return [c.addr, c.city, c.region, c.post].filter(Boolean).join(', '); }
+  /* 7.31.0: My churches: a star keeps a church on this device, in a box above the list (works without searching) */
+  var FAVK = 'kjt_ch_fav', favBox = null;
+  function favs() { try { return JSON.parse(localStorage.getItem(FAVK) || '{}') || {}; } catch (e) { return {}; } }
+  function isFav(id) { return !!favs()[id]; }
+  function setFav(c, on) { var f = favs(); if (on) f[c.id] = c.raw || [c.id, c.name, C.kinds.indexOf(c.kind), c.jur, c.addr, c.city, c.region, c.post, c.cc, c.lat, c.lon, c.web, c.phone, c.times, c.en, c.mail, c.contact]; else delete f[c.id]; try { localStorage.setItem(FAVK, JSON.stringify(f)); } catch (e) {} drawFavs(); favOne(c.id, on ? f[c.id] : null); [].forEach.call(root.querySelectorAll('.kjt-ch__star[data-id="' + c.id + '"]'), function (b) { star(b, on); }); }
+  function star(b, on) { b.textContent = on ? '★' : '☆'; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? T('Remove from My churches') : T('Add to My churches'); b.setAttribute('aria-label', b.title); }
+  function starBtn(c) { var b = el('button', 'kjt-ch__star'); b.type = 'button'; b.setAttribute('data-id', c.id); star(b, isFav(c.id)); b.addEventListener('click', function (e) { e.stopPropagation(); setFav(c, !isFav(c.id)); }); return b; }
+  /* 7.32.0: signed in, My churches are kept in the account too: the first time on a device the two lists are joined,
+     after that the account's list is the one shown (so a church taken away on the phone is gone here too) */
+  var favNonce = '', signed = document.body.classList.contains('logged-in') && !!C.ajax;
+  function favPut(f) {
+    if (!signed || !favNonce) return;
+    var fd = new FormData(); fd.append('action', 'kjt_ch_fav'); fd.append('nonce', favNonce); fd.append('fav', JSON.stringify(f));
+    fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: fd }).catch(function () {});
+  }
+  /* 7.35.0: one church at a time, so an old list on another device cannot bring a removed church back */
+  var favWait = [];
+  function favOne(id, row) {
+    if (!signed) return;
+    if (!favNonce) { favWait.push([id, row]); return; }   /* sent as soon as the account has answered */
+    var fd = new FormData(); fd.append('action', 'kjt_ch_fav'); fd.append('nonce', favNonce); fd.append('op', row ? 'add' : 'del'); fd.append('id', id); if (row) fd.append('row', JSON.stringify(row));
+    fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: fd }).catch(function () {});
+  }
+  function favGet() {
+    if (!signed) return;
+    fetch(C.ajax + '?action=kjt_ch_fav', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.success) return; favNonce = j.data.nonce || ''; var acc = j.data.fav || {}, loc = favs(), first = false;
+      try { first = localStorage.getItem(FAVK + '_joined') !== '1'; } catch (e) {}
+      var out = first ? Object.assign({}, loc, acc) : acc;
+      favWait.forEach(function (w) { if (w[1]) out[w[0]] = w[1]; else delete out[w[0]]; });
+      try { localStorage.setItem(FAVK, JSON.stringify(out)); localStorage.setItem(FAVK + '_joined', '1'); } catch (e) {}
+      if (first && Object.keys(loc).some(function (k) { return !acc[k]; })) favPut(out);
+      else favWait.forEach(function (w) { favOne(w[0], w[1]); });
+      favWait = [];
+      drawFavs(); [].forEach.call(root.querySelectorAll('.kjt-ch__star'), function (b) { star(b, !!out[b.getAttribute('data-id')]); });
+    }).catch(function () {});
+  }
+  /* 7.48.0: the column beside the map: My churches and Recently viewed (each folds open and closed, remembered on this
+     device), then the other churches under their own heading ("In this area", "Nearest churches", "Search results") */
+  var side = null, recBox = null, listHead = null, RECK = 'kjt_ch_recent';
+  function sideInit() {
+    if (side) return;
+    side = el('div', 'kjt-ch__side'); list.parentNode.insertBefore(side, list);
+    favBox = el('section', 'kjt-ch__favs kjt-ch__fold'); recBox = el('section', 'kjt-ch__recent kjt-ch__fold'); listHead = el('h3', 'kjt-ch__listh'); listHead.hidden = true;
+    side.appendChild(favBox); side.appendChild(recBox); side.appendChild(listHead); side.appendChild(list);
+  }
+  function isOpen(key) { try { return localStorage.getItem('kjt_ch_open_' + key) !== '0'; } catch (e) { return true; } }
+  function foldHead(box, key, label, extra) {
+    var open = isOpen(key), h = el('div', 'kjt-ch__foldbar'), b = el('button', 'kjt-ch__foldh', label); b.type = 'button';
+    b.setAttribute('aria-expanded', String(open)); box.classList.toggle('is-closed', !open);
+    b.addEventListener('click', function () { var o = box.classList.contains('is-closed'); box.classList.toggle('is-closed', !o); b.setAttribute('aria-expanded', String(o)); try { localStorage.setItem('kjt_ch_open_' + key, o ? '1' : '0'); } catch (e) {} });
+    h.appendChild(b); if (extra) h.appendChild(extra); box.appendChild(h);
+  }
+  function miniRow(c) {
+    var li = el('li', 'kjt-ch__fav'), nm = el('button', 'kjt-ch__name', names(c)[0]); nm.type = 'button'; nm.setAttribute('data-kjt-notr', '');
+    nm.addEventListener('click', function () { if (shown.indexOf(c) < 0) { c.d = null; draw([c], c.name, true); } select(c, true); });
+    var a = place(c), w = el('div', 'kjt-ch__nmw'); w.appendChild(nm); if (a) { var p = el('span', 'kjt-ch__en', a); p.setAttribute('data-kjt-notr', ''); w.appendChild(p); }
+    var d = el('button', 'kjt-ch__btn', '🧭 ' + T('Directions')); d.type = 'button'; d.addEventListener('click', function () { route.open(c); });
+    li.appendChild(w); li.appendChild(d); li.appendChild(starBtn(c)); return li;
+  }
+  function drawFavs() {
+    sideInit();
+    var f = favs(), ids = Object.keys(f); favBox.innerHTML = ''; favBox.hidden = !ids.length;
+    if (ids.length) {
+      foldHead(favBox, 'fav', '★ ' + T('My churches') + ' (' + ids.length + ')');
+      var ul = el('ul', 'kjt-ch__favl');
+      ids.forEach(function (id) { add(f[id]); var c = byId[id]; if (c) ul.appendChild(miniRow(c)); });
+      favBox.appendChild(ul);
+    }
+    drawRecent(); toMap();
+  }
+  /* 7.48.0: the churches opened lately, on this device (not the ones in My churches) */
+  function recents() { try { var r = JSON.parse(localStorage.getItem(RECK) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function addRecent(c) {
+    var raw = c.raw || [c.id, c.name, C.kinds.indexOf(c.kind), c.jur, c.addr, c.city, c.region, c.post, c.cc, c.lat, c.lon, c.web, c.phone, c.times, c.en, c.mail, c.contact];
+    var r = recents().filter(function (x) { return x && x[0] !== c.id; }); r.unshift(raw);
+    try { localStorage.setItem(RECK, JSON.stringify(r.slice(0, 12))); } catch (e) {}
+    drawRecent();
+  }
+  function drawRecent() {
+    sideInit(); recBox.innerHTML = '';
+    var f = favs(), r = recents().filter(function (x) { return x && !f[x[0]]; }).slice(0, 6);
+    recBox.hidden = !r.length; if (!r.length) return;
+    var clr = el('button', 'kjt-ch__foldx', T('Clear')); clr.type = 'button';
+    clr.addEventListener('click', function () { try { localStorage.removeItem(RECK); } catch (e) {} drawRecent(); });
+    foldHead(recBox, 'recent', '🕘 ' + T('Recently viewed') + ' (' + r.length + ')', clr);
+    var ul = el('ul', 'kjt-ch__favl');
+    r.forEach(function (x) { add(x); var c = byId[x[0]]; if (c) ul.appendChild(miniRow(c)); });
+    recBox.appendChild(ul);
+  }
+
   var clearBtn = $('#kjt-ch-clear');
   function draw(items, head, noFit) {
     shown = items; viewMode = !!noFit; list.innerHTML = ''; if (clearBtn) clearBtn.hidden = !items.length;
+    sideInit(); listHead.hidden = !items.length; /* 7.48.0 */
+    listHead.textContent = (noFit ? '🗺 ' + T('In this area') : center ? '📍 ' + T('Nearest churches') : '🔎 ' + T('Search results')) + ' (' + items.length + ')';
     items.forEach(function (c) {
       var li = el('li', 'kjt-ch__item kjt-ch__item--' + c.kind); li.setAttribute('data-id', c.id);
       var top = el('div', 'kjt-ch__itop');
-      var nm = el('button', 'kjt-ch__name', c.name); nm.type = 'button'; nm.setAttribute('data-kjt-notr', ''); nm.addEventListener('click', function () { select(c, true); });
-      /* 7.14.1: the name in English, under the name as the church writes it */
+      var NN = names(c);
+      var nm = el('button', 'kjt-ch__name', NN[0]); nm.type = 'button'; nm.setAttribute('data-kjt-notr', ''); nm.addEventListener('click', function () { select(c, true); });
+      /* 7.14.1: the name in English, under the name as the church writes it (7.47.0: or the church's own name, under its name in the visitor's language) */
       var nw = el('div', 'kjt-ch__nmw'); nw.appendChild(nm);
-      if (c.en) { var en = el('span', 'kjt-ch__en', c.en); en.setAttribute('data-kjt-notr', ''); en.setAttribute('lang', 'en'); nw.appendChild(en); }
+      if (NN[1]) { var en = el('span', 'kjt-ch__en', NN[1]); en.setAttribute('data-kjt-notr', ''); if (NN[1] === c.en) en.setAttribute('lang', 'en'); nw.appendChild(en); }
       top.appendChild(nw);
       if (c.d != null) top.appendChild(el('span', 'kjt-ch__dist', fmtDist(c.d)));
+      top.appendChild(starBtn(c));
       li.appendChild(top);
       li.appendChild(el('p', 'kjt-ch__meta', T(C.kindNames[C.kinds.indexOf(c.kind)] || 'Church') + ' · ' + T(C.jurs[c.jur] || C.jurs.other)));
       if (C.jurNotes && C.jurNotes[c.jur]) li.appendChild(el('p', 'kjt-ch__jnote', 'ⓘ ' + T(C.jurNotes[c.jur]))); /* 7.19.1 */
@@ -195,7 +318,7 @@
       if (c.mail) { var m = el('a', 'kjt-ch__btn kjt-ch__btn--line', '✉ ' + T('Email')); m.href = 'mailto:' + c.mail; acts.appendChild(m); }
       if (c.contact) { var ct = el('a', 'kjt-ch__btn kjt-ch__btn--line', T(site(c.contact))); ct.href = c.contact; ct.target = '_blank'; ct.rel = 'noopener nofollow'; acts.appendChild(ct); }
       if (c.phone) { var ph = el('a', 'kjt-ch__btn kjt-ch__btn--line', '☎ ' + c.phone); ph.href = 'tel:' + c.phone.replace(/[^\d+]/g, ''); ph.setAttribute('data-kjt-notr', ''); acts.appendChild(ph); }
-      var fix = el('button', 'kjt-ch__fix', T('Something wrong?')); fix.type = 'button'; fix.addEventListener('click', function () { correct(c); }); acts.appendChild(fix);
+      var fix = el('button', 'kjt-ch__fix', '⚠ ' + T('Error? Fix it here')); fix.type = 'button'; fix.addEventListener('click', function () { correct(c); }); acts.appendChild(fix);
       li.appendChild(acts); list.appendChild(li);
     });
     say(head);
@@ -216,6 +339,7 @@
   }
   function select(c, fly) {
     if (!c) return;
+    addRecent(c); /* 7.48.0 */
     [].forEach.call(list.querySelectorAll('.is-on'), function (x) { x.classList.remove('is-on'); });
     var li = list.querySelector('[data-id="' + c.id + '"]');
     if (li) { li.classList.add('is-on'); if (!fly) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -265,6 +389,9 @@
     navigator.geolocation.getCurrentPosition(function (p) { nearest(p.coords.latitude, p.coords.longitude, ''); }, function () { say(T('Your location could not be found. Please type your town.')); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   });
   /* 7.20.1: "Churches near me" in the Bible Corner app opens this page with ?near=1: look at once */
+  try { drawFavs(); favGet(); } catch (e) {}
+  /* 7.35.0: coming back to the page (another app, another tab) brings the account's newest list */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) favGet(); }); window.addEventListener('online', favGet);
   try { if (new URL(location.href).searchParams.get('near') === '1') setTimeout(function () { near.click(); }, 400); } catch (e) {}
   function refilter() { toMap(); if (viewMode) inView(); else if (center) nearest(center[0], center[1], centerLabel, false); else if ((input.value || '').trim()) search(input.value.trim()); else idle(); }
   [].forEach.call(root.querySelectorAll('.kjt-ch__kinds button'), function (b) {
@@ -401,21 +528,103 @@
 
   /* ---------- suggest a church, or a correction ---------- */
   var sug = $('#kjt-ch-suggest'), sf = sug.querySelector('form'), fst = sf.querySelector('.kjt-ch__fstatus'), about = sf.querySelector('.kjt-ch__about'), opened = Date.now();
-  function correct(c) {
-    sf.reset(); sf.church.value = c.id; sf.name.value = c.name; sf.addr.value = c.addr || ''; sf.city.value = c.city || ''; sf.country.value = c.cc || ''; sf.web.value = c.web || ''; sf.jur.value = c.jur || ''; if (sf.cmail) sf.cmail.value = c.mail || c.contact || ''; if (sf.name_en) sf.name_en.value = c.en || '';
-    about.hidden = false; about.textContent = T('Correction for:') + ' ' + c.name;
-    sug.open = true; sug.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { sf.note.focus(); }, 400);
+  /* 7.45.0: where the church is: a click on the small map (or a position pasted in any form) */
+  var pk = null, pkBox = sf.querySelector('.kjt-ch__pickmap'), pkInfo = sf.querySelector('.kjt-ch__pickinfo'), pkClear = sf.querySelector('.kjt-ch__pickclear'), P = window.KJT_CH_POS;
+  function pkShow(lat, lon, how) {
+    sf.lat.value = lat ? lat.toFixed(6) : ''; sf.lon.value = lon ? lon.toFixed(6) : '';
+    pkClear.hidden = !(lat || lon);
+    pkInfo.textContent = (lat || lon) ? '📍 ' + lat.toFixed(6) + ', ' + lon.toFixed(6) + (how ? ' · ' + how : '') : '';
   }
-  sug.addEventListener('toggle', function () { if (!sug.open) { sf.church.value = ''; about.hidden = true; } });
+  function pkStart(lat, lon) {
+    if (!P || !pkBox || !window.maplibregl) { if (pkBox) pkBox.parentNode.hidden = true; return; }
+    if (!pk) {
+      var c = mapReady ? map.getCenter() : null, z = mapReady ? map.getZoom() : 1.3;
+      pk = P.pick(pkBox, { T: T, style: C.style, center: c ? [c.lng, c.lat] : [20, 30], zoom: z, coop: matchMedia('(pointer:coarse)').matches,
+        onPick: function (a, b) { pkShow(a, b, T('Set from the map')); sf.pos.value = ''; } });
+    } else pk.resize();
+    if (lat || lon) { pk.set(+lat, +lon, true); pkShow(+lat, +lon, ''); }
+  }
+  function pkReset() { if (pk) pk.clear(); pkShow(0, 0); if (sf.pos) sf.pos.value = ''; }
+  pkClear.addEventListener('click', pkReset);
+  if (sf.pos) {
+    var readPos = function () {
+      var v = sf.pos.value.trim(); if (!v) return;
+      var r = P && P.parse(v);
+      if (!r) { pkInfo.textContent = '⚠️ ' + T('This position could not be read. Try 40.712806, -74.006000 or 40°42′46.1″N 74°00′21.6″W, or click the map.'); return; }
+      pkStart(); pk.set(r.lat, r.lon, true); pkShow(r.lat, r.lon, T('Converted from what you pasted'));
+    };
+    sf.pos.addEventListener('change', readPos); sf.pos.addEventListener('paste', function () { setTimeout(readPos, 0); });
+    sf.pos.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); readPos(); } });
+  }
+  sug.addEventListener('toggle', function () { if (sug.open) setTimeout(function () { pkStart(); }, 50); });
+  /* 7.46.0: the address as each country writes it: Canada with province and postal code, the USA with state and ZIP code */
+  var CODES = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NZ OM PA PE PF PG PH PK PL PR PS PT PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
+  var ctry = sf.country, regIn = sf.region, regSel = sf.region_pick, regL = sf.querySelector('.kjt-ch__region-l'), postL = sf.querySelector('.kjt-ch__post-l'), postErr = sf.querySelector('.kjt-ch__post-err');
+  (function () {
+    var lg = (window.KJT_LANG && KJT_LANG.lang) || document.documentElement.lang || 'en', dn = null;
+    try { dn = new Intl.DisplayNames([lg, 'en'], { type: 'region' }); } catch (e) {}
+    CODES.map(function (c) { var n = c; try { n = (dn && dn.of(c)) || c; } catch (e) {} if (c === 'XK' && n === c) n = 'Kosovo'; return [c, n]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1], lg); })
+      .forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; o.setAttribute('data-kjt-notr', ''); ctry.appendChild(o); });
+  })();
+  function addrFor() {
+    var cc = ctry.value, st = C.states && C.states[cc];
+    regL.textContent = cc === 'US' ? T('State') : cc === 'CA' ? T('Province or territory') : T('State, province or region');
+    postL.textContent = cc === 'US' ? T('ZIP code') : cc === 'CA' ? T('Postal code') : T('Postcode');
+    sf.postcode.placeholder = cc === 'US' ? '10001' : cc === 'CA' ? 'K1A 0B1' : '';
+    if (st) {
+      var keep = (regSel.hidden ? regIn.value : regSel.value).trim();
+      regSel.innerHTML = '<option value=""></option>';
+      Object.keys(st).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = st[k] + ' (' + k + ')'; o.setAttribute('data-kjt-notr', ''); regSel.appendChild(o); });
+      var hit = Object.keys(st).filter(function (k) { return k === keep.toUpperCase() || st[k].toLowerCase() === keep.toLowerCase(); })[0];
+      regSel.value = hit || ''; regSel.hidden = false; regIn.hidden = true;
+    } else { if (!regSel.hidden) regIn.value = regSel.value ? (C.states.US[regSel.value] || C.states.CA[regSel.value] || '') : regIn.value; regSel.hidden = true; regIn.hidden = false; }
+    postCheck(true);
+  }
+  function postOk(cc, v) {
+    v = v.trim().toUpperCase(); if (!v) return '';
+    if (cc === 'US') { var m = v.match(/^(\d{5})(?:[- ]?(\d{4}))?$/); return m ? m[1] + (m[2] ? '-' + m[2] : '') : null; }
+    if (cc === 'CA') { var n = v.replace(/\s+/g, '').match(/^([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z])(\d[ABCEGHJ-NPRSTV-Z]\d)$/); return n ? n[1] + ' ' + n[2] : null; }
+    return v;
+  }
+  function postCheck(quiet) {
+    var cc = ctry.value, v = postOk(cc, sf.postcode.value);
+    if (v === null) { postErr.textContent = cc === 'US' ? T('A ZIP code has 5 numbers, like 10001 (or 10001-1234).') : T('A Canadian postal code is like K1A 0B1.'); postErr.hidden = !!quiet && !sf.postcode.value; return false; }
+    postErr.hidden = true; if (v && (cc === 'US' || cc === 'CA')) sf.postcode.value = v; return true;
+  }
+  ctry.addEventListener('change', addrFor); sf.postcode.addEventListener('blur', function () { postCheck(false); });
+  (function () { var r = (navigator.language || '').split('-')[1]; if (r && CODES.indexOf(r.toUpperCase()) >= 0) { ctry.value = r.toUpperCase(); } addrFor(); })();
+  var wrongBox = sf.querySelector('.kjt-ch__wrong');
+  /* 7.48.0: "Add a church" beside Near me: the form, ready for a new church */
+  var addBtn = $('#kjt-ch-add');
+  if (addBtn) addBtn.addEventListener('click', function () {
+    var keepCc = ctry.value; sf.reset(); pkReset(); sf.church.value = ''; about.hidden = true; if (wrongBox) wrongBox.hidden = true; ctry.value = keepCc; addrFor();
+    sug.open = true; sug.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { pkStart(); sf.name.focus({ preventScroll: true }); }, 400);
+  });
+  function correct(c) {
+    sf.reset(); pkReset(); sf.church.value = c.id;
+    if (wrongBox) wrongBox.hidden = false;
+    if (sf.kind) sf.kind.value = c.kind || 'church'; if (sf.phone) sf.phone.value = c.phone || '';
+    ctry.value = c.cc || ''; regIn.value = c.region || ''; regSel.hidden = true; regIn.hidden = false; addrFor(); sf.postcode.value = c.post || ''; sf.name.value = c.name; sf.addr.value = c.addr || ''; sf.city.value = c.city || ''; sf.country.value = c.cc || ''; sf.web.value = c.web || ''; sf.jur.value = c.jur || ''; if (sf.cmail) sf.cmail.value = c.mail || c.contact || ''; if (sf.name_en) sf.name_en.value = c.en || '';
+    about.hidden = false; about.textContent = T('Correction for:') + ' ' + c.name;
+    sug.open = true; sug.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { pkStart(c.lat, c.lon); sf.note.focus(); }, 400);
+  }
+  sug.addEventListener('toggle', function () { if (!sug.open) { sf.church.value = ''; about.hidden = true; if (wrongBox) wrongBox.hidden = true; } });
   sf.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!sf.name.value.trim() && !sf.note.value.trim()) { fst.textContent = T('Please write the name of the church, or what should be corrected.'); return; }
     if (Date.now() - opened < 3000) return;
+    /* 7.46.0: checked before sending */
+    if (/https?:\/\/|www\.|@/i.test(sf.name.value)) { fst.textContent = T('The name should be the name of the church, not a web address or an email.'); sf.name.focus(); return; }
+    if (!postCheck(false)) { fst.textContent = postErr.textContent; sf.postcode.focus(); return; }
+    if (sf.web.value.trim() && !/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(sf.web.value.trim())) { fst.textContent = T('Please check the website address.'); sf.web.focus(); return; }
+    if (sf.email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sf.email.value.trim())) { fst.textContent = T('Please check your email.'); sf.email.focus(); return; }
     var btn = sf.querySelector('button[type=submit]'); btn.disabled = true; fst.textContent = T('Sending…');
-    var data = {}; [].forEach.call(sf.elements, function (x) { if (x.name) data[x.name] = x.value; });
+    var data = { wrong: [] }; [].forEach.call(sf.elements, function (x) { if (!x.name) return; if (x.name === 'wrong') { if (x.checked) data.wrong.push(x.value); return; } data[x.name] = x.value; });
+    if (!regSel.hidden) data.region = regSel.value; delete data.region_pick; delete data.pos;
     fetch(C.suggest, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(function (r) { return r.json(); }).then(function (j) {
       fst.textContent = T((j && j.message) || (j && j.ok ? 'Thank you! We will check it and add it to the directory.' : 'It could not be sent. Please try again.'));
-      if (j && j.ok) { sf.reset(); sf.church.value = ''; about.hidden = true; }
+      if (j && j.ok) { var keepCc = ctry.value; sf.reset(); pkReset(); sf.church.value = ''; about.hidden = true; if (wrongBox) wrongBox.hidden = true; ctry.value = keepCc; addrFor(); }
     }).catch(function () { fst.textContent = T('It could not be sent. Please check your connection and try again.'); }).then(function () { btn.disabled = false; });
   });
 })();

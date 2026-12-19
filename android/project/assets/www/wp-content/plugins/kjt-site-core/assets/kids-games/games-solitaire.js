@@ -17,7 +17,7 @@
     var REDUCED = false; try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
     /* ============================ BIBLE TILES ============================ */
-    var TILES = [['☦️', 'Orthodox cross'], ['🐟', 'Fish'], ['🕊️', 'Dove'], ['🐑', 'Lamb'], ['🍞', 'Bread'], ['🍇', 'Grapes'], ['🪔', 'Oil lamp'], ['🕯️', 'Candle'],
+    var TILES = [['☦', 'Orthodox cross'], ['🐟', 'Fish'], ['🕊️', 'Dove'], ['🐑', 'Lamb'], ['🍞', 'Bread'], ['🍇', 'Grapes'], ['🪔', 'Oil lamp'], ['🕯️', 'Candle'],
       ['🌈', 'Rainbow'], ['⭐', 'Star'], ['👑', 'Crown'], ['🌿', 'Olive branch'], ['🌾', 'Wheat'], ['🦁', 'Lion'], ['🦅', 'Eagle'], ['🐂', 'Ox'], ['👼', 'Angel'],
       ['📜', 'Scroll'], ['📖', 'Gospel book'], ['🗝️', 'Keys'], ['🐚', 'Shell'], ['⛪', 'Church'], ['🔔', 'Bell'], ['🌴', 'Palm'], ['🌼', 'Flower'], ['🏺', 'Water jar'],
       ['💧', 'Water'], ['🔥', 'Fire'], ['☀️', 'Sun'], ['🌙', 'Moon'], ['⛰️', 'Mountain'], ['🌳', 'Tree'], ['🐋', 'Great fish'], ['🐪', 'Camel'], ['🍯', 'Honey'],

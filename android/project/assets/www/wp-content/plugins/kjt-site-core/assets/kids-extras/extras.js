@@ -280,7 +280,7 @@
     if (!fromHash()) {
       var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
       /* 7.9.0: the page language comes first (Kids Corner in French opens the French Superbook) */
-      var pl = { ar: 'arabic', zh: 'mandarin', fr: 'french', es: 'spanish', hi: 'hindi', tl: 'tagalog', ru: 'russian' }[(window.KJT_LANG || {}).lang];
+      var pl = { ar: 'arabic', zh: 'mandarin', fr: 'french', de: 'german', es: 'spanish', hi: 'hindi', tl: 'tagalog', ru: 'russian' }[(window.KJT_LANG || {}).lang];
       if (pl && exists(pl)) saved = pl;
       select(saved && exists(saved) ? saved : (exists('english') ? 'english' : sections[0].getAttribute('data-kjt-superbook-lang')));
     }

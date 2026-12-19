@@ -42,7 +42,9 @@
   /* =================================================================
      BIBLE CROSSWORD
      ================================================================= */
-  function crossword(box, level) {
+  /* 7.24.0: race: { make: true } returns the crossword (lay) only; race: { lay, done(result) } plays that crossword in Crossword Race */
+  function crossword(box, level, race) {
+    if (!race || typeof race !== 'object') race = null; /* the games frame passes alive() as the third argument */
     /* 5.9.0: hard = more and longer words, harder clues (D.hardclues), no letter counts, no hints */
     /* 7.9.0: in another language the answers are that language's own words (K.lw()), the clues are translated,
        and letters are counted as the reader sees them (K.G: graphemes) */
@@ -57,7 +59,7 @@
       clues = {}; Object.keys(CL).forEach(function (w) { clues[w] = CL[w]; }); Object.keys(HC).forEach(function (w) { clues[w] = HC[w]; });
       words = K.shuffle(Object.keys(HC)).concat(K.shuffle(Object.keys(CL).filter(function (w) { return g(w).length >= 6 * short; })));
     } else words = K.shuffle(Object.keys(clues)).filter(function (w) { return g(w).length <= (level === 'easy' ? 7 : 10); });
-    var grid, placed;
+    var grid, placed, lay = race && race.lay;
     function tryBuild() {
       grid = []; for (var r = 0; r < N; r++) grid.push(new Array(N).fill(''));
       placed = []; var used = {};
@@ -89,6 +91,7 @@
       }
       return placed.length >= Math.min(want, 5);
     }
+    if (!lay) {
     /* short words (Chinese, Hindi, Arabic) cross less often: try more layouts and keep the fullest */
     var tries = LOC && /^(zh|hi|ar)$/.test(K.lang) ? 40 : 6, bestG = null, bestP = null;
     for (var attempt = 0; attempt < tries; attempt++) {
@@ -98,7 +101,12 @@
       if (okB && !LOC) break;
       words = K.shuffle(words);
     }
-    grid = bestG; placed = bestP;
+    lay = { N: N, hard: HARD, p: bestP.map(function (p) { return { w: p.w, r: p.r, c: p.c, dr: p.dr, dc: p.dc, q: clues[p.w] }; }) };
+    }
+    if (race && race.make) return lay;
+    /* the crossword drawn from its plan (the same plan on both phones in a race) */
+    N = lay.N; HARD = !!lay.hard; clues = {}; grid = []; for (var r0 = 0; r0 < N; r0++) grid.push(new Array(N).fill(''));
+    placed = lay.p.map(function (p) { clues[p.w] = p.q; var w = g(p.w); for (var i = 0; i < w.length; i++) grid[p.r + p.dr * i][p.c + p.dc * i] = w[i]; return { w: p.w, r: p.r, c: p.c, dr: p.dr, dc: p.dc }; });
     /* crop */
     var minR = N, maxR = 0, minC = N, maxC = 0;
     placed.forEach(function (p) { minR = Math.min(minR, p.r); minC = Math.min(minC, p.c); maxR = Math.max(maxR, p.r + p.dr * (g(p.w).length - 1)); maxC = Math.max(maxC, p.c + p.dc * (g(p.w).length - 1)); });
@@ -150,7 +158,7 @@
       li.p = p; clueNodes.push(li); (p.dr ? down : across).appendChild(li);
     });
     /* 7.9.12: points. Every word is worth 10; a revealed letter costs 2 from each word it is in, a revealed word gives 0 */
-    var tm = timer(box), hints = { easy: 6, medium: 4, hard: 0 }[level], done = false, cur = null, lost = new Map();
+    var tm = timer(box), hints = race ? 5 : { easy: 6, medium: 4, hard: 0 }[level], done = false, cur = null, lost = new Map(), used = 0;
     placed.forEach(function (p) { lost.set(p, 0); });
     var ptsEl = el('span', { class: 'kg-theme kg-xw-pts' });
     function points() { var t = 0; lost.forEach(function (v) { t += Math.max(0, 10 - v); }); return t; }
@@ -160,8 +168,8 @@
     var hintBtn = el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', onclick: function () {
       if (!hints || done) return; var empty = Object.keys(inputs).filter(function (k) { return inputs[k].el.value !== inputs[k].ch; }); if (!empty.length) return;
       var pool = cur && !solved(cur) ? empty.filter(function (k) { return cellsOf(cur).indexOf(k) >= 0; }) : empty;
-      var key = K.pick(pool.length ? pool : empty), it = inputs[key]; it.el.value = it.ch; it.el.classList.remove('bad'); it.el.classList.add('good'); hints--; cost(key, 2); hintBtn.textContent = '\ud83d\udca1 Reveal a letter (' + hints + ')'; hintBtn.disabled = !hints; K.sound && K.sound('tap'); check(false);
-    }, text: '\ud83d\udca1 Reveal a letter (' + hints + ')' });
+      var key = K.pick(pool.length ? pool : empty), it = inputs[key]; it.el.value = it.ch; it.el.classList.remove('bad'); it.el.classList.add('good'); hints--; used++; if (race) tm.add(20); cost(key, 2); hintBtn.textContent = '\ud83d\udca1 ' + (race ? K.T('Reveal a letter (+20 s)') : 'Reveal a letter') + ' (' + hints + ')'; hintBtn.disabled = !hints; K.sound && K.sound('tap'); check(false);
+    }, text: '\ud83d\udca1 ' + (race ? K.T('Reveal a letter (+20 s)') : 'Reveal a letter') + ' (' + hints + ')' });
     if (!hints) hintBtn.hidden = true;
     var wordBtn = el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '\ud83d\udd0e Reveal the word', title: 'The word you chose is filled in, but it gives no points.', onclick: function () {
       if (done) return;
@@ -173,13 +181,14 @@
     function check(show) {
       var all = true;
       Object.keys(inputs).forEach(function (k) { var it = inputs[k], ok = it.el.value === it.ch; if (!ok) all = false; if (show && it.el.value) it.el.classList.toggle('bad', !ok); });
+      if (all && !done && race) { done = true; K.sound && K.sound('success'); race.done({ ms: tm.stop() * 1000, hints: used }); return; }
       if (all && !done) { done = true; var s = tm.stop(), pt = points(); K.award('crossword', level); K.celebrate(box, 'Crossword complete in ' + fmt(s) + '!', null, el('div', {}, [el('p', { class: 'kg-best kg-xw-score', text: '\u2b50 ' + pt + ' / ' + placed.length * 10 + ' points' }), bestLine('crosswordpts', level, pt, 'high', 'points'), pt < placed.length * 10 ? el('p', { class: 'kg-best', text: 'Fewer hints, more points!' }) : null])); }
     }
     showPts();
-    box.appendChild(el('div', { class: 'kg-row-top' }, [el('span', { class: 'kg-theme', text: placed.length + ' words' }), ptsEl, tm.node]));
+    box.appendChild(el('div', { class: 'kg-row-top' }, [el('span', { class: 'kg-theme', text: placed.length + ' words' }), race ? null : ptsEl, tm.node]));
     box.appendChild(el('div', { class: 'kg-xw-wrap' }, [el('div', { class: 'kg-xw-scroll' }, [gridEl]), el('div', { class: 'kg-xw-side' }, [el('h5', { text: 'Across' }), across, el('h5', { text: 'Down' }), down])]));
-    box.appendChild(el('div', { class: 'kt-row' }, [el('button', { class: 'kt-btn', type: 'button', text: '\u2714 Check my answers', onclick: function () { check(true); } }), hintBtn, wordBtn]));
-    box.appendChild(el('p', { class: 'kg-xw-rule', text: 'Every word is worth 10 points. A revealed letter costs 2 points, and a revealed word gives no points.' }));
+    box.appendChild(el('div', { class: 'kt-row' }, [el('button', { class: 'kt-btn', type: 'button', text: '\u2714 Check my answers', onclick: function () { check(true); } }), hintBtn, race ? null : wordBtn]));
+    box.appendChild(el('p', { class: 'kg-xw-rule', text: race ? K.T('The fastest wins. A revealed letter adds 20 seconds.') : 'Every word is worth 10 points. A revealed letter costs 2 points, and a revealed word gives no points.' }));
   }
 
   /* =================================================================
@@ -326,6 +335,8 @@
     box.appendChild(grid);
   }
 
+  /* 7.24.0: for Crossword Race (games-duo.js) */
+  K.crossword = { make: function (level) { return crossword(null, level, { make: true }); }, play: function (box, level, lay, done) { crossword(box, level, { lay: lay, done: done }); } };
   window.KJTGames.register({ id: 'crossword', cat: 'think', icon: '\u270f\ufe0f', name: 'Bible Crossword', blurb: 'A brand-new crossword with Bible clues every time', daily: true, run: crossword });
   window.KJTGames.register({ id: 'verse', cat: 'think', icon: '\ud83d\udcdc', name: 'Verse Builder', blurb: 'Put the words of a memory verse back in order', daily: true, run: verseBuilder });
   window.KJTGames.register({ id: 'timeline', cat: 'think', icon: '\u23f3', name: 'Bible Timeline', blurb: 'Put Bible events in order, from Creation to Pentecost', daily: true, run: timeline });

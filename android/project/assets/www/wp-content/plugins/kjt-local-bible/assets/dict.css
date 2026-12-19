@@ -116,3 +116,15 @@
 .kjtb details.kd-pp[open] .kd-pp__h::after{content:" ▾"}
 .kjtb .kd-pp__list{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 12px}
 html.kjt-dark .kjtb details.kd-pp{background:#1f1b26;border-color:#3a3346}html.kjt-dark .kjtb .kd-pp__h{color:#ddd3ea}html.kjt-dark .kjtb .kd-line__b{background:#2a2433;border-color:#4a4158;color:#cfd6ff}
+
+/* 4.150.0: the meaning of the name, first in the entry */
+.kjtb .kd-name{margin:4px 0 16px;padding:12px 16px;border-inline-start:4px solid #b08a2e;border-radius:10px;background:#fbf7ec}
+.kjtb .kd-name p{margin:0}
+.kjtb .kd-name__lbl{font:600 .78rem/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8a6a1f}
+.kjtb .kd-name__m{margin-top:4px!important;font:1.15rem/1.4 Georgia,"Roboto Slab",serif;color:#2b2233}
+.kjtb .kd-name__m--none{font-size:1rem;color:#5c5266}
+.kjtb .kd-name__u{font:italic .85rem/1 system-ui,sans-serif;color:#7a6c82}
+.kjtb .kd-name__o{margin-top:6px!important;font-size:.92rem;color:#4a4054}
+.kjtb .kd-name__w{font-size:1.05rem;unicode-bidi:isolate}
+.kjtb .kd-name__s{margin-top:4px!important;font-size:.75rem;color:#8a7f94}
+html.kjt-dark .kjtb .kd-name{background:#2a2418;border-color:#c9a24a}html.kjt-dark .kjtb .kd-name__m{color:#f1e9dc}html.kjt-dark .kjtb .kd-name__o{color:#d6cbe0}html.kjt-dark .kjtb .kd-name__lbl{color:#d9b65e}

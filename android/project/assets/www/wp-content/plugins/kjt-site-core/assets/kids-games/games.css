@@ -875,3 +875,39 @@ body.kc-open{overflow:hidden}
 .kd-who__log{display:flex;flex-direction:column;gap:.3rem;max-height:12rem;overflow:auto;padding:.5rem;border-radius:12px;background:#fff}
 .kd-who__q{margin:0;font-size:.92rem}.kd-who__q.me{color:#3e093f}.kd-who__q em{font-style:normal;font-weight:800;color:#0b6e6f}
 .kd-who__ask{display:flex;gap:.4rem}.kd-who__in{flex:1;min-width:0;padding:.6rem .8rem;border:2px solid #d9c6dc;border-radius:12px;font:600 1rem system-ui,sans-serif}
+/* 7.24.0 Word Builder for 3 or 4 players: a colour for each player, whose turn it is, how many players */
+.kgm-wb .kgm-tile.p2{background:linear-gradient(180deg,#e9f8ee,#9fd9b1);box-shadow:inset 0 -2px 0 rgba(20,80,40,.35);color:#14502a}
+.kgm-wb .kgm-tile.p2 .kgm-tile__v{color:#14502a}
+.kgm-wb .kgm-tile.p3{background:linear-gradient(180deg,#fdeef5,#f1aecb);box-shadow:inset 0 -2px 0 rgba(110,20,60,.35);color:#6e143c}
+.kgm-wb .kgm-tile.p3 .kgm-tile__v{color:#6e143c}
+.kgm-sq.last .kgm-tile.p2{box-shadow:0 0 0 2px #2e7d3e inset}.kgm-sq.last .kgm-tile.p3{box-shadow:0 0 0 2px #a3285e inset}
+.kgm-wb-sw--p2{background:linear-gradient(180deg,#e9f8ee,#9fd9b1)}.kgm-wb-sw--p3{background:linear-gradient(180deg,#fdeef5,#f1aecb)}
+.kgm-score .kgm-wb-sw{width:.85rem;height:.85rem;margin-inline-end:.3rem}
+.kgm-score.turn{outline:3px solid #f3c548;outline-offset:1px}
+.kgm-log li.p2 .kgm-logw{color:#2e7d3e}.kgm-log li.p3 .kgm-logw{color:#a3285e}
+.kgm-wb-n{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem;margin:.6rem 0 .2rem}
+.kgm-wb-n__t{font-weight:800;color:#3e093f}
+.kgm-wb-n__b{min-width:2.8rem;min-height:2.6rem;border:2px solid #3e093f;border-radius:999px;background:#fff;color:#3e093f;font:800 1.05rem system-ui,sans-serif;cursor:pointer}
+.kgm-wb-n__b[aria-pressed="true"]{background:#3e093f;color:#fff}
+.kgm-score strong{margin-inline-start:.3rem}
+.kg-card--early .kg-card__icon--art{padding:0;overflow:hidden}
+/* 7.24.1: one game: Alone, or With a friend */
+.kg-who{display:inline-flex;padding:3px;border-radius:999px;background:#f4ecf8;border:2px solid #d8c6e0}
+.kg-who__b{min-height:2.4rem;padding:.3rem .95rem;border:0;border-radius:999px;background:transparent;color:#3e093f;font:800 .95rem system-ui,sans-serif;cursor:pointer}
+.kg-who__b[aria-pressed="true"]{background:#3e093f;color:#fff}
+/* 7.25.0: go on with an online game on another device; the note on the device it left */
+.kg-move{margin:1rem auto .3rem;max-width:30rem;text-align:center}
+.kg-move__b,.kg-move__b:hover,.kg-move__b:focus{font-size:.9rem!important;background:#fff!important;color:#3e093f!important;border:2px solid #3e093f!important}
+.kg-move__out:not(:empty){margin-top:.6rem;padding:.8rem 1rem;border-radius:16px;background:#f4f0fb;border:1px solid #ddd2ee}
+.kg-move__out .kg-net__code{letter-spacing:.18em}
+.kg-net__moved{margin:0 0 .8rem;padding:.7rem 1rem;border-radius:14px;background:#fff6d6;border:1px solid #e8c65a;color:#3e093f;font-weight:700;text-align:center}
+/* 7.25.0: names */
+.kg-net__namel{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .7rem;font-weight:700;color:#3e093f}
+.kg-net__name{width:12rem;max-width:100%;padding:.5rem .75rem;border:2px solid #d9cce8;border-radius:12px;font:600 1rem system-ui,sans-serif;color:#2a0a2c;background:#fff}
+.kg-net__name:focus{outline:3px solid #e8c65a;border-color:#3e093f}
+.kg-move__who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem;margin:0 0 .6rem;font-weight:700;color:#3e093f}
+.kg-move__p{padding:.2rem .6rem;border-radius:999px;background:#f4f0fb;border:1px solid #ddd2ee}
+.kg-move__p.me{background:#fff6d6;border-color:#e8c65a}
+.kg-move__edit{border:0;background:none;cursor:pointer;font-size:1rem;padding:.2rem}
+.kg-move__ren{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;margin:0 0 .7rem}
+.kg-move__ren[hidden]{display:none}

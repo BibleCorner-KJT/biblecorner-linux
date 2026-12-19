@@ -110,9 +110,52 @@ def people_entries(l, base):
     for r in d['p']:
         n, g = r[6], r[3] or 'n'
         x = fmt(W[g + '1'] if n == 1 else W[g], r[1], n)
-        out.append({'id': r[0], 't': title[r[0]], 'g': 'name', 'k': [r[1]] + ([r[4]] if r[4] else []), 'x': x, 'make': (lambda r=r, x=x: make(r, x)),
-                    'c': [['theographic', '', 'https://github.com/robertrouse/theographic-bible-metadata']]})
+        out.append({'id': r[0], 't': title[r[0]], 'g': 'name', 'k': [r[1]] + (r[4].split(',') if r[4] else []) + list(r[12] if len(r) > 12 else []), 'x': x, 'make': (lambda r=r, x=x: make(r, x)),
+                    'c': [['step', '', 'https://github.com/STEPBible/STEPBible-Data']] if r[0].startswith('k-') else [['theographic', '', 'https://github.com/robertrouse/theographic-bible-metadata']]})
     return out
+
+
+# 4.38: the meaning of every name, first in the entry (dictionary/names.json; names-<l>.json in that language)
+NMW = {
+    'en': ('Meaning of the name', 'uncertain', 'The meaning of this name is not known for certain.', {'he': 'Hebrew', 'ar': 'Aramaic', 'gr': 'Greek', 'la': 'Latin', 'pe': 'Persian', 'eg': 'Egyptian', 'ak': 'Akkadian'}, {'s': "Strong's · STEPBible", 'h': "Hitchcock's Bible Names (1869)"}),
+    'ar': ('معنى الاسم', 'غير مؤكد', 'معنى هذا الاسم غير معروف على وجه اليقين.', {'he': 'العبرية', 'ar': 'الآرامية', 'gr': 'اليونانية', 'la': 'اللاتينية', 'pe': 'الفارسية', 'eg': 'المصرية', 'ak': 'الأكادية'}, {'s': 'قاموس سترونغ · STEPBible', 'h': 'قاموس هيتشكوك لأسماء الكتاب المقدس (1869)'}),
+    'el': ('Σημασία του ονόματος', 'αβέβαιο', 'Η σημασία αυτού του ονόματος δεν είναι γνωστή με βεβαιότητα.', {'he': 'Εβραϊκά', 'ar': 'Αραμαϊκά', 'gr': 'Ελληνικά', 'la': 'Λατινικά', 'pe': 'Περσικά', 'eg': 'Αιγυπτιακά', 'ak': 'Ακκαδικά'}, {'s': 'Λεξικό Strong · STEPBible', 'h': 'Λεξικό βιβλικών ονομάτων Hitchcock (1869)'}),
+    'ru': ('Значение имени', 'не установлено', 'Значение этого имени точно не известно.', {'he': 'еврейский', 'ar': 'арамейский', 'gr': 'греческий', 'la': 'латынь', 'pe': 'персидский', 'eg': 'египетский', 'ak': 'аккадский'}, {'s': 'Словарь Стронга · STEPBible', 'h': 'Словарь библейских имён Хичкока (1869)'}),
+    'zh': ('名字的含义', '不确定', '这个名字的含义无法确定。', {'he': '希伯来文', 'ar': '亚兰文', 'gr': '希腊文', 'la': '拉丁文', 'pe': '波斯文', 'eg': '埃及文', 'ak': '阿卡德文'}, {'s': '斯特朗词典 · STEPBible', 'h': '希区柯克圣经人名词典（1869）'}),
+    'fr': ('Sens du nom', 'incertain', 'Le sens de ce nom n’est pas connu avec certitude.', {'he': 'hébreu', 'ar': 'araméen', 'gr': 'grec', 'la': 'latin', 'pe': 'perse', 'eg': 'égyptien', 'ak': 'akkadien'}, {'s': 'Dictionnaire de Strong · STEPBible', 'h': 'Dictionnaire des noms bibliques de Hitchcock (1869)'}),
+    'hi': ('नाम का अर्थ', 'अनिश्चित', 'इस नाम का अर्थ निश्चित रूप से ज्ञात नहीं है।', {'he': 'इब्रानी', 'ar': 'अरामी', 'gr': 'यूनानी', 'la': 'लातीनी', 'pe': 'फ़ारसी', 'eg': 'मिस्री', 'ak': 'अक्कादी'}, {'s': 'स्ट्रॉन्ग शब्दकोश · STEPBible', 'h': 'हिचकॉक बाइबल नाम शब्दकोश (1869)'}),
+    'es': ('Significado del nombre', 'incierto', 'El significado de este nombre no se conoce con certeza.', {'he': 'hebreo', 'ar': 'arameo', 'gr': 'griego', 'la': 'latín', 'pe': 'persa', 'eg': 'egipcio', 'ak': 'acadio'}, {'s': 'Diccionario de Strong · STEPBible', 'h': 'Diccionario de nombres bíblicos de Hitchcock (1869)'}),
+    'tl': ('Kahulugan ng pangalan', 'hindi tiyak', 'Hindi tiyak na alam ang kahulugan ng pangalang ito.', {'he': 'Hebreo', 'ar': 'Arameo', 'gr': 'Griyego', 'la': 'Latin', 'pe': 'Persiano', 'eg': 'Ehipsiyo', 'ak': 'Akkadiano'}, {'s': 'Diksiyunaryo ni Strong · STEPBible', 'h': 'Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)'}),
+    'de': ('Bedeutung des Namens', 'unsicher', 'Die Bedeutung dieses Namens ist nicht sicher bekannt.', {'he': 'Hebräisch', 'ar': 'Aramäisch', 'gr': 'Griechisch', 'la': 'Latein', 'pe': 'Persisch', 'eg': 'Ägyptisch', 'ak': 'Akkadisch'}, {'s': 'Strongs Wörterbuch · STEPBible', 'h': 'Hitchcocks Wörterbuch der biblischen Namen (1869)'}),
+}
+QUOTE = {'de': ('„', '“'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+_names = {}
+
+
+def name_html(eid, l=None):
+    l = l or lang()
+    if l not in _names:
+        d = read_file('dictionary/names.json') or {}
+        tr = read_file('dictionary/names-%s.json' % l) if l != 'en' else None
+        S = tr if isinstance(tr, list) and len(tr) == len(d.get('s') or []) else (d.get('s') or [])
+        _names[l] = (d.get('e') or {}, d.get('m') or [], S)
+    E, M, S = _names[l]
+    if eid not in E:
+        return ''
+    r = M[E[eid]]
+    W = NMW.get(l, NMW['en'])
+    m = S[r[0]] if r[0] >= 0 and r[0] < len(S) else ''
+    q = QUOTE.get(l, ('“', '”'))
+    h = '<blockquote><small><b>%s</b></small><br>' % html.escape(W[0].upper() if l not in ('ar', 'zh', 'hi') else W[0])
+    if m:
+        h += html.escape(m if (':' in m or '：' in m) else q[0] + m + q[1]) + ('' if r[5] else ' <small><i>(%s)</i></small>' % html.escape(W[1]))
+    else:
+        h += html.escape(W[2])
+    if r[2]:
+        h += '<br><small>%s%s%s</small>' % (html.escape(W[3][r[1]] + ': ') if r[1] in W[3] else '', html.escape(r[2]), (' (%s)' % html.escape(r[3])) if r[3] else '')
+    if m and r[4] in W[4]:
+        h += '<br><small><i>%s</i></small>' % html.escape(W[4][r[4]])
+    return h + '</blockquote>'
 
 
 def entries(l=None):
@@ -133,6 +176,7 @@ def entries(l=None):
 
 def forget():
     _cache.clear()
+    _names.clear()
 
 
 class DictPage(Gtk.Box):
@@ -210,7 +254,7 @@ class DictPage(Gtk.Box):
         src = ''.join('<li><a href="%s">%s</a></li>' % (html.escape(c[2]), html.escape(c[0].title())) for c in (e.get('c') or []) if len(c) > 2 and c[2])
         if 'h' not in e and e.get('make'):
             e['h'] = e['make']()
-        spots = html_into(self.view, '<h1>%s</h1>%s%s' % (html.escape(e['t']), e.get('h', ''), ('<h3>Sources</h3><ul>%s</ul>' % src) if src else ''), self.on_link)
+        spots = html_into(self.view, '<h1>%s</h1>%s%s%s' % (html.escape(e['t']), name_html(e['id']), e.get('h', ''), ('<h3>Sources</h3><ul>%s</ul>' % src) if src else ''), self.on_link)
         self.fill_verses(spots)
         self.map_btn.set_visible(bool(e.get('map')) or (e['g'] == 'place' and bool(self.place_for(e))))
         if e.get('map') is None and e['g'] == 'place':

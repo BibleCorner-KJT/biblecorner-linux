@@ -25,7 +25,56 @@
   var idx = {}, full = {};
   function get(url) { return fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function index(l) { return idx[l] || (idx[l] = get(C.base + l + '-index.json?ver=' + C.ver).then(function (j) { return j.entries || []; }).catch(function () { delete idx[l]; return []; })); }
-  function entries(l) { return full[l] || (full[l] = Promise.all([get(C.base + l + '.json?ver=' + C.ver).then(function (j) { return j.entries || []; }), places(l)]).then(function (a) { return people(l, a[0]).then(function (h) { return a[0].concat(a[1], h); }); }).catch(function () { delete full[l]; return []; })); }
+  function entries(l) { return full[l] || (full[l] = Promise.all([get(C.base + l + '.json?ver=' + C.ver).then(function (j) { return j.entries || []; }), places(l), names(l)]).then(function (a) { return people(l, a[0]).then(function (h) { var all = a[0].concat(a[1], h), N = a[2]; if (N) all.forEach(function (e) { var i = N.e[e.id]; if (i != null) e.nm = N.m[i]; }); return all; }); }).catch(function () { delete full[l]; return []; })); }
+
+  /* ---------- 4.150.0: the meaning of every name ----------
+     data/dictionary/names.json: for each person and place, the meaning of the name, the language and the word it
+     comes from (STEPBible's lexicons and Strong's first, Hitchcock's Bible Names Dictionary for the rest, our own
+     lines for the Church Fathers and the names that matter most); names-<l>.json: the meanings in that language.
+     Shown first in the entry, above who the person is. */
+  var NMW = {
+    en: { t: 'Meaning of the name', u: 'uncertain', none: 'The meaning of this name is not known for certain.', he: 'Hebrew', ar: 'Aramaic', gr: 'Greek', la: 'Latin', pe: 'Persian', eg: 'Egyptian', ak: 'Akkadian', s: "Strong's · STEPBible", h: "Hitchcock's Bible Names (1869)" },
+    ar: { t: 'معنى الاسم', u: 'غير مؤكد', none: 'معنى هذا الاسم غير معروف على وجه اليقين.', he: 'العبرية', ar: 'الآرامية', gr: 'اليونانية', la: 'اللاتينية', pe: 'الفارسية', eg: 'المصرية', ak: 'الأكادية', s: 'قاموس سترونغ · STEPBible', h: 'قاموس هيتشكوك لأسماء الكتاب المقدس (1869)' },
+    el: { t: 'Σημασία του ονόματος', u: 'αβέβαιο', none: 'Η σημασία αυτού του ονόματος δεν είναι γνωστή με βεβαιότητα.', he: 'Εβραϊκά', ar: 'Αραμαϊκά', gr: 'Ελληνικά', la: 'Λατινικά', pe: 'Περσικά', eg: 'Αιγυπτιακά', ak: 'Ακκαδικά', s: 'Λεξικό Strong · STEPBible', h: 'Λεξικό βιβλικών ονομάτων Hitchcock (1869)' },
+    ru: { t: 'Значение имени', u: 'не установлено', none: 'Значение этого имени точно не известно.', he: 'еврейский', ar: 'арамейский', gr: 'греческий', la: 'латынь', pe: 'персидский', eg: 'египетский', ak: 'аккадский', s: 'Словарь Стронга · STEPBible', h: 'Словарь библейских имён Хичкока (1869)' },
+    zh: { t: '名字的含义', u: '不确定', none: '这个名字的含义无法确定。', he: '希伯来文', ar: '亚兰文', gr: '希腊文', la: '拉丁文', pe: '波斯文', eg: '埃及文', ak: '阿卡德文', s: '斯特朗词典 · STEPBible', h: '希区柯克圣经人名词典（1869）' },
+    fr: { t: 'Sens du nom', u: 'incertain', none: 'Le sens de ce nom n’est pas connu avec certitude.', he: 'hébreu', ar: 'araméen', gr: 'grec', la: 'latin', pe: 'perse', eg: 'égyptien', ak: 'akkadien', s: 'Dictionnaire de Strong · STEPBible', h: 'Dictionnaire des noms bibliques de Hitchcock (1869)' },
+    hi: { t: 'नाम का अर्थ', u: 'अनिश्चित', none: 'इस नाम का अर्थ निश्चित रूप से ज्ञात नहीं है।', he: 'इब्रानी', ar: 'अरामी', gr: 'यूनानी', la: 'लातीनी', pe: 'फ़ारसी', eg: 'मिस्री', ak: 'अक्कादी', s: 'स्ट्रॉन्ग शब्दकोश · STEPBible', h: 'हिचकॉक बाइबल नाम शब्दकोश (1869)' },
+    es: { t: 'Significado del nombre', u: 'incierto', none: 'El significado de este nombre no se conoce con certeza.', he: 'hebreo', ar: 'arameo', gr: 'griego', la: 'latín', pe: 'persa', eg: 'egipcio', ak: 'acadio', s: 'Diccionario de Strong · STEPBible', h: 'Diccionario de nombres bíblicos de Hitchcock (1869)' },
+    tl: { t: 'Kahulugan ng pangalan', u: 'hindi tiyak', none: 'Hindi tiyak na alam ang kahulugan ng pangalang ito.', he: 'Hebreo', ar: 'Arameo', gr: 'Griyego', la: 'Latin', pe: 'Persiano', eg: 'Ehipsiyo', ak: 'Akkadiano', s: 'Diksiyunaryo ni Strong · STEPBible', h: 'Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)' },
+    de: { t: 'Bedeutung des Namens', u: 'unsicher', none: 'Die Bedeutung dieses Namens ist nicht sicher bekannt.', he: 'Hebräisch', ar: 'Aramäisch', gr: 'Griechisch', la: 'Latein', pe: 'Persisch', eg: 'Ägyptisch', ak: 'Akkadisch', s: 'Strongs Wörterbuch · STEPBible', h: 'Hitchcocks Wörterbuch der biblischen Namen (1869)' }
+  };
+  var NMP = {};
+  function names(l) {
+    if (NMP[l]) return NMP[l];
+    return (NMP[l] = Promise.all([get(C.base + 'names.json?ver=' + C.ver), l === 'en' ? Promise.resolve(null) : get(C.base + 'names-' + l + '.json?ver=' + C.ver).catch(function () { return null; })]).then(function (a) {
+      var d = a[0], tr = a[1];
+      if (!d || !d.m) return null;
+      if (tr && tr.length === d.s.length) d.s = tr;   /* English stays where a translation is missing */
+      d.m = d.m.map(function (r) { return [r[0] >= 0 ? d.s[r[0]] : ''].concat(r.slice(1)); });
+      return d;
+    }).catch(function () { delete NMP[l]; return null; }));
+  }
+  function nameBox(e) {
+    var r = e.nm; if (!r) return null;
+    var W = NMW[lang()] || NMW.en, box = el('div', 'kd-name');
+    box.appendChild(el('p', 'kd-name__lbl', W.t));
+    if (r[0]) {
+      var Q = { de: ['„', '“'], fr: ['« ', ' »'], ru: ['«', '»'], el: ['«', '»'], es: ['«', '»'], ar: ['«', '»'] }[lang()] || ['“', '”'];
+      var q = el('p', 'kd-name__m', /[:：]/.test(r[0]) ? r[0] : Q[0] + r[0] + Q[1]);
+      if (!r[5]) q.appendChild(el('small', 'kd-name__u', ' (' + W.u + ')'));
+      box.appendChild(q);
+    } else box.appendChild(el('p', 'kd-name__m kd-name__m--none', W.none));
+    if (r[2]) {
+      var o = el('p', 'kd-name__o');
+      if (W[r[1]]) o.appendChild(document.createTextNode(W[r[1]] + ': '));
+      String(r[2]).split(' · ').forEach(function (part, i) { if (i) o.appendChild(document.createTextNode(' · ')); o.appendChild(el('bdi', 'kd-name__w', part)); });
+      if (r[3]) o.appendChild(document.createTextNode(' (' + r[3] + ')'));
+      box.appendChild(o);
+    }
+    if (r[0] && W[r[4]] && r[4] !== 'k') box.appendChild(el('p', 'kd-name__s', W[r[4]]));
+    return box;
+  }
 
   /* ---------- 4.70.0: the people of the Bible ----------
      From Theographic Bible Metadata (CC BY-SA 4.0): each person's family and the verses that name them, made here
@@ -77,7 +126,7 @@
           vs.slice(0, 4).forEach(function (v) { var p = v.split('.'); h += '<blockquote><span class="kd-v" data-v="' + p[0] + '.' + p[1] + '.' + p[2] + '.' + p[2] + '.' + p[1] + '"></span> — ' + link(v) + '</blockquote>'; });
           if (vs.length > 4) h += '<p>' + esc(W.more) + ': ' + vs.slice(4, 40).map(link).join(', ') + (n > 40 ? ' …' : '') + '</p>';
         }
-        out.push({ id: r[0], t: title[r[0]], g: 'name', k: [r[1]].concat(r[4] ? [r[4]] : []), s: 'theographic', c: [['theographic', '', 'https://github.com/robertrouse/theographic-bible-metadata']], x: x, h: h, gen: 1 });
+        out.push({ id: r[0], t: title[r[0]], g: 'name', k: [r[1]].concat(r[4] ? r[4].split(',') : [], r[12] || []), s: r[0].indexOf('k-') === 0 ? 'step' : 'theographic', c: r[0].indexOf('k-') === 0 ? [['step', '', 'https://github.com/STEPBible/STEPBible-Data']] : [['theographic', '', 'https://github.com/robertrouse/theographic-bible-metadata']], x: x, h: h, gen: 1 });
       });
       return out;
     }));
@@ -193,6 +242,7 @@
     art.appendChild(back);
     art.appendChild(el('p', 'kd-art__kind', ICON[e.g] + ' ' + T(e.g)));
     art.appendChild(el('h2', 'kd-art__title', e.t));
+    var nb = nameBox(e); if (nb) art.appendChild(nb);
     var body = el('div', 'kd-art__body'); body.innerHTML = e.h; art.appendChild(body);
     art.appendChild(sources(e));
     /* "Find in the Bible": the name or word; none for words the Bible itself does not use */

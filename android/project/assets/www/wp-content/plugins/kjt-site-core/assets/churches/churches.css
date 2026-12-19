@@ -7,7 +7,7 @@
 .kjt-ch__search{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0}
 .kjt-ch__search input{flex:1 1 16rem;min-height:3rem;padding:.5rem 1.1rem;border:2px solid var(--ch-line);border-radius:999px;font:inherit;font-size:1.05rem;background:#fff;color:#1f1724}
 .kjt-ch__search input:focus{outline:none;border-color:var(--ch-purple);box-shadow:0 0 0 4px rgba(62,9,63,.12)}
-.kjt-ch__go,.kjt-ch__near{white-space:nowrap;min-height:3rem;padding:.5rem 1.4rem;border:0;border-radius:999px;font:800 1rem/1 system-ui,sans-serif;cursor:pointer}
+.kjt-ch__go,.kjt-ch__near,.kjt-ch__addbtn{white-space:nowrap;min-height:3rem;padding:.5rem 1.4rem;border:0;border-radius:999px;font:800 1rem/1 system-ui,sans-serif;cursor:pointer}
 .kjt-ch__go{background:var(--ch-purple);color:#fff}.kjt-ch__go:hover{background:#5a1460}
 .kjt-ch__near{background:var(--ch-gold);color:var(--ch-purple)}.kjt-ch__near:hover{background:#ffdd85}
 .kjt-ch__filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:.9rem 0 0}
@@ -80,7 +80,7 @@
 }
 @media (max-width:520px){
  .kjt-ch{padding:0 .6rem}
- .kjt-ch__search .kjt-ch__go,.kjt-ch__search .kjt-ch__near{flex:1 1 40%}
+ .kjt-ch__search .kjt-ch__go,.kjt-ch__search .kjt-ch__near,.kjt-ch__search .kjt-ch__addbtn{flex:1 1 40%}
  .kjt-ch__two{grid-template-columns:1fr}
 }
 /* 7.14.1: English name, Clear, email and contact */
@@ -114,3 +114,57 @@
 .kjt-ch__mk--me{width:1.2rem;height:1.2rem;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 @media(max-width:700px){.kjt-ch__route{top:auto;bottom:.5rem;left:.5rem;right:.5rem;width:auto;max-height:52%}}
 [dir=rtl] .kjt-ch__route{left:auto;right:.6rem}
+/* 7.31.0: My churches */
+.kjt-ch__star{flex:0 0 auto;border:0;background:transparent;font-size:1.35rem;line-height:1;cursor:pointer;color:#b08a1a;padding:.1rem .25rem;border-radius:.4rem}
+.kjt-ch__star.is-on{color:#d4a017}.kjt-ch__star:hover{background:rgba(201,162,39,.15)}
+.kjt-ch__favs{margin:0 0 1rem;padding:.7rem .9rem;border:2px solid #d4a017;border-radius:1rem;background:#fffaf0}
+.kjt-ch__favh{margin:0 0 .4rem;font-size:1.05rem;color:#6b4c00}
+.kjt-ch__favl{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.kjt-ch__fav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.kjt-ch__fav .kjt-ch__nmw{flex:1 1 12rem;min-width:0}
+.kjt-ch__side{display:flex;flex-direction:column;gap:.6rem;min-height:0;overflow:auto}
+.kjt-ch__side>.kjt-ch__list{overflow:visible;flex:none}.kjt-ch__side>.kjt-ch__favs{flex:none;margin:0}
+@media (max-width:899px){.kjt-ch__side{overflow:visible}}
+/* 7.45.0: where the church is, in the "Missing a church? Add it!" form */
+.kjt-ch__pick{display:grid;gap:.4rem;min-width:0;box-sizing:border-box;padding:.8rem;border:1px solid #e3d3ea;border-radius:.9rem;background:#faf6fb}
+.kjt-ch__pick-h{margin:0;color:var(--ch-purple);font-size:.92rem;line-height:1.4}
+.kjt-ch__pick-h small{display:block;font-weight:400;color:#5d4f63}
+.kjt-ch__pickmap{height:300px;border-radius:.7rem;overflow:hidden;border:1px solid #d6cbd9;background:#e9eef0}
+.kjt-ch__pickinfo{margin:0;min-height:1.2em;font-weight:700;color:#0b5f60;font-size:.9rem;word-break:break-word}
+.kjt-ch__pickrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
+.kjt-ch__pickrow label{flex:1 1 14rem;min-width:0}
+.kjt-ch__pickrow input{width:100%;box-sizing:border-box}
+.kjt-ch__pickmap{min-width:0;width:100%}
+.kjt-ch__pickclear{padding:.55rem .9rem;border:1px solid #d6cbd9;border-radius:.7rem;background:#fff;color:#7a1f2a;font:inherit;font-weight:600;cursor:pointer}
+.kjt-ch__pin{font-size:28px;line-height:1;cursor:grab;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+@media (max-width:600px){.kjt-ch__pickmap{height:240px}}
+/* 7.46.0: "Error? Fix it here": what is wrong, and the address fields */
+.kjt-ch__wrong{margin:0;padding:.7rem .9rem;border:1px solid #f0c36d;border-radius:.9rem;background:#fff8e6;display:flex;flex-wrap:wrap;gap:.35rem .9rem;min-width:0}
+.kjt-ch__wrong legend{padding:0 .3rem;font-weight:800;color:#7a4b00}
+.kjt-ch__form .kjt-ch__wrong label{display:flex;align-items:center;gap:.4rem;font-weight:500;color:#3b2a00}
+.kjt-ch__form .kjt-ch__wrong input{width:auto;padding:0;accent-color:#7a1f6b}
+.kjt-ch__wrong-h{flex:1 1 100%;margin:.2rem 0 0;font-size:.85rem;color:#6b4d10}
+.kjt-ch__post-err{color:#a1192b;font-weight:600}
+.kjt-ch__region select{padding:.55rem .8rem;border:1px solid #d6cbd9;border-radius:.7rem;font:inherit;font-weight:400;background:#fff;color:#1f1724}
+.kjt-ch__fix{font-weight:700}
+.kjt-ch__popfix{color:#a1192b!important}
+/* 7.47.0: Map or Satellite; a photo of the church in its bubble */
+.kjt-ch__layers{display:flex;overflow:hidden}
+.kjt-ch__layers button{width:auto!important;height:30px!important;padding:0 .7rem!important;font:600 12.5px/30px system-ui,sans-serif!important;color:#3e093f;background:#fff;border:0;cursor:pointer;white-space:nowrap}
+.kjt-ch__layers button+button{border-left:1px solid #ddd!important}
+.kjt-ch__layers button[aria-pressed="true"],.kjt-ch__layers button[aria-pressed="true"]:hover{background:#3e093f!important;color:#fff!important}
+.kjt-ch__photo{margin:-.2rem 0 .45rem;padding:0}
+.kjt-ch__photo img{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;background:#eee}
+.kjt-ch__photo figcaption{margin-top:.2rem;font-size:.68rem;line-height:1.3;color:#6b5a72}
+
+/* 7.48.0: "Add a church"; My churches and Recently viewed fold open and closed; a heading over the other churches */
+.kjt-ch__addbtn{background:#fff;color:var(--ch-purple);box-shadow:inset 0 0 0 2px var(--ch-purple)}.kjt-ch__addbtn:hover{background:#f6eef8}
+.kjt-ch__recent{margin:0;padding:.7rem .9rem;border:1px solid #d6cbd9;border-radius:1rem;background:#fbf9fc;flex:none}
+.kjt-ch__foldbar{display:flex;align-items:center;gap:.5rem}
+.kjt-ch__foldh{flex:1;display:flex;align-items:center;gap:.4rem;margin:0;padding:.1rem 0;border:0;background:none;font:800 1.05rem/1.3 system-ui,sans-serif;color:#6b4c00;text-align:start;cursor:pointer}
+.kjt-ch__recent .kjt-ch__foldh{color:var(--ch-purple)}
+.kjt-ch__foldh::after{content:"▾";margin-inline-start:auto;font-size:.9rem;transition:transform .15s}
+.kjt-ch__fold.is-closed .kjt-ch__foldh::after{transform:rotate(-90deg)}
+.kjt-ch__fold.is-closed>ul{display:none}
+.kjt-ch__fold>ul{margin-top:.45rem}
+.kjt-ch__foldx{border:0;background:none;color:var(--ch-muted);font-size:.78rem;text-decoration:underline;cursor:pointer}
+.kjt-ch__listh{margin:.2rem 0 0;font:800 1.05rem/1.3 system-ui,sans-serif;color:var(--ch-purple)}

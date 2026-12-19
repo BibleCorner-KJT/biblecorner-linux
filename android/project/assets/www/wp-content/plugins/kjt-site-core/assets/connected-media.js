@@ -79,8 +79,11 @@
       const url = new URL(raw, location.href);
       const host = url.hostname.replace(/^www\./, '').toLowerCase();
       if (host === 'player.vimeo.com' && /^\/video\/\d+$/.test(url.pathname)) return url.href;
-      if (host === 'vimeo.com' && /^\/\d+$/.test(url.pathname)) return 'https://player.vimeo.com/video/' + url.pathname.slice(1);
+      /* 7.43.0: also vimeo.com/123/privatehash, and ordinary Odysee page addresses */
+      const vm = host === 'vimeo.com' && url.pathname.match(/^\/(\d+)(?:\/([0-9a-f]+))?\/?$/);
+      if (vm) return 'https://player.vimeo.com/video/' + vm[1] + (vm[2] ? '?h=' + vm[2] : '');
       if (host === 'odysee.com' && url.pathname.startsWith('/$/embed/')) return url.href;
+      if (host === 'odysee.com' && /^\/@[^/]+\/[^/]+/.test(url.pathname)) return 'https://odysee.com/$/embed' + url.pathname;
       if (!['youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) return '';
       // A supplied playlist remains a playlist, including Superbook and Fr Spyridon.
       const list = url.searchParams.get('list');
@@ -107,7 +110,9 @@
   }
 
   function wirePlayer() {
-    if (!/\/(?:library\/videos|kids-corner)\/?$/.test(location.pathname)) return;
+    /* 7.43.0: started by the page's own video list, not by its address. The Videos page moved
+       from /library/videos/ to /explore/videos/, and the player never started there. */
+    if (!(data.videos && data.videos.length) && !(data.kids && data.kids.length)) return;
     let modal = document.getElementById('kjt331-player');
     if (!modal) {
       modal = document.createElement('div');

@@ -72,7 +72,7 @@
     study: { label: 'Bible chapters', value: function (m) { return m.kidsChapters; }, at: [1, 10, 30], unit: ['chapter read', 'chapters read'], link: true }
   };
   function starsOf(id, m) { var s = STARS[id]; if (!s) return 0; var v = s.value(m); return s.at.filter(function (t) { return v >= t; }).length; }
-  var LEVELS = [[0, '\ud83d\udc11', 'Little Lamb'], [3, '\ud83e\udd7e', 'Young Pilgrim'], [6, '\ud83e\udded', 'Bible Explorer'], [10, '\ud83d\ude4c', 'Faithful Helper'], [13, '\u2626\ufe0f', 'Friend of the Saints'], [17, '\ud83e\ude94', 'Lamp Bearer'], [21, '\ud83c\udfc6', 'Champion of Faith']];
+  var LEVELS = [[0, '\ud83d\udc11', 'Little Lamb'], [3, '\ud83e\udd7e', 'Young Pilgrim'], [6, '\ud83e\udded', 'Bible Explorer'], [10, '\ud83d\ude4c', 'Faithful Helper'], [13, '\u2626', 'Friend of the Saints'], [17, '\ud83e\ude94', 'Lamp Bearer'], [21, '\ud83c\udfc6', 'Champion of Faith']];
   var BADGES = [
     ['first-steps', '\ud83d\udc63', 'First Steps', 'Finish your first Bible Trail stop', function (m) { return m.stops >= 1; }],
     ['trail-walker', '\ud83e\udd7e', 'Trail Walker', 'Finish every stop on one trail', function (m) { return m.trailsDone >= 1; }],

@@ -248,14 +248,18 @@
       var inner = frame(box, 'sudoku', 'sudoku', ['fields', 'valley', 'prayer', 'victory']);
       var wait = el('p', { class: 'kgm-wait', role: 'status' }, [el('span', { class: 'kgm-spin', 'aria-hidden': 'true' }), el('span', { text: level === 'ultra' ? 'Preparing an Ultra Hard puzzle… this can take a few seconds.' : 'Preparing your puzzle…' })]);
       inner.appendChild(wait);
-      setTimeout(function () { findPuzzle(level, alive, function (p) { if (!alive()) return; wait.remove(); play(p); }); }, 60);
-      function play(P) {
-        var val = P.grid.slice(), given = P.grid.map(function (v) { return !!v; }), notes = new Array(81).fill(0), sel = given.indexOf(false), noteMode = false, hints = 0, mistakes = 0, history = [], t0 = Date.now(), done = false;
+      setTimeout(function () { findPuzzle(level, alive, function (p) { if (!alive()) return; wait.remove(); playSudoku(inner, p, level, alive); }); }, 60);
+    }
+    /* 7.24.0: the board, used by Sudoku and by Sudoku Race (race: { done(result) }: no trophies, a hint adds 30 seconds) */
+    function playSudoku(inner, P, level, alive, race) {
+      {
+        var val = P.grid.slice(), given = P.grid.map(function (v) { return !!v; }), notes = new Array(81).fill(0), sel = given.indexOf(false), noteMode = false, hints = 0, mistakes = 0, history = [], t0 = Date.now(), done = false, pen = 0;
         var head = el('div', { class: 'kgm-head' });
         var clock = el('strong', { class: 'kgm-time', text: '0:00' });
         head.appendChild(el('span', { class: 'kgm-stat' }, [el('span', { text: '⏱️ ', 'aria-hidden': 'true' }), clock]));
         var bestT = K.bestOf('sudoku', level);
-        head.appendChild(el('span', { class: 'kgm-stat' }, [el('span', { text: 'Best time' }), el('span', { text: ': ' }), el('strong', { text: bestT ? fmtTime(bestT) : '–' })]));
+        if (race) head.appendChild(el('span', { class: 'kgm-stat', text: T('A hint adds 30 seconds') }));
+        else head.appendChild(el('span', { class: 'kgm-stat' }, [el('span', { text: 'Best time' }), el('span', { text: ': ' }), el('strong', { text: bestT ? fmtTime(bestT) : '–' })]));
         inner.appendChild(head);
         var board = el('div', { class: 'kgm-sdk', role: 'grid', 'aria-label': 'Sudoku board', tabindex: '0' });
         var cells = [];
@@ -317,14 +321,15 @@
           var target = (sel >= 0 && !given[sel] && val[sel] !== P.sol[sel]) ? sel : -1;
           if (target < 0) { for (var i = 0; i < 81; i++) if (val[i] !== P.sol[i]) { target = i; break; } }
           if (target < 0) return;
-          snapshot(); val[target] = P.sol[target]; notes[target] = 0; sel = target; hints++;
-          msg.textContent = ''; msg.appendChild(el('span', { text: '💡 ' })); msg.appendChild(el('span', { text: 'Here is one number to help you.' }));
+          snapshot(); val[target] = P.sol[target]; notes[target] = 0; sel = target; hints++; if (race) pen += 30;
+          msg.textContent = ''; msg.appendChild(el('span', { text: '💡 ' })); msg.appendChild(el('span', { text: race ? T('Here is one number to help you.') + ' +30 s' : 'Here is one number to help you.' }));
           paint(); check();
         }
         function check() {
           for (var i = 0; i < 81; i++) if (val[i] !== P.sol[i]) return;
           done = true; clearInterval(tick); var secs = (Date.now() - t0) / 1000;
           K.sound('success');
+          if (race) { race.done({ ms: Math.round((secs + pen) * 1000), hints: hints, mistakes: mistakes }); return; }
           var b = K.best('sudoku', level, Math.round(secs), 'low');
           var isNew = K.award('sudoku', level);
           var extra = el('div', { class: 'kgm-result' }, [
@@ -336,7 +341,7 @@
           ]);
           K.celebrate(inner, 'You solved the puzzle!', null, extra);
         }
-        var tick = setInterval(function () { if (!alive()) return clearInterval(tick); if (!done) clock.textContent = fmtTime((Date.now() - t0) / 1000); }, 1000);
+        var tick = setInterval(function () { if (!alive()) return clearInterval(tick); if (!done) clock.textContent = fmtTime((Date.now() - t0) / 1000 + pen); }, 1000);
         K.onLeave(function () { clearInterval(tick); });
         board.addEventListener('keydown', function (e) {
           var k = e.key;
@@ -626,11 +631,13 @@
       inner.appendChild(wait);
       loadDict().then(function () { if (!alive()) return; wait.remove(); choose(); }).catch(function () { wait.textContent = 'The dictionary could not be loaded. Press New game to try again.'; DICT_LOADING = null; });
       /* 7.20.0: against the computer, two players on one phone, or a friend online with a game code */
-      function fresh() {
+      /* 7.24.0: 2 to 4 players (n), on one phone or online */
+      function fresh(n) {
+        n = Math.max(2, Math.min(4, n || 2));
         var bag0 = []; Object.keys(COUNT).forEach(function (k) { for (var i = 0; i < COUNT[k]; i++) bag0.push(k); }); bag0 = K.shuffle(bag0);
-        var rk = [[], []]; [0, 1].forEach(function (p) { while (rk[p].length < RACK && bag0.length) rk[p].push(bag0.pop()); });
-        var h = level === 'hard' ? 1 : 3;
-        return { b: [], bag: bag0, racks: rk, scores: [0, 0], passes: 0, turn: 0, swaps: [3, 3], hints: [h, h], log: [], over: 0 };
+        var rk = [], sc = [], sw = [], hn = [], h = level === 'hard' ? 1 : 3;
+        for (var p = 0; p < n; p++) { rk.push([]); while (rk[p].length < RACK && bag0.length) rk[p].push(bag0.pop()); sc.push(0); sw.push(3); hn.push(h); }
+        return { np: n, b: [], bag: bag0, racks: rk, scores: sc, passes: 0, turn: 0, swaps: sw, hints: hn, log: [], over: 0 };
       }
       function choose() {
         var join = K.net ? K.net.pending('words') : '';
@@ -640,36 +647,47 @@
           ch.innerHTML = '';
           ch.appendChild(el('p', { class: 'kgm-wb-mode__t', text: T('Who is playing?') }));
           var row = el('div', { class: 'kgm-wb-mode__b' }, [
-            el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '💻 ' + T('Against the computer'), onclick: function () { go('cpu', null, fresh()); } }),
-            el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '👥 ' + T('2 players, one phone'), onclick: function () { go('pass', null, fresh()); } })
+            el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '💻 ' + T('Against the computer'), onclick: function () { go('cpu', null, fresh(2)); } })
           ]);
           ch.appendChild(row);
+          /* how many players: on one phone (passed round), and online */
+          var many = 2, nb = el('div', { class: 'kgm-wb-n', role: 'group', 'aria-label': T('How many players?') });
+          function drawN() { nb.innerHTML = ''; nb.appendChild(el('span', { class: 'kgm-wb-n__t', text: '👥 ' + T('How many players?') })); [2, 3, 4].forEach(function (k) { nb.appendChild(el('button', { class: 'kgm-wb-n__b', type: 'button', 'aria-pressed': k === many ? 'true' : 'false', text: String(k), onclick: function () { many = k; drawN(); } })); }); }
+          drawN(); ch.appendChild(nb);
+          ch.appendChild(el('div', { class: 'kgm-wb-mode__b' }, [el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '📱 ' + T('Play on one phone'), onclick: function () { go('pass', null, fresh(many)); } })]));
           if (!K.net || !K.net.ok()) return;
           var ns = K.net.saved('words');
           if (ns) ch.appendChild(el('div', { class: 'kt-row', style: 'justify-content:center' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '↻ ' + T('Continue the online game') + ' ' + ns.code, onclick: function () { K.net.get(ns).then(function (d) { ns.v = d.v; go('net', ns, d.state, d); }).catch(function (e) { if (e && e.why === 'gone') K.net.forget('words'); draw0(); ch.appendChild(el('p', { class: 'kg-net__msg', text: K.net.why(e) })); }); } })]));
-          ch.appendChild(K.net.chooser('words', function () { var st = fresh(); return K.net.create('words', st).then(function (s) { go('net', s, st, { seats: [1, 0] }); }); },
+          ch.appendChild(K.net.chooser('words', function () { var st = fresh(many), seats = [1]; for (var q = 1; q < st.np; q++) seats.push(0); return K.net.create('words', st, st.np).then(function (s) { go('net', s, st, { seats: seats }); }); },
             function (c) { return K.net.join('words', c).then(function (s) { go('net', s, s.data.state, s.data); }); }, join));
           if (join) { var jb = ch.querySelector('.kg-net__join button'); join = ''; if (jb) setTimeout(function () { jb.click(); }, 50); }
         }
         draw0();
       }
       function play(mode, sess, st0, net0) {
-        var board = [], bag = [], racks = [[], []], scores = [0, 0], passes = 0, turn = 0, over = false, pend = [], selRack = -1, swapMode = false, swapSel = {}, hintsA = [3, 3], L = [];
-        var swapsLeft = [3, 3]; /* 7.9.29: a few letter swaps per game, for each player */
-        var me = mode === 'net' ? sess.seat : 0, covered = false, friendIn = mode !== 'net' || !!(net0 && net0.seats && net0.seats[1]);
+        var NP = Math.max(2, Math.min(4, (st0 && (st0.np || (st0.racks && st0.racks.length))) || 2)), PL = []; for (var q0 = 0; q0 < NP; q0++) PL.push(q0);
+        var board = [], bag = [], racks = PL.map(function () { return []; }), scores = PL.map(function () { return 0; }), passes = 0, turn = 0, over = false, pend = [], selRack = -1, swapMode = false, swapSel = {}, hintsA = PL.map(function () { return 3; }), L = [];
+        var swapsLeft = PL.map(function () { return 3; }); /* 7.9.29: a few letter swaps per game, for each player */
+        /* 7.24.0: online, the game begins when every player has joined */
+        function allIn(d) { return !!(d && d.seats && PL.every(function (p) { return d.seats[p]; })); }
+        function joined(d) { return d && d.seats ? PL.filter(function (p) { return d.seats[p]; }).length : 1; }
+        var me = mode === 'net' ? sess.seat : 0, covered = false, friendIn = mode !== 'net' || allIn(net0), inCount = mode === 'net' ? joined(net0) : NP;
         for (var r = 0; r < N; r++) { board.push([]); for (var c = 0; c < N; c++) board[r].push(null); }
         function draw(p) { while (racks[p].length < RACK && bag.length) racks[p].push(bag.pop()); }
-        function name(p) { return mode === 'cpu' ? (p === 0 ? 'You' : 'Computer') : mode === 'pass' ? T(p === 0 ? 'Player 1' : 'Player 2') : (p === me ? T('You') : T('Your friend')); }
+        function name(p) { return mode === 'cpu' ? (p === 0 ? 'You' : 'Computer') : mode === 'pass' ? T('Player ' + (p + 1)) : (p === me ? T('You') : NP === 2 ? T('Your friend') : T('Player ' + (p + 1))); }
+        function cls(p) { return ['me', 'cpu', 'p2', 'p3'][p] || 'me'; }
+        function nextP(p) { return (p + 1) % NP; }
         function canAct() { return !over && turn === me && !covered && friendIn; }
         var top = el('div', { class: 'kgm-wb-top' });
-        var sc = [el('strong', { text: '0' }), el('strong', { text: '0' })], bagN = el('strong', { text: String(bag.length) });
-        var ICON = mode === 'cpu' ? ['🙂', '💻'] : mode === 'pass' ? ['1️⃣', '2️⃣'] : (me === 0 ? ['🙂', '🌍'] : ['🌍', '🙂']);
-        var scl = [el('span', { class: 'kgm-score kgm-score--you' }, [el('span', { text: ICON[0] + ' ' + name(0) + ' ' }), sc[0]]), el('span', { class: 'kgm-score' }, [el('span', { text: ICON[1] + ' ' + name(1) + ' ' }), sc[1]])];
-        top.appendChild(scl[0]); top.appendChild(scl[1]);
+        var sc = PL.map(function () { return el('strong', { text: '0' }); }), bagN = el('strong', { text: String(bag.length) });
+        var NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'], ICON = mode === 'cpu' ? ['🙂', '💻'] : mode === 'pass' ? NUM : PL.map(function (p) { return p === me ? '🙂' : NP === 2 ? '🌍' : NUM[p]; });
+        var scl = PL.map(function (p) { return el('span', { class: 'kgm-score kgm-score--' + cls(p) + (p === me ? ' kgm-score--you' : '') }, [el('span', { class: 'kgm-wb-sw kgm-wb-sw--' + cls(p), 'aria-hidden': 'true' }), el('span', { text: ICON[p] + ' ' + name(p) + ' ' }), sc[p]]); });
+        scl.forEach(function (x) { top.appendChild(x); });
         top.appendChild(el('span', { class: 'kgm-score kgm-score--bag' }, [el('span', { text: '👜 Tiles in the bag: ' }), bagN]));
         inner.appendChild(top);
         /* 7.9.29: your letters and the computer's letters have different colours */
-        inner.appendChild(el('p', { class: 'kgm-wb-key' }, [el('span', { class: 'kgm-wb-key__i' }, [el('span', { class: 'kgm-wb-sw kgm-wb-sw--me', 'aria-hidden': 'true' }), el('span', { text: mode === 'cpu' ? 'Your words' : mode === 'pass' ? T('Player 1’s words') : me === 0 ? T('Your words') : T('Your friend’s words') })]), el('span', { class: 'kgm-wb-key__i' }, [el('span', { class: 'kgm-wb-sw kgm-wb-sw--cpu', 'aria-hidden': 'true' }), el('span', { text: mode === 'cpu' ? 'The computer’s words' : mode === 'pass' ? T('Player 2’s words') : me === 1 ? T('Your words') : T('Your friend’s words') })])]));
+        if (NP === 2) inner.appendChild(el('p', { class: 'kgm-wb-key' }, [el('span', { class: 'kgm-wb-key__i' }, [el('span', { class: 'kgm-wb-sw kgm-wb-sw--me', 'aria-hidden': 'true' }), el('span', { text: mode === 'cpu' ? 'Your words' : mode === 'pass' ? T('Player 1’s words') : me === 0 ? T('Your words') : T('Your friend’s words') })]), el('span', { class: 'kgm-wb-key__i' }, [el('span', { class: 'kgm-wb-sw kgm-wb-sw--cpu', 'aria-hidden': 'true' }), el('span', { text: mode === 'cpu' ? 'The computer’s words' : mode === 'pass' ? T('Player 2’s words') : me === 1 ? T('Your words') : T('Your friend’s words') })])]));
+        else inner.appendChild(el('p', { class: 'kgm-wb-key', text: T('Each player’s words are in their own colour.') }));
         var netBox = el('div', { class: 'kgm-wb-net' }); if (mode === 'net') inner.appendChild(netBox);
         var msg = el('p', { class: 'kgm-msg', 'aria-live': 'polite' }); inner.appendChild(msg);
         var defBox = el('div', { class: 'kgm-def', 'aria-live': 'polite', hidden: true }); inner.appendChild(defBox);
@@ -704,7 +722,7 @@
             b.innerHTML = ''; b.classList.toggle('pend', pi >= 0); b.classList.toggle('hl', !!(hl && hl.some(function (x) { return x[0] === r && x[1] === c; })));
             b.classList.toggle('last', !!(t && t.last));
             if (t) {
-              var te = tileEl(t.ch, t.blank); te.classList.add(t.who === 1 ? 'cpu' : 'me');
+              var te = tileEl(t.ch, t.blank); te.classList.add(cls(t.who));
               /* 7.9.29: the computer's new letters catch fire one after the other, so you see at once what it played */
               if (t.burnAt && Date.now() < t.burnAt + 1100 && !REDUCED) { te.classList.add('burn'); te.style.animationDelay = (t.burnAt - Date.now()) + 'ms'; }
               b.appendChild(te);
@@ -726,7 +744,7 @@
             rackEl.appendChild(b);
           });
           if (swapMode) { var ok = el('button', { class: 'kt-btn kt-btn--yellow', type: 'button' }, [el('span', { text: 'Swap the chosen letters' })]); ok.addEventListener('click', doSwap); rackEl.appendChild(ok); }
-          sc[0].textContent = String(scores[0]); sc[1].textContent = String(scores[1]); bagN.textContent = String(bag.length);
+          PL.forEach(function (p) { sc[p].textContent = String(scores[p]); scl[p].classList.toggle('turn', !over && p === turn && mode !== 'cpu'); }); bagN.textContent = String(bag.length);
           swapBtn.lastChild.textContent = '🔄 Swap letters (' + swapsLeft[me] + ' left)'; swapBtn.disabled = over || !swapsLeft[me];
           var j = pend.length ? judge(board, pend, isFirst()) : null;
           playBtn.disabled = !canAct() || !j || !j.ok;
@@ -819,7 +837,7 @@
         function addLog(p, what, pts, words, quiet) {
           if (!quiet) L.push([p, what, pts || 0, words || []]);
           var who = name(p);
-          var li = el('li', { class: p === 0 ? 'me' : 'cpu' });
+          var li = el('li', { class: cls(p) });
           if (words && words.length) {
             li.appendChild(el('span', { text: who + ': ' }));
             words.forEach(function (w, k) { if (k) li.appendChild(el('span', { text: ', ' })); li.appendChild(el('button', { type: 'button', class: 'kgm-logw', title: 'What does ' + w.toUpperCase() + ' mean?', text: w.toUpperCase(), onclick: function () { showMeanings([w]); } })); });
@@ -841,10 +859,10 @@
           if (!racks[me].length && !bag.length) return finish(me);
           endTurn();
         }
-        function pass(text) { passes++; addLog(turn, 'passed', 0); say(text); if (passes >= 4) return finish(-1); endTurn(); }
+        function pass(text) { passes++; addLog(turn, 'passed', 0); say(text); if (passes >= 2 * NP) return finish(-1); endTurn(); }
         /* the next player's turn: the computer, the other player on this phone (the letters hidden until they are ready), or the friend online */
         function endTurn() {
-          turn = 1 - turn; selRack = -1; pend = [];
+          turn = nextP(turn); selRack = -1; pend = [];
           if (mode === 'cpu') { paint(); if (turn === 1) setTimeout(computer, 750); return; }
           if (mode === 'pass') { me = turn; cover(); return; }
           paint(); send();
@@ -853,7 +871,7 @@
         function cover() {
           covered = true; paint();
           coverEl = el('div', { class: 'kgm-wb-cover', role: 'dialog', 'aria-label': name(turn) }, [el('div', { class: 'kgm-wb-cover__in' }, [
-            el('p', { class: 'kgm-wb-cover__big', text: (turn === 0 ? '1️⃣ ' : '2️⃣ ') + name(turn) }),
+            el('p', { class: 'kgm-wb-cover__big', text: NUM[turn] + ' ' + name(turn) }),
             el('p', { text: T('Pass the phone to') + ' ' + name(turn) + '. ' + T('Your letters stay hidden until you are ready.') }),
             el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: T('I am ready'), onclick: function () { coverEl.remove(); coverEl = null; covered = false; paint(); say(name(me) + ', ' + T('your turn.')); } })])]);
           inner.appendChild(coverEl); try { coverEl.querySelector('button').focus(); } catch (e) {}
@@ -861,30 +879,31 @@
         /* online: the whole game as a small list, sent after each turn */
         function dump() {
           var cells = []; for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { var t = board[r][c]; if (t) cells.push([r, c, t.ch, t.blank ? 1 : 0, t.who, t.last ? 1 : 0]); }
-          return { b: cells, bag: bag, racks: racks, scores: scores, passes: passes, turn: turn, swaps: swapsLeft, hints: hintsA, log: L, over: over ? 1 : 0 };
+          return { np: NP, b: cells, bag: bag, racks: racks, scores: scores, passes: passes, turn: turn, swaps: swapsLeft, hints: hintsA, log: L, over: over ? 1 : 0 };
         }
         function load(o, anim) {
           if (!o || !o.racks) return;
           var t0 = Date.now() + 60, k = 0;
           for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) board[r][c] = null;
-          (o.b || []).forEach(function (x) { if (x[0] < 0 || x[0] >= N || x[1] < 0 || x[1] >= N) return; var ch = String(x[2]).slice(0, 1).toLowerCase(); if (!/^[a-z]$/.test(ch)) return; board[x[0]][x[1]] = { ch: ch, blank: !!x[3], who: x[4] ? 1 : 0, last: !!x[5] }; if (anim && x[5] && (x[4] ? 1 : 0) !== me) board[x[0]][x[1]].burnAt = t0 + (k++) * 260; });
-          bag = (o.bag || []).slice(); racks = [(o.racks[0] || []).slice(0, RACK), (o.racks[1] || []).slice(0, RACK)];
-          scores = [+o.scores[0] || 0, +o.scores[1] || 0]; passes = +o.passes || 0; turn = o.turn ? 1 : 0;
-          swapsLeft = o.swaps || [3, 3]; hintsA = o.hints || hintsA; L = Array.isArray(o.log) ? o.log : [];
-          logEl.innerHTML = ''; L.forEach(function (e) { addLog(e[0] ? 1 : 0, String(e[1]), +e[2] || 0, (e[3] || []).map(String), true); });
+          (o.b || []).forEach(function (x) { if (x[0] < 0 || x[0] >= N || x[1] < 0 || x[1] >= N) return; var ch = String(x[2]).slice(0, 1).toLowerCase(); if (!/^[a-z]$/.test(ch)) return; var wh = Math.max(0, Math.min(NP - 1, +x[4] || 0)); board[x[0]][x[1]] = { ch: ch, blank: !!x[3], who: wh, last: !!x[5] }; if (anim && x[5] && wh !== me) board[x[0]][x[1]].burnAt = t0 + (k++) * 260; });
+          bag = (o.bag || []).slice(); racks = PL.map(function (p) { return (o.racks[p] || []).slice(0, RACK); });
+          scores = PL.map(function (p) { return +(o.scores || [])[p] || 0; }); passes = +o.passes || 0; turn = Math.max(0, Math.min(NP - 1, +o.turn || 0));
+          swapsLeft = o.swaps || PL.map(function () { return 3; }); hintsA = o.hints || hintsA; L = Array.isArray(o.log) ? o.log : [];
+          logEl.innerHTML = ''; L.forEach(function (e) { addLog(Math.max(0, Math.min(NP - 1, +e[0] || 0)), String(e[1]), +e[2] || 0, (e[3] || []).map(String), true); });
           pend = []; selRack = -1;
           if (anim && k) setTimeout(function () { if (alive()) paint(); }, 60 + k * 260 + 1150);
         }
         function send() {
           K.net.put(sess, dump()).catch(function (e) {
-            if (e && e.why === 'late' && e.data) { sess.v = e.data.v; load(e.data.state); paint(); say(T('Your friend played first. Here is the board now.'), 'try'); }
+            if (e && e.why === 'late' && e.data) { sess.v = e.data.v; load(e.data.state); paint(); say(NP === 2 ? T('Your friend played first. Here is the board now.') : T('Another player played first. Here is the board now.'), 'try'); }
             else say(K.net.why(e), 'try');
           });
         }
         function drawNet() {
           netBox.innerHTML = '';
           if (!friendIn && sess.seat === 0) netBox.appendChild(K.net.card('words', sess.code, true));
-          else netBox.appendChild(el('p', { class: 'kg-net__small', text: T('Online game') + ' · ' + sess.code.replace(/(...)(...)/, '$1 $2') }));
+          if (!friendIn && NP > 2) netBox.appendChild(el('p', { class: 'kg-net__small', text: T('Players here') + ': ' + inCount + ' / ' + NP }));
+          if (friendIn || sess.seat !== 0) netBox.appendChild(el('p', { class: 'kg-net__small', text: T('Online game') + ' · ' + sess.code.replace(/(...)(...)/, '$1 $2') }));
         }
         function choose(moves) {
           if (!moves.length) return null;
@@ -921,12 +940,21 @@
         function finish(who, remote) {
           if (remote) { over = true; paint(); return result(); }
           over = true;
-          var left = [racks[0].reduce(function (s, x) { return s + (x === '?' ? 0 : VALUE[x]); }, 0), racks[1].reduce(function (s, x) { return s + (x === '?' ? 0 : VALUE[x]); }, 0)];
-          scores[0] -= left[0]; scores[1] -= left[1]; if (who === 0) scores[0] += left[1]; if (who === 1) scores[1] += left[0];
+          /* the letters left on each rack are taken from that player's score; the one who used all their letters gets them */
+          var left = PL.map(function (p) { return racks[p].reduce(function (s, x) { return s + (x === '?' ? 0 : VALUE[x]); }, 0); }), all = left.reduce(function (a, b) { return a + b; }, 0);
+          PL.forEach(function (p) { scores[p] -= left[p]; }); if (who >= 0) scores[who] += all - left[who];
           paint(); if (mode === 'net') send();
           result();
         }
         function result() {
+          if (mode !== 'cpu' && NP > 2) {
+            /* 3 or 4 players: the places, first to last */
+            var order = PL.slice().sort(function (x, y) { return scores[y] - scores[x]; }), top1 = scores[order[0]], tied = order.filter(function (p) { return scores[p] === top1; });
+            var ex4 = el('div', { class: 'kgm-result' }, order.map(function (p, k) { return el('p', {}, [el('span', { text: ['🥇', '🥈', '🥉', '4️⃣'][PL.filter(function (x) { return scores[x] > scores[p]; }).length] + ' ' + name(p) + ': ' + scores[p] })]); }));
+            if (tied.length > 1) { K.sound('good'); say(T('A draw! Well played.'), 'good'); inner.appendChild(ex4); return; }
+            if (mode === 'net' && order[0] !== me) { K.sound('good'); say(name(order[0]) + ' ' + T('wins the game!') + ' ' + T('Well played!')); inner.appendChild(ex4); return; }
+            K.sound('success'); K.celebrate(inner, mode === 'net' ? T('You won the game!') : name(order[0]) + ' ' + T('wins the game!'), null, ex4); return;
+          }
           if (mode !== 'cpu') {
             var a = scores[0], b2 = scores[1], ex = el('div', { class: 'kgm-result' }, [el('p', {}, [el('span', { text: name(0) + ' ' + a + '  ·  ' + name(1) + ' ' + b2 })])]);
             var win = a === b2 ? -1 : a > b2 ? 0 : 1;
@@ -952,27 +980,30 @@
           K.net.watch(sess, function (d, unchanged) {
             if (!alive()) return;
             if (!d) { say(T('This online game has ended.')); K.net.forget('words'); return; }
-            var was = friendIn; friendIn = !!(d.seats && d.seats[1]);
-            if (friendIn !== was) { drawNet(); paint(); if (friendIn && sess.seat === 0) { K.sound('bell'); say(T('Your friend has joined. Your turn!')); } }
+            var was = friendIn, wasIn = inCount; friendIn = allIn(d); inCount = joined(d);
+            if (friendIn !== was || inCount !== wasIn) { drawNet(); paint(); if (friendIn && !was) { K.sound('bell'); say(NP === 2 ? (sess.seat === 0 ? T('Your friend has joined. Your turn!') : T('Waiting for your friend’s move…')) : T('Everyone is here.') + ' ' + (turn === me ? T('Your turn!') : T('Waiting for') + ' ' + name(turn) + '…')); } }
             if (unchanged || !d.state) return;
             var wasOver = over; load(d.state, true); over = !!d.state.over; paint();
             var last = L[L.length - 1];
             if (over && !wasOver) return finish(-1, true);
-            if (turn === me && friendIn) { K.net.nudge(); say(last ? name(last[0] ? 1 : 0) + ': ' + (last[3] && last[3].length ? last[3].join(', ').toUpperCase() + (last[2] ? ' (+' + last[2] + ')' : '') : last[1]) + '. ' + T('Your turn!') : T('Your turn!'), 'good'); }
+            if (turn !== me && friendIn && NP > 2 && !over) say((last ? name(Math.max(0, Math.min(NP - 1, +last[0] || 0))) + ': ' + (last[3] && last[3].length ? last[3].join(', ').toUpperCase() + (last[2] ? ' (+' + last[2] + ')' : '') : last[1]) + '. ' : '') + T('Waiting for') + ' ' + name(turn) + '…');
+            if (turn === me && friendIn) { K.net.nudge(); say(last ? name(Math.max(0, Math.min(NP - 1, +last[0] || 0))) + ': ' + (last[3] && last[3].length ? last[3].join(', ').toUpperCase() + (last[2] ? ' (+' + last[2] + ')' : '') : last[1]) + '. ' + T('Your turn!') : T('Your turn!'), 'good'); }
           });
           if (st0 && st0.over) { over = true; paint(); result(); return; }
         }
         paint();
         if (mode === 'cpu') say('You go first. Make a word through the cross in the middle.');
         else if (mode === 'pass') say(name(0) + ' ' + T('goes first. Make a word through the cross in the middle.'));
-        else if (!friendIn) say(T('Waiting for your friend to join…'));
-        else say(turn === me ? T('Your turn!') + ' ' + (L.length ? '' : T('Make a word through the cross in the middle.')) : T('Waiting for your friend’s move…'));
+        else if (!friendIn) say(NP === 2 ? T('Waiting for your friend to join…') : T('Waiting for all the players to join…'));
+        else say(turn === me ? T('Your turn!') + ' ' + (L.length ? '' : T('Make a word through the cross in the middle.')) : NP === 2 ? T('Waiting for your friend’s move…') : T('Waiting for') + ' ' + name(turn) + '…');
       }
     }
 
+    /* 7.24.0: for Sudoku Race (games-duo.js) */
+    K.sudoku = { find: findPuzzle, play: playSudoku, frame: function (holder) { return frame(holder, 'sudoku', 'sudoku', ['fields', 'valley', 'prayer', 'victory']); }, fmt: fmtTime };
     window.KJTGames.register({ id: 'sudoku', cat: 'think', icon: '🧮', name: 'Sudoku', blurb: 'Fill the grid with 1 to 9: four levels, up to Ultra Hard', daily: true, run: sudoku, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['ultra', 'Ultra Hard']] });
     window.KJTGames.register({ id: 'ttt', cat: 'family', icon: '🐟', name: 'Fish & Dove', blurb: 'Three in a row: play the computer or a friend', daily: false, run: fishDove });
-    window.KJTGames.register({ id: 'words', cat: 'family', icon: '🧩', name: 'Word Builder', blurb: 'Build English words on the board against the computer', daily: false, run: wordBuilder, langs: ['en'] });
+    window.KJTGames.register({ id: 'words', cat: 'family', icon: '🧩', name: 'Word Builder', blurb: 'Build English words on the board: against the computer, or 2 to 4 players', daily: false, run: wordBuilder, langs: ['en'] });
   }
   boot();
 })();

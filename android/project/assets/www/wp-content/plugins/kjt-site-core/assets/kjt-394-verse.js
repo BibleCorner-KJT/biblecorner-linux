@@ -71,6 +71,20 @@
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(out).then(done).catch(()=>{});
    else{const t=document.createElement('textarea');t.value=out;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
   },true);
+  /* 7.24.4: Share and Picture beside Copy */
+  const T=x=>{try{return window.KJT_LANG&&KJT_LANG.t?KJT_LANG.t(x):x}catch(e){return x}};
+  const shownText=()=>((quote.textContent||'').trim().replace(/^[“"«]+|[”"»]+$/g,''))||current.text;
+  const holder=(copy&&copy.parentNode)||(random&&random.parentNode);
+  if(holder&&!section.querySelector('.kjt-votd-share')){
+   const mk=(cls,txt,fn)=>{const b=document.createElement('button');b.type='button';b.className=((copy||random).className||'')+' '+cls;b.textContent=txt;b.addEventListener('click',fn);holder.appendChild(b);return b};
+   /* 7.25.1: one Share button: the Share screen offers a picture or the text only (the old share when the screen cannot load) */
+   const shb=mk('kjt-votd-share','\uD83D\uDCE4 '+T('Share'),()=>{const out=current.reference+'\n“'+shownText()+'”';const url=(()=>{try{return new URL(current.link||'',location.href).href}catch(e){return location.href}})();
+    const old=()=>{if(navigator.share)navigator.share({title:current.reference,text:out,url:url}).catch(()=>{});else if(copy)copy.click();};
+    if(!cfg.picture){old();return}
+    const bible=(label&&label.textContent||'').trim(),go=()=>window.KJTB_VERSE_PICTURE?KJTB_VERSE_PICTURE({text:shownText(),ref:current.reference,bible:bible,share:'“'+shownText()+'”\n— '+current.reference+(bible?' ('+bible+')':'')+'\n'+url}):old();
+    if(window.KJTB_VERSE_PICTURE){go();return}const sc=document.createElement('script');sc.src=cfg.picture;sc.onload=go;sc.onerror=old;document.head.appendChild(sc);});
+   shb.style.cssText+=';background:#f3c548;border-color:#e0a92a;color:#2a0a2c;font-weight:800';
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

@@ -791,6 +791,11 @@
     function race(box, level, alive, o) {
       var wrap = el('div', { class: 'kd kd--race' }); box.appendChild(wrap);
       var join = K.net ? K.net.pending(o.id) : '', stopWatch = null;
+      /* 7.24.0: the challenge can take a moment to make (a Sudoku): make() may give a promise */
+      function make() {
+        var w = el('p', { class: 'kd-status kd-wait', text: '⏳ ' + T('Preparing the challenge…') }); wrap.appendChild(w);
+        return new Promise(function (res) { setTimeout(function () { res(o.make()); }, 30); }).then(function (ch) { w.remove(); return ch; }, function (e) { w.remove(); throw e; });
+      }
       function setup() {
         if (stopWatch) { stopWatch(); stopWatch = null; }
         wrap.innerHTML = '';
@@ -798,11 +803,11 @@
         s.appendChild(el('h5', { class: 'kd-setup__t', text: o.title }));
         s.appendChild(el('p', { class: 'kt-note', text: o.about }));
         s.appendChild(el('p', { class: 'kd-setup__q', text: T('Who is playing?') }));
-        s.appendChild(el('div', { class: 'kd-setup__b' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '👥 ' + T('2 players, one phone'), onclick: function () { local(o.make(), 0, []); } })]));
+        s.appendChild(el('div', { class: 'kd-setup__b' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '👥 ' + T('2 players, one phone'), onclick: function () { make().then(function (ch) { if (alive()) local(ch, 0, []); }); } })]));
         if (K.net && K.net.ok()) {
           var ns = K.net.saved(o.id);
           if (ns) s.appendChild(el('div', { class: 'kt-row', style: 'justify-content:center' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: '↻ ' + T('Continue the online game') + ' ' + ns.code, onclick: function () { K.net.get(ns).then(function (d) { ns.v = d.v; online(ns, d); }).catch(function (e) { if (e && e.why === 'gone') K.net.forget(o.id); setup(); }); } })]));
-          s.appendChild(K.net.chooser(o.id, function () { var st = { ch: o.make(), res: {}, n: 1 }; return K.net.create(o.id, st).then(function (x) { online(x, { seats: [1, 0], state: st }); }); },
+          s.appendChild(K.net.chooser(o.id, function () { return make().then(function (ch) { var st = { ch: ch, res: {}, n: 1 }; return K.net.create(o.id, st).then(function (x) { online(x, { seats: [1, 0], state: st }); }); }); },
             function (c) { return K.net.join(o.id, c).then(function (x) { online(x, x.data); }); }, join));
           if (join) { var jb = s.querySelector('.kg-net__join button'); join = ''; if (jb) setTimeout(function () { jb.click(); }, 50); }
         }
@@ -828,7 +833,7 @@
           var w = o.better(me, him) ? 0 : o.better(him, me) ? 1 : -1; K.sound(w === 0 ? 'success' : 'good');
           wrap.appendChild(el('div', { class: 'kd-end' }, [el('p', { class: 'kd-end__t', text: w < 0 ? '🤝 ' + T('A draw! Well played.') : w === 0 ? '🎉 ' + T('You won the game!') : '🙂 ' + T('Your friend won this time. Well played!') }),
             el('p', { text: T('You') + ': ' + o.line(me) }), el('p', { text: T('Your friend') + ': ' + o.line(him) }),
-            el('div', { class: 'kt-row', style: 'justify-content:center' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: T('Play again') + ' →', onclick: function () { var n = { ch: o.make(), res: {}, n: (st.n || 1) + 1 }; K.net.put(sess, n).then(function () { start(n); }).catch(function (e) { if (e && e.why === 'late' && e.data) { sess.v = e.data.v; start(e.data.state); } }); } }),
+            el('div', { class: 'kt-row', style: 'justify-content:center' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: T('Play again') + ' →', onclick: function () { make().then(function (ch) { var n = { ch: ch, res: {}, n: (st.n || 1) + 1 }; return K.net.put(sess, n).then(function () { start(n); }); }).catch(function (e) { if (e && e.why === 'late' && e.data) { sess.v = e.data.v; start(e.data.state); } }); } }),
               el('button', { class: 'kt-btn kt-btn--ghost', type: 'button', text: '🚪 ' + T('Leave this game'), onclick: function () { K.net.forget(o.id); setup(); } })])]));
         }
         function start(state) {
@@ -935,6 +940,31 @@
       });
     }
 
+    /* ---- 7.24.0: Sudoku Race: the same Sudoku for both players, timed; a hint adds 30 seconds ---- */
+    function sudokuRace(box, level, alive) {
+      var S = K.sudoku; if (!S) { box.appendChild(el('p', { class: 'kt-note', text: T('Open this page again with internet to play.') })); return; }
+      race(box, level, alive, {
+        id: 'sudokurace', title: '🧮 ' + T('Sudoku Race'),
+        about: T('The same Sudoku for both players. Solve it: the fastest wins. A hint adds 30 seconds.'),
+        make: function () { return new Promise(function (res) { S.find(level === 'ultra' ? 'hard' : level, alive, function (p) { res({ grid: p.grid, sol: p.sol }); }); }); },
+        play: function (h, ch, done) { var inner = S.frame(h); S.play(inner, ch, level, alive, { done: done }); },
+        better: function (a, b) { return a.ms < b.ms; },
+        line: function (r) { return S.fmt(r.ms / 1000) + (r.hints ? ' (' + r.hints + ' × 💡)' : ''); }
+      });
+    }
+    /* ---- 7.24.0: Crossword Race: the same crossword for both players, timed; a revealed letter adds 20 seconds ---- */
+    function xwRace(box, level, alive) {
+      var X = K.crossword; if (!X) { box.appendChild(el('p', { class: 'kt-note', text: T('Open this page again with internet to play.') })); return; }
+      race(box, level, alive, {
+        id: 'xwrace', title: '✏️ ' + T('Crossword Race'),
+        about: T('The same crossword for both players. Fill it in: the fastest wins. A revealed letter adds 20 seconds.'),
+        make: function () { return X.make(level); },
+        play: function (h, ch, done) { X.play(h, level, ch, done); },
+        better: function (a, b) { return a.ms < b.ms; },
+        line: function (r) { var s = Math.round(r.ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + (r.hints ? ' (' + r.hints + ' × 💡)' : ''); }
+      });
+    }
+
     /* ---- Who Am I? for two: each player secretly picks a Bible person; ask yes-or-no questions in turn and guess ---- */
     var WHO = [['👴', 'Abraham'], ['👵', 'Sarah'], ['🧺', 'Moses'], ['💃', 'Miriam'], ['🎵', 'David'], ['🌾', 'Ruth'], ['👑', 'Esther'], ['🦁', 'Daniel'], ['🔥', 'Elijah'], ['🐋', 'Jonah'], ['🚢', 'Noah'], ['🧥', 'Joseph'],
       ['🌹', 'The Virgin Mary'], ['🦗', 'John the Baptist'], ['🗝️', 'Peter'], ['✉️', 'Paul'], ['🎣', 'Andrew'], ['🏺', 'Mary Magdalene'], ['🍲', 'Martha'], ['⚰️', 'Lazarus'], ['🌳', 'Zacchaeus'], ['🌙', 'Nicodemus'], ['✋', 'Thomas'], ['🪨', 'Stephen']];
@@ -1025,6 +1055,8 @@
     window.KJTGames.register({ id: 'hunt', cat: 'think', icon: '🔤', name: 'Word Hunt', blurb: 'Find words in a grid of letters, alone or against a friend', run: wordHunt, langs: ['en'] });
     window.KJTGames.register({ id: 'tavli', cat: 'family', icon: '🎲', name: 'Tavli (backgammon)', blurb: 'Race your checkers home: the game of Greek and Arab homes', run: tavli });
     window.KJTGames.register({ id: 'verserace', cat: 'family', icon: '📜', name: 'Verse Race', blurb: 'The same memory verses for two: who puts them back in order first?', run: verseRace });
+    window.KJTGames.register({ id: 'sudokurace', cat: 'think', icon: '⏱️', name: 'Sudoku Race', blurb: 'The same Sudoku for two, timed: who solves it first?', run: sudokuRace });
+    window.KJTGames.register({ id: 'xwrace', cat: 'think', icon: '⏱️', name: 'Crossword Race', blurb: 'The same crossword for two, timed: who fills it in first?', run: xwRace });
     window.KJTGames.register({ id: 'seekrace', cat: 'family', icon: '🔍', name: 'Word Seek Race', blurb: 'The same hidden words for two: who finds them all first?', run: seekRace });
     window.KJTGames.register({ id: 'whoami2', cat: 'family', icon: '❓', name: 'Who Am I? for two', blurb: 'Guess your friend’s secret Bible person with yes-or-no questions', run: whoTwo });
     window.KJTGames.register({ id: 'morris', cat: 'family', icon: '⚪', name: 'Nine Men’s Morris', blurb: 'Make rows of three: one of the oldest games in the world', run: morris });
