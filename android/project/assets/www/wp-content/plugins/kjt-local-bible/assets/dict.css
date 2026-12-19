@@ -101,3 +101,18 @@
  .kjtb .kd-art__body{font-size:1rem}
 }
 @media (prefers-reduced-motion:reduce){.kjtb .kd-card,.kjtb .kd-peek{transition:none;animation:none}}
+
+/* 4.67.0: Bible Maps tile (maps.php) and "Show on map" */
+.kjtb .kjtb-tile--maps{background:linear-gradient(120deg,#2e5b2a,#4d8a45 55%,#8a7a3a);text-decoration:none!important}
+.kjtb .kjtb-tile--maps .kjtb-tile__icon{background:#eef6e6}
+.kjtb .kjtb-tile--maps .kjtb-tile__text strong,.kjtb .kjtb-tile--maps .kjtb-tile__line{color:#fff!important}
+.kd-btn--map{text-decoration:none!important;background:#eef6e6!important;color:#2e5b2a!important;border-color:#b9d4ae!important}
+
+/* 4.125.0: People and places in this chapter, folded, above the Bible text (the same as in the apps) */
+.kjtb details.kd-pp{display:block;margin:-2px 0 14px;border:1px solid #e3ddef;border-radius:12px;background:#faf8fd}
+.kjtb .kd-pp__h{cursor:pointer;list-style:none;padding:8px 14px;font:600 .86rem/1.35 system-ui,sans-serif;color:#4a3f5c}
+.kjtb .kd-pp__h::-webkit-details-marker{display:none}
+.kjtb .kd-pp__h::after{content:" ▸";color:#8a7d9a}
+.kjtb details.kd-pp[open] .kd-pp__h::after{content:" ▾"}
+.kjtb .kd-pp__list{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 12px}
+html.kjt-dark .kjtb details.kd-pp{background:#1f1b26;border-color:#3a3346}html.kjt-dark .kjtb .kd-pp__h{color:#ddd3ea}html.kjt-dark .kjtb .kd-line__b{background:#2a2433;border-color:#4a4158;color:#cfd6ff}

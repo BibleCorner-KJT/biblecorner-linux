@@ -17,6 +17,7 @@
    so it is translated and mirrored). */
 (function () {
   'use strict';
+  var HL_SRC = (document.currentScript && document.currentScript.src) || '';
   var root = document.querySelector('.kjtb'), reader = document.getElementById('kjtb-reader');
   if (!root || !reader) return;
   var COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
@@ -56,6 +57,10 @@
     return true;
   }
   function padColourOf(r) { var P = window.KJTB_PADS; if (!P) return ''; var t = r.tags || []; for (var i = 0; i < t.length; i++) { var c = P.colorOf(t[i]); if (c) return c; } return ''; }
+  /* 4.84.0: a bookmark's colours are its Study Pads' colours (several pads: several colours); none when switched off */
+  function padColoursOn() { try { return localStorage.getItem('kjtb_padcol') !== '0'; } catch (e) { return true; } }
+  function padColoursOf(r, out) { var P = window.KJTB_PADS; if (!P) return out; (r.tags || []).forEach(function (t) { var c = P.colorOf(t); if (c && out.indexOf(c) < 0) out.push(c); }); return out; }
+  function bands(cols) { if (cols.length === 1) return soft(cols[0]); var n = cols.length; return 'linear-gradient(90deg,' + cols.map(function (c, i) { return soft(c) + ' ' + (100 * i / n).toFixed(2) + '% ' + (100 * (i + 1) / n).toFixed(2) + '%'; }).join(',') + ')'; }
   function soft(hex) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.38)'; }
   window.addEventListener('kjtb-pads-changed', function () { paint(); });
   function paint() {
@@ -63,12 +68,11 @@
     ps.forEach(function (p) { p.classList.remove('kjtb-hl', 'kjtb-bm', 'kjtb-hl--pad'); p.style.removeProperty('--kjtb-pad'); COLORS.concat(['gold']).forEach(function (c) { p.classList.remove('kjtb-hl--' + c); }); });
     var b = bookCode(), hl = load(), mine = records.filter(function (r) { return nb(r.book) === nb(b); });
     ps.forEach(function (p) {
-      var c = +p.dataset.c, v = +p.dataset.v, colour = '', padColour = '', bookmarked = false;
-      mine.forEach(function (r) { if (covers(r, c, v)) { bookmarked = true; if (!padColour) padColour = padColourOf(r); if (r.color && !colour) colour = r.color; } });
-      /* 3.9.5: a bookmark in a coloured Study Pad is highlighted in that pad's colour */
-      if (padColour) { p.classList.add('kjtb-hl', 'kjtb-hl--pad', 'kjtb-bm'); p.style.setProperty('--kjtb-pad', soft(padColour)); return; }
+      var c = +p.dataset.c, v = +p.dataset.v, colour = '', pc = [], bookmarked = false;
+      mine.forEach(function (r) { if (covers(r, c, v)) { bookmarked = true; padColoursOf(r, pc); } });
+      /* 4.84.0: a bookmarked verse takes the colours of its Study Pads, and no colour of its own */
+      if (bookmarked) { p.classList.add('kjtb-bm'); if (pc.length && padColoursOn()) { p.classList.add('kjtb-hl', 'kjtb-hl--pad'); p.style.setProperty('--kjtb-pad', bands(pc.slice(0, 6))); } return; }
       (hl[b + '.' + c] || []).forEach(function (h) { if (v >= h.v1 && v <= h.v2) colour = colour || h.color; });
-      if (!colour && bookmarked) colour = 'gold';
       if (colour) p.classList.add('kjtb-hl', 'kjtb-hl--' + colour);
       if (bookmarked) p.classList.add('kjtb-bm');
     });
@@ -87,9 +91,14 @@
     if (e.target.closest('a,button,input,select,textarea')) return;
     var s = window.getSelection && window.getSelection(); if (s && String(s).trim().length > 2) return; /* the reader is selecting text to copy */
     var c = +p.dataset.c, v = +p.dataset.v;
+    /* 4.144.0: with verses chosen, another verse makes the choice reach it (even when the first one has scrolled out of
+       sight); the chosen verse again lets it go; the first or last of several is left out; one in the middle stays alone.
+       To start afresh: ✕ on the bar, or Esc */
     if (!sel || sel.c !== c) sel = { c: c, v1: v, v2: v };
     else if (sel.v1 === sel.v2 && sel.v1 === v) sel = null;
-    else if (sel.v1 === sel.v2) sel = { c: c, v1: Math.min(sel.v1, v), v2: Math.max(sel.v1, v) };
+    else if (v < sel.v1 || v > sel.v2) sel = { c: c, v1: Math.min(sel.v1, v), v2: Math.max(sel.v2, v) };
+    else if (v === sel.v1) sel = { c: c, v1: v + 1, v2: sel.v2 };
+    else if (v === sel.v2) sel = { c: c, v1: sel.v1, v2: v - 1 };
     else sel = { c: c, v1: v, v2: v };
     asking = false; markSelection(); drawBar();
   });
@@ -101,7 +110,7 @@
   /* ---------- the bar ---------- */
   var bar = document.createElement('div'); bar.className = 'kjtb-hlbar'; bar.hidden = true; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Highlight verses');
   root.appendChild(bar);
-  var asking = false, lastColour = '';
+  var asking = false, lastColour = '', padsOpen = false, padGrid = null;
   function rangeLabel() { return bookName() + ' ' + sel.c + ':' + sel.v1 + (sel.v2 > sel.v1 ? '\u2013' + sel.v2 : ''); }
   function overlapsHighlight() {
     if (!sel) return false; var hl = load()[bookCode() + '.' + sel.c] || [];
@@ -113,23 +122,45 @@
   function btn(cls, text, title, fn) { var b = el('button', cls, text); b.type = 'button'; if (title) { b.title = title; b.setAttribute('aria-label', title); } b.addEventListener('click', fn); return b; }
   function drawBar() {
     bar.innerHTML = '';
+    document.documentElement.classList.toggle('kjtb-hlbar-on', !!sel); /* 4.62.0: the page's floating buttons step aside */
     if (!sel) { bar.hidden = true; return; }
     selBook = bookCode(); bar.hidden = false;
     var row = el('div', 'kjtb-hlbar__row');
     row.appendChild(el('strong', 'kjtb-hlbar__ref', rangeLabel()));
+    /* 4.78.0 (as in the Linux app): one verse less, or the next verse too, right beside the reference */
+    (function () {
+      var last = 0; [].forEach.call(reader.querySelectorAll('p[data-c="' + sel.c + '"][data-v]'), function (p) { last = Math.max(last, +p.dataset.v); });
+      var grow = el('span', 'kjtb-hlbar__grow');
+      if (sel.v2 > sel.v1) grow.appendChild(btn('kjtb-hlbar__less', '\u2212 ' + TT('One less'), TT('Take the last verse away from the choice'), function () { sel = { c: sel.c, v1: sel.v1, v2: sel.v2 - 1 }; asking = false; markSelection(); drawBar(); }));
+      if (sel.v2 < last) grow.appendChild(btn('kjtb-hlbar__more', '+ ' + TT('Next verse'), TT('Add the next verse to the choice'), function () { sel = { c: sel.c, v1: sel.v1, v2: sel.v2 + 1 }; asking = false; markSelection(); drawBar(); }));
+      if (grow.firstChild) row.appendChild(grow);
+    })();
     var P = window.KJTB_PADS;
     if (api() && !child() && P) {
       /* 4.33.0: the Study Pads are the highlight colours */
       var here = bookmarkAny(), on = (here && here.tags) || [];
-      var pr = el('div', 'kjtb-hlbar__pads'); pr.setAttribute('data-kjt-notr', ''); pr.setAttribute('role', 'group'); pr.setAttribute('aria-label', TT('Highlight in a Study Pad'));
-      padOrder().forEach(function (t) {
+      /* 4.61.0: the Study Pads folded into one button; opened, a grid to choose one or several */
+      var order = padOrder(), onPads = order.filter(function (t) { return on.indexOf(t) >= 0; });
+      var pb = btn('kjtb-hlbar__padsb' + (padsOpen ? ' open' : ''), '', TT('Highlight in a Study Pad'), function () { padsOpen = !padsOpen; drawBar(); });
+      pb.setAttribute('aria-expanded', padsOpen ? 'true' : 'false');
+      var dots = el('span', 'kjtb-hlbar__dots'); onPads.slice(0, 5).forEach(function (t) { var dt = el('i'); dt.style.background = P.colorOf(t) || '#c9a227'; dots.appendChild(dt); });
+      pb.appendChild(el('span', '', '\ud83d\uddc2 ' + (onPads.length === 1 ? P.nameOf(onPads[0]) : TT('Study Pads') + (onPads.length ? ' \u00b7 ' + onPads.length : ''))));
+      if (onPads.length) pb.appendChild(dots); pb.appendChild(el('span', 'kjtb-hlbar__caret', padsOpen ? '\u25B4' : '\u25BE'));
+      row.appendChild(pb);
+      var pr = el('div', 'kjtb-hlbar__pads kjtb-hlbar__padgrid'); pr.setAttribute('data-kjt-notr', ''); pr.setAttribute('role', 'group'); pr.setAttribute('aria-label', TT('Highlight in a Study Pad'));
+      if (!padsOpen) pr.hidden = true;
+      order.forEach(function (t) {
         var isOn = on.indexOf(t) >= 0, b = btn('kjtb-hlbar__padc' + (isOn ? ' on' : ''), '', (isOn ? TT('Take out of the Study Pad') : TT('Highlight in the Study Pad')) + ': ' + P.nameOf(t), function () { togglePad(t); });
         b.setAttribute('aria-pressed', isOn ? 'true' : 'false'); b.style.setProperty('--pc', P.colorOf(t) || '#c9a227');
         var pd = (P.all ? P.all() : []).filter(function (x) { return x.tag === t; })[0], ic = pd && pd.icon ? pd.icon : ''; /* 4.38.0: the pad's icon */
         b.appendChild(el('i', ic ? 'has-icon' : '', ic)); b.appendChild(el('span', '', P.nameOf(t))); pr.appendChild(b);
       });
       pr.appendChild(btn('kjtb-hlbar__padnew', '\uFF0B ' + TT('New Study Pad'), TT('New Study Pad'), function () { newPad(); }));
-      row.appendChild(pr);
+      /* 4.84.0: colours from the Study Pads, or no colours */
+      var cOn = padColoursOn(), cb2 = btn('kjtb-hlbar__padcol' + (cOn ? ' on' : ''), (cOn ? '\u2611 ' : '\u2610 ') + TT('Colour verses by their Study Pads'), TT('Colour verses by their Study Pads'), function () { try { localStorage.setItem('kjtb_padcol', cOn ? '0' : '1'); } catch (e) {} paint(); drawBar(); });
+      cb2.setAttribute('aria-pressed', cOn ? 'true' : 'false'); pr.appendChild(cb2);
+      pr.appendChild(btn('kjtb-hlbar__paddone', '\u2713 ' + TT('Done'), TT('Done'), function () { padsOpen = false; sel = null; markSelection(); drawBar(); }));
+      padGrid = pr;
       if (!here) row.appendChild(btn('kjtb-hlbar__bm', '\u2606 ' + TT('Bookmark'), TT('Bookmark these verses'), function () { bookmark(''); }));
     } else {
       var sw = el('div', 'kjtb-hlbar__swatches');
@@ -140,20 +171,19 @@
     /* 4.12.1: copy the chosen verses (with the reference) to share them anywhere */
     /* 4.31.0: listen from the chosen verse */
     if (window.KJTB_LISTEN) { var T = window.KJTB_T || function (x) { return x; }; row.appendChild(btn('kjtb-hlbar__listen', '\u25B6 ' + T('Listen from here'), T('Listen from here'), function () { var c = sel.c, v = sel.v1; sel = null; markSelection(); drawBar(); window.KJTB_LISTEN.from(c, v); })); }
-    row.appendChild(btn('kjtb-hlbar__share', '\ud83d\udccb Copy to share', 'Copy these verses to share them', copySelection));
-    /* 4.47.0: the chosen verses as a picture to share, and their related verses */
-    row.appendChild(btn('kjtb-hlbar__pic', '\ud83d\uddbc ' + TT('Picture'), TT('Share these verses as a picture'), function () { versePicture(); }));
+    /* 4.61.0: one Share button: the Share screen offers a picture or the text only */
+    row.appendChild(btn('kjtb-hlbar__share', '\ud83d\udce4 ' + TT('Share'), TT('Share these verses, as a picture or as text'), function () { versePicture(); }));
     if (sel.v1 && !(sel.v2 > sel.v1)) row.appendChild(btn('kjtb-hlbar__xref', '\ud83d\udd17 ' + TT('Related verses'), TT('Related verses'), function () { related(); }));
     if (sel.v1 && !(sel.v2 > sel.v1) && window.KJTB_VERSE_WORDS) {
       var tool = function (cls, label, title, fn) { row.appendChild(btn(cls, label, title, function () { var bx = bar.querySelector('.kjtb-hlbar__tool'); var same = bx && bx.dataset.k === cls; if (bx) bx.remove(); [].forEach.call(bar.querySelectorAll('.kjtb-hlbar__xbox'), function (x) { x.remove(); }); if (same) return; bx = el('div', 'kjtb-hlbar__tool kjtb-hlbar__xbox'); bx.dataset.k = cls; bar.appendChild(bx); fn(bx, sel.c, sel.v1); })); };
       tool('kjtb-hlbar__ow', '\u03b1 ' + TT('Original words'), TT('The Greek or Hebrew words of this verse'), window.KJTB_VERSE_WORDS);
       if (window.KJTB_HAS_PLACES && KJTB_HAS_PLACES(sel.c, sel.v1)) tool('kjtb-hlbar__pl', '\ud83d\udccd ' + TT('Places'), TT('The places of this verse on a map'), window.KJTB_VERSE_PLACES);
     }
-    if (sel.v1 && !(sel.v2 > sel.v1) && window.KJTB_FATHERS_VERSE) row.appendChild(btn('kjtb-hlbar__hf', '\u2626 ' + TT('The Fathers'), TT('What the Holy Fathers say on this verse'), function () {
+    if (sel.v1 && !(sel.v2 > sel.v1) && window.KJTB_FATHERS_VERSE) row.appendChild(btn('kjtb-hlbar__hf', '\u2626 ' + TT('Commentary'), TT('What the Church Fathers say on this verse'), function () {
       var bx = bar.querySelector('.kjtb-hlbar__hfbox'); if (bx) { bx.remove(); return; } bx = el('div', 'kjtb-hlbar__hfbox kjtb-hlbar__xbox'); bar.appendChild(bx); KJTB_FATHERS_VERSE(bx, sel.c, sel.v1); }));
     if ((child() || !P || !api()) && overlapsHighlight()) row.appendChild(btn('kjtb-hlbar__rm', 'Remove highlight', 'Remove highlight', removeHighlight));
     row.appendChild(btn('kjtb-hlbar__x', '\u2715', 'Close', function () { sel = null; markSelection(); drawBar(); }));
-    bar.appendChild(row);
+    bar.appendChild(row); if (padGrid) { bar.appendChild(padGrid); padGrid = null; }
     if (newPadHost) bar.appendChild(newPadHost);
     if (asking && api()) {
       var ask = el('div', 'kjtb-hlbar__ask');
@@ -192,37 +222,15 @@
   }
   /* 4.47.0: a picture of the verses (purple and gold, with the reference), to share or keep */
   /* 4.51.0: the picture itself, also used for the daily Verse of the day post (window.KJTB_VERSE_CARD({text, ref, bible, kicker})) */
-  function drawCard(d) {
-    var rtl = /[\u0590-\u08FF]/.test(d.text), zh = /[\u3400-\u9FFF]/.test(d.text);
-    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d');
-    var bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#4b0b4b'); bg.addColorStop(1, '#22061f'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#c9a227'; g.lineWidth = 6; g.strokeRect(40, 40, W - 80, H - 80); g.lineWidth = 2; g.strokeRect(56, 56, W - 112, H - 112);
-    g.textAlign = 'center';
-    if (d.kicker) { g.direction = /[\u0590-\u08FF]/.test(d.kicker) ? 'rtl' : 'ltr'; g.fillStyle = '#f3c548'; g.font = 'bold 40px system-ui, sans-serif'; g.fillText('\u2626  ' + d.kicker + '  \u2626', W / 2, 150); if (d.date) { g.fillStyle = '#d9c6dc'; g.font = '30px system-ui, sans-serif'; g.fillText(d.date, W / 2, 200); } }
-    g.direction = rtl ? 'rtl' : 'ltr'; g.fillStyle = '#fff8e6';
-    var text = rtl ? '\u00ab' + d.text + '\u00bb' : '\u201c' + d.text + '\u201d', size = 64, lines, top = d.kicker ? 160 : 0;
-    function wrap(fs) { g.font = fs + 'px Georgia, "Noto Serif", "Times New Roman", serif'; var words = zh ? text.split('') : text.split(' '), out = [], cur = '';
-      words.forEach(function (w) { var t = cur ? cur + (zh ? '' : ' ') + w : w; if (g.measureText(t).width > W - 220 && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
-    for (; size >= 26; size -= 2) { lines = wrap(size); if (lines.length * size * 1.42 < H - 520 - top) break; }
-    var lh = size * 1.42, y = top / 2 + (H - 120 - lines.length * lh) / 2 + size * .6;
-    lines.forEach(function (l, i) { g.fillText(l, W / 2, y + i * lh); });
-    g.fillStyle = '#f3c548'; g.font = 'bold 46px system-ui, sans-serif'; g.fillText(d.ref, W / 2, y + lines.length * lh + 50);
-    if (d.bible) { g.fillStyle = '#d9c6dc'; g.font = '32px system-ui, sans-serif'; g.fillText(d.bible, W / 2, y + lines.length * lh + 100); }
-    g.fillStyle = '#e9d9a6'; g.font = '600 30px system-ui, sans-serif'; g.direction = 'ltr'; g.fillText('Bible Corner \u00b7 biblecorner.com', W / 2, H - 100);
-    return cv;
-  }
-  window.KJTB_VERSE_CARD = drawCard;
+  /* 4.58.0: the picture and its designer are in verse-picture.js (also used by the Verse of the day, on the website and in the app) */
+  /* 4.61.0: one Share screen (as a picture or as text only); KJTB_SHARE(d) opens it from anywhere (the Fathers' sayings too) */
   function versePicture() {
-    if (!sel) return; var d = selParts(), cv = drawCard(d);
-    var name = ('bible-corner-' + d.ref).replace(/[^\w\u00C0-\uFFFF-]+/g, '-').replace(/-+/g, '-').toLowerCase() + '.png', caption = '\u201c' + d.text + '\u201d \u2014 ' + d.ref;
-    var N = window.KJTNative;
-    if (N && N.shareImage) { N.shareImage(cv.toDataURL('image/png').split(',')[1], name, caption); return; }
-    cv.toBlob(function (b) {
-      if (!b) return; var f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: caption }).catch(function () {}); return; }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    }, 'image/png');
+    if (!sel) return; var d = selParts(); d.share = selectionText(); window.KJTB_SHARE(d);
   }
+  window.KJTB_SHARE = function (d) {
+    if (window.KJTB_VERSE_PICTURE) { KJTB_VERSE_PICTURE(d); return; }
+    var sc = document.createElement('script'); sc.src = HL_SRC.replace(/highlights\.js.*$/, 'verse-picture.js'); sc.onload = function () { if (window.KJTB_VERSE_PICTURE) KJTB_VERSE_PICTURE(d); }; document.head.appendChild(sc);
+  };
   /* 4.47.0: related verses (OpenBible.info cross-references) for the chosen verse, under the bar */
   function related() {
     if (!sel) return; var s = sel, box = bar.querySelector('.kjtb-hlbar__xbox');
@@ -237,7 +245,7 @@
         var b = el('button', 'kjtb-hit'); b.type = 'button';
         b.appendChild(el('b', '', (y.book || y.book_code) + ' ' + y.chapter + ':' + y.verse + (y.verse_end ? '\u2013' + y.verse_end : '') + ' '));
         var t = document.createElement('span'); t.innerHTML = y.text; b.appendChild(t);
-        b.addEventListener('click', function () { sel = null; markSelection(); drawBar(); location.hash = '#/read/' + [translation(), y.book_code, y.chapter, y.verse].map(encodeURIComponent).join('/'); });
+        b.addEventListener('click', function () { sel = null; markSelection(); drawBar(); location.hash = '#/read/' + [translation(), y.book_code, y.chapter].map(encodeURIComponent).join('/') + '/' + y.verse + (y.verse_end && +y.verse_end > +y.verse ? '-' + y.verse_end : ''); });
         box.appendChild(b);
       });
       box.appendChild(el('p', 'kjtb-xcredit', TT('Cross-references: OpenBible.info (CC BY)')));
@@ -306,7 +314,7 @@
       if (adding) { tags = [tag].concat(tags).slice(0, 12); used(tag); } else tags.splice(i, 1);
       var job = wider && api().edit ? api().edit({ id: item.id, chapter: String(s.c), verse: String(s.v1), chapter_end: '0', verse_end: String(s.v2), note: item.note || '', tags: tags.join(',') }) : api().tags(item.id, tags);
       return job.then(function () { say((adding ? TT('Highlighted in the Study Pad') : TT('Taken out of the Study Pad')) + ': ' + (P ? P.nameOf(tag) : tag)); });
-    }).then(function () { sel = null; newPadHost = null; paint(); drawBar(); }).catch(function (e) { say((e && e.message) || TT('Could not save. Check your connection and try again.')); });
+    }).then(function () { /* 4.61.0: with the Study Pads open, the verses stay chosen, to put them in several */ if (!padsOpen) sel = null; newPadHost = null; paint(); drawBar(); }).catch(function (e) { say((e && e.message) || TT('Could not save. Check your connection and try again.')); });
   }
   function newPad() {
     var P = window.KJTB_PADS; if (!P || !P.newPadForm) return;
@@ -468,7 +476,7 @@
   setTimeout(paint, 500); sync();
   window.KJTB_PMARKS = { all: function () { return marks.filter(function (m) { return !m.d; }); }, paint: paint };
 })();
-/* KJT Local Bible 4.48.0 · What the Holy Fathers say: under each chapter (opened when wanted), and for the chosen
+/* KJT Local Bible 4.48.0 · What the Church Fathers say: under each chapter (opened when wanted), and for the chosen
    verse from the verse bar. Their words come from old public-domain translations (holy-fathers.php); they are
    kept on the device like the Bible, so they work offline once read. */
 (function () {
@@ -489,19 +497,37 @@
     return (memo[k] = fetch(u.href, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.success) throw 0; return j.data; }).catch(function (e) { delete memo[k]; throw e; }));
   }
   function quote(it, names) {
-    var q = el('div', 'kjtb-hf__q'), txt = String(it.q || ''), long = txt.length > 700;
+    var qc = curC, q = el('div', 'kjtb-hf__q'), txt = String(it.q || ''), long = txt.length > 700;
     var body = el('div'); var show = function (all) { body.innerHTML = ''; (all ? txt : txt.slice(0, 600) + '…').split(/\n{2,}/).forEach(function (p) { body.appendChild(el('p', '', p.replace(/\n/g, ' '))); }); };
     show(!long); q.appendChild(body);
     if (long) { var m = el('button', 'kjtb-hf__more', TT('Read more')); m.type = 'button'; m.addEventListener('click', function () { show(true); m.remove(); }); q.appendChild(m); }
     var who = el('span', 'kjtb-hf__who'), av = HFIMG && HFFACE[it.a] ? el('img', 'kjtb-hf__av') : null;
     if (av) { av.src = HFIMG + it.a + '.webp?v=1'; av.alt = ''; av.loading = 'lazy'; av.width = 34; av.height = 34; who.appendChild(av); }
-    var wn = el('span', '', '— ' + (names[it.a] || it.a)); if (it.s) wn.appendChild(el('small', '', ' · ' + it.s)); who.appendChild(wn); q.appendChild(who);
+    /* 4.62.0: when he lived, before his name */
+    var yr = (curYears[it.a] || [])[0]; if (yr) who.appendChild(el('span', 'kjtb-hf__yrs', yr));
+    var wn = el('span', '', (names[it.a] || it.a)); if (it.s) wn.appendChild(el('small', '', ' · ' + it.s)); who.appendChild(wn); q.appendChild(who);
     q.setAttribute('lang', 'en'); q.setAttribute('dir', 'ltr'); q.setAttribute('data-kjt-notr', '');
+    /* 4.61.0: share a saying (a picture with the Father's name, or the text) */
+    if (window.KJTB_SHARE) {
+      var sh = el('button', 'kjtb-hf__share', '\ud83d\udce4 ' + TT('Share')); sh.type = 'button'; sh.title = TT('Share this saying, as a picture or as text');
+      sh.addEventListener('click', function () {
+        var bs = $('kjtb-book'), bn = bs && bs.selectedOptions && bs.selectedOptions[0] ? bs.selectedOptions[0].text.replace(/\s*\(.*$/, '') : '';
+        var on = bn && qc ? bn + ' ' + qc + (it.v ? ':' + it.v + (it.v2 > it.v ? '\u2013' + it.v2 : '') : '') : '';
+        var nm = names[it.a] || it.a, plain = txt.replace(/\s*\n+\s*/g, ' ').replace(/^\(in loc\.\)\s*/i, '').trim();
+        var wk = String(it.s || '').replace(/^from the /i, ''), yr2 = (curYears[it.a] || [])[0] || '';
+        KJTB_SHARE({ text: plain, ref: nm, work: wk, years: yr2, bible: on ? TT('on') + ' ' + on : '', kicker: TT('The Church Fathers'), face: HFIMG && HFFACE[it.a] ? HFIMG + it.a + '.webp?v=1' : '', file: nm + (on ? '-' + on : ''),
+          share: '\u201c' + plain + '\u201d\n\u2014 ' + nm + (yr2 ? ' (' + yr2 + ')' : '') + (wk ? ', ' + wk : '') + (on ? ' \u00b7 ' + TT('on') + ' ' + on : '') });
+      });
+      who.appendChild(sh);
+    }
     return q;
   }
-  function render(box, d, only) {
-    box.innerHTML = '';
-    var items = (d.items || []).filter(function (it) { return !only || (only >= it.v && only <= Math.max(it.v, it.v2)); });
+  var curC = 0, curYears = {};
+  function render(box, d, only, c) {
+    box.innerHTML = ''; if (c) curC = c; curYears = d.years || {};
+    var yk = function (it) { return (curYears[it.a] || [0, 9999])[1]; };
+    var items = (d.items || []).filter(function (it) { return !only || (only >= it.v && only <= Math.max(it.v, it.v2)); })
+      .map(function (it, i) { return [it, i]; }).sort(function (a, b) { return (only ? 0 : (a[0].v - b[0].v) || ((a[0].v2 || 0) - (b[0].v2 || 0))) || (yk(a[0]) - yk(b[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
     if (!items.length) { box.appendChild(el('p', 'kjtb-hf__note', only ? TT('The Fathers say nothing on this verse in the writings we have.') : TT('Nothing from the Fathers on this chapter in the writings we have.'))); return; }
     if (only) items.forEach(function (it) { box.appendChild(quote(it, d.names || {})); });
     else {
@@ -520,20 +546,31 @@
     }
     box.appendChild(el('p', 'kjtb-hf__note', TT('In English, from the Ante-Nicene and Nicene and Post-Nicene Fathers and the Catena Aurea (public domain).')));
   }
-  /* under the chapter */
-  var sec = el('details', 'kjtb-hf'); sec.appendChild(el('summary', '', '☦ ' + TT('What the Holy Fathers say on this chapter')));
-  var inner = el('div', 'kjtb-hf__in'); sec.appendChild(inner);
-  reader.parentNode.insertBefore(sec, reader.nextSibling);
-  var where = '';
+  /* 4.62.1: what the Church Fathers say on the chapter: no longer under the chapter, but in the reader's Church Fathers tab (the side
+     window), as its first tab: KJTB_FATHERS_CHAPTER.mount(host, onLabel) draws the chapter being read there, and again
+     whenever the chapter changes while it is shown. */
+  var where = '', chHost = null, chLabel = null;
   function here() { return { tr: ($('kjtb-translation') || {}).value || '', b: ($('kjtb-book') || {}).value || '', c: +(($('kjtb-chapter') || {}).value || 0) }; }
-  function check() {
-    var h = here(), k = h.tr + '|' + h.b + '|' + h.c; if (k === where) return; where = k;
-    sec.open = false; inner.innerHTML = ''; sec.hidden = !h.b || !h.c || reader.classList.contains('is-comparing');
+  function chName() { var bs = $('kjtb-book'), bn = bs && bs.selectedOptions && bs.selectedOptions[0] ? bs.selectedOptions[0].text.replace(/\s*\(.*$/, '') : ''; var h = here(); return bn && h.c ? bn + ' ' + h.c : ''; }
+  function drawChapter() {
+    if (!chHost) return; var h = here(), k = h.tr + '|' + h.b + '|' + h.c, nm = chName();
+    if (chLabel) chLabel(nm);
+    if (chHost.dataset.k === k) return; chHost.dataset.k = k; chHost.innerHTML = '';
+    var ban = el('div', 'kjtb-hfc__ban'); ban.appendChild(el('span', 'kjtb-hfc__k', '\u2626 ' + TT('On this chapter')));
+    ban.appendChild(el('strong', 'kjtb-hfc__ch', nm || TT('Choose a chapter'))); var sub = el('span', 'kjtb-hfc__sub', TT('What the Church Fathers say on this chapter')); ban.appendChild(sub);
+    chHost.appendChild(ban);
+    if (!h.b || !h.c) return;
+    var body = el('div', 'kjtb-hf kjtb-hfc__in'); body.innerHTML = '<p class="kjtb-hf__note">' + TT('Loading…') + '</p>'; chHost.appendChild(body);
+    load(h.tr, h.b, h.c).then(function (d) {
+      if (chHost.dataset.k !== k) return; render(body, d, 0, h.c);
+      var n = (d.items || []).length, ys = d.years || {}, who = Object.keys(d.names || {}).filter(function (a) { return ys[a]; }).sort(function (a, b) { return ys[a][1] - ys[b][1]; });
+      if (n) sub.textContent = n + ' ' + TT('sayings') + (who.length > 1 ? ' \u00b7 ' + (d.names[who[0]] || who[0]) + ' \u2192 ' + (d.names[who[who.length - 1]] || who[who.length - 1]) : '');
+      /* open the first verse's fold at once */
+      var first = body.querySelector('details.kjtb-hf__grp'); if (first) first.open = true;
+    }, function () { if (chHost.dataset.k !== k) return; delete chHost.dataset.k; body.innerHTML = '<p class="kjtb-hf__note">' + TT('Open this once with internet: it is then kept on this device.') + '</p>'; });
   }
-  sec.addEventListener('toggle', function () {
-    if (!sec.open || inner.dataset.k === where) return; var h = here(); inner.dataset.k = where; inner.innerHTML = '<p class="kjtb-hf__note">' + TT('Loading…') + '</p>';
-    load(h.tr, h.b, h.c).then(function (d) { render(inner, d, 0); }, function () { delete inner.dataset.k; inner.innerHTML = '<p class="kjtb-hf__note">' + TT('Open this once with internet: it is then kept on this device.') + '</p>'; });
-  });
+  window.KJTB_FATHERS_CHAPTER = { mount: function (host, onLabel) { chHost = host; chLabel = onLabel || null; drawChapter(); }, label: chName };
+  function check() { var h = here(), k = h.tr + '|' + h.b + '|' + h.c; if (k === where) return; where = k; if (chHost && chHost.offsetParent) drawChapter(); else if (chLabel) chLabel(chName()); }
   new MutationObserver(function () { setTimeout(check, 20); }).observe(reader, { childList: true });
   check();
   /* ---------- 4.48.0: the original words (Greek or Hebrew) and the places of a verse ---------- */
@@ -550,7 +587,7 @@
   window.KJTB_VERSE_WORDS = function (box, c, v) {
     box.textContent = TT('Loading…');
     load2('words', c).then(function (d) {
-      var ws = (d.w || {})[v] || [], lex = d.lex || {}; box.innerHTML = '';
+      var ws = (d.w || {})[v] || [], lex = d.lex || {}, gram = d.gram || {}; box.innerHTML = '';
       if (!ws.length) { box.appendChild(el('p', 'kjtb-hf__note', TT('No original words for this verse.'))); return; }
       var heb = /^H/.test((ws[0] || [])[3] || '');
       var row = el('div', 'kjtb-ow'); row.setAttribute('dir', heb ? 'rtl' : 'ltr'); row.setAttribute('data-kjt-notr', '');
@@ -561,8 +598,10 @@
         b.addEventListener('click', function () {
           [].forEach.call(row.children, function (x) { x.classList.remove('on'); }); b.classList.add('on');
           var L = lex[w[3]]; info.innerHTML = '';
-          if (!L) { info.appendChild(el('p', 'kjtb-hf__note', w[3] || '')); return; }
+          var G = w[4] && gram[w[4]]; /* 4.81.0: the grammar of the word (STEPBible) */
+          if (!L) { info.appendChild(el('p', 'kjtb-hf__note', w[3] || '')); if (G) info.appendChild(el('p', 'kjtb-ow__gram', '📐 ' + G)); return; }
           var hd = el('p', 'kjtb-ow__h'); hd.appendChild(el('strong', 'kjtb-ow__lemma', L[0])); hd.appendChild(document.createTextNode(' ' + L[1] + ' · ' + L[2] + ' · ')); hd.appendChild(el('small', '', w[3])); info.appendChild(hd);
+          if (G) info.appendChild(el('p', 'kjtb-ow__gram', '📐 ' + G));
           if (L[3]) info.appendChild(el('p', 'kjtb-ow__def', L[3]));
         });
         row.appendChild(b);
@@ -595,6 +634,6 @@
   /* for the chosen verse (the verse bar) */
   window.KJTB_FATHERS_VERSE = function (box, c, v) {
     var h = here(); box.textContent = TT('Loading…');
-    load(h.tr, h.b, c).then(function (d) { render(box, d, v); }, function () { box.textContent = TT('Open this once with internet: it is then kept on this device.'); });
+    load(h.tr, h.b, c).then(function (d) { render(box, d, v, c); }, function () { box.textContent = TT('Open this once with internet: it is then kept on this device.'); });
   };
 })();

@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.36'
+VERSION = '4.37'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -133,7 +133,7 @@ button.kjt-menu-tile { padding: 4px; min-height: 76px; }
 PAGES = [('today', 'Today with God', 'kjt-today-symbolic'), ('bible', 'The Holy Bible', 'kjt-bible-symbolic'),
          ('study', 'Study Journey', 'kjt-study-symbolic'), ('you', 'You Today', 'kjt-you-symbolic'),
          ('fathers', 'The Church Fathers', 'kjt-cross-symbolic'), ('dict', 'Bible Dictionary', 'kjt-dict-symbolic'),
-         ('maps', 'Bible Maps', 'kjt-map-symbolic'), ('atlas', 'Living Atlas', 'kjt-map-symbolic'), ('library', 'Library', 'kjt-library-symbolic'),
+         ('maps', 'Bible Maps', 'kjt-map-symbolic'), ('atlas', 'Living Atlas', 'kjt-map-symbolic'), ('alphabet', 'The alphabet', 'kjt-dict-symbolic'), ('library', 'Library', 'kjt-library-symbolic'),
          ('pray', 'Prayer', 'kjt-pray-symbolic'), ('helps', 'Daily Helps', 'kjt-heart-symbolic'), ('fun', 'Good Fun', 'kjt-fun-symbolic'), ('church', 'Churches near me', 'kjt-church-symbolic'),
          ('settings', 'Settings', 'kjt-settings-symbolic')]   # 2.27: the Offline library is now in the Library ("On This Device")
 
@@ -242,6 +242,8 @@ class Window(Adw.ApplicationWindow):
                 from .maps import MapsPage as P
             elif key == 'atlas':
                 from .atlas import AtlasPage as P
+            elif key == 'alphabet':
+                from .alphabet import AlphabetPage as P
             elif key == 'study':
                 from .mystudy import StudyPage as P
             elif key == 'library':
@@ -317,7 +319,7 @@ class Window(Adw.ApplicationWindow):
     NAV_CHOICES = [('bible', 'Read', 'kjt-bible-symbolic'), ('listen', 'Listen', 'kjt-listen-symbolic'), ('today', 'Today', 'kjt-today-symbolic'),
                    ('study', 'Study', 'kjt-study-symbolic'), ('dict', 'Dictionary', 'kjt-dict-symbolic'), ('maps', 'Maps', 'kjt-map-symbolic'),
                    ('fathers', 'Church Fathers', 'kjt-cross-symbolic'), ('pray', 'Prayer', 'kjt-pray-symbolic'), ('library', 'Library', 'kjt-library-symbolic'),
-                   ('atlas', 'Living Atlas', 'kjt-map-symbolic'), ('fun', 'Good Fun', 'kjt-fun-symbolic'), ('you', 'You Today', 'kjt-you-symbolic'),
+                   ('atlas', 'Living Atlas', 'kjt-map-symbolic'), ('alphabet', 'The alphabet', 'kjt-dict-symbolic'), ('fun', 'Good Fun', 'kjt-fun-symbolic'), ('you', 'You Today', 'kjt-you-symbolic'),
                    ('church', 'Churches', 'kjt-church-symbolic')]
     NAV_DEFAULT = ['bible', 'listen', 'today', 'study']
 

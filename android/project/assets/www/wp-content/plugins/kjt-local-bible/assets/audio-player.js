@@ -4,7 +4,7 @@
    kept in view (unless you are scrolling yourself), and at the end of the chapter
    the next one follows ("Keep listening", remembered on this device). */
 /* 4.50.0: in the Bible Corner app (2.1 and later) the phone's own voice reads aloud: the app's window has no voice of
-   its own, so "Read aloud" (the Bible) and Listen (the Holy Fathers) speak through the app (Android's text-to-speech). */
+   its own, so "Read aloud" (the Bible) and Listen (the Church Fathers) speak through the app (Android's text-to-speech). */
 (function () {
   var K = window.KJTApp; if (!K || !K.ttsSpeak || window.__kjtTts) return;
   var list = null, cbs = {}, cur = null, n = 0, ls = [], S;
@@ -386,7 +386,16 @@
       act('previoustrack', function () { stepCh(-1); }); act('nexttrack', function () { stepCh(1); });
       act('seekbackward', function () { if (cur) player.currentTime = Math.max(0, player.currentTime - 10); });
       act('seekforward', function () { if (cur) player.currentTime = Math.min(player.duration || 0, player.currentTime + 10); });
+      act('seekto', function (d) { if (cur && d && isFinite(d.seekTime)) { if (d.fastSeek && player.fastSeek) player.fastSeek(d.seekTime); else player.currentTime = d.seekTime; posNow(); } });   /* 4.146.0: the lock screen's bar can be dragged */
     }
+    /* 4.146.0: the lock screen shows how far the chapter has played, as in the apps */
+    var posAt = 0;
+    function posNow() {
+      if (!MS || !navigator.mediaSession.setPositionState) return;
+      try { if (cur && player.duration && isFinite(player.duration)) navigator.mediaSession.setPositionState({ duration: player.duration, playbackRate: player.playbackRate || 1, position: Math.min(player.currentTime, player.duration) }); } catch (e) {}
+    }
+    ['loadedmetadata', 'play', 'pause', 'ratechange', 'seeked'].forEach(function (ev) { player.addEventListener(ev, posNow); });
+    player.addEventListener('timeupdate', function () { var n = Date.now(); if (n - posAt > 5000) { posAt = n; posNow(); } });
     function label() { if (cur) { var o = tkSel.selectedOptions && tkSel.selectedOptions[0]; return !tkBox.hidden && o ? o.textContent : (curBy || T('Listen')); } return T('Read aloud'); }
     /* draw everything */
     var rq = 0;

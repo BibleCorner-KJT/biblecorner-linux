@@ -851,3 +851,118 @@ html.kjtb-i18n-wait .kjtb,html.kjtb-i18n-wait main>section:first-of-type{visibil
 .kjtb-pmbar__c--yellow{background:#ffc83d!important}.kjtb-pmbar__c--green{background:#4abe78!important}.kjtb-pmbar__c--blue{background:#5096f0!important}.kjtb-pmbar__c--pink{background:#f06eaa!important}
 .kjtb-pmbar__ul{text-decoration:underline}.kjtb-pmbar__rm{border-radius:999px!important;padding:0 .8rem!important;width:auto}
 .kjtb .kjtb-hlbar .kjtb-hlbar__hf{background:#8a6a2a;color:#fff}
+/* 4.60.0: the Fathers' sayings (and any text) in the verse bar's box: dark words on a light page (the bar itself has white words, which
+   made them invisible on the white box) */
+.kjtb .kjtb-hlbar__xbox{color:#2a0a2c;background:#fffaf0;border:1px solid #eadfc4}
+.kjtb .kjtb-hlbar__xbox .kjtb-hf__q{color:#2a0a2c;background:#fff;border-inline-start-color:#c9a227}
+.kjtb .kjtb-hlbar__xbox .kjtb-hf__q p{color:inherit}
+.kjtb .kjtb-hlbar__xbox .kjtb-hf__who{color:#3e093f}.kjtb .kjtb-hlbar__xbox .kjtb-hf__who small{color:#6b5a70}
+.kjtb .kjtb-hlbar__xbox .kjtb-hf__note{color:#6b5a70}.kjtb .kjtb-hlbar__xbox .kjtb-hf__more{color:#0b6e6f!important;background:none!important;border:0!important;padding:.2rem 0!important;box-shadow:none!important}
+html.kjt-dark .kjtb .kjtb-hlbar__xbox{color:#ece6d8;background:#241a2a;border-color:#4a3a52}
+html.kjt-dark .kjtb .kjtb-hlbar__xbox .kjtb-hf__q{color:#ece6d8;background:#2e2236}
+html.kjt-dark .kjtb .kjtb-hlbar__xbox .kjtb-hf__who{color:#f0d77a}html.kjt-dark .kjtb .kjtb-hlbar__xbox .kjtb-hf__who small,html.kjt-dark .kjtb .kjtb-hlbar__xbox .kjtb-hf__note{color:#bfb3c8}
+html.kjt-dark .kjtb .kjtb-hlbar__xbox .kjtb-hf__more{color:#7fd6c9!important}
+/* ===== 4.61.0: the verse bar: Share stands out; the Study Pads in one button that opens a grid ===== */
+.kjtb .kjtb-hlbar .kjtb-hlbar__share{background:linear-gradient(120deg,#f3c548,#e0a92a)!important;color:#2a0a2c!important;border-color:#f3c548!important;font-weight:800!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.kjtb .kjtb-hlbar .kjtb-hlbar__share:hover,.kjtb .kjtb-hlbar .kjtb-hlbar__share:focus-visible{background:#ffd75e!important}
+.kjtb .kjtb-hlbar .kjtb-hlbar__padsb{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap;background:rgba(255,255,255,.1)!important}
+.kjtb .kjtb-hlbar .kjtb-hlbar__padsb.open{background:rgba(255,255,255,.22)!important}
+.kjtb .kjtb-hlbar__dots{display:inline-flex}.kjtb .kjtb-hlbar__dots i{width:.8rem;height:.8rem;border-radius:50%;margin-inline-start:-.25rem;box-shadow:0 0 0 1.5px #3b2418}
+.kjtb .kjtb-hlbar__dots i:first-child{margin-inline-start:0}
+.kjtb .kjtb-hlbar__caret{opacity:.8;font-size:.8em}
+.kjtb .kjtb-hlbar__padgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.4rem;overflow:visible!important;max-height:14.5rem;overflow-y:auto!important;margin:.5rem 0 .2rem;padding:.6rem!important;border-radius:14px;background:rgba(0,0,0,.18)}
+.kjtb .kjtb-hlbar__padgrid[hidden]{display:none!important}
+.kjtb .kjtb-hlbar .kjtb-hlbar__padgrid .kjtb-hlbar__padc,.kjtb .kjtb-hlbar .kjtb-hlbar__padgrid .kjtb-hlbar__padnew{width:100%;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-hlbar .kjtb-hlbar__padgrid .kjtb-hlbar__padc span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.kjtb .kjtb-hlbar__padgrid{grid-template-columns:1fr 1fr}}
+/* share a Father's saying */
+.kjtb .kjtb-hf__who{flex-wrap:wrap}
+.kjtb .kjtb-hf__share{margin-inline-start:auto;padding:.3rem .75rem;border:0;border-radius:999px;background:#f3c548;color:#2a0a2c;font:800 .8rem system-ui,sans-serif;cursor:pointer}
+.kjtb .kjtb-hf__share:hover,.kjtb .kjtb-hf__share:focus-visible{background:#ffd75e;outline:2px solid #3e093f;outline-offset:1px}
+.kjtb .kjtb-hlbar .kjtb-hf__share.kjtb-hf__share{min-height:0;padding:.3rem .75rem;border:0;background:#f3c548;color:#2a0a2c}
+.kjtb .kjtb-hlbar .kjtb-hlbar__paddone{background:#f3c548!important;color:#2a0a2c!important;border-color:#f3c548!important;font-weight:800}
+/* ===== 4.62.0 ===== */
+/* Commentary: its own colour (the Church Fathers' wine red) */
+.kjtb .kjtb-hlbar .kjtb-hlbar__hf{background:linear-gradient(120deg,#7a1f3d,#a8455f)!important;border-color:#c46a82!important;color:#fff!important;font-weight:800!important}
+.kjtb .kjtb-hlbar .kjtb-hlbar__hf:hover,.kjtb .kjtb-hlbar .kjtb-hlbar__hf:focus-visible{background:linear-gradient(120deg,#661733,#933a52)!important}
+/* when each Father lived, before his name */
+.kjtb .kjtb-hf__yrs{flex:none;width:auto;display:inline-block;padding:.1rem .5rem;border-radius:999px;background:#efe3c6;color:#5a4320;font:700 .72rem system-ui,sans-serif;white-space:nowrap}
+html.kjt-dark .kjtb .kjtb-hf__yrs{background:#4a3a24;color:#f0d77a}
+/* a saying's Share button: just after the name (not at the far edge, under the page's floating buttons) */
+.kjtb .kjtb-hf__share,.kjtb .kjtb-hlbar .kjtb-hf__share.kjtb-hf__share{margin-inline-start:.25rem}
+/* while a verse is chosen, the page's floating buttons (to the top, categories) step aside */
+html.kjtb-hlbar-on #kjt-canonical-top,html.kjtb-hlbar-on .kjt-back-categories{display:none!important}
+.kjtb .kjtb-hf__who>.kjtb-hf__yrs{min-width:0;flex:none}.kjtb .kjtb-hf__who>span:not(.kjtb-hf__yrs){flex:0 1 auto;min-width:0}
+
+/* 4.76.0: the Bible column; on a phone the date and Bible under each passage */
+.kjtb .kjtb-saved-table .c-bible{width:8.5rem}
+.kjtb .kjtb-saved-table td.c-bible{color:#5b5560;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-row-meta{display:none}
+@media(max-width:720px){
+ .kjtb .kjtb-saved-table tr.kjtb-row>td.c-bible{display:none!important}
+ .kjtb .kjtb-row-meta{display:block;font-size:.74rem;color:#6f6a73;margin-top:.1rem}
+}
+/* 4.78.0: one verse less / the next verse too */
+.kjtb .kjtb-hlbar__grow{display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid #0f5d66;margin-inline-end:.3rem}
+.kjtb .kjtb-hlbar__grow button{border:0!important;border-radius:0!important;padding:.35rem .7rem!important;background:#fff!important;color:#0f5d66!important;font:700 .82rem system-ui,sans-serif!important;min-height:34px;cursor:pointer}
+.kjtb .kjtb-hlbar__grow .kjtb-hlbar__more{background:#0f5d66!important;color:#fff!important}
+.kjtb .kjtb-hlbar__grow button+button{border-inline-start:1px solid #0f5d66!important}
+/* 4.78.0: Study Pads as coloured cards (as in the Linux app) */
+.kjtb .kjtb-pads .kjtb-pads__card.kjtb-pads__card--col{border:0!important;border-inline-start:6px solid var(--pc)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 16%,#fff),#fff 70%)!important;box-shadow:0 1px 4px rgba(0,0,0,.08);min-height:4rem}
+.kjtb .kjtb-pads__card--col .kjtb-pads__dot{width:2.3rem!important;height:2.3rem!important;color:#fff;font:800 1rem system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+/* 4.84.0: colours from the Study Pads, or none */
+.kjtb .kjtb-hlbar .kjtb-hlbar__padcol{flex:0 0 auto;white-space:nowrap;background:transparent!important;border-style:dotted!important;font-weight:600}
+.kjtb .kjtb-hlbar .kjtb-hlbar__padgrid .kjtb-hlbar__padcol{width:100%;justify-content:flex-start;grid-column:1/-1}
+
+/* ===== 4.87.0: reading pages that are easy on the eyes (chosen under Text size, or in the app's Settings › Appearance; kept on this device).
+ Dark letters on a light page are read faster and more accurately (the positive-polarity advantage: the bright page narrows the pupil
+ and sharpens the letters); warm paper-like pages (cream, peach) were read fastest and cool blue/green pages slowest (Rello & Bigham,
+ ASSETS 2017). Not the harshest contrast either: letters stay 10:1 to 12:1 against the page (black on white is 21:1), coloured words 5:1
+ or more. Light letters on dark blur for people with astigmatism (halation), so the night page is soft and warm, for dark rooms only. ===== */
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader{background:#FAF3E3!important;color:#3A2E24!important;border-color:#d7d0c1!important;box-shadow:inset 0 0 40px rgba(0,0,0,.06)!important}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader p,html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader li{color:#3A2E24!important;}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h2,html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h3{color:#6B2C14!important;}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader sup{color:#8A5A1E!important}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-christ-words{color:#A0251B!important}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-compare-col,html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader small,html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader em{color:#74695d!important}
+html[data-kjt-paper=cream] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader a{color:#6B2C14!important}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader{background:radial-gradient(ellipse at 50% 40%,#F0E2C0 55%,#E2CC9C 100%)!important;color:#33261A!important;border-color:#cec0a2!important;box-shadow:inset 0 0 40px rgba(0,0,0,.06)!important}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader p,html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader li{color:#33261A!important;font-family:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h2,html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h3{color:#7A1E12!important;font-family:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif!important;}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader sup{color:#7A1E12!important}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-christ-words{color:#8E1F14!important}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-compare-col,html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader small,html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader em{color:#6c5e4c!important}
+html[data-kjt-paper=oldbook] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader a{color:#7A1E12!important}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader{background:#EDD1B0!important;color:#2A2016!important;border-color:#cab194!important;box-shadow:inset 0 0 40px rgba(0,0,0,.06)!important}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader p,html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader li{color:#2A2016!important;}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h2,html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h3{color:#5E1F10!important;}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader sup{color:#6B4518!important}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-christ-words{color:#8E1F14!important}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-compare-col,html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader small,html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader em{color:#645544!important}
+html[data-kjt-paper=peach] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader a{color:#5E1F10!important}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader{background:#D9C6A2!important;color:#241A10!important;border-color:#b8a788!important;box-shadow:inset 0 0 40px rgba(0,0,0,.06)!important}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader p,html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader li{color:#241A10!important;}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h2,html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h3{color:#5A1E0E!important;}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader sup{color:#5A3E1C!important}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-christ-words{color:#7E1B10!important}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-compare-col,html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader small,html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader em{color:#5a4e3c!important}
+html[data-kjt-paper=evening] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader a{color:#5A1E0E!important}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader{background:#1E1914!important;color:#D8CBB0!important;border-color:#3f3930!important;box-shadow:inset 0 0 40px rgba(0,0,0,.25)!important}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader p,html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader li{color:#D8CBB0!important;}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h2,html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader h3{color:#E3B66E!important;}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader sup{color:#C9A05A!important}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-christ-words{color:#F09A86!important}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader .kjtb-compare-col,html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader small,html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader em{color:#a09681!important}
+html[data-kjt-paper=candle] .kjtb .kjtb-reader-card #kjtb-reader#kjtb-reader a{color:#E3B66E!important}
+/* the chooser */
+.kjtb-paper{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap}.kjtb-paper>span{font-size:.85em}
+.kjtb-paper button{width:2rem;height:2rem;border-radius:.5rem;border:1px solid rgba(0,0,0,.25);font:600 .8rem/1 Georgia,serif;padding:0;cursor:pointer}
+.kjtb-paper button[aria-pressed=true]{outline:3px solid #c9a227;outline-offset:1px}
+/* 4.133.0: the Church Fathers on a verse of a Study Pad, and their words kept in a pad */
+.kjtb-pad__hf{margin:.4rem 0 .2rem}.kjtb-pad__hf>summary{cursor:pointer;color:#7a1f6b;font:600 .88rem system-ui,sans-serif}
+.kjtb-pad__hfi{margin:.5rem 0 .7rem;padding:.55rem .8rem;border-inline-start:3px solid #c9a227;background:rgba(201,162,39,.07);border-radius:0 10px 10px 0}
+.kjtb-pad__hfi blockquote{margin:0;font:400 .95rem/1.55 Georgia,serif}.kjtb-pad__hfwho{margin:.3rem 0;font:600 .82rem system-ui,sans-serif;color:#6b6478}
+.kjtb-pad__hfadd,.kjtb-pad__hfmore{margin-inline-end:.4rem;padding:.3rem .7rem;border:1px solid #d9cfe0;border-radius:999px;background:#fff;color:#3e093f;font:600 .82rem system-ui,sans-serif;cursor:pointer}
+.kjtb-pad__hfwait{margin:.4rem 0;font-size:.88rem;color:#6b6478}
+.kjtb-pad__text blockquote{margin:.2rem 0 .3rem;padding:.4rem .8rem;border-inline-start:3px solid #c9a227;font-family:Georgia,serif}
+html.kjt-dark .kjtb-pad__hfadd,html.kjt-dark .kjtb-pad__hfmore{background:#241e2d;color:#e9e3f2;border-color:#3a3346}html.kjt-dark .kjtb-pad__hf>summary{color:#e3b0d8}

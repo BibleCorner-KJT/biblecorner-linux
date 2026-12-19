@@ -192,12 +192,20 @@
   let stopAsked=false;const progStop=prog.querySelector('.kjtb-offline-prog__stop');progStop.textContent=TT('Stop');
   progStop.addEventListener('click',()=>{stopAsked=true;progStop.disabled=true;progStop.textContent=TT('Stopping…')});
   const Q=c=>prog.querySelector(c);
+  /* 4.97.0: every download tells the Library (its progress on every page) and the phone (a notification that
+     stays while it downloads, so it goes on when you switch to another app or the screen turns off) */
+  const dlTell=(state,title,f,sub)=>{const d={state,title:title||'',f:f||0,sub:sub||''};window.KJTB_DLNOW=state==='end'?null:d;
+   try{window.dispatchEvent(new CustomEvent('kjtb-dl',{detail:d}))}catch(e){}
+   if(!window.KJTB_LIBQ_ON)try{const N=window.KJTNative;if(N&&N.dl)N.dl(state==='end'?'end':'run',d.title,Math.round(d.f*100),d.sub)}catch(e){}};
+  let progTitle='',progLast=0;
   const progress={
-   start(title){stopAsked=false;progStop.disabled=false;progStop.textContent=TT('Stop');prog.hidden=false;Q('.kjtb-offline-prog__t').textContent=title;this.set(0,'')},
-   set(f,sub){f=Math.max(0,Math.min(1,f||0));Q('progress').value=f;Q('.kjtb-offline-prog__p').textContent=Math.floor(f*100)+'%';Q('.kjtb-offline-prog__s').textContent=sub||''},
-   end(){prog.hidden=true},
+   start(title){stopAsked=false;progStop.disabled=false;progStop.textContent=TT('Stop');prog.hidden=false;progTitle=title;Q('.kjtb-offline-prog__t').textContent=title;this.set(0,'')},
+   set(f,sub){f=Math.max(0,Math.min(1,f||0));Q('progress').value=f;Q('.kjtb-offline-prog__p').textContent=Math.floor(f*100)+'%';Q('.kjtb-offline-prog__s').textContent=sub||'';
+    const now=Date.now();if(now-progLast>400||f>=1||!f){progLast=now;dlTell('run',progTitle,f,sub)}},
+   end(){prog.hidden=true;dlTell('end')},
    check(){if(stopAsked)throw Error('stopped')}
   };
+  window.addEventListener('kjtb-dl-stop',()=>{stopAsked=true;progStop.disabled=true;progStop.textContent=TT('Stopping…')});
   if(config.apk&&/Android/i.test(navigator.userAgent)&&!inApp){
    const a=document.createElement('a');a.className='kjtb-offline-app';a.href=config.apk;a.setAttribute('download',decodeURIComponent(new URL(config.apk,location.href).pathname.split('/').pop()));a.textContent=TT('Get the Bible Corner app for Android');
    row(a,TT('The Bible, its recordings and your study in one app, also without internet. Your phone may ask you to allow installing apps from this site.'));
@@ -206,17 +214,23 @@
      app at once; elsewhere it opens the app's page (what it is, and the link to send to a phone) */
   if(config.apk&&!inApp){
    const bar0=root.querySelector('.kjtb-comparebar');
-   if(bar0){const g=document.createElement('a');g.className='kjtb-getapp';g.textContent='📱 '+TT('Get the app');g.title=TT('The Bible Corner app for Android');
-    if(/Android/i.test(navigator.userAgent)){g.href=config.apk;g.setAttribute('download',decodeURIComponent(new URL(config.apk,location.href).pathname.split('/').pop()))}else{g.href=config.apppage||config.apk}
+   if(bar0){const g=document.createElement('a');g.className='kjtb-getapp';g.textContent='📱 '+TT('Get the app');g.title=(config.appw&&config.appw.apps_t)||'The Bible Corner apps for Android and Linux';
+    /* 4.77.0: on a Linux computer it opens the Linux app's page (Software), on Android it downloads the app, elsewhere the page of both apps */
+    const ua=navigator.userAgent,lx=/Linux|X11/.test(ua)&&!/Android/i.test(ua);
+    /* 4.92.0: the app section on this page (both apps: the Android download and the Linux app), if there is one */
+    const sec=document.querySelector('.kjt-appcard,.kjt-apphero'),toSec=x=>{x.href='#'+sec.id;x.removeAttribute('download');x.removeAttribute('target');x.addEventListener('click',e=>{e.preventDefault();sec.scrollIntoView({behavior:'smooth',block:'start'})})};
+    if(/Android/i.test(ua)){g.href=config.apk;g.setAttribute('download',decodeURIComponent(new URL(config.apk,location.href).pathname.split('/').pop()))}else if(sec)toSec(g);else{g.href=config.apppage||config.apk}
+    if(lx)g.textContent='💻📱 '+TT('Get the app');
     bar0.prepend(g);
-    /* and in the page's banner, under its first lines, so it is seen at once */
-    const h1=document.querySelector('main h1');if(h1&&!root.contains(h1)){const at=h1.nextElementSibling||h1;const g2=g.cloneNode(true);g2.classList.add('kjtb-getapp--hero');const w=document.createElement('p');w.className='kjtb-getapp-row';w.append(g2);at.after(w)}}
+    /* and in the page's banner: it goes down to the app section below (where you choose Android or Linux);
+       without an app section on the page, the banner has no button */
+    const h1=document.querySelector('main h1');if(sec&&h1&&!root.contains(h1)){const at=h1.nextElementSibling||h1;const g2=document.createElement('a');g2.className='kjtb-getapp kjtb-getapp--hero';g2.textContent='📱💻 '+TT('Get the app');g2.title=g.title;toSec(g2);const w=document.createElement('p');w.className='kjtb-getapp-row';w.append(g2);at.after(w)}}
   }
   /* 4.45.0: on Android phones (not in the app): the app bar at the bottom of the reader, and a reminder in
      Offline and Listen. Closing the bar hides it for two weeks. */
   if(config.apk&&!inApp&&window.top===window){
    const W=config.appw||{},isAndroid=/Android/i.test(navigator.userAgent),file=decodeURIComponent(new URL(config.apk,location.href).pathname.split('/').pop());
-   const getLink=a=>{if(isAndroid){a.href=config.apk;a.setAttribute('download',file)}else a.href=config.apppage||config.apk};
+   const getLink=a=>{if(isAndroid){a.href=config.apk;a.setAttribute('download',file)}else if(/Linux|X11/.test(navigator.userAgent)&&config.linux){a.href=config.linux;a.target='_blank'}else a.href=config.apppage||config.apk};
    let inApp2=false;try{inApp2=sessionStorage.getItem('kjtb_app')==='1'||document.documentElement.classList.contains('kjt-app')}catch(e){}
    const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
    if(isAndroid&&!inApp2&&!(+ls('kjt_appbar_hide')>Date.now())){
@@ -295,11 +309,11 @@
     audList.append(li)});
    if(!audList.children.length){const e=document.createElement('li');e.className='kjtb-offline-audio__none';e.textContent=TT('None yet');audList.append(e)}
   }
-  async function audSaveBook(cache,t,b,onBytes){
+  async function audSaveBook(cache,t,b,onBytes,tr){tr=tr||audTr;
    const chs=[...new Set((t.chapters[b.code]||[]).map(Number))].sort((x,y)=>x-y);let bytes=0,i=0;
    for(const ch of chs){
     progress.check();if(!online())throw Error('offline');
-    const ju=audioUrl({tr:audTr,book:b.code,ch:String(ch),track:t.id}),jr=await fetch(ju,{credentials:'same-origin',cache:'no-cache'});
+    const ju=audioUrl({tr,book:b.code,ch:String(ch),track:t.id}),jr=await fetch(ju,{credentials:'same-origin',cache:'no-cache'});
     if(!jr.ok)throw Error('HTTP '+jr.status);const j=await jr.json();if(!j||!j.success||!j.data||!j.data.url)throw Error('unreadable reply');
     const mu=j.data.url,mr=await fetch(mu,{cache:'no-cache'});if(!mr.ok)throw Error('HTTP '+mr.status);
     const blob=await mr.blob();bytes+=blob.size;if(onBytes)onBytes(blob.size,b,i+1,chs.length);
@@ -309,30 +323,34 @@
    }
    return bytes;
   }
-  async function audRun(list){
-   if(audBusy)return;if(!online()){status(TT('Connect to the internet to save recordings.'));return}
-   const t=audTrack();if(!t)return;audBusy=true;audDraw();
+  /* 4.97.0: o = {tr, t (the recording), name} for the Library's Audio Bibles (any Bible, not only the one open);
+     the answer says how it went: ok, stopped, offline, space, error */
+  async function audRun(list,o){
+   if(audBusy)return 'busy';if(!online()){status(TT('Connect to the internet to save recordings.'));return 'offline'}
+   o=o||{};const trX=o.tr||audTr;
+   const t=o.t||audTrack();if(!t)return 'error';audBusy=true;audDraw();let res='ok';
    let lock=null;try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}
    try{
-    try{if(navigator.storage&&navigator.storage.estimate){const need=list.reduce((n,b)=>n+((t.bytes||{})[b.code]||0),0),e=await navigator.storage.estimate();if(e.quota&&need&&e.quota-e.usage<need+20*1048576){status(TT('There is not enough storage space on this device.')+' ('+size(need)+')');return}}}catch(e){}
+    try{if(navigator.storage&&navigator.storage.estimate){const need=list.reduce((n,b)=>n+((t.bytes||{})[b.code]||0),0),e=await navigator.storage.estimate();if(e.quota&&need&&e.quota-e.usage<need+20*1048576){status(TT('There is not enough storage space on this device.')+' ('+size(need)+')');return 'space'}}}catch(e){}
     const cache=await caches.open(AUDIO_CACHE);
-    const lr=await fetch(audioUrl({tr:audTr}),{credentials:'same-origin'});if(lr.ok)await cache.put(audioUrl({tr:audTr}),lr);
-    const key=audTr+'|'+t.id,todo=list.filter(b=>!((savedMap()[key]||{})[b.code])),need=todo.reduce((n,b)=>n+((t.bytes||{})[b.code]||0),0)||1;let got=0;
-    const recName=((select.selectedOptions[0]&&select.selectedOptions[0].text)||audTr)+((audInfo.tracks||[]).length>1?' · '+TT(t.label):'');
+    const lr=await fetch(audioUrl({tr:trX}),{credentials:'same-origin'});if(lr.ok)await cache.put(audioUrl({tr:trX}),lr);
+    const key=trX+'|'+t.id,todo=list.filter(b=>!((savedMap()[key]||{})[b.code])),need=todo.reduce((n,b)=>n+((t.bytes||{})[b.code]||0),0)||1;let got=0;
+    const recName=o.name||(((select.selectedOptions[0]&&select.selectedOptions[0].text)||audTr)+((audInfo.tracks||[]).length>1?' · '+TT(t.label):''));
     progress.start(TT('Saving')+': '+recName);
     /* names kept with what is saved, for "On this device" */
     try{const nm=JSON.parse(localStorage.getItem(NKEY)||'{}');nm[key]={label:recName,books:Object.assign((nm[key]||{}).books||{},Object.fromEntries(list.map(b=>[b.code,b.name])))};localStorage.setItem(NKEY,JSON.stringify(nm))}catch(e){}
     for(const b of todo){
-     const bytes=await audSaveBook(cache,t,b,(n,bk,i,of)=>{got+=n;progress.set(got/need,bk.name+' '+i+' / '+of+' · '+size(got)+' / '+size(need))});
+     const bytes=await audSaveBook(cache,t,b,(n,bk,i,of)=>{got+=n;progress.set(got/need,bk.name+' '+i+' / '+of+' · '+size(got)+' / '+size(need))},trX);
      const m2=savedMap();(m2[key]=m2[key]||{})[b.code]=bytes;setSaved(m2);audDraw()}
     try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
     status('✓ '+TT('Saved. These recordings now play without internet.'));
    }catch(e){
-    if(e.name==='QuotaExceededError')status(TT('There is not enough storage space on this device.'));
-    else if(e.message==='offline')status(TT('The connection was lost. Books already saved are kept; press the button again to continue.'));
-    else if(e.message==='stopped')status(TT('Stopped. What was saved is kept; press the button again to continue.'));
-    else status(TT('The download was interrupted. Books already saved are kept; press the button again to continue.')+' ('+e.message+')');
+    if(e.name==='QuotaExceededError'){res='space';status(TT('There is not enough storage space on this device.'))}
+    else if(e.message==='offline'){res='offline';status(TT('The connection was lost. Books already saved are kept; press the button again to continue.'))}
+    else if(e.message==='stopped'){res='stopped';status(TT('Stopped. What was saved is kept; press the button again to continue.'))}
+    else{res='error';status(TT('The download was interrupted. Books already saved are kept; press the button again to continue.')+' ('+e.message+')')}
    }finally{audBusy=false;try{if(lock)lock.release()}catch(e){}progress.end();audDraw();devDraw()}
+   return res;
   }
   /* 4.36.0: removes the saved recordings of one book (or, without a book, of the whole recording); needs no connection */
   async function removeAudio(tr,track,code){
@@ -385,6 +403,8 @@
   const useTr=tr=>{if(!select||select.value===tr||![...select.options].some(o=>o.value===tr))return;select.value=tr;select.dispatchEvent(new Event('change',{bubbles:true}))};
   const goBtn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='kjtb-ondevice__go';b.textContent=label;b.addEventListener('click',fn);return b};
   const closeWin=()=>{const s=card.querySelector('summary');if(card.open&&s)s.click()};
+  /* 4.95.0: the phone app's Library shows this list too ("On this phone") */
+  window.KJTB_ONDEVICE={el:dev,draw:()=>devDraw()};
   let devBusy=false;
   async function devDraw(){
    if(devBusy)return;devBusy=true;
@@ -471,7 +491,7 @@
     for(const x of books)if(!(await cache.match(dataUrl(tr,'offline_book',{book:x.book_code}))))return false;
     return true}catch(e){return false}
   }
-  async function downloadTranslation(tr,label){
+  async function downloadTranslation(tr,label,fresh){
    const cache=await caches.open(DATA_CACHE);
    let lock=null;try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}
    try{
@@ -484,7 +504,7 @@
     let done=0;const failed=[];
     for(const b of books){
      const key=dataUrl(tr,'offline_book',{book:b.book_code});
-     if(!(await cache.match(key))){
+     if(fresh||!(await cache.match(key))){
       try{
        let j=null;
        if(b.url){try{j=await fetchJSON(b.url,3)}catch(e){if(e.message==='offline')throw e}}
@@ -507,21 +527,43 @@
   let lastChecked='';
   async function refreshReady(){const tr=select&&select.value;if(!tr||tr===lastChecked)return;lastChecked=tr;const opt=select.selectedOptions&&select.selectedOptions[0];which.textContent=opt?opt.text:'';const ok=await isReady(tr);if(select.value===tr){ready.textContent=ok?'\u2713 Saved offline':'';download.textContent=ok?L.dlUp:L.dl}}
   if(select){select.addEventListener('change',()=>{lastChecked='';refreshReady();audLoad()});card.addEventListener('toggle',()=>{if(card.open){audLoad();devDraw()}});['online','offline'].forEach(ev=>window.addEventListener(ev,()=>{if(card.open){devDraw();audDraw()}}));setTimeout(()=>audLoad(),1500);setInterval(refreshReady,2000);setTimeout(refreshReady,800)}
-  download.addEventListener('click',async()=>{
-   if(running)return;const tr=select.value;
-   if(!online()){status('Connect to the internet to download a translation.');return}
-   running=true;download.disabled=true;
-   const label=(select.selectedOptions[0]&&select.selectedOptions[0].text)||tr;
+  /* 4.97.0: one Bible saved for reading without internet (the Offline window's button and the Library);
+     the answer: ok, stopped, offline, space, partial, error */
+  async function saveBible(tr,label,fresh){ /* 4.98.0: fresh = fetch every book again (Update everything here) */
+   if(running)return 'busy';
+   if(!online()){status('Connect to the internet to download a translation.');return 'offline'}
+   running=true;download.disabled=true;let res='ok';
+   label=label||trName(tr);
    progress.start(TT('Saving')+': '+label);
-   try{await downloadTranslation(tr,label);sizes(tr,true);try{window.dispatchEvent(new Event('kjtb-offline-saved'))}catch(e){}}
+   try{await downloadTranslation(tr,label,!!fresh);sizes(tr,true);try{window.dispatchEvent(new Event('kjtb-offline-saved'))}catch(e){}}
    catch(e){
-    if(e.name==='QuotaExceededError')status('There is not enough storage space on this device. Free some space, then press the button again.');
-    else if(e.message==='offline')status('The connection was lost. Everything saved so far is kept; press the button again to continue.');
-    else if(e.message==='stopped')status(TT('Stopped. What was saved is kept; press the button again to continue.'));
-    else if(e.message==='partial')status(`${e.total-e.failed.length} of ${e.total} books saved. A few could not be downloaded (${e.failed.slice(0,3).join(', ')}${e.failed.length>3?'…':''}). Press the button again to finish; saved books are kept.`);
-    else status('The download was interrupted ('+e.message+'). Everything saved so far is kept; press the button again to continue.');
+    if(e.name==='QuotaExceededError'){res='space';status('There is not enough storage space on this device. Free some space, then press the button again.')}
+    else if(e.message==='offline'){res='offline';status('The connection was lost. Everything saved so far is kept; press the button again to continue.')}
+    else if(e.message==='stopped'){res='stopped';status(TT('Stopped. What was saved is kept; press the button again to continue.'))}
+    else if(e.message==='partial'){res='partial';status(`${e.total-e.failed.length} of ${e.total} books saved. A few could not be downloaded (${e.failed.slice(0,3).join(', ')}${e.failed.length>3?'…':''}). Press the button again to finish; saved books are kept.`)}
+    else{res='error';status('The download was interrupted ('+e.message+'). Everything saved so far is kept; press the button again to continue.')}
    }
    finally{running=false;download.disabled=false;lastChecked='';refreshReady();progress.end();devDraw()}
-  });
+   return res;
+  }
+  download.addEventListener('click',()=>{const tr=select.value;saveBible(tr,(select.selectedOptions[0]&&select.selectedOptions[0].text)||tr)});
+  /* 4.97.0: what the Library (panels.js) uses: the Bibles and recordings on this device, saving and deleting them */
+  window.KJTB_OFF={
+   ajax:config.ajax,
+   bibles:()=>select?[...select.options].map(o=>({tr:o.value,name:o.text})):[],
+   name:tr=>trName(tr),
+   savedBibles,isReady,size:sizes,
+   saveBible,
+   removeBible:async tr=>{await removeBible(tr);lastChecked='';refreshReady();devDraw()},
+   busy:()=>running||audBusy,
+   stop:()=>{try{window.dispatchEvent(new Event('kjtb-dl-stop'))}catch(e){}},
+   audioSaved:()=>{audScan();return savedMap()},
+   audioNames:()=>{try{return JSON.parse(localStorage.getItem(NKEY))||{}}catch(e){return {}}},
+   saveAudio:(tr,t,books,name)=>audRun(books,{tr,t,name}),
+   removeAudio:async(tr,track,code)=>{await removeAudio(tr,track,code);audDraw();devDraw()},
+   audScan,
+   read:tr=>{useTr(tr);closeWin()}
+  };
+  try{window.dispatchEvent(new Event('kjtb-off-ready'))}catch(e){}
  });
 })();

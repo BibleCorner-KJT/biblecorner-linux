@@ -262,6 +262,26 @@
     });
   });
 
+  /* 4.79.0: the Bibles of CrossWire: install the recommended ones (or all of them) one after another */
+  (function () {
+    var cw = rows.filter(function (r) { return r.dataset.cw; }); if (!cw.length) return;
+    var table = cw[0].closest('table'), box = document.createElement('div');
+    box.style.cssText = 'margin:14px 0;padding:12px 14px;background:#f6f0ff;border:2px solid #6d28d9;border-radius:8px';
+    var rec = cw.filter(function (r) { return r.dataset.rec; });
+    box.innerHTML = '<p style="margin:0 0 8px"><strong>Bibles from CrossWire Bible Society</strong> (' + cw.length + ' Bibles in ' + new Set(cw.map(function (r) { return r.children[1].textContent; })).size + ' languages, free to publish). Each is installed by your browser: keep this page open until the rows say Complete.</p>';
+    function go(list) {
+      var n = 0;
+      list.forEach(function (r) { var b = r.querySelector('.kjtb-gh'), s = last[r.dataset.id] || {}; if (s.phase === 'complete' || (+s.verses || 0) > 0 || busy[r.dataset.id]) return; n++; enqueue(r.dataset.id, function () { return installGh(r.dataset.id); }); });
+      msg.textContent = n ? n + ' Bibles are waiting their turn below; the first is being installed now.' : 'They are all installed already.';
+    }
+    var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'button button-primary'; b1.textContent = 'Install the ' + rec.length + ' recommended for Bible Corner';
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'button'; b2.style.marginLeft = '8px'; b2.textContent = 'Install all ' + cw.length;
+    var msg = document.createElement('p'); msg.style.margin = '8px 0 0';
+    b1.addEventListener('click', function () { go(rec); }); b2.addEventListener('click', function () { if (confirm('Install all ' + cw.length + ' CrossWire Bibles? It takes a while (keep this page open), and adds about ' + Math.round(cw.length * 6) + ' MB to the database.')) go(cw); });
+    box.appendChild(b1); box.appendChild(b2); box.appendChild(msg);
+    table.parentNode.insertBefore(box, table);
+  })();
+
   /* start: carry on with server imports that were running, then refresh now and then */
   refresh().then(function (all) {
     if (!all) return;

@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.36";
+    static final String VER = "4.37";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -106,7 +106,7 @@ public class Main extends Activity {
     /** 4.28: what can go in the bottom bar: key, label, icon */
     static final String[][] NAV_CHOICES = {{"bible", "Read", "ic_bible"}, {"listen", "Listen", "ic_listen"}, {"today", "Today", "ic_today"}, {"study", "Study", "ic_study"},
         {"dict", "Dictionary", "ic_dict"}, {"maps", "Maps", "ic_map"}, {"fathers", "Church Fathers", "ic_cross"}, {"pray", "Prayer", "ic_heart"},
-        {"downloads", "Library", "ic_download"}, {"atlas", "Living Atlas", "ic_map"}, {"fun", "Good Fun", "ic_route"}, {"you", "You Today", "ic_today"}, {"church", "Churches", "ic_pin"}};
+        {"downloads", "Library", "ic_download"}, {"atlas", "Living Atlas", "ic_map"}, {"alphabet", "The alphabet", "ic_dict"}, {"fun", "Good Fun", "ic_route"}, {"you", "You Today", "ic_today"}, {"church", "Churches", "ic_pin"}};
     static final String NAV_DEFAULT = "bible,listen,today,study";
     static String[] navChoice(String key) { for (String[] c : NAV_CHOICES) if (c[0].equals(key)) return c; return null; }
     static String[] navOrder() {
@@ -142,6 +142,7 @@ public class Main extends Activity {
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 if (it[0].equals("listen")) { BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); return; }
                 if (it[0].equals("atlas")) { PageActivity.open(Main.this, PageActivity.ATLAS); return; }
+                if (it[0].equals("alphabet")) { PageActivity.open(Main.this, PageActivity.ALPHABET); return; }
                 show(it[0], true);
             } });
             // 4.28: press and hold the bar to choose its buttons

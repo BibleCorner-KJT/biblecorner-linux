@@ -25,7 +25,117 @@
   var idx = {}, full = {};
   function get(url) { return fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function index(l) { return idx[l] || (idx[l] = get(C.base + l + '-index.json?ver=' + C.ver).then(function (j) { return j.entries || []; }).catch(function () { delete idx[l]; return []; })); }
-  function entries(l) { return full[l] || (full[l] = get(C.base + l + '.json?ver=' + C.ver).then(function (j) { return j.entries || []; }).catch(function () { delete full[l]; return []; })); }
+  function entries(l) { return full[l] || (full[l] = Promise.all([get(C.base + l + '.json?ver=' + C.ver).then(function (j) { return j.entries || []; }), places(l)]).then(function (a) { return people(l, a[0]).then(function (h) { return a[0].concat(a[1], h); }); }).catch(function () { delete full[l]; return []; })); }
+
+  /* ---------- 4.70.0: the people of the Bible ----------
+     From Theographic Bible Metadata (CC BY-SA 4.0): each person's family and the verses that name them, made here
+     when the dictionary is opened. People with a full entry of their own keep it. Orthodox corrections were made
+     when the data was prepared (data/dictionary/people.json): no one is named as kin of the Holy Family there. */
+  var HW = {
+    en: { m: '{0} is a man of the Bible, named in {1} verses.', f: '{0} is a woman of the Bible, named in {1} verses.', n: '{0} is a person of the Bible, named in {1} verses.', m1: '{0} is a man of the Bible, named in one verse.', f1: '{0} is a woman of the Bible, named in one verse.', n1: '{0} is a person of the Bible, named in one verse.', first: 'First named in {0}.', also: 'Also called {0}.', fam: 'Family', father: 'Father', mother: 'Mother', husband: 'Husband', wife: 'Wife', spouse: 'Married to', children: 'Children', siblings: 'Brothers and sisters', verses: 'In the Bible', more: 'Also in', src: 'People and family: Theographic Bible Metadata' },
+    fr: { m: '{0} est un homme de la Bible, nommé dans {1} versets.', f: '{0} est une femme de la Bible, nommée dans {1} versets.', n: '{0} est un personnage de la Bible, nommé dans {1} versets.', m1: '{0} est un homme de la Bible, nommé dans un seul verset.', f1: '{0} est une femme de la Bible, nommée dans un seul verset.', n1: '{0} est un personnage de la Bible, nommé dans un seul verset.', first: 'Première mention : {0}.', also: 'Aussi appelé {0}.', fam: 'Famille', father: 'Père', mother: 'Mère', husband: 'Mari', wife: 'Épouse', spouse: 'Conjoint', children: 'Enfants', siblings: 'Frères et sœurs', verses: 'Dans la Bible', more: 'Aussi en', src: 'Personnes et familles : Theographic Bible Metadata' },
+    de: { m: '{0} ist ein Mann der Bibel, genannt in {1} Versen.', f: '{0} ist eine Frau der Bibel, genannt in {1} Versen.', n: '{0} ist eine Person der Bibel, genannt in {1} Versen.', m1: '{0} ist ein Mann der Bibel, genannt in einem Vers.', f1: '{0} ist eine Frau der Bibel, genannt in einem Vers.', n1: '{0} ist eine Person der Bibel, genannt in einem Vers.', first: 'Zuerst genannt in {0}.', also: 'Auch {0} genannt.', fam: 'Familie', father: 'Vater', mother: 'Mutter', husband: 'Ehemann', wife: 'Ehefrau', spouse: 'Verheiratet mit', children: 'Kinder', siblings: 'Geschwister', verses: 'In der Bibel', more: 'Auch in', src: 'Personen und Familien: Theographic Bible Metadata' },
+    es: { m: '{0} es un hombre de la Biblia, nombrado en {1} versículos.', f: '{0} es una mujer de la Biblia, nombrada en {1} versículos.', n: '{0} es un personaje de la Biblia, nombrado en {1} versículos.', m1: '{0} es un hombre de la Biblia, nombrado en un solo versículo.', f1: '{0} es una mujer de la Biblia, nombrada en un solo versículo.', n1: '{0} es un personaje de la Biblia, nombrado en un solo versículo.', first: 'Primera mención: {0}.', also: 'También llamado {0}.', fam: 'Familia', father: 'Padre', mother: 'Madre', husband: 'Esposo', wife: 'Esposa', spouse: 'Cónyuge', children: 'Hijos', siblings: 'Hermanos y hermanas', verses: 'En la Biblia', more: 'También en', src: 'Personas y familias: Theographic Bible Metadata' },
+    tl: { m: 'Si {0} ay isang lalaki sa Biblia, na binanggit sa {1} talata.', f: 'Si {0} ay isang babae sa Biblia, na binanggit sa {1} talata.', n: 'Si {0} ay isang tao sa Biblia, na binanggit sa {1} talata.', m1: 'Si {0} ay isang lalaki sa Biblia, na binanggit sa isang talata.', f1: 'Si {0} ay isang babae sa Biblia, na binanggit sa isang talata.', n1: 'Si {0} ay isang tao sa Biblia, na binanggit sa isang talata.', first: 'Unang binanggit sa {0}.', also: 'Tinatawag ding {0}.', fam: 'Pamilya', father: 'Ama', mother: 'Ina', husband: 'Asawang lalaki', wife: 'Asawang babae', spouse: 'Asawa', children: 'Mga anak', siblings: 'Mga kapatid', verses: 'Sa Biblia', more: 'Gayundin sa', src: 'Mga tao at pamilya: Theographic Bible Metadata' },
+    ar: { m: '{0} رجل من الكتاب المقدس، ورد ذكره في {1} آية.', f: '{0} امرأة من الكتاب المقدس، ورد ذكرها في {1} آية.', n: '{0} من شخصيات الكتاب المقدس، ورد ذكره في {1} آية.', m1: '{0} رجل من الكتاب المقدس، ورد ذكره في آية واحدة.', f1: '{0} امرأة من الكتاب المقدس، ورد ذكرها في آية واحدة.', n1: '{0} من شخصيات الكتاب المقدس، ورد ذكره في آية واحدة.', first: 'أول ذكر: {0}.', also: 'ويُدعى أيضاً {0}.', fam: 'العائلة', father: 'الأب', mother: 'الأم', husband: 'الزوج', wife: 'الزوجة', spouse: 'القرين', children: 'الأبناء', siblings: 'الإخوة والأخوات', verses: 'في الكتاب المقدس', more: 'وأيضاً في', src: 'الأشخاص والعائلات: Theographic Bible Metadata' },
+    el: { m: '{0}: άνδρας της Αγίας Γραφής, που αναφέρεται σε {1} εδάφια.', f: '{0}: γυναίκα της Αγίας Γραφής, που αναφέρεται σε {1} εδάφια.', n: '{0}: πρόσωπο της Αγίας Γραφής, που αναφέρεται σε {1} εδάφια.', m1: '{0}: άνδρας της Αγίας Γραφής, που αναφέρεται σε ένα εδάφιο.', f1: '{0}: γυναίκα της Αγίας Γραφής, που αναφέρεται σε ένα εδάφιο.', n1: '{0}: πρόσωπο της Αγίας Γραφής, που αναφέρεται σε ένα εδάφιο.', first: 'Πρώτη αναφορά: {0}.', also: 'Λέγεται και {0}.', fam: 'Οικογένεια', father: 'Πατέρας', mother: 'Μητέρα', husband: 'Σύζυγος', wife: 'Σύζυγος', spouse: 'Σύζυγος', children: 'Παιδιά', siblings: 'Αδέλφια', verses: 'Στην Αγία Γραφή', more: 'Επίσης σε', src: 'Πρόσωπα και οικογένειες: Theographic Bible Metadata' },
+    ru: { m: '{0} — библейский персонаж (мужчина). Упоминаний в Библии: {1}.', f: '{0} — библейский персонаж (женщина). Упоминаний в Библии: {1}.', n: '{0} — библейский персонаж. Упоминаний в Библии: {1}.', m1: '{0} — библейский персонаж (мужчина), упоминается в одном стихе.', f1: '{0} — библейский персонаж (женщина), упоминается в одном стихе.', n1: '{0} — библейский персонаж, упоминается в одном стихе.', first: 'Впервые упоминается: {0}.', also: 'Также называется: {0}.', fam: 'Семья', father: 'Отец', mother: 'Мать', husband: 'Муж', wife: 'Жена', spouse: 'Супруг(а)', children: 'Дети', siblings: 'Братья и сёстры', verses: 'В Библии', more: 'Также', src: 'Люди и семьи: Theographic Bible Metadata' },
+    hi: { m: '{0} बाइबल का एक पुरुष है, जिसका नाम {1} पदों में आता है।', f: '{0} बाइबल की एक स्त्री है, जिसका नाम {1} पदों में आता है।', n: '{0} बाइबल का एक व्यक्ति है, जिसका नाम {1} पदों में आता है।', m1: '{0} बाइबल का एक पुरुष है, जिसका नाम केवल एक पद में आता है।', f1: '{0} बाइबल की एक स्त्री है, जिसका नाम केवल एक पद में आता है।', n1: '{0} बाइबल का एक व्यक्ति है, जिसका नाम केवल एक पद में आता है।', first: 'पहला उल्लेख: {0}।', also: 'अन्य नाम: {0}।', fam: 'परिवार', father: 'पिता', mother: 'माता', husband: 'पति', wife: 'पत्नी', spouse: 'जीवनसाथी', children: 'संतान', siblings: 'भाई-बहन', verses: 'बाइबल में', more: 'और भी', src: 'व्यक्ति और परिवार: Theographic Bible Metadata' },
+    zh: { m: '{0}是圣经中的人物（男），共有{1}节经文提到。', f: '{0}是圣经中的人物（女），共有{1}节经文提到。', n: '{0}是圣经中的人物，共有{1}节经文提到。', m1: '{0}是圣经中的人物（男），只有一节经文提到。', f1: '{0}是圣经中的人物（女），只有一节经文提到。', n1: '{0}是圣经中的人物，只有一节经文提到。', first: '首次出现于{0}。', also: '又名{0}。', fam: '家人', father: '父亲', mother: '母亲', husband: '丈夫', wife: '妻子', spouse: '配偶', children: '儿女', siblings: '兄弟姐妹', verses: '圣经中', more: '另见', src: '人物与家族：Theographic Bible Metadata' }
+  };
+  var PP = {};
+  function people(l, base) {
+    if (!C.people) return Promise.resolve([]);
+    if (PP[l]) return PP[l];
+    return (PP[l] = fetch(C.people + '?ver=' + C.ver).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      if (!d || !d.p) return [];
+      var W = HW[l] || HW.en, BK = C.books || {}, out = [], title = {};
+      var f = function (s, x, y) { return String(s).replace('{0}', x).replace('{1}', y); };
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      (base || []).forEach(function (e) { title[e.id] = e.t; });
+      var cnt = {};
+      d.p.forEach(function (r) { var t = r[2] || r[1]; cnt[t] = (cnt[t] || 0) + 1; });
+      var name = function (r) { var t = r[2] || r[1]; if (cnt[t] > 1 && r[5]) { var p = r[5].split(' ')[0].split('.'); t += ' (' + (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2] + ')'; } return t; };
+      d.p.forEach(function (r) { title[r[0]] = name(r); });
+      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2]; };
+      var link = function (v) { var p = v.split('.'); return '<a href="/bible-corner/#/p/kjva/' + encodeURIComponent((C.en || {})[p[0]] || p[0]) + '/' + p[1] + '/' + p[2] + '">' + esc(ref(v)) + '</a>'; };
+      var who = function (ids) { return ids.filter(function (i) { return title[i]; }).map(function (i) { return '<a href="#kd:' + i + '">' + esc(title[i]) + '</a>'; }).join(', '); };
+      d.p.forEach(function (r) {
+        var vs = r[5] ? r[5].split(' ') : [], n = r[6], g = r[3] || 'n';
+        var x = f(n === 1 ? W[g + '1'] : W[g], r[1], n);
+        var h = '<p>' + esc(x) + (vs.length ? ' ' + f(W.first, link(vs[0])) : '') + (r[4] ? ' ' + esc(f(W.also, r[4])) : '') + '</p>';
+        var fam = [];
+        if (r[7].length) fam.push([W.father, r[7]]);
+        if (r[8].length) fam.push([W.mother, r[8]]);
+        if (r[9].length) fam.push([g === 'm' ? W.wife : g === 'f' ? W.husband : W.spouse, r[9]]);
+        if (r[10].length) fam.push([W.children, r[10]]);
+        if (r[11].length) fam.push([W.siblings, r[11]]);
+        fam = fam.filter(function (a) { return who(a[1]); });
+        if (fam.length) h += '<h3>' + esc(W.fam) + '</h3><ul>' + fam.map(function (a) { return '<li><b>' + esc(a[0]) + ':</b> ' + who(a[1]) + '</li>'; }).join('') + '</ul>';
+        if (vs.length) {
+          h += '<h3>' + esc(W.verses) + '</h3>';
+          vs.slice(0, 4).forEach(function (v) { var p = v.split('.'); h += '<blockquote><span class="kd-v" data-v="' + p[0] + '.' + p[1] + '.' + p[2] + '.' + p[2] + '.' + p[1] + '"></span> — ' + link(v) + '</blockquote>'; });
+          if (vs.length > 4) h += '<p>' + esc(W.more) + ': ' + vs.slice(4, 40).map(link).join(', ') + (n > 40 ? ' …' : '') + '</p>';
+        }
+        out.push({ id: r[0], t: title[r[0]], g: 'name', k: [r[1]].concat(r[4] ? [r[4]] : []), s: 'theographic', c: [['theographic', '', 'https://github.com/robertrouse/theographic-bible-metadata']], x: x, h: h, gen: 1 });
+      });
+      return out;
+    }));
+  }
+
+  /* ---------- 4.68.0: every place of the Bible Maps is in the dictionary too ----------
+     Made here from the maps' own data (data/maps/: places, their names in each language's Bible, where
+     they were), only when the dictionary is opened; places that have a full entry keep it. */
+  var PW = {
+    en: { k: { s: 'town or city', r: 'land or region', m: 'mountain or hill', w: 'river, sea, spring or well', i: 'island', v: 'valley', c: 'camping place of Israel in the wilderness', o: 'place' }, intro: '{0} is a {1} of the Bible, named in {2} verses.', one: '{0} is a {1} of the Bible, named in one verse.', first: 'It is first named in {0}.', where: 'Where it was', c2: 'well established', c1: 'likely', c0: 'uncertain', also: 'Other places proposed:', alias: 'another name for {0}', near: 'near {0}', in: 'in {0}', around: 'within {0} of {1}', along: 'along {0}', on: 'on {0}', region: 'the region of {0}', verses: 'In the Bible', more: 'Also in', alts: 'Scholars propose {0} possible places.' },
+    fr: { k: { s: 'ville', r: 'pays ou région', m: 'montagne ou colline', w: 'fleuve, mer, source ou puits', i: 'île', v: 'vallée', c: 'campement d’Israël au désert', o: 'lieu' }, intro: '{0} est un lieu de la Bible ({1}), nommé dans {2} versets.', one: '{0} est un lieu de la Bible ({1}), nommé dans un seul verset.', first: 'Il est nommé pour la première fois en {0}.', where: 'Où il se trouvait', c2: 'bien établi', c1: 'probable', c0: 'incertain', also: 'Autres lieux proposés :', alias: 'autre nom de {0}', near: 'près de {0}', in: 'dans {0}', around: 'à moins de {0} de {1}', along: 'le long de {0}', on: 'sur {0}', region: 'la région de {0}', verses: 'Dans la Bible', more: 'Aussi en', alts: 'Les spécialistes proposent {0} lieux possibles.' },
+    de: { k: { s: 'Stadt', r: 'Land oder Gegend', m: 'Berg oder Hügel', w: 'Fluss, Meer, Quelle oder Brunnen', i: 'Insel', v: 'Tal', c: 'Lagerplatz Israels in der Wüste', o: 'Ort' }, intro: '{0} ist ein Ort der Bibel ({1}), genannt in {2} Versen.', one: '{0} ist ein Ort der Bibel ({1}), genannt in einem Vers.', first: 'Zuerst genannt in {0}.', where: 'Wo er lag', c2: 'gut gesichert', c1: 'wahrscheinlich', c0: 'unsicher', also: 'Andere vorgeschlagene Orte:', alias: 'anderer Name für {0}', near: 'in der Nähe von {0}', in: 'in {0}', around: 'im Umkreis von {0} um {1}', along: 'entlang von {0}', on: 'auf {0}', region: 'die Gegend von {0}', verses: 'In der Bibel', more: 'Auch in', alts: 'Fachleute schlagen {0} mögliche Orte vor.' },
+    es: { k: { s: 'ciudad', r: 'tierra o región', m: 'monte o colina', w: 'río, mar, fuente o pozo', i: 'isla', v: 'valle', c: 'campamento de Israel en el desierto', o: 'lugar' }, intro: '{0} es un lugar de la Biblia ({1}), nombrado en {2} versículos.', one: '{0} es un lugar de la Biblia ({1}), nombrado en un solo versículo.', first: 'Se nombra por primera vez en {0}.', where: 'Dónde estaba', c2: 'bien establecido', c1: 'probable', c0: 'incierto', also: 'Otros lugares propuestos:', alias: 'otro nombre de {0}', near: 'cerca de {0}', in: 'en {0}', around: 'a menos de {0} de {1}', along: 'a lo largo de {0}', on: 'sobre {0}', region: 'la región de {0}', verses: 'En la Biblia', more: 'También en', alts: 'Los estudiosos proponen {0} lugares posibles.' },
+    tl: { k: { s: 'bayan o lungsod', r: 'lupain o rehiyon', m: 'bundok o burol', w: 'ilog, dagat, bukal o balon', i: 'pulo', v: 'lambak', c: 'himpilan ng Israel sa ilang', o: 'lugar' }, intro: 'Ang {0} ay isang lugar sa Biblia ({1}), na binanggit sa {2} talata.', one: 'Ang {0} ay isang lugar sa Biblia ({1}), na binanggit sa iisang talata.', first: 'Una itong binanggit sa {0}.', where: 'Kung saan ito naroon', c2: 'tiyak', c1: 'malamang', c0: 'hindi tiyak', also: 'Iba pang iminungkahing lugar:', alias: 'ibang pangalan ng {0}', near: 'malapit sa {0}', in: 'sa {0}', around: 'sa loob ng {0} mula sa {1}', along: 'sa tabi ng {0}', on: 'sa ibabaw ng {0}', region: 'ang rehiyon ng {0}', verses: 'Sa Biblia', more: 'Gayundin sa', alts: '{0} posibleng lugar ang iminumungkahi ng mga iskolar.' },
+    ar: { k: { s: 'مدينة أو قرية', r: 'أرض أو منطقة', m: 'جبل أو تلّ', w: 'نهر أو بحر أو ينبوع أو بئر', i: 'جزيرة', v: 'وادٍ', c: 'محلّة لإسرائيل في البرية', o: 'مكان' }, intro: '{0} مكان في الكتاب المقدس ({1})، يُذكر في {2} آية.', one: '{0} مكان في الكتاب المقدس ({1})، يُذكر في آية واحدة.', first: 'يُذكر أولًا في {0}.', where: 'أين كان', c2: 'ثابت', c1: 'مرجَّح', c0: 'غير مؤكد', also: 'أماكن أخرى مقترحة:', alias: 'اسم آخر لـ{0}', near: 'قرب {0}', in: 'في {0}', around: 'على بعد {0} من {1}', along: 'على طول {0}', on: 'على {0}', region: 'منطقة {0}', verses: 'في الكتاب المقدس', more: 'وأيضًا في', alts: 'يقترح العلماء {0} أماكن ممكنة.' },
+    el: { k: { s: 'πόλη', r: 'χώρα ή περιοχή', m: 'όρος ή λόφος', w: 'ποταμός, θάλασσα, πηγή ή πηγάδι', i: 'νησί', v: 'κοιλάδα', c: 'σταθμός του Ισραήλ στην έρημο', o: 'τόπος' }, intro: '{0}: τόπος της Αγίας Γραφής ({1}), που αναφέρεται σε {2} στίχους.', one: '{0}: τόπος της Αγίας Γραφής ({1}), που αναφέρεται σε έναν στίχο.', first: 'Αναφέρεται πρώτη φορά στο {0}.', where: 'Πού βρισκόταν', c2: 'βέβαιο', c1: 'πιθανό', c0: 'αβέβαιο', also: 'Άλλοι προτεινόμενοι τόποι:', alias: 'άλλο όνομα του {0}', near: 'κοντά σε {0}', in: 'σε {0}', around: 'σε απόσταση έως {0} από {1}', along: 'κατά μήκος του {0}', on: 'πάνω σε {0}', region: 'η περιοχή {0}', verses: 'Στην Αγία Γραφή', more: 'Επίσης στο', alts: 'Οι ερευνητές προτείνουν {0} πιθανούς τόπους.' },
+    ru: { k: { s: 'город', r: 'земля или область', m: 'гора или холм', w: 'река, море, источник или колодец', i: 'остров', v: 'долина', c: 'стан Израиля в пустыне', o: 'место' }, intro: '{0} — место в Библии ({1}); упоминается в стихах: {2}.', one: '{0} — место в Библии ({1}); упоминается в одном стихе.', first: 'Впервые упоминается: {0}.', where: 'Где находилось', c2: 'установлено', c1: 'вероятно', c0: 'не установлено', also: 'Другие предполагаемые места:', alias: 'другое название: {0}', near: 'близ {0}', in: 'в {0}', around: 'в пределах {0} от {1}', along: 'вдоль {0}', on: 'на {0}', region: 'область {0}', verses: 'В Библии', more: 'Также', alts: 'Исследователи предлагают мест: {0}.' },
+    hi: { k: { s: 'नगर', r: 'देश या क्षेत्र', m: 'पहाड़ या टीला', w: 'नदी, समुद्र, सोता या कुआँ', i: 'द्वीप', v: 'घाटी', c: 'जंगल में इस्राएल का पड़ाव', o: 'स्थान' }, intro: '{0} बाइबल का एक स्थान है ({1}), जो {2} पदों में आता है।', one: '{0} बाइबल का एक स्थान है ({1}), जो एक पद में आता है।', first: 'इसका पहला उल्लेख {0} में है।', where: 'यह कहाँ था', c2: 'निश्चित', c1: 'संभावित', c0: 'अनिश्चित', also: 'अन्य सुझाए गए स्थान:', alias: '{0} का दूसरा नाम', near: '{0} के पास', in: '{0} में', around: '{1} से {0} के भीतर', along: '{0} के किनारे', on: '{0} पर', region: '{0} का क्षेत्र', verses: 'बाइबल में', more: 'और भी', alts: 'विद्वान {0} संभावित स्थान बताते हैं।' },
+    zh: { k: { s: '城镇', r: '地区', m: '山或冈', w: '河、海、泉或井', i: '海岛', v: '谷', c: '以色列人在旷野的安营处', o: '地方' }, intro: '{0}是圣经中的地方（{1}），共有{2}节经文提到。', one: '{0}是圣经中的地方（{1}），只有一节经文提到。', first: '首次出现在{0}。', where: '位置', c2: '确定', c1: '很可能', c0: '不确定', also: '其他推测的位置：', alias: '{0}的别名', near: '{0}附近', in: '在{0}', around: '距{1}{0}以内', along: '沿{0}', on: '在{0}上', region: '{0}地区', verses: '圣经中', more: '另见', alts: '学者提出了{0}个可能的位置。' }
+  };
+  var PL = {};
+  function places(l) {
+    if (!C.maps) return Promise.resolve([]);
+    if (PL[l]) return PL[l];
+    var g = function (f) { return fetch(C.maps + f + '?ver=' + C.ver).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    return (PL[l] = Promise.all([g('places.json'), g('ident.json'), l !== 'en' ? g('names-' + l + '.json') : Promise.resolve({})]).then(function (a) {
+      if (!a[0] || !a[0].p) return [];
+      var W = PW[l] || PW.en, id = a[1] || {}, nm = a[2] || {}, out = [], seen = {}, BK = C.books || {};
+      var f = function (s, x, y, z) { return String(s).replace('{0}', x).replace('{1}', y).replace('{2}', z); };
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2]; };
+      var link = function (v) { var p = v.split('.'); return '<a href="/bible-corner/#/p/kjva/' + encodeURIComponent((C.en || {})[p[0]] || p[0]) + '/' + p[1] + '/' + p[2] + '">' + esc(ref(v)) + '</a>'; };
+      var place = function (x) {
+        var t = x[0], y = x.length > 3 ? x[2] : '', a1 = x[1];
+        return t ? f(W[t] || '{0}', t === 'around' ? a1 : a1, y, '') : a1;
+      };
+      a[0].p.forEach(function (r) {
+        if (r[7]) return; /* it has its own full entry */
+        var name = nm[r[0]] || r[1], key = name + '|' + r[2];
+        var vs = r[6] ? r[6].split(' ') : [], kind = W.k[r[2]] || W.k.o;
+        var h = '<p>' + esc(f(vs.length === 1 ? W.one : W.intro, name, kind, vs.length)) + (vs.length ? ' ' + f(W.first, link(vs[0])) : '') + '</p>';
+        var ids = id[r[0]] || [];
+        if (ids.length) {
+          var x0 = ids[0];
+          h += '<h3>' + esc(W.where) + '</h3><p>' + esc(place(x0)) + ' <small>(' + esc(W['c' + x0[x0.length - 1]]) + ')</small></p>';
+          if (ids.length > 1) h += '<p>' + esc(W.also) + ' ' + ids.slice(1).map(function (x) { return esc(place(x)) + ' <small>(' + esc(W['c' + x[x.length - 1]]) + ')</small>'; }).join('; ') + '</p>';
+        }
+        if (vs.length) {
+          h += '<h3>' + esc(W.verses) + '</h3>';
+          vs.slice(0, 4).forEach(function (v) { var p = v.split('.'); h += '<blockquote><span class="kd-v" data-v="' + p[0] + '.' + p[1] + '.' + p[2] + '.' + p[2] + '.' + p[1] + '"></span> — ' + link(v) + '</blockquote>'; });
+          if (vs.length > 4) h += '<p>' + esc(W.more) + ': ' + vs.slice(4, 40).map(link).join(', ') + (vs.length > 40 ? ' …' : '') + '</p>';
+        }
+        var e = { id: 'p-' + r[0], t: name + (seen[key] ? ' (' + (vs.length ? ref(vs[0]) : r[0]) + ')' : ''), g: 'place', k: [name], s: 'openbible', c: [['openbible', '', 'https://www.openbible.info/geo/ancient/' + r[0] + '/' + r[10]]], x: f(vs.length === 1 ? W.one : W.intro, name, kind, vs.length), h: h, gen: 1 };
+        seen[key] = 1; out.push(e);
+      });
+      return out;
+    }));
+  }
 
   /* ---------- the dictionary, full screen ---------- */
   var state = { q: '', g: '', open: '' }, drawn = '';
@@ -92,6 +202,12 @@
       var find = el('button', 'kd-btn', '🔍 ' + T('find') + ': ' + word); find.type = 'button';
       find.addEventListener('click', function () { var q = document.getElementById('kjtb-q'), f = document.getElementById('kjtb-search'); if ((!q || !f) && C.find) { location.href = C.find + encodeURIComponent(word); return; } if (!q || !f) return; q.value = word; closePanel(); setTimeout(function () { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); }, 200); });
       acts.appendChild(find); art.appendChild(acts);
+    }
+    /* 4.67.0: a place of the Bible: "Show on map" (the Bible Maps page) */
+    if (e.g === 'place' && C.map && !/^(eden|palestine)$/.test(e.id)) {
+      var mu = C.map + (C.map.indexOf('?') < 0 ? '?' : '&') + 'kjtb_place=' + encodeURIComponent(e.id) + (lang() !== 'en' ? '&lang=' + lang() : '');
+      var ma = el('a', 'kd-btn kd-btn--map', '📍 ' + (C.words.showmap ? T('showmap') : 'Show on map')); ma.href = mu;
+      var acts2 = art.querySelector('.kd-art__acts') || el('p', 'kd-art__acts'); acts2.appendChild(ma); if (!acts2.parentNode) art.appendChild(acts2);
     }
     /* the other entries named in this one */
     var rel = list.filter(function (x) { return x.id !== e.id && x.k && x.k.some(function (k) { return k.length > 3 && new RegExp('(^|[^\\p{L}])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\p{L}]|$)', 'u').test(body.textContent); }); }).slice(0, 8);
@@ -173,28 +289,70 @@
 
   /* ---------- while reading: the entries of this chapter ---------- */
   var reader = document.getElementById('kjtb-reader'), quick = null;
+  /* 4.125.0: "People and places in this chapter", the same on the website and in the apps: one folded line above
+     the Bible text ("👤 10 people & 📍 5 places in this chapter ▸"); opened, a button for each name, which opens it
+     in the Bible Dictionary. Folded or open is remembered. Found from the verses that name them (people:
+     Theographic; places: OpenBible.info), not from the words of the text, so it is the same in every language. */
+  var PPW = {
+    en: ['person', 'people', 'place', 'places', ' & ', ' in this chapter'], fr: ['personne', 'personnes', 'lieu', 'lieux', ' et ', ' dans ce chapitre'], de: ['Person', 'Personen', 'Ort', 'Orte', ' und ', ' in diesem Kapitel'],
+    es: ['persona', 'personas', 'lugar', 'lugares', ' y ', ' en este capítulo'],
+    ar: ['الأشخاص', 'الأماكن', 'في هذا الأصحاح'], el: ['Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'], ru: ['Люди', 'Места', 'в этой главе'],
+    hi: ['लोग', 'स्थान', 'इस अध्याय में'], tl: ['Mga tao', 'Mga lugar', 'sa kabanatang ito'], zh: ['人物', '地点', '本章中']
+  };
+  function ppTitle(np, nl, l) {
+    var w = PPW[l] || PPW.en, a = [];
+    if (w.length === 6) {
+      if (np) a.push('👤 ' + np + ' ' + w[np === 1 ? 0 : 1]);
+      if (nl) a.push('📍 ' + nl + ' ' + w[nl === 1 ? 2 : 3]);
+      return a.join(w[4]) + w[5];
+    }
+    if (np) a.push('👤 ' + w[0] + ': ' + np);
+    if (nl) a.push('📍 ' + w[1] + ': ' + nl);
+    return a.join(' · ') + ' — ' + w[2];
+  }
+  var CHN = {};
+  function chapterNames(l) {
+    if (CHN[l]) return CHN[l];
+    var g = function (u) { return u ? fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'ver=' + C.ver).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null); };
+    return (CHN[l] = Promise.all([g(C.people), g(C.maps ? C.maps + 'places.json' : ''), l !== 'en' && C.maps ? g(C.maps + 'names-' + l + '.json') : Promise.resolve(null),
+      g(C.people ? C.people.replace(/people\.json$/, 'chapter-people.json') : ''), index(l).catch(function () { return []; })]).then(function (a) {
+      var by = {}, seen = {}, title = {};
+      (a[4] || []).forEach(function (e) { title[e.id] = e.t; });
+      var add = function (refs, item) { (refs || '').split(' ').forEach(function (v) { var p = v.split('.'); if (p.length < 2) return; var k = p[0] + '.' + p[1]; if (seen[k + '|' + item[0]]) return; seen[k + '|' + item[0]] = 1; (by[k] = by[k] || []).push(item); }); };
+      /* the people with a full entry (Abraham, Moses, the Apostles …): their chapters, their name in the page's language */
+      ((a[3] && a[3].p) || []).forEach(function (r) { add(r[2], [r[0], title[r[0]] || r[1], 'p']); });
+      ((a[0] && a[0].p) || []).forEach(function (r) { add(r[5], [r[0], r[2] || r[1], 'p']); });
+      var nm = a[2] || {};
+      ((a[1] && a[1].p) || []).forEach(function (r) { add(r[6], [r[7] || 'p-' + r[0], nm[r[0]] || r[1], 'l']); });
+      return by;
+    }));
+  }
+  function ppOpen(v) { try { if (v === undefined) return localStorage.getItem('kjtb_pp_open') === '1'; localStorage.setItem('kjtb_pp_open', v ? '1' : '0'); } catch (e) {} return false; }
   function chapterLine() {
     if (!reader) return;
-    var h2 = reader.querySelector('h2'); var old = reader.querySelector('.kd-line');
-    if (!h2) { if (old) old.remove(); return; }
-    var key = h2.textContent + '|' + lang(); if (old && old.getAttribute('data-key') === key) return;
-    var L = lang();
-    var text = plain([].map.call(reader.querySelectorAll('p[data-v]'), function (p) { return p.textContent; }).join(' '), L);
-    index(L).then(function (list) {
-      var found = [];
-      list.forEach(function (e) {
-        if (!e.k || !e.k.length) return;
-        for (var i = 0; i < e.k.length; i++) {
-          var k = e.k[i]; if (!k) continue;
-          if (kwRe(k, L).test(text)) { found.push(e); break; }
-        }
-      });
-      var cur = reader.querySelector('.kd-line'); if (cur) cur.remove();
-      if (!found.length || !reader.contains(h2)) return;
-      var line = el('p', 'kd-line'); line.setAttribute('data-key', key); line.setAttribute('data-kjt-notr', '');
-      line.appendChild(el('span', 'kd-line__h', '📜 ' + T('in')));
-      found.slice(0, 8).forEach(function (e) { var b = el('button', 'kd-line__b', e.t.replace(/\s*\(.*$/, '')); b.type = 'button'; b.addEventListener('click', function (ev) { peek(e, b); ev.stopPropagation(); }); line.appendChild(b); });
-      h2.insertAdjacentElement('afterend', line);
+    var h2 = reader.querySelector('h2'), old = reader.querySelector('.kd-line');
+    var bk = document.getElementById('kjtb-book'), ch = document.getElementById('kjtb-chapter');
+    if (!h2 || !bk || !ch) { if (old) old.remove(); return; }
+    var CN = window.KJTB_CANON || function (x) { return String(x || '').toUpperCase(); };
+    var L = lang(), code = CN(bk.value) + '.' + (+ch.value), key = code + '|' + L;
+    if (old && old.getAttribute('data-key') === key && old.previousElementSibling === h2) return;
+    chapterNames(L).then(function (by) {
+      var list = (by[code] || []).slice(), cur = reader.querySelector('.kd-line'); if (cur) cur.remove();
+      if (!list.length || !reader.contains(h2)) return;
+      var np = list.filter(function (x) { return x[2] === 'p'; }).length, nl = list.length - np;
+      list.sort(function (a, b) { return a[2] === b[2] ? 0 : a[2] === 'p' ? -1 : 1; });
+      var box = document.createElement('details'); box.className = 'kd-line kd-pp'; box.setAttribute('data-key', key); box.setAttribute('data-kjt-notr', '');
+      if (L === 'ar') box.setAttribute('dir', 'rtl');
+      var sm = el('summary', 'kd-pp__h', ppTitle(np, nl, L)); box.appendChild(sm);
+      var wrap = el('div', 'kd-pp__list');
+      var fill = function () {
+        if (wrap.childNodes.length) return;
+        list.forEach(function (x) { var b = el('button', 'kd-line__b', (x[2] === 'p' ? '👤 ' : '📍 ') + x[1]); b.type = 'button'; b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); show(x[0]); }); wrap.appendChild(b); });
+      };
+      box.appendChild(wrap);
+      if (ppOpen()) { fill(); box.open = true; }
+      box.addEventListener('toggle', function () { if (box.open) fill(); ppOpen(box.open); });
+      h2.insertAdjacentElement('afterend', box);
     });
   }
   /* a name as a whole word; Russian, Greek and Hindi add endings (Вавилона), Arabic joins

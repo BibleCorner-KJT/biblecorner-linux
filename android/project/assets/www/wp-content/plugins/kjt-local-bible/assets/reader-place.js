@@ -24,7 +24,15 @@
     if (st && st !== 'signed_in') { if (flag && st !== 'created') put(FLAG, now); else put(FLAG, null); return; }
     var signing = st === 'signed_in' || /[?&]loggedout=/.test(q);
     var asked = flag && now - flag < LIFE;
-    if (!(signing || asked)) return;
+    if (!(signing || asked)) {
+      /* 4.100.0: opening the Bible (the app, or the Bible page with no verse in its link) goes back to
+         where you were reading, at the very verse, every time. A link to a chapter or verse still wins. */
+      if (/^#\/(p|read)\//.test(location.hash) || window.KJTB_START) return;
+      if (!place || !place.tr || !place.b || !place.c) return;
+      window.KJTB_START = routeOf({ tr: place.tr, b: place.b, c: place.c, v: place.v2 ? place.v : 0, v2: place.v2 });
+      if (place.v && !place.v2) window.KJTB_RESUME = { b: place.b, c: +place.c, v: +place.v, until: now + 15000 };
+      return;
+    }
     put(FLAG, null);
     if (/^#\/(p|read)\//.test(location.hash)) return; /* a link to a verse wins */
     if (!place || now - (place.t || 0) > LIFE * 4) return;
@@ -48,6 +56,25 @@
       var picked = v && +v.value > 0 ? +v.value : 0, to = v2 && +v2.value > picked ? +v2.value : 0;
       var rr = reader.getBoundingClientRect(), seen = rr.top < innerHeight && rr.bottom > 0;
       put(KEY, { tr: tr.value, b: b.value, c: +c.value, v: picked || (seen ? +topVerse() || 0 : 0), v2: picked ? to : 0, t: Date.now() });
+      /* 4.108.0: the chapter as it is shown, kept on this device: the next time the Bible opens, it is on screen at
+         once, while the reader starts (then the reader puts the live chapter in its place) */
+      if (reader.querySelector('p[data-v],p[data-verse]') && reader.innerHTML.length < 400000) put('kjtb_snap', { r: routeOf({ tr: tr.value, b: b.value, c: +c.value }), h: reader.innerHTML, t: Date.now() });
+      sync(tr, b, c, picked, to);
+    }
+    /* 4.124.0: the address follows the Bible you chose. A link like #/read/eng-kjv/JHN/3 stayed in the address
+       after another language or translation was chosen, so the reader went back to it (the page opened again,
+       the Back button, a panel closing) and the language could not be changed. Now the address is updated
+       quietly (no new history step, nothing reloaded). */
+    var routed = Date.now() + 3000;
+    addEventListener('hashchange', function () { routed = Date.now() + 2500; });
+    function sync(tr, b, c, picked, to) {
+      if (Date.now() < routed || Date.now() < hold) return;
+      var m = /^#\/(p|read)\/([^/]+)\/([^/]+)\/(\d+)(?:\/([^/]*))?/.exec(location.hash || ''); if (!m) return;
+      var hTr = decodeURIComponent(m[2]), hB = decodeURIComponent(m[3]).toLowerCase().replace(/\s+/g, ''), hC = +m[4];
+      var o = b.options[b.selectedIndex], bt = o ? String(o.text).toLowerCase().replace(/\s+/g, '') : '';
+      if (hTr === tr.value && (hB === String(b.value).toLowerCase() || hB === bt) && hC === +c.value) return;
+      var r = routeOf({ tr: tr.value, b: b.value, c: +c.value, v: picked, v2: to }); if (!r) return;
+      try { history.replaceState(history.state, '', location.pathname + location.search + r); } catch (e) {}
     }
     if (window.KJTB_PLACE_BACK) {
       var T = function (s) { try { return (window.KJTB_T && window.KJTB_T(s)) || s; } catch (e) { return s; } };
@@ -59,7 +86,25 @@
         document.body.appendChild(n); setTimeout(function () { n.style.opacity = '0'; setTimeout(function () { n.remove(); }, 700); }, 5000);
       }
     }
-    var tm = 0; function later() { clearTimeout(tm); tm = setTimeout(save, 400); }
+    /* 4.100.0: back at the verse where you stopped: it is put just below the top bar, without choosing it
+       (where the place is measured, so it is the same verse every time the Bible is opened) */
+    var hold = 0;
+    function resume() {
+      var R = window.KJTB_RESUME; if (!R) return false;
+      if (Date.now() > R.until) { window.KJTB_RESUME = null; return false; }
+      var b = $('kjtb-book'), c = $('kjtb-chapter');
+      if (!b || !c || b.value !== R.b || +c.value !== R.c) return false;
+      var p = reader.querySelector('p[data-v="' + R.v + '"]'); if (!p) return false;
+      var h = document.documentElement, sb = h.style.scrollBehavior; h.style.scrollBehavior = 'auto';
+      window.scrollBy(0, p.getBoundingClientRect().top - 96);
+      h.style.scrollBehavior = sb; hold = Date.now() + 1500;
+      return true;
+    }
+    if (window.KJTB_RESUME) {
+      var ro = new MutationObserver(function () { setTimeout(function () { if (resume()) { setTimeout(resume, 300); setTimeout(function () { resume(); window.KJTB_RESUME = null; ro.disconnect(); }, 900); } }, 30); });
+      ro.observe(reader, { childList: true });
+    }
+    var tm = 0; function later() { if (Date.now() < hold) return; clearTimeout(tm); tm = setTimeout(save, 400); }
     document.addEventListener('change', function (e) { if (e.target && /^kjtb-(translation|book|chapter|verse|verse-to|language)$/.test(e.target.id)) later(); }, true);
     new MutationObserver(later).observe(reader, { childList: true });
     addEventListener('scroll', later, { passive: true });

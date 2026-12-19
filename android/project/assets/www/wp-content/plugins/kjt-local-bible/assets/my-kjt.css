@@ -103,3 +103,14 @@ body.kjt-my-page article.bfp .bfp-container{max-width:66rem}
 .kjt-my__back{margin:.2rem 0 1rem;text-align:center}
 .kjt-my__rowpads{display:block;margin-top:.35rem}.kjt-my__rowpads a{font-size:.85em}
 .kjt-my__note{white-space:pre-line}
+.kjt-votd__b .kjt-votd__share{background:#f3c548!important;border-color:#e0a92a!important;color:#2a0a2c!important;font-weight:800!important}
+/* 4.73: recovery e-mail for a lost study key */
+.kjtb-rec{margin:.9rem 0 0;padding:.8rem 1rem;border:1px solid #e6ddd0;border-radius:12px;background:#fffdf8}
+.kjtb-rec p{margin:.2rem 0}
+.kjtb-rec__small{font-size:.86rem;color:#6b6070}
+.kjtb-rec__on{color:#2e7d32;font-weight:700}
+.kjtb-rec form{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.4rem}
+.kjtb-rec label{flex-basis:100%;font-size:.9rem}
+.kjtb-rec input[type=email]{flex:1 1 14rem;min-width:0}
+.kjtb-rec--lost summary{cursor:pointer;font-weight:600}
+.kjtb-link-btn{background:none;border:0;padding:0;color:#7a1f6b;text-decoration:underline;cursor:pointer;font:inherit;font-size:.86rem}

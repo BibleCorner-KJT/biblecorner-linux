@@ -117,3 +117,15 @@ a.kjtb-lect__ref:hover,a.kjtb-lect__ref:focus-visible{text-decoration:underline;
 .kjtb-cal__lg--great i,.kjtb-cal__lg--feast i{color:#b8860b;height:auto;font-size:.9rem}
 .kjtb-cal__lg--strict i{background:#5b3a6b}.kjtb-cal__lg--oil i{background:#8a9a3a}.kjtb-cal__lg--fish i{background:#3a7ab8}
 .kjtb-cal__mode{margin:.2rem 0 0;font-size:.74rem;color:#7a6a80}
+/* 4.57.0 · Add to my calendar */
+.kjtb-addcal{display:inline-flex;align-items:center;gap:6px;min-height:38px;margin:8px 0 4px;padding:6px 14px;border:1px solid #d9c690;border-radius:999px;background:#fffdf6;color:#3e093f;font:800 .9rem system-ui,sans-serif;cursor:pointer}
+.kjtb-addcal--s{min-height:30px;margin:0;padding:2px 8px;font-size:.8rem;order:9;align-self:center}
+.kjtb-feasts__item{grid-template-columns:4.2rem 1fr auto auto}
+.kjtb-feasts__item .kjtb-feasts__when{order:5}
+@media(max-width:520px){.kjtb-feasts__item{grid-template-columns:3.4rem 1fr auto}.kjtb-feasts__item .kjtb-addcal--s{grid-column:3;grid-row:1}}
+
+/* 4.81.0: the icon of the great feast */
+.kjtb-lect__icon{margin:8px auto 14px;max-width:320px;text-align:center}
+.kjtb-lect__icon img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 4px 18px rgba(62,9,63,.18)}
+.kjtb-lect__icon figcaption{font-size:.78em;opacity:.75;margin-top:6px;line-height:1.35}
+.kjtb-lect__icon figcaption a{text-decoration:none}

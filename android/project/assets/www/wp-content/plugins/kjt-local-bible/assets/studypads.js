@@ -242,7 +242,10 @@
     tags.forEach(function (tag) {
       var x = items(tag), texts = x.list.filter(function (i) { return i.t === 'text'; }).length, passages = x.list.length - texts;
       var card = btn('kjtb-pads__card', '', T('Open the Study Pad') + ': ' + nameOf(tag), function () { openTag = tag; drawPad(tag); });
-      var dot = el('span', 'kjtb-pads__dot' + (pads[tag] && pads[tag].icon ? ' has-icon' : ''), (pads[tag] && pads[tag].icon) || ''); if (pads[tag] && pads[tag].color) dot.style.background = pads[tag].color;
+      var pc = (pads[tag] && pads[tag].color) || '#c9a227', ini = (pads[tag] && pads[tag].icon) || (nameOf(tag).trim().charAt(0) || '·').toUpperCase();
+      /* 4.78.0 (as in the Linux app): each Study Pad a card in its own colour, with its icon or first letter */
+      card.style.setProperty('--pc', pc); card.classList.add('kjtb-pads__card--col');
+      var dot = el('span', 'kjtb-pads__dot has-icon', ini); dot.style.background = pc;
       card.appendChild(dot); card.appendChild(el('strong', '', nameOf(tag)));
       card.appendChild(el('small', '', passages + ' ' + (passages === 1 ? 'passage' : 'passages') + ' \u00b7 ' + texts + ' ' + (texts === 1 ? 'note' : 'notes')));
       grid.appendChild(card);
@@ -270,7 +273,7 @@
     var l1 = el('label', 'kjtb-pad__field', T('Name')); l1.appendChild(nameIn); renRow.appendChild(l1);
     var preview = el('span', 'kjtb-pad__badge kjtb-pad__badge--big'); var showPick = function () { preview.textContent = pick.icon; preview.style.background = pick.color; };
     var iconRow = el('div', 'kjtb-pad__icons'); iconRow.setAttribute('role', 'group'); iconRow.setAttribute('aria-label', T('Icon'));
-    ['', '☦️', '✝️', '📖', '🙏', '🕊️', '🕯️', '⛪', '🔥', '❤️', '⭐', '👑', '🐑', '🌿', '🍇', '🍞', '💧', '⚓', '🗝️', '🛡️', '⚔️', '📜', '✨', '🌅', '⛰️', '🌍', '👨‍👩‍👧', '⚖️', '🎵', '💡'].forEach(function (ic) {
+    ['', '☦', '✝️', '📖', '🙏', '🕊️', '🕯️', '⛪', '🔥', '❤️', '⭐', '👑', '🐑', '🌿', '🍇', '🍞', '💧', '⚓', '🗝️', '🛡️', '⚔️', '📜', '✨', '🌅', '⛰️', '🌍', '👨‍👩‍👧', '⚖️', '🎵', '💡'].forEach(function (ic) {
       var b = btn('kjtb-pad__icon' + (ic === pick.icon ? ' on' : ''), ic || '∅', ic ? T('Icon') + ' ' + ic : T('No icon'), function () { pick.icon = ic; [].forEach.call(iconRow.children, function (x) { x.classList.toggle('on', x === b); }); showPick(); });
       iconRow.appendChild(b);
     });
@@ -307,10 +310,11 @@
       if (it.t === 'text') { var t = el('div', 'kjtb-pad__text'); t.innerHTML = clean(it.html); li.appendChild(t); }
       else {
         var r = x.byRef[it.ref];
-        var open = btn('kjtb-pad__ref', API.label(r), 'Open in the reader', function () { var e = r.verse_end ? '-' + r.verse_end : ''; location.hash = '#/read/' + [r.translation, r.book, r.chapter].map(encodeURIComponent).join('/') + '/' + ((r.verse || 0) + e); });
+        var open = btn('kjtb-pad__ref', API.label(r), 'Open in the reader', function () { if (API.open) { API.open(r); return; } var c2 = +(r.chapter_end || 0), e = r.verse_end && +r.verse_end ? '-' + (c2 && c2 !== +r.chapter ? c2 + ':' : '') + r.verse_end : ''; location.hash = '#/read/' + [r.translation, r.book, r.chapter].map(encodeURIComponent).join('/') + '/' + ((r.verse || 0) + e); });
         li.appendChild(open);
         var v = el('p', 'kjtb-pad__verse', verseCache[r.id] || 'Loading verse text\u2026'); li.appendChild(v); if (!verseCache[r.id]) need.push([r.id, v]);
         if ((r.note || '').trim()) li.appendChild(el('p', 'kjtb-pad__note', '\u270E ' + r.note.trim()));
+        fathersOn(r, li, tag, list, i);
       }
       var tools = el('div', 'kjtb-pad__tools');
       tools.appendChild(btn('kjtb-ic', '\u25B2', 'Move up', function () { move(tag, list, i, -1); }));
@@ -337,6 +341,39 @@
     }
     body.appendChild(add); body.appendChild(msg);
     if (need.length) API.texts(need.map(function (n) { return n[0]; })).then(function (t) { need.forEach(function (n) { verseCache[n[0]] = t[n[0]] || 'Verse text is not installed for this passage.'; n[1].textContent = verseCache[n[0]]; }); }).catch(function () {});
+  }
+  /* 4.133.0: what the Church Fathers say on a verse of the pad: folded under it; one tap puts a word of theirs into
+     the pad, right under the verse (as a text of the pad, with a link to where it comes from) */
+  var hfCache = {};
+  function fathersOn(r, li, tag, list, i) {
+    if (!r || !r.book || !+r.chapter) return;
+    var det = el('details', 'kjtb-pad__hf'), sum = el('summary', '', '☦ ' + T('The Church Fathers on this verse')); det.appendChild(sum); li.appendChild(det);
+    det.addEventListener('toggle', function () {
+      if (!det.open || det.dataset.done) return; det.dataset.done = '1';
+      var wait = el('p', 'kjtb-pad__hfwait', T('Loading…')); det.appendChild(wait);
+      var key = (r.translation || 'eng-kjv') + '|' + r.book + '|' + r.chapter, ajaxu = (window.KJTB && KJTB.ajax) || ((window.KJTB_STUDY || {}).ajax);
+      var p = hfCache[key] || (hfCache[key] = fetch(ajaxu + '?action=kjtb_data&op=fathers&tr=' + encodeURIComponent(r.translation || 'eng-kjv') + '&book=' + encodeURIComponent(r.book) + '&ch=' + (+r.chapter), { credentials: 'omit' }).then(function (x) { return x.json(); }).then(function (j) { return j && j.success ? j.data : null; }).catch(function () { return null; }));
+      p.then(function (d) {
+        wait.remove();
+        var v = +r.verse || 0, ve = Math.max(v, +r.verse_end || 0);
+        var its = ((d && d.items) || []).filter(function (x) { var a = +x.v || 0, b = Math.max(a, +x.v2 || 0); return !v || !a || (a <= ve && b >= v); });
+        if (!its.length) { det.appendChild(el('p', 'kjtb-pad__hfwait', T('The Fathers in our library do not comment on this verse.'))); return; }
+        its.slice(0, 12).forEach(function (x) {
+          var who = (d.names && d.names[x.a]) || x.a, box = el('div', 'kjtb-pad__hfi');
+          var q = String(x.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          var bq = el('blockquote', '', q.length > 700 ? q.slice(0, 690).replace(/\s+\S*$/, '') + ' …' : q); bq.setAttribute('lang', 'en'); box.appendChild(bq);
+          if (q.length > 700) { var more = btn('kjtb-pad__hfmore', T('Read all'), null, function () { bq.textContent = q; more.remove(); }); box.appendChild(more); }
+          box.appendChild(el('p', 'kjtb-pad__hfwho', '— ' + who + (x.s ? ', ' + x.s : '')));
+          box.appendChild(btn('kjtb-pad__hfadd', '＋ ' + T('Add to this Study Pad'), null, function () {
+            var html = window.KJTB_PAD_HTML ? window.KJTB_PAD_HTML({ quote: q, who: who, cite: x.s || '' }) : '<blockquote>' + q + '</blockquote><p>☦ <b>' + who + '</b></p>';
+            list.splice(i + 1, 0, { t: 'text', id: newId(), html: clean(html), indent: Math.min(4, (list[i].indent || 0) + 1) });
+            commit(tag, list);
+          }));
+          det.appendChild(box);
+        });
+        if (its.length > 12) det.appendChild(el('p', 'kjtb-pad__hfwait', '+ ' + (its.length - 12) + ' ' + T('more in the reader (Church Fathers)')));
+      });
+    });
   }
   function strip(it) { return it.t === 'text' ? { t: 'text', id: it.id, html: it.html, indent: it.indent || 0 } : { t: 'bm', ref: it.ref, indent: it.indent || 0 }; }
   function commit(tag, list) { var pad = padOf(tag); pad.tag = tag; pad.items = list.map(strip); return save(pad).then(function () { drawPad(tag); }); }
@@ -367,6 +404,15 @@
   }
 
   window.addEventListener('kjtb-study-records', function (e) { records = (e.detail && e.detail.records) || []; if (!body.querySelector('.kjtb-pad__editor')) draw(); upgrade(); });
+  /* 4.132.0: #pad=<name> (from the site search: one of your Study Pads) opens that pad */
+  function padFromHash() {
+    var m = /^#pad=(.+)$/.exec(location.hash || ''); if (!m || !loaded) return;
+    var tag = ''; try { tag = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (!pads[tag]) return;
+    var st = document.getElementById('kjtb-study'); if (st && st.tagName === 'DETAILS') st.open = true;
+    setTimeout(function () { box.open = true; openTag = tag; drawPad(tag); try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 250);
+  }
+  window.addEventListener('hashchange', padFromHash); window.addEventListener('kjtb-pads-changed', function once() { window.removeEventListener('kjtb-pads-changed', once); padFromHash(); });
   window.KJTB_PADS = {
     all: function () { return Object.keys(pads).map(function (k) { return pads[k]; }); },
     isPad: function (tag) { return !!pads[tag]; },
@@ -384,6 +430,13 @@
     palette: palette, newPadForm: newPadForm, hex: hex,
     /* 4.33.0: for the verse bar: are the pads loaded, and make one (or find it) by name and colour */
     ready: function () { return loaded; },
+    /* 4.133.0: for the Church Fathers (assets/pad-add.js): every pad, and a text added to one (a new pad when needed) */
+    all: function () { return Object.keys(pads).map(function (t) { return pads[t]; }); },
+    addText: function (tag, html, name, colour) {
+      var pad = padOf(tag); pad.tag = tag; if (!pad.name && name) pad.name = String(name).slice(0, 60); if (!pad.color && colour) pad.color = hex(colour);
+      pad.items = items(tag).list.map(strip).concat([{ t: 'text', id: newId(), html: clean(html), indent: 0 }]);
+      return save(pad).then(function () { draw(); changed(); return tag; });
+    },
     create: function (name, colour) { var nm = String(name || '').trim().slice(0, 60), tag = cleanTag(nm); if (!tag) return Promise.resolve(''); if (pads[tag]) return Promise.resolve(tag); var pad = { tag: tag, items: [], color: hex(colour) || freeColour() }; if (nm !== tag) pad.name = nm; return Promise.resolve(save(pad)).then(function () { return tag; }); },
     open: function (tag) { box.open = true; openTag = tag; drawPad(tag); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     importPads: function (list) {

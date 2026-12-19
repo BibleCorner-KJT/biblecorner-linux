@@ -367,3 +367,28 @@ html.kjtb-mini-on .kjtb .kjtb-hlbar:not([hidden])~.kjtb-backv{display:none}
 .kjtb .kjtb-lis__mk{padding:.5rem 1.1rem!important;min-height:0;border-radius:999px!important;border:1.5px solid #e8c65a!important;background:transparent!important;color:#fff!important;font:700 .9rem/1.2 system-ui,sans-serif!important;cursor:pointer}
 .kjtb .kjtb-lis__mk:hover:not(:disabled){background:rgba(232,198,90,.18)!important}
 .kjtb .kjtb-lis__mk.is-done,.kjtb .kjtb-lis button.kjtb-lis__mk:disabled{opacity:1;border-color:#2aa597!important;background:#2aa597!important;color:#fff!important;cursor:default}
+/* ===== 4.60.0: the Church Fathers: a button beside Listen, and a tab of the side window ===== */
+.kjtb .kjtb-sj--js[data-tab="fathers"] #kjtb-sj-fathers{display:block}
+.kjtb .kjtb-sj--js[data-tab="fathers"] .kjtb-sj__body>:not(.kjtb-sj__tabs):not(#kjtb-sj-fathers){display:none!important}
+.kjtb .kjtb-hf-btn{display:inline-flex;align-items:center;gap:.4rem;flex:0 0 auto;padding:.55rem 1rem;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(120deg,#7a1f3d,#a8455f);color:#fff!important;font:800 .9rem/1 system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.kjtb .kjtb-hf-btn:hover,.kjtb .kjtb-hf-btn:focus-visible{transform:translateY(-1px);background:linear-gradient(120deg,#661733,#933a52);outline:3px solid #e8c65a;outline-offset:2px}
+.kjtb .kjtb-hf-btn span[aria-hidden]{font-size:1.1rem}
+@media (max-width:640px){.kjtb .kjtb-hf-btn{padding:.45rem .7rem;font-size:.85rem}}
+@media (max-width:480px){.kjtb .kjtb-hf-btn .kjtb-hf-btn__t{display:none}.kjtb .kjtb-hf-btn{padding:.45rem .6rem}}
+.kjtb #kjtb-sj-fathers .kjtb-fr{margin:0}
+.kjtb #kjtb-sj-fathers .kjtb-fr__pick{flex-wrap:wrap}
+.kjtb #kjtb-sj-fathers .kjtb-fr__grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+/* ===== 4.62.1: the Church Fathers tab: "This chapter" (set apart) and "Writings" ===== */
+.kjtb .kjtb-hft{display:flex;gap:.4rem;margin:0 0 .8rem;padding:.3rem;border-radius:14px;background:#f4ecf3}
+.kjtb .kjtb-hft__b{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.6rem;padding:.4rem .7rem;border:0;border-radius:11px;background:none;color:#5a1a33;font:800 .92rem system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-hft__b .kjtb-hft__n{overflow:hidden;text-overflow:ellipsis}
+.kjtb .kjtb-hft__b[aria-selected="true"]{background:#fff;box-shadow:0 2px 8px rgba(90,26,51,.18)}
+.kjtb .kjtb-hft__b--ch[aria-selected="true"]{background:linear-gradient(120deg,#7a1f3d,#a8455f);color:#fff}
+.kjtb .kjtb-hft__b:focus-visible{outline:3px solid #e8c65a;outline-offset:1px}
+.kjtb .kjtb-hft__p[hidden]{display:none}
+.kjtb .kjtb-hfc__ban{display:flex;flex-direction:column;align-items:center;gap:.15rem;margin:0 0 .9rem;padding:1rem 1rem 1.1rem;border-radius:18px;text-align:center;color:#fff;background:radial-gradient(120% 140% at 50% 0%,#a8455f 0%,#7a1f3d 55%,#4a0f26 100%);box-shadow:0 8px 22px rgba(74,15,38,.25);border:2px solid #e8c65a}
+.kjtb .kjtb-hfc__k{font:800 .74rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f3d77a}
+.kjtb .kjtb-hfc__ch{font:700 1.7rem/1.15 Georgia,"Times New Roman",serif;color:#fff}
+.kjtb .kjtb-hfc__sub{font:600 .85rem/1.35 system-ui,sans-serif;color:#f6e7ee;opacity:.95}
+.kjtb .kjtb-hfc .kjtb-hfc__in{margin:0;border:0;padding:0;background:none}
+.kjtb .kjtb-hfc .kjtb-hf__grp{margin:0 0 .5rem}

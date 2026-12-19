@@ -204,7 +204,7 @@
   /* ---------- 4.14.0: Bible Study Journey ---------- */
   var syncing = false;
   /* 4.29.0: the same side window also holds the Bible's choices (Passage) and Today's readings, as tabs */
-  var TABS = ['passage', 'listen', 'today', 'journey', 'study'];
+  var TABS = ['passage', 'listen', 'fathers', 'today', 'journey', 'study'];
   function tabTo(name) {
     if (!sj) return;
     if (TABS.indexOf(name) < 0) name = 'journey';
@@ -214,6 +214,7 @@
     if (current === sj) inner(true);
     [].forEach.call(sj.querySelectorAll('[data-kjtb-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-kjtb-tab') === sj.getAttribute('data-tab') ? 'true' : 'false'); });
     if (name === 'today') pullToday();
+    if (name === 'fathers' && window.KJTB_FATHERS_TAB) KJTB_FATHERS_TAB(document.getElementById('kjtb-sj-fathers'));
     bubbles();
     if (bar && current === sj) { var t = sj.querySelector('[data-kjtb-tab="' + name + '"]'); bar.querySelector('.kjtb-full-title').textContent = name === 'journey' || name === 'study' ? titleOf(sj) : (t ? t.textContent : ''); }
   }
@@ -317,7 +318,7 @@
     var card = document.getElementById('kjtb-reader-card'), tabs = sj.querySelector('.kjtb-sj__tabs'); if (!card || !tabs || document.getElementById('kjtb-passbar')) return;
     var T = function (x) { return window.KJTB_T ? window.KJTB_T(x) : x; };
     var mk = function (id, label) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-kjtb-tab', id); b.textContent = T(label); return b; };
-    tabs.insertBefore(mk('today', 'Today'), tabs.firstChild); tabs.insertBefore(mk('listen', 'Listen'), tabs.firstChild); tabs.insertBefore(mk('passage', 'Passage'), tabs.firstChild);
+    tabs.insertBefore(mk('today', 'Today'), tabs.firstChild); if (window.KJTB_FATHERS_TAB) tabs.insertBefore(mk('fathers', 'Church Fathers'), tabs.firstChild); tabs.insertBefore(mk('listen', 'Listen'), tabs.firstChild); tabs.insertBefore(mk('passage', 'Passage'), tabs.firstChild);
     /* 4.32.0: short tab names ("Study" as a noun: its own word list entry, since "Study" alone is the verb elsewhere) */
     var stb = tabs.querySelector('[data-kjtb-tab="study"]'); if (stb) { var sn = T('Study (tab)'); stb.textContent = sn === 'Study (tab)' ? 'Study' : sn; }
     tabHint(tabs);
@@ -327,6 +328,8 @@
     /* 4.31.0: the player is the "Listen" tab; the text takes the whole width */
     var aud = document.getElementById('kjtb-audio');
     if (aud) { var lisP = document.createElement('div'); lisP.id = 'kjtb-sj-listen'; lisP.className = 'kjtb-sj__pane'; pass.after(lisP); lisP.appendChild(aud); card.classList.add('kjtb-wide'); }
+    /* 4.60.0: the Church Fathers, as a tab of the side window (drawn by fathers.js the first time it is shown) */
+    if (window.KJTB_FATHERS_TAB) { var hfP = document.createElement('div'); hfP.id = 'kjtb-sj-fathers'; hfP.className = 'kjtb-sj__pane'; today.before(hfP); }
     ['kjtb-controls', 'kjtb-search', 'kjtb-results'].forEach(function (id) { var x = document.getElementById(id); if (x) pass.appendChild(x); });
     var tipl = document.createElement('p'); tipl.className = 'kjtb-sj__tip'; tipl.textContent = T('Choose a passage, or search the Bible.'); pass.insertBefore(tipl, pass.firstChild);
     pullToday();
@@ -350,6 +353,8 @@
         /* 4.42.0: in the app, Compare translations sits here, beside the passage (the search is in the passage chooser) */
         '<button type="button" class="kjtb-head__cmp" data-go="compare" title="' + T('Compare translations') + '" aria-label="' + T('Compare translations') + '">' + ic('<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') + '<span class="kjtb-head__cmpl"></span></button>';
       end.querySelector('.kjtb-head__cmpl').textContent = T('Compare');
+      /* 4.60.0: Church Fathers, beside Listen, opens its tab of the side window */
+      if (window.KJTB_FATHERS_TAB) { var hfb = document.createElement('button'); hfb.type = 'button'; hfb.className = 'kjtb-hf-btn'; hfb.setAttribute('data-go', 'fathers'); hfb.innerHTML = '<span aria-hidden="true">\u2626</span> <span class="kjtb-hf-btn__t"></span>'; hfb.querySelector('.kjtb-hf-btn__t').textContent = T('Church Fathers'); hfb.title = T('The Church Fathers'); end.appendChild(hfb); }
       var lis = head.querySelector('.kjtb-listen-btn'); if (lis) end.appendChild(lis);
       head.appendChild(pb); head.appendChild(end);
       end.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
@@ -424,7 +429,7 @@
   (function asked() {
     var note = ''; try { var x = JSON.parse(sessionStorage.getItem('kjtb_ask') || 'null'); sessionStorage.removeItem('kjtb_ask'); if (x && Date.now() - x.t < 120000) note = x.w || ''; } catch (e) {}
     var own = ''; try { own = new URL(location.href).searchParams.get('kjtb_open') || ''; } catch (e) {}
-    var a = window.KJTB_ASKED || own || note, id = a === 'study' ? 'kjtb-study' : a === 'journey' ? 'kjtb-journey' : a === 'dict' ? 'kjtb-dict' : '';
+    var a = window.KJTB_ASKED || own || note, id = a === 'study' ? 'kjtb-study' : a === 'journey' ? 'kjtb-journey' : a === 'dict' ? 'kjtb-dict' : (a === 'today' && sj) ? 'kjtb-sj' : ''; /* 4.67.1: ?kjtb_open=today (the menu's Today's readings) */
     if (!id) return;
     if (a === 'dict') { (function d() { var p = document.getElementById('kjtb-dict'); if (!p) return; watch(p); lastAct = Date.now(); p.open = true; open(p); })(); return; }
     if (sj) { tabTo(a); id = 'kjtb-sj'; }
@@ -483,14 +488,24 @@ document.addEventListener('click', function (e) {
   var nav = document.createElement('nav'); nav.className = 'kjt-tabs'; nav.setAttribute('aria-label', T('Bible Corner'));
   /* 4.40.0: Today in the centre; Prayer and the rest are in the menu (☰, top left); 🔍 stays in the top bar */
   /* 4.42.0: the menu is the raised centre button (with the app's icon); the Dictionary is in the menu */
-  var TABS = [['read', '📖', 'Read'], ['listen', '🎧', 'Listen'], ['menu', '', 'Menu'], ['today', '☀️', 'Today'], ['study', '📝', 'Study (tab)']];
   var lbl = function (x) { var t = T(x); if (t === x && / \(tab\)$/.test(x)) t = x.replace(/ \(tab\)$/, ''); return t; };
-  TABS.forEach(function (t) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-tabs__b'; b.dataset.tab = t[0];
-    b.innerHTML = '<span class="kjt-tabs__i" aria-hidden="true">' + t[1] + '</span><span class="kjt-tabs__l"></span>';
-    if (t[0] === 'menu') { b.classList.add('kjt-tabs__b--centre', 'kjt-more-btn'); b.setAttribute('aria-haspopup', 'dialog'); var mi = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.icon) || ''; b.querySelector('.kjt-tabs__i').innerHTML = mi ? '<img alt="" width="44" height="44" src="' + mi + '">' : '✝'; }
-    b.querySelector('.kjt-tabs__l').textContent = lbl(t[2]); nav.appendChild(b);
-  });
+  /* 4.56.0: the four buttons beside the menu are chosen in Settings › Bottom buttons (kept on this phone);
+     whatever is on the bottom bar is not repeated in the menu */
+  var TAB_DEF = ['read', 'listen', 'today', 'study'], TAB_KEY = 'kjt_app_tabs';
+  var TAB_ALL = { read: ['📖', 'Read'], listen: ['🎧', 'Listen'], today: ['☀️', 'Today'], study: ['📝', 'Study (tab)'], dict: ['📚', 'Dictionary'], calendar: ['\uD83D\uDDD3', 'Calendar'],
+    pray: ['🙏', 'Prayer'], fathers: ['☦', 'Fathers'], fun: ['🎲', 'Fun'], church: ['⛪', 'Churches'], library: ['🏛', 'Library'], offline: ['📱', 'On This Device'], account: ['👤', 'Account'], kjt: ['✝', 'KJT'] };
+  function tabsChosen() { var a = null; try { a = JSON.parse(localStorage.getItem(TAB_KEY) || 'null'); } catch (e) {} if (!Array.isArray(a) || a.length !== 4 || a.some(function (k) { return !TAB_ALL[k]; }) || new Set(a).size !== 4) a = TAB_DEF.slice(); return a; }
+  function buildTabs() {
+    nav.innerHTML = ''; var ch = tabsChosen(), TABS = [ch[0], ch[1], 'menu', ch[2], ch[3]];
+    TABS.forEach(function (k) {
+      var t = k === 'menu' ? ['', 'Menu'] : TAB_ALL[k];
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-tabs__b'; b.dataset.tab = k;
+      b.innerHTML = '<span class="kjt-tabs__i" aria-hidden="true">' + t[0] + '</span><span class="kjt-tabs__l"></span>';
+      if (k === 'menu') { b.classList.add('kjt-tabs__b--centre', 'kjt-more-btn'); b.setAttribute('aria-haspopup', 'dialog'); var mi = appIcon(); b.querySelector('.kjt-tabs__i').innerHTML = mi ? '<img alt="" width="44" height="44" src="' + mi + '">' : '✝'; }
+      b.querySelector('.kjt-tabs__l').textContent = lbl(t[1]); nav.appendChild(b);
+    });
+  }
+  buildTabs();
   root.appendChild(nav); /* inside the Bible, so it follows the page's language and direction */
   /* More: the rest, one tap away */
   var more = document.createElement('div'); more.className = 'kjt-more'; more.hidden = true; more.setAttribute('role', 'dialog'); more.setAttribute('aria-label', T('Menu'));
@@ -498,7 +513,7 @@ document.addEventListener('click', function (e) {
   scrim.addEventListener('click', function () { closeMore(); });
   (function () {
     var hd = document.createElement('div'); hd.className = 'kjt-more__head';
-    var ic = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.icon) || '';
+    var ic = appIcon();
     hd.innerHTML = (ic ? '<img alt="" width="44" height="44" src="' + ic + '">' : '') + '<div><strong>Bible Corner - KJT</strong><small></small></div>';
     hd.querySelector('small').textContent = T('The Holy Bible, to read, hear and study'); more.appendChild(hd);
   })();
@@ -508,20 +523,31 @@ document.addEventListener('click', function (e) {
     ['study', '📝', 'Study (tab)', function () { closeMore(); goTab('study'); }],
     ['today', '☀️', 'Today with God', function () { closeMore(); openToday(); }],
     ['dict', '📚', 'Bible Dictionary', function () { closeMore(); goTab('dict'); }],
+    /* 4.72.2: Bible Maps in the app's menu (the website's tile is hidden in the app) */
+    ['maps', '🗺️', 'Bible Maps', function () { closeMore(); var t = document.querySelector('.kjtb-tile--maps'); if (t) openWeb(t.href, T('Bible Maps')); }],
     ['calendar', '\uD83D\uDDD3', 'Orthodox calendar', function () { closeMore(); openToday('cal'); }],
     ['pray', '🙏', 'Prayer', function () { closeMore(); openApp('pray'); }],
-    ['fathers', '☦', 'The Holy Fathers', function () { closeMore(); openFathers(); }],
+    ['fathers', '☦', 'The Church Fathers', function () { closeMore(); openFathers(); }],
+    /* 4.76.0: the Library (CrossWire and AndBible books, kept on the phone) */
+    ['library', '🏛', 'Library', function () { closeMore(); openLibrary(); }],
+    /* 4.146.0: Daily Helps and the Living Atlas, as in the apps' menus */
+    ['helps', '\uD83D\uDCFF', 'Daily Helps', function () { closeMore(); var u = (window.KJTB_OFFLINE_CONFIG || {}).helps; if (u) openWeb(u, T('Daily Helps')); }],
+    ['atlas', '\uD83C\uDFDB', 'Living Atlas', function () { closeMore(); var u = (window.KJTB_OFFLINE_CONFIG || {}).atlas; if (u) openAtlas(u); }],
     ['fun', '🎲', 'Good Fun', function () { closeMore(); openFun(); }],
     ['church', '⛪', 'Churches near me', function () { closeMore(); var cu = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.church) || ''; if (cu) openWeb(cu + (cu.indexOf('?') < 0 ? '?' : '&') + 'near=1', T('Churches near me')); }],
-    ['offline', '⬇', 'Offline', function () { closeMore(); closePanel(); var o = $('kjtb-offline'); if (o && !o.open) click(o.querySelector('summary')); }],
     ['account', '👤', 'My account', function () { closeMore(); openAccount(); }],
-    ['settings', '⚙', 'Settings', function () { closeMore(); openSettings(); }],
-    ['kjt', '✝', 'Knowing Jesus Today', function () { closeMore(); var a = document.querySelector('.bc-credit a'); openWeb(a ? a.href : 'https://knowingjesus.today/', 'Knowing Jesus Today'); }]
+    ['kjt', '✝', 'KJT Website', function () { closeMore(); openKjt(); }],
+    ['settings', '⚙', 'Settings', function () { closeMore(); openSettings(); }]
   ];
+  /* 4.146.0: the Living Atlas is a page of its own (no website around it): full screen, in the reader's language */
+  function openAtlas(u) { var x; try { x = new URL(u, location.href); } catch (e) { return; } var l = (window.KJTB_UI_LANG || document.documentElement.lang || 'en').slice(0, 2); if (l !== 'en') x.searchParams.set('lang', l); openWeb(x.href, T('Living Atlas')); }
+  function openKjt() { var a = document.querySelector('.bc-credit a'); openWeb(a ? a.href : 'https://knowingjesus.today/', T('KJT Website')); }
   var list = document.createElement('div'); list.className = 'kjt-more__list';
   /* some of these are put on the page a little later: each row shows when what it opens is there */
-  var NEEDS = { report: 'html.kjt-native', lang: 'html[data-kjt-langs]', church: 'html[data-kjt-church]', notes: 'html.kjt-native', fun: 'html[data-kjt-fun]', account: 'body', talk: '.kjt-talk__btn--mail', about: '.bc-foot__links a', compare: '#kjtb-compare-toggle', dict: '#kjtb-dict' };
-  function fit() { [].forEach.call(list.children, function (r) { var n = NEEDS[r.dataset.k]; r.hidden = !!n && !document.querySelector(n); }); }
+  try { if (window.KJTApp && window.KJTApp.setIcon) document.documentElement.classList.add('kjt-can-icon'); } catch (e) {}
+  if ((window.KJTB_OFFLINE_CONFIG || {}).helps) document.documentElement.setAttribute('data-kjt-helps', ''); if ((window.KJTB_OFFLINE_CONFIG || {}).atlas) document.documentElement.setAttribute('data-kjt-atlas', '');
+  var NEEDS = { helps: 'html[data-kjt-helps]', atlas: 'html[data-kjt-atlas]', icon: 'html.kjt-can-icon', maps: '.kjtb-tile--maps', report: 'html.kjt-native', lang: 'html[data-kjt-langs]', church: 'html[data-kjt-church]', notes: 'html.kjt-native', fun: 'html[data-kjt-fun]', account: 'body', talk: '.kjt-talk__btn--mail', about: '.bc-foot__links a', compare: '#kjtb-compare-toggle', dict: '#kjtb-dict' };
+  function fit() { var onBar = tabsChosen(); [].forEach.call(list.children, function (r) { var n = NEEDS[r.dataset.k]; r.hidden = (!!n && !document.querySelector(n)) || onBar.indexOf(r.dataset.k) >= 0; }); }
   ITEMS.forEach(function (it) {
     var row;
     if (it[0] === 'size') {
@@ -533,6 +559,7 @@ document.addEventListener('click', function (e) {
       row = document.createElement('button'); row.type = 'button'; row.className = 'kjt-more__row';
       row.innerHTML = '<span class="kjt-more__i" aria-hidden="true">' + it[1] + '</span><span class="kjt-more__t"></span>';
       row.querySelector('.kjt-more__t').textContent = lbl(it[2]); row.addEventListener('click', it[3]);
+      if (it[0] === 'library') { var dlb = document.createElement('span'); dlb.className = 'kjt-more__dl'; dlb.hidden = true; row.appendChild(dlb); } /* 4.97.0: how far a download is */
     }
     row.dataset.k = it[0]; list.appendChild(row);
   });
@@ -577,7 +604,19 @@ document.addEventListener('click', function (e) {
     var bk = pg.querySelector('.kjt-page__back'); if (bk) bk.addEventListener('click', function () { if (history.state && history.state.kjtPage) history.back(); else closePage(); });
     root.appendChild(pg); pages[k] = pg; return pg;
   }
+  /* 4.88.0: a page opened from Settings (Language, Appearance…) has a ‹ back arrow, and Back (the arrow, or the
+     phone's swipe) returns to Settings instead of leaving it */
+  var fromSettings = false, fromPage = '';
+  function setParent(k) {
+    var pg = pages[k]; if (!pg || k === 'settings') return;
+    var par = fromSettings ? 'settings' : fromPage; fromSettings = false; fromPage = ''; pg.dataset.parent = par;
+    var bk = pg.querySelector('.kjt-page__back'); if (!bk) return;
+    bk.textContent = par ? '‹' : '✕'; bk.setAttribute('aria-label', par ? T('Back') : T('Close')); bk.classList.toggle('kjt-page__back--arrow', !!par);
+    pg.classList.toggle('kjt-page--sub', !!par);
+  }
+  function backToParent(k) { var pg = pages[k], par = pg && pg.dataset.parent; if (!par) return; pg.dataset.parent = ''; setTimeout(par === 'settings' ? openSettings : par === 'library0' ? function () { openLibrary(); } : openAccount, 0); }
   function showPage(k) {
+    setParent(k);
     /* a full-screen window that was open closes first: its own step back in the history comes a moment
        later, so this page's step is added after it (and that step back is not taken for this page's) */
     var hadFull = !!document.querySelector('.kjtb-full');
@@ -592,6 +631,7 @@ document.addEventListener('click', function (e) {
   /* back: the button goes back in the history (as the phone's Back does); anything else just closes it */
   function closePage(back) {
     if (!pageOpen) return; var pg = pages[pageOpen]; pageOpen = ''; pg.hidden = true; document.documentElement.classList.remove('kjt-page-on', 'kjt-fun-play');
+    try { pg.dispatchEvent(new Event('kjt-page-closed')); } catch (e) {}
     try { var st = history.state; if (st && st.kjtPage) { if (back) history.go(st.sub ? -2 : -1); else history.replaceState(null, ''); } } catch (e) {}
     draw();
   }
@@ -602,7 +642,7 @@ document.addEventListener('click', function (e) {
     if (Date.now() < popQuietUntil) return;
     if (!pageOpen) return; var pg = pages[pageOpen];
     if (history.state && history.state.kjtPage === pageOpen && !history.state.sub && pg.onBack && pg.onBack()) return;
-    closePage();
+    var was = pageOpen; closePage(); backToParent(was);
   });
   /* You Today and Prayer: pages made by the app (assets/app-pages.js, loaded only in the app) */
   var APPJS = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.appjs) || '', appLoading = null;
@@ -665,7 +705,7 @@ document.addEventListener('click', function (e) {
     if (done !== base + (srcs[0] || '')) {
       want.push(base + 'wordbuilder-words.txt?ver=3');
       'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function (l) { want.push(base + 'wordbuilder-meanings/' + l + '.json?ver=2'); });
-      ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh'].forEach(function (l) { want.push(base + 'lang/' + l + '.json'); });
+      ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de'].forEach(function (l) { want.push(base + 'lang/' + l + '.json'); });
     }
     var i = 0, next = function () { if (i >= want.length) { try { localStorage.setItem('kjt_fun_kept', base + (srcs[0] || '')); } catch (e) {} return; }
       fetch(want[i++], { credentials: 'same-origin' }).catch(function () {}).then(function () { setTimeout(next, 30); }); };
@@ -707,16 +747,18 @@ document.addEventListener('click', function (e) {
     var D = votdData(); if (!D) return;
     if (!votd) {
       votd = document.createElement('section'); votd.className = 'kjt-votd'; votd.setAttribute('aria-label', T('Verse of the day'));
-      votd.innerHTML = '<p class="kjt-votd__k"></p><p class="kjt-votd__ref"></p><p class="kjt-votd__t"></p><div class="kjt-votd__b"><button type="button" data-v="copy"></button><button type="button" data-v="share"></button><button type="button" data-v="read"></button></div>';
+      votd.innerHTML = '<p class="kjt-votd__k"></p><p class="kjt-votd__ref"></p><p class="kjt-votd__t"></p><div class="kjt-votd__b"><button type="button" data-v="share" class="kjt-votd__share"></button><button type="button" data-v="read"></button></div>';
       votd.querySelector('.kjt-votd__k').textContent = '📖 ' + T('Verse of the day');
-      var lab = { copy: '⎘ ' + T('Copy'), share: '↗ ' + T('Share'), read: T('Read the chapter'), hide: '✕' };
+      var lab = { copy: '⎘ ' + T('Copy'), share: '📤 ' + T('Share'), pic: '🖼 ' + T('Picture'), read: T('Read the chapter'), hide: '✕' };
       [].forEach.call(votd.querySelectorAll('[data-v]'), function (b) { b.textContent = lab[b.dataset.v]; if (b.dataset.v === 'hide') { b.title = T('Hide for today'); b.setAttribute('aria-label', T('Hide for today')); } });
       votd.addEventListener('click', function (e) {
         var b = e.target.closest('[data-v]'); if (!b) return; var D2 = votdData(); if (!D2) return; var out = D2.ref + '\n“' + D2.text + '”';
         var copy = function () { var ok = function () { var c = votd.querySelector('[data-v="copy"]'); c.textContent = '✓ ' + T('Copied'); setTimeout(function () { c.textContent = '⎘ ' + T('Copy'); }, 1800); };
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out).then(ok, function () {}); else { var t = document.createElement('textarea'); t.value = out; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); } };
         if (b.dataset.v === 'copy') copy();
-        else if (b.dataset.v === 'share') { if (navigator.share) navigator.share({ title: D2.ref, text: out, url: D2.link }).catch(function () {}); else copy(); }
+        /* 4.61.0: one Share button: the Share screen (a picture or the text only) */
+        else if (b.dataset.v === 'share') { if (window.KJTB_SHARE) KJTB_SHARE({ text: D2.text, ref: D2.ref, kicker: T('Verse of the day').toUpperCase(), share: '“' + D2.text + '”\n— ' + D2.ref + (D2.link ? '\n' + D2.link : '') }); else if (navigator.share) navigator.share({ title: D2.ref, text: out, url: D2.link }).catch(function () {}); else copy(); }
+        else if (b.dataset.v === 'pic') { if (window.KJTB_VERSE_PICTURE) KJTB_VERSE_PICTURE({ text: D2.text, ref: D2.ref, kicker: T('Verse of the day').toUpperCase() }); }
         else if (b.dataset.v === 'read') { closePage(); if (D2.hash) location.hash = D2.hash; window.scrollTo({ top: 0, behavior: 'smooth' }); }
       });
       todayBody.insertBefore(votd, todayCards.nextSibling);
@@ -783,7 +825,7 @@ document.addEventListener('click', function (e) {
         nonces().then(function (n) { return post({ action: 'kjtb_key_create', kjtb_key_nonce: n.key_new, kjtb_name: fn.n.value, kjtb_return: backUrl() }); }).then(function (u) {
           var st = u.searchParams.get('kjtb_key_status');
           if (st !== 'created') { msg.textContent = st === 'limit' ? T('Too many tries. Wait a minute, then try again.') : T('Could not create your study. Try again.'); return; }
-          return fetch(ajaxUrl() + '?action=kjtb_app_newkey', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+          return nonces().then(function (n2) { return fetch(ajaxUrl() + '?action=kjtb_app_newkey&nonce=' + encodeURIComponent(n2.out || ''), { credentials: 'same-origin', cache: 'no-store' }); }).then(function (r) { return r.json(); }).then(function (j) {
             var key = (j && j.data && j.data.key) || ''; if (!key) { signedNow(); return; }
             [].forEach.call(sheet.querySelectorAll('.kjt-signin__m, .kjt-signin__seg, .kjt-signin__p'), function (x) { x.hidden = true; });
             var nk = Q('.kjt-signin__newkey'); nk.hidden = false; msg.textContent = '';
@@ -829,8 +871,535 @@ document.addEventListener('click', function (e) {
     sheet.hidden = false; sheet.kjtMode('key');
   }
   /* 4.40.0 · My account, inside the app */
+  /* ---------- 4.97.0 (app 3.9) · the Library, in one place ----------
+     At the top, "On This Device": everything kept on this phone (Bibles, Audio Bibles, Books, The Church Fathers,
+     Study tools, Games), its size and Delete. Below, the libraries, each with "On This Device" and "Get more".
+     Downloads wait in one queue, one at a time; the progress shows on every page of the Library and in the menu,
+     and (in the app) in a notification that keeps the download going when you switch app or the screen turns off. */
+  var LCFG = window.KJTB_OFFLINE_CONFIG || {};
+  var LQ = { jobs: [], cur: null, stop: false, last: null };
+  var LCATS = [['bibles', '📖', 'Bibles', 'Read and search without the internet'], ['audio', '🎧', 'Audio Bibles', 'Listen without the internet'],
+    ['books', '🏛', 'Books', 'Commentaries, dictionaries and books from CrossWire and AndBible'], ['fathers', '☦', 'The Church Fathers', 'Their writings, to read like books'],
+    ['study', '📚', 'Study tools', 'The Bible Dictionary, without the internet']];
+  function lel(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function lbtn(cls, txt, fn) { var b = lel('button', cls, txt); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function lsize(b) { return !b ? '' : b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function lnative(state, title, f, sub) { try { var N = window.KJTNative; if (N && N.dl) N.dl(state, title || '', Math.round((f || 0) * 100), sub || ''); } catch (e) {} }
+  function lbook(code) { try { var o = document.querySelector('#kjtb-book option[value="' + code + '"]'); if (o) return o.textContent; } catch (e) {} return ((window.KJTB && KJTB.bookNames) || {})[code] || code; }
+  /* the queue */
+  function lqAdd(job) {
+    if ((LQ.cur && LQ.cur.key === job.key) || LQ.jobs.some(function (j) { return j.key === job.key; })) return;
+    job.f = 0; job.sub = ''; LQ.jobs.push(job); window.KJTB_LIBQ_ON = true; lqTell(); lqPump();
+  }
+  function lqPump() {
+    if (LQ.cur) return;
+    var j = LQ.jobs.shift();
+    if (!j) { window.KJTB_LIBQ_ON = false; lnative('end'); lqTell(); libDraw(); return; }
+    LQ.cur = j; LQ.stop = false; lqTell();
+    var p; try { p = Promise.resolve(j.run(function (f, sub) { j.f = f; j.sub = sub || ''; lqTell(); }, function () { return LQ.stop; })); } catch (e) { p = Promise.resolve('error'); }
+    p.catch(function () { return 'error'; }).then(function (res) {
+      j.res = res || 'ok'; LQ.last = j; LQ.cur = null;
+      if (j.res !== 'ok' && j.res !== 'stopped') LQ.failed = j;
+      libDraw(); setTimeout(lqPump, 50);
+    });
+  }
+  function lqStopAll() { LQ.jobs = []; LQ.stop = true; if (window.KJTB_OFF) KJTB_OFF.stop(); lqTell(); }
+  window.__kjtDlStop = lqStopAll; window.KJTB_LIBQ = { add: lqAdd, stop: lqStopAll };
+  window.addEventListener('kjtb-dl', function (e) { var d = e.detail || {}; if (LQ.cur && d.state === 'run') { LQ.cur.f = d.f; LQ.cur.sub = d.sub; lqTell(); } });
+  var lqBars = [];
+  function lqTell() {
+    var j = LQ.cur, n = LQ.jobs.length, pct = j ? Math.floor((j.f || 0) * 100) : 0;
+    if (j) lnative('run', j.title + (n ? ' (+' + n + ')' : ''), j.f, j.sub);
+    var badge = document.querySelector('.kjt-more__row[data-k="library"] .kjt-more__dl');
+    if (badge) { badge.hidden = !j; badge.textContent = j ? '⬇ ' + pct + '%' : ''; }
+    lqBars.forEach(function (b) {
+      if (!b.isConnected) return;
+      var show = !!j || !!LQ.failed; b.hidden = !show; if (!show) return;
+      b.querySelector('.kjt-lib__dlt').textContent = j ? T('Downloading') + ': ' + j.title : '⚠ ' + T('Could not be downloaded: try again') + ': ' + LQ.failed.title;
+      b.querySelector('.kjt-lib__dlp').textContent = j ? pct + '%' : '';
+      var pr = b.querySelector('progress'); pr.hidden = !j; pr.value = j ? (j.f || 0) : 0;
+      b.querySelector('.kjt-lib__dls').textContent = j ? (j.sub || '') + (n ? ' · ' + T('waiting') + ' ' + n : '') : '';
+      var st = b.querySelector('.kjt-lib__dlstop'); st.textContent = j ? T('Stop') : T('Try again');
+    });
+  }
+  function lqBar() {
+    var b = lel('div', 'kjt-lib__dl'); b.setAttribute('role', 'status'); b.hidden = true;
+    b.innerHTML = '<div class="kjt-lib__dltop"><span class="kjt-lib__dlt"></span><span class="kjt-lib__dlp"></span></div><progress max="1" value="0"></progress><div class="kjt-lib__dlbot"><small class="kjt-lib__dls"></small><button type="button" class="kjt-lib__dlstop"></button></div>';
+    b.querySelector('.kjt-lib__dlstop').addEventListener('click', function () { if (LQ.cur) lqStopAll(); else if (LQ.failed) { var f = LQ.failed; LQ.failed = null; lqAdd({ key: f.key, title: f.title, run: f.run }); } });
+    lqBars.push(b); setTimeout(lqTell, 0); return b;
+  }
+  /* ---------- what is on this phone ---------- */
+  function libDB() {
+    return new Promise(function (ok, no) { var r = indexedDB.open('kjt-library', 1);
+      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('files')) d.createObjectStore('files'); if (!d.objectStoreNames.contains('mods')) d.createObjectStore('mods', { keyPath: 'n' }); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; });
+  }
+  function libMods() { return libDB().then(function (d) { return new Promise(function (ok) { var q = d.transaction('mods', 'readonly').objectStore('mods').getAll(); q.onsuccess = function () { ok(q.result || []); }; q.onerror = function () { ok([]); }; }); }).catch(function () { return []; }); }
+  function libModRemove(c) { return libDB().then(function (d) { return new Promise(function (ok) { var t = d.transaction(['files', 'mods'], 'readwrite'); (c._files || []).forEach(function (p) { t.objectStore('files').delete(p); }); t.objectStore('mods').delete(c.n); t.oncomplete = ok; t.onerror = ok; }); }); }
+  function dictLangs() {
+    var C = window.KJTB_DICT || {}, l = (C.lang || document.documentElement.lang || 'en').slice(0, 2), out = ['en'];
+    if (out.indexOf(l) < 0) out.push(l); return out;
+  }
+  function dictHere() {
+    return caches.keys().then(function (ns) { var dl = {};
+      return Promise.all(ns.filter(function (n) { return n.indexOf('kjtb-shell') === 0; }).map(function (n) { return caches.open(n).then(function (c) { return c.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { var m = /\/data\/dictionary\/([a-z]{2})(-index)?\.json$/.exec(new URL(k.url).pathname); if (!m) return; return c.match(k).then(function (r) { return r ? r.blob() : null; }).then(function (b) { var x = dl[m[1]] = dl[m[1]] || { n: 0, full: false }; x.n += b ? b.size : 0; if (!m[2]) x.full = true; }); }));
+      }); }); })).then(function () { return dl; });
+    }).catch(function () { return {}; });
+  }
+  function dictRemove(l) { return caches.keys().then(function (ns) { return Promise.all(ns.filter(function (n) { return n.indexOf('kjtb-shell') === 0; }).map(function (n) { return caches.open(n).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return new RegExp('/data/dictionary/' + l + '(-index)?\\.json$').test(new URL(k.url).pathname); }).map(function (k) { return c.delete(k); })); }); }); })); }); }
+  function gamesHere() {
+    return caches.keys().then(function (ns) { var n = 0, page = false;
+      return Promise.all(ns.filter(function (x) { return x.indexOf('kjtb-shell') === 0; }).map(function (x) { return caches.open(x).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { var p = new URL(k.url).pathname; if (/\/kids-games\//.test(p)) n++; if (/^\/fun-and-games\/?$/.test(p)) page = true; }); }); }); })).then(function () { return { n: n, page: page }; });
+    }).catch(function () { return { n: 0, page: false }; });
+  }
+  function gamesRemove() { try { localStorage.removeItem('kjt_fun_kept'); } catch (e) {} return caches.keys().then(function (ns) { return Promise.all(ns.filter(function (x) { return x.indexOf('kjtb-shell') === 0; }).map(function (x) { return caches.open(x).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { var p = new URL(k.url).pathname; return /\/kids-games\//.test(p) || /^\/fun-and-games\/?$/.test(p); }).map(function (k) { return c.delete(k); })); }); }); })); }); }
+  function hfLoad() {
+    if (window.KJT_FATHERS) return Promise.resolve();
+    var src = APPJS ? APPJS.replace(/app-pages\.js(\?.*)?$/, 'fathers.js$1') : ''; if (!src) return Promise.reject();
+    if (!hfLoading) hfLoading = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = ok; sc.onerror = function () { hfLoading = null; no(); }; document.head.appendChild(sc); });
+    return hfLoading;
+  }
+  var audioList = null;
+  function audioListGet() {
+    if (audioList) return Promise.resolve(audioList);
+    return fetch((LCFG.ajax || '/wp-admin/admin-ajax.php') + '?action=kjtb_audio_list', { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+      .then(function (j) { audioList = j && j.success ? j.data : []; return audioList; });
+  }
+  /* ---------- the jobs ---------- */
+  function jobBible(tr, name, fresh) { return { key: 'b:' + tr + (fresh ? ':new' : ''), title: name, run: function () { return KJTB_OFF.saveBible(tr, name, fresh); } }; }
+  function jobAudio(x, t, books, name) {
+    var t2 = { id: t.id, label: t.label, chapters: {}, bytes: {} };
+    Object.keys(t.books).forEach(function (b) { t2.chapters[b] = t.books[b].ch; t2.bytes[b] = t.books[b].bytes; });
+    return { key: 'a:' + x.tr + '|' + t.id + '|' + books.map(function (b) { return b.code; }).join(','), title: name,
+      run: function () { return KJTB_OFF.saveAudio(x.tr, t2, books, name); } };
+  }
+  function jobFather(f) { return { key: 'f:' + f.id, title: T('The Church Fathers') + ' · ' + f.name, run: function (prog, stopped) { return hfLoad().then(function () { return KJT_FATHERS.lib.keep(f, prog, stopped); }); } }; }
+  function jobDict(l) {
+    var C = window.KJTB_DICT || {};
+    return { key: 'd:' + l, title: T('Bible Dictionary') + ' · ' + l.toUpperCase(), run: function (prog) {
+      if (!C.base) return 'error';
+      prog(0.1, ''); return fetch(C.base + l + '-index.json?ver=' + C.ver, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function () { prog(0.4, ''); return fetch(C.base + l + '.json?ver=' + C.ver, { credentials: 'same-origin' }); }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function () { prog(1, ''); return 'ok'; }, function () { return navigator.onLine ? 'error' : 'offline'; });
+    } };
+  }
+  function jobGames(fresh) {
+    return { key: 'games' + (fresh ? ':new' : ''), title: T('Good Fun games'), run: function (prog, stopped) {
+      var FUNU = LCFG.fun; if (!FUNU) return 'error';
+      var shell = null;
+      return caches.keys().then(function (ns) { var n = ns.filter(function (x) { return x.indexOf('kjtb-shell') === 0; }).sort().pop(); return caches.open(n || 'kjtb-shell-4.34.0'); })
+        .then(function (c) { shell = c; return fetch(FUNU, { credentials: 'same-origin' }); })
+        .then(function (r) { if (!r.ok) throw 0; return shell.put(new URL(FUNU, location.href).origin + '/fun-and-games/', r); })
+        .then(function () { return fetch((LCFG.ajax || '/wp-admin/admin-ajax.php') + '?action=kjt_games_files&hashes=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); }); })
+        .then(function (j) {
+          /* 4.106.0: Site Core 7.44.0 sends each file with a fingerprint and size; a file kept already is
+             downloaded again only when it changed on the website (before, every file was downloaded again) */
+          var d = j && j.success ? j.data : [], sums = {}, sizes = {}, raw = d;
+          if (d && !Array.isArray(d)) { sums = d.files || {}; sizes = d.sizes || {}; raw = Object.keys(sums); }
+          var local = function (u) { try { var x = new URL(u, location.href); if (/\/wp-content\//.test(x.pathname)) x = new URL(x.pathname + x.search, location.href); return x.href; } catch (e) { return u; } };
+          var list = raw.map(function (u) { return { u: local(u), sum: sums[u] || '', size: sizes[u] || 0 }; });
+          var i = 0, ok = 0, got = 0;
+          var keep = function (f, r) {   /* kept with its fingerprint, to compare next time */
+            if (!f.sum) return shell.put(f.u, r);
+            return r.blob().then(function (b) { var h = new Headers(r.headers); h.set('X-KJT-Sum', f.sum); return shell.put(f.u, new Response(b, { status: 200, headers: h })); });
+          };
+          var download = function (f) {
+            return fetch(f.u, { credentials: 'same-origin' }).then(function (r) { if (r.ok) { ok++; got++; return keep(f, r); } });
+          };
+          return new Promise(function (done) {
+            (function next() {
+              if (stopped()) return done('stopped');
+              if (i >= list.length) {
+                try { localStorage.setItem('kjt_fun_kept', 'library'); } catch (e) {}
+                prog(1, got ? got + ' / ' + list.length : T('Nothing new to download'));
+                return done(ok ? 'ok' : 'error');
+              }
+              var f = list[i++]; prog(i / list.length, i + ' / ' + list.length);
+              shell.match(f.u).then(function (hit) {
+                if (hit && !fresh) { ok++; return; }
+                if (hit && f.sum) {
+                  var had = hit.headers.get('X-KJT-Sum');
+                  if (had === f.sum) { ok++; return; }
+                  /* kept by an older version (without a fingerprint): the same size counts as the same file */
+                  if (!had && f.size) return hit.clone().blob().then(function (b) {
+                    if (b.size === f.size) { ok++; var h = new Headers(hit.headers); h.set('X-KJT-Sum', f.sum); return shell.put(f.u, new Response(b, { status: 200, headers: h })); }
+                    return download(f);
+                  });
+                }
+                return download(f);
+              }).catch(function () {}).then(next);
+            })();
+          });
+        }).catch(function () { return navigator.onLine ? 'error' : 'offline'; });
+    } };
+  }
+  /* ---------- the pages ---------- */
+  var libView = 'home', libMode = 'here', libQ = '', libPg = null, libSeq = 0;
+  function openLibrary(view) {
+    var pg = page('library0', 'Library'); libPg = pg;
+    if (!pg.dataset.made) {
+      pg.dataset.made = '1'; pg.classList.add('kjt-lib');
+      pg.onBack = function () { if (libView === 'home') return false; libGo('home', true); return true; };
+    }
+    showPage('library0');
+    libGo(view || 'home', true);
+    if (view && view !== 'home') { try { history.pushState({ kjtPage: 'library0', sub: 1 }, ''); } catch (e) {} }
+  }
+  window.KJTB_LIBRARY = openLibrary;
+  function libGo(view, quiet, mode) {
+    var wasHome = libView === 'home'; libView = view; libMode = mode || 'here'; libQ = '';
+    if (!quiet && wasHome && view !== 'home') { try { history.pushState({ kjtPage: 'library0', sub: 1 }, ''); } catch (e) {} }
+    var t = view === 'home' ? 'Library' : view === 'device' ? 'On This Device' : (LCATS.filter(function (c) { return 'cat-' + c[0] === view; })[0] || [])[2];
+    libPg.querySelector('.kjt-page__t').textContent = T(t || 'Library');
+    var bk = libPg.querySelector('.kjt-page__back'); if (bk) { bk.textContent = view === 'home' ? '✕' : '‹'; bk.classList.toggle('kjt-page__back--arrow', view !== 'home'); }
+    libDraw(); libPg.querySelector('.kjt-page__body').scrollTop = 0;
+  }
+  function libDraw() {
+    if (!libPg || libPg.hidden) return;
+    var body = libPg.querySelector('.kjt-page__body'), seq = ++libSeq;
+    var box = lel('div', 'kjt-lib__box');
+    box.appendChild(lqBar());
+    var fill = libView === 'home' ? drawHome : libView === 'device' ? drawDevice : drawCat;
+    Promise.resolve(fill(box)).catch(function (e) { box.appendChild(lel('p', 'kap-note', String(e && e.message || e))); }).then(function () {
+      if (seq !== libSeq) return; var st = body.scrollTop; body.innerHTML = ''; body.appendChild(box); body.scrollTop = st; lqTell();
+    });
+  }
+  function counts() {
+    var O = window.KJTB_OFF;
+    return Promise.all([O ? O.savedBibles() : [], libMods(), dictHere(), gamesHere()]).then(function (a) {
+      var aud = O ? O.audioSaved() : {}, kept = {};
+      try { kept = JSON.parse(localStorage.getItem('kjt_hf_kept') || '{}') || {}; } catch (e) {}
+      return { bibles: a[0].length, audio: Object.keys(aud).filter(function (k) { return Object.keys(aud[k]).length; }).length,
+        books: a[1].filter(function (m) { return m._kind !== 'bible'; }).length, fathers: Object.keys(kept).length,
+        study: Object.keys(a[2]).filter(function (l) { return a[2][l].full; }).length, games: a[3].page ? 1 : 0 };
+    });
+  }
+  /* 4.101.0: the first page of the Library is two columns, "On This Device" and "More Online": what you download moves
+     from the right column to the left one, what you delete goes back. On a phone: the same two lists as two tabs.
+     One search box finds in both. The pages of each library stay, for links from elsewhere. */
+  var libTab = 'here';
+  function drawHome(box) {
+    box.classList.add('kjt-lib__box--two');
+    var q = lel('input', 'kjt-lib__q'); q.type = 'search'; q.placeholder = T('Find'); q.value = libQ;
+    q.addEventListener('input', function () { libQ = q.value; clearTimeout(q.t); q.t = setTimeout(function () { libDraw(); setTimeout(function () { var x = document.querySelector('.kjt-lib__q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 80); }, 350); });
+    box.appendChild(q);
+    var tabs = lel('div', 'kjt-lib__tabs kjt-lib__hometabs'); tabs.setAttribute('role', 'tablist');
+    var cols = lel('div', 'kjt-lib__cols'); cols.dataset.tab = libTab;
+    var tb = {};
+    [['here', 'On This Device'], ['more', 'More Online']].forEach(function (t) {
+      var b = lbtn('kjt-lib__tab' + (libTab === t[0] ? ' on' : ''), T(t[1]), function () {
+        libTab = t[0]; cols.dataset.tab = t[0];
+        Object.keys(tb).forEach(function (k) { tb[k].classList.toggle('on', k === t[0]); tb[k].setAttribute('aria-selected', k === t[0] ? 'true' : 'false'); });
+      });
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', libTab === t[0] ? 'true' : 'false'); tb[t[0]] = b; tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+    var L = lel('div', 'kjt-lib__col kjt-lib__col--here'), R = lel('div', 'kjt-lib__col kjt-lib__col--more');
+    L.appendChild(lel('h2', 'kjt-lib__colh', T('On This Device'))); R.appendChild(lel('h2', 'kjt-lib__colh', T('More Online')));
+    cols.appendChild(L); cols.appendChild(R); box.appendChild(cols);
+    return Promise.all([drawDevice(L, true), drawOnline(R)]).then(function (a) {
+      var n = a[0] || 0; tb.here.textContent = T('On This Device') + (n ? ' · ' + n : '');
+    });
+  }
+  /* More Online: everything not on this device yet, by kind */
+  function drawOnline(box) {
+    if (!navigator.onLine) box.appendChild(lel('p', 'kjt-lib__note', T('The list comes with the internet.')));
+    var parts = ['bibles', 'audio', 'books', 'fathers', 'study', 'games'], shown = 0;
+    var slots = parts.map(function (k) { var d = lel('div', 'kjt-lib__slot'); box.appendChild(d); return d; });
+    return Promise.all(parts.map(function (k, i) {
+      var slot = slots[i], c = LCATS.filter(function (x) { return x[0] === k; })[0], ul = lel('ul', 'kjt-lib__list');
+      var title = c ? c[1] + ' ' + T(c[2]) : '🎲 ' + T('Games');
+      var fill;
+      if (k === 'games') fill = gamesHere().then(function (g) { if (g.page && g.n > 20) return; row(ul, '🎲 ' + T('Good Fun games'), T('Every game, exactly as on the website, to play without the internet'), [getBtn('', jobGames())]); });
+      else if (k === 'books') fill = Promise.resolve().then(function () {
+        var li = row(ul, T('Books'), T(c[3]), [lbtn('kjt-lib__read', T('Get') + ' ›', openBooks)]);
+        li.classList.add('kjt-lib__tap'); li.addEventListener('click', function (e) { if (e.target.tagName !== 'BUTTON') openBooks(); });
+      });
+      else fill = Promise.resolve(GET[k](ul, slot));
+      return fill.catch(function () {}).then(function () {
+        var real = [].filter.call(ul.children, function (li) { return !li.classList.contains('kjt-lib__none'); });
+        if (!real.length) return;
+        shown++;
+        var h = lel('div', 'kjt-lib__sh'); h.appendChild(lel('h3', 'kjt-lib__h', title)); slot.appendChild(h); slot.appendChild(ul);
+        short(ul);
+      });
+    })).then(function () {
+      if (!shown) { var ul = lel('ul', 'kjt-lib__list'); none(ul, '✓ ' + T('Everything is on this device')); box.appendChild(ul); }
+    });
+  }
+  /* a long list shows 5 and "Show all (N)" */
+  function short(ul) {
+    var lis = [].filter.call(ul.children, function (li) { return !li.classList.contains('kjt-lib__more'); });
+    if (lis.length > 6 && !libQ) {
+      lis.slice(5).forEach(function (li) { li.hidden = true; });
+      var all = lel('li', 'kjt-lib__more kjt-lib__all'); all.appendChild(lbtn('', T('Show all') + ' (' + lis.length + ') ▾', function () { lis.forEach(function (li) { li.hidden = false; }); all.remove(); }));
+      var tail = ul.querySelector(':scope>.kjt-lib__more'); ul.insertBefore(all, tail || null);
+    }
+  }
+  function openBooks() { var u = LCFG.library; if (!u) return; fromPage = 'library0'; openWeb(u, T('Books')); }
+  function sect(box, title) { box.appendChild(lel('h3', 'kjt-lib__h', T(title))); var ul = lel('ul', 'kjt-lib__list'); box.appendChild(ul); return ul; }
+  function row(ul, name, sub, acts) {
+    var li = lel('li', 'kjt-lib__row'), t = lel('span', 'kjt-lib__rt'); t.appendChild(lel('strong', '', name)); if (sub) t.appendChild(lel('small', '', sub)); li.appendChild(t);
+    (acts || []).forEach(function (a) { if (a) li.appendChild(a); }); ul.appendChild(li); return li;
+  }
+  function del(label, fn) {
+    var b = lbtn('kjt-lib__del', '🗑'); b.title = b.ariaLabel = T('Delete') + ': ' + label;
+    b.addEventListener('click', function () { if (b.dataset.sure) { b.disabled = true; Promise.resolve(fn()).then(libDraw); return; } b.dataset.sure = '1'; b.textContent = T('Delete?'); b.classList.add('is-sure'); setTimeout(function () { if (!b.isConnected) return; delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('is-sure'); }, 4000); });
+    return b;
+  }
+  function getBtn(label, job) {
+    var b = lbtn('kjt-lib__get', '⬇ ' + (label || T('Download')), function () {
+      if (!navigator.onLine) { b.textContent = T('This needs the internet. Try again when you are connected.'); return; }
+      lqAdd(job); b.disabled = true; b.textContent = T('Waiting its turn');
+      if (libView === 'home') setTimeout(libDraw, 60);   /* 4.101.0: it shows at once under On This Device */
+    });
+    if ((LQ.cur && LQ.cur.key === job.key) || LQ.jobs.some(function (j) { return j.key === job.key; })) { b.disabled = true; b.textContent = LQ.cur && LQ.cur.key === job.key ? T('Downloading') + '…' : T('Waiting its turn'); }
+    return b;
+  }
+  function none(ul, text) { ul.appendChild(lel('li', 'kjt-lib__none', T(text || 'Nothing on this device yet'))); }
+  function moreLink(ul, key) { var li = lel('li', 'kjt-lib__more'); li.appendChild(lbtn('', '⬇ ' + T('Get more') + ' ›', function () { if (key === 'books') openBooks(); else libGo('cat-' + key, false, 'get'); })); ul.appendChild(li); }
+  /* 4.98.0: On This Device, tidier. At the top: the space and "Update everything here". Then only what is here, each kind
+     with its count and "Get more"; a long list shows 5 and "Show all". What is not here yet: one short list at the end. */
+  function drawDevice(box, col) {
+    var parts = ['bibles', 'audio', 'books', 'fathers', 'study', 'games'], empty = [], have = 0;
+    var sum = lel('div', 'kjt-lib__sum'); box.appendChild(sum);
+    /* 4.101.0: what is being downloaded shows here at once */
+    var coming = (LQ.cur ? [LQ.cur] : []).concat(LQ.jobs);
+    if (col && coming.length) {
+      box.appendChild(lel('h3', 'kjt-lib__h', T('Downloading'))); var cu = lel('ul', 'kjt-lib__list kjt-lib__coming'); box.appendChild(cu);
+      coming.forEach(function (j) { row(cu, j.title, j === LQ.cur ? (j.f ? Math.round(j.f * 100) + '%' : T('Downloading') + '…') : T('Waiting its turn'), []); });
+    }
+    return parts.reduce(function (p, k) { return p.then(function () {
+      var ul = lel('ul', 'kjt-lib__list');
+      return Promise.resolve(HERE[k](ul)).then(function (n) { if (!n) { empty.push(k); return; } have += n; devSection(box, k, n, ul, col); });
+    }); }, Promise.resolve()).then(function () {
+      if (col) { if (!have && !coming.length) { var nu = lel('ul', 'kjt-lib__list'); none(nu); box.appendChild(nu); } empty = []; }
+      if (empty.length) {
+        box.appendChild(lel('h3', 'kjt-lib__h', T('Not on this device yet'))); var ul = lel('ul', 'kjt-lib__list kjt-lib__empty'); box.appendChild(ul);
+        empty.forEach(function (k) {
+          if (k === 'games') { row(ul, '🎲 ' + T('Good Fun games'), T('Every game, exactly as on the website, to play without the internet'), [getBtn('', jobGames())]); return; }
+          var c = LCATS.filter(function (x) { return x[0] === k; })[0];
+          var li = row(ul, c[1] + ' ' + T(c[2]), T(c[3]), [lbtn('kjt-lib__read', T('Get') + ' ›', function () { if (k === 'books') openBooks(); else libGo('cat-' + k, false, 'get'); })]);
+          li.classList.add('kjt-lib__tap'); li.addEventListener('click', function (e) { if (e.target.tagName !== 'BUTTON') li.querySelector('button').click(); });
+        });
+      }
+      return (navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return {}; }) : Promise.resolve({})).then(function (e) {
+        e = e || {}; var t = lel('div', 'kjt-lib__sumt');
+        t.appendChild(lel('strong', '', have + ' ' + T(have === 1 ? 'item' : 'items')));
+        t.appendChild(lel('small', '', (e.usage ? T('Used') + ': ' + lsize(e.usage) : '') + (e.quota ? ' · ' + T('Free') + ': ' + lsize(Math.max(0, e.quota - e.usage)) : '')));
+        sum.appendChild(t);
+        if (e.quota) { var m = lel('progress', 'kjt-lib__space'); m.max = 1; m.value = Math.min(1, (e.usage || 0) / e.quota); sum.appendChild(m); }
+        if (have) { var u = lbtn('kjt-lib__upd', '⟳ ' + T('Update everything here'), function () { if (!navigator.onLine) { u.textContent = T('This needs the internet. Try again when you are connected.'); return; } updateAll().then(function (n) { u.disabled = true; u.textContent = n ? T('Waiting its turn') : '✓'; }); });
+          u.title = T('Fetches the newest corrections of the Bibles and books already on this computer. Nothing new is added.'); sum.appendChild(u); }
+        return have;
+      });
+    });
+  }
+  function devSection(box, k, n, ul, col) {
+    var c = LCATS.filter(function (x) { return x[0] === k; })[0], h = lel('div', 'kjt-lib__sh');
+    var t = lel('h3', 'kjt-lib__h', T(c ? c[2] : 'Games')); t.appendChild(lel('small', 'kjt-lib__n', String(n))); h.appendChild(t);
+    if (k !== 'games' && !col) h.appendChild(lbtn('kjt-lib__shm', T('Get more') + ' ›', function () { if (k === 'books') openBooks(); else libGo('cat-' + k, false, 'get'); }));
+    box.appendChild(h); box.appendChild(ul);
+    var lis = [].slice.call(ul.children);
+    if (lis.length > 6) {
+      lis.slice(5).forEach(function (li) { li.hidden = true; });
+      var all = lel('li', 'kjt-lib__more'); all.appendChild(lbtn('', T('Show all') + ' (' + lis.length + ') ▾', function () { lis.forEach(function (li) { li.hidden = false; }); all.remove(); })); ul.appendChild(all);
+    }
+  }
+  /* everything here, fetched again (the newest corrections); nothing new is added */
+  function updateAll() {
+    var O = window.KJTB_OFF, jobs = [];
+    return Promise.all([O ? O.savedBibles() : [], dictHere(), gamesHere()]).then(function (a) {
+      a[0].forEach(function (tr) { jobs.push(jobBible(tr, O.name(tr), true)); });
+      Object.keys(a[1]).forEach(function (l) { if (a[1][l].full) jobs.push(jobDict(l)); });
+      if (a[2].page && a[2].n > 20) jobs.push(jobGames(true));
+      var kept = {}; try { kept = JSON.parse(localStorage.getItem('kjt_hf_kept') || '{}') || {}; } catch (e) {}
+      if (!Object.keys(kept).length) return;
+      return hfLoad().then(function () { return KJT_FATHERS.lib.cat(); }).then(function (cat) { (cat || []).forEach(function (f) { if (kept[f.id]) jobs.push(jobFather(f)); }); }, function () {});
+    }).then(function () { jobs.forEach(lqAdd); return jobs.length; });
+  }
+  function drawCat(box) {
+    var key = libView.slice(4);
+    var tabs = lel('div', 'kjt-lib__tabs'); tabs.setAttribute('role', 'tablist');
+    [['here', 'On This Device'], ['get', 'Get more']].forEach(function (t) { var b = lbtn('kjt-lib__tab' + (libMode === t[0] ? ' on' : ''), T(t[1]), function () { libMode = t[0]; libDraw(); }); b.setAttribute('aria-selected', libMode === t[0] ? 'true' : 'false'); tabs.appendChild(b); });
+    box.appendChild(tabs);
+    if (libMode === 'get' && (key === 'bibles' || key === 'audio' || key === 'fathers')) {
+      var q = lel('input', 'kjt-lib__q'); q.type = 'search'; q.placeholder = T('Find'); q.value = libQ;
+      q.addEventListener('input', function () { libQ = q.value; clearTimeout(q.t); q.t = setTimeout(function () { libDraw(); setTimeout(function () { var x = document.querySelector('.kjt-lib__q'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 80); }, 350); });
+      box.appendChild(q);
+    }
+    var ul = lel('ul', 'kjt-lib__list'); box.appendChild(ul);
+    if (libMode === 'here') return Promise.resolve(HERE[key](ul)).then(function (n) { if (!n) { none(ul); moreLink(ul, key); } });
+    return GET[key](ul, box);
+  }
+  function match(s) { var q = libQ.trim().toLowerCase(); return !q || String(s || '').toLowerCase().indexOf(q) >= 0; }
+  var HERE = {
+    bibles: function (ul) { var O = window.KJTB_OFF; if (!O) return 0;
+      return O.savedBibles().then(function (trs) { return Promise.all(trs.map(function (tr) { return O.size(tr).then(function (z) {
+        row(ul, O.name(tr), '✓ ' + lsize(z), [lbtn('kjt-lib__read', '📖 ' + T('Read'), function () { closePage(); O.read(tr); }), del(O.name(tr), function () { return O.removeBible(tr); })]); }); })).then(function () { return trs.length; }); }); },
+    audio: function (ul) { var O = window.KJTB_OFF; if (!O) return 0;
+      return Promise.resolve(O.audScan()).then(function () { var m = O.audioSaved(), names = O.audioNames(), keys = Object.keys(m).filter(function (k) { return Object.keys(m[k]).length; });
+        keys.forEach(function (key) { var p = key.split('|'), tr = p[0], track = p.slice(1).join('|'), bks = m[key], nm = (names[key] || {}).label || O.name(tr), tot = 0;
+          Object.keys(bks).forEach(function (b) { tot += +bks[b] || 0; });
+          var li = row(ul, nm, '✓ ' + Object.keys(bks).length + ' ' + T(Object.keys(bks).length === 1 ? 'book' : 'books') + ' · ' + lsize(tot), [del(nm, function () { return O.removeAudio(tr, track); })]);
+          var d = lel('details', 'kjt-lib__sub'), sm = lel('summary', '', T('Books')); d.appendChild(sm); var u2 = lel('ul', 'kjt-lib__list');
+          Object.keys(bks).forEach(function (b) { var bn = ((names[key] || {}).books || {})[b] || lbook(b); row(u2, bn, lsize(bks[b]), [del(bn, function () { return O.removeAudio(tr, track, b); })]); });
+          d.appendChild(u2); li.appendChild(d); });
+        return keys.length; }); },
+    books: function (ul) { return libMods().then(function (ms) { ms = ms.filter(function (m) { return m._kind !== 'bible'; });
+      ms.forEach(function (m) { row(ul, m.Description || m.n, T(({ commentary: 'Commentary', dictionary: 'Dictionary', glossary: 'Glossary', daily: 'Daily readings', book: 'Book', map: 'Map', bible: 'Bible' })[m._kind] || 'Book'), [del(m.Description || m.n, function () { return libModRemove(m); })]); }); return ms.length; }); },
+    fathers: function (ul) { var kept = {}; try { kept = JSON.parse(localStorage.getItem('kjt_hf_kept') || '{}') || {}; } catch (e) {}
+      var ids = Object.keys(kept); if (!ids.length) return 0;
+      return hfLoad().then(function () { return KJT_FATHERS.lib.cat(); }).then(function (cat) {
+        ids.forEach(function (id) { var f = (cat || []).filter(function (x) { return x.id === id; })[0]; var nm = f ? f.name : id;
+          row(ul, nm, f ? f.works.length + ' ' + T(f.works.length === 1 ? 'work' : 'works') : '', [lbtn('kjt-lib__read', '📖 ' + T('Read'), function () { fromPage = 'library0'; openFathers(); }), del(nm, function () { return KJT_FATHERS.lib.remove(id); })]); });
+        return ids.length; }, function () { ids.forEach(function (id) { row(ul, id, '', []); }); return ids.length; }); },
+    study: function (ul) { return dictHere().then(function (dl) { var ls = Object.keys(dl).filter(function (l) { return dl[l].full; });
+      ls.forEach(function (l) { var nm = T('Bible Dictionary') + ' · ' + l.toUpperCase(); row(ul, nm, lsize(dl[l].n), [del(nm, function () { return dictRemove(l); })]); }); return ls.length; }); },
+    games: function (ul) { return gamesHere().then(function (g) {
+      var here = g.page && g.n > 20; if (!here) return 0;
+      row(ul, '🎲 ' + T('Good Fun games'), '✓ ' + T('On This Device') + ' · ' + g.n + ' ' + T('files'), [del(T('Good Fun games'), gamesRemove)]); return 1; }); }
+  };
+  var GET = {
+    bibles: function (ul) { var O = window.KJTB_OFF; if (!O) { none(ul, 'Open the Holy Bible once, then come back.'); return; }
+      return O.savedBibles().then(function (have) { var by = {}, order = [];
+        O.bibles().forEach(function (b) { if (have.indexOf(b.tr) >= 0 || !match(b.name)) return; var lg = (b.name.split(' · ')[1] || '').trim() || T('Other'); if (!by[lg]) { by[lg] = []; order.push(lg); } by[lg].push(b); });
+        if (!order.length) none(ul, libQ ? 'Nothing found' : 'Everything is on this device');
+        order.forEach(function (lg) { var li = lel('li', 'kjt-lib__group'), d = lel('details'), sm = lel('summary', '', lg + ' (' + by[lg].length + ')'); d.appendChild(sm); d.open = !!libQ || order.length < 3; var u2 = lel('ul', 'kjt-lib__list');
+          by[lg].forEach(function (b) { row(u2, b.name, '', [getBtn('', jobBible(b.tr, b.name))]); }); d.appendChild(u2); li.appendChild(d); ul.appendChild(li); });
+        var mo = lel('li', 'kjt-lib__more'); mo.appendChild(lbtn('', '🏛 ' + T('More Bibles from CrossWire and AndBible') + ' ›', openBooks)); ul.appendChild(mo);
+      }); },
+    audio: function (ul) { var O = window.KJTB_OFF; if (!O) { none(ul, 'Open the Holy Bible once, then come back.'); return; }
+      if (!navigator.onLine && !audioList) { none(ul, 'The list comes with the internet.'); return; }
+      return audioListGet().then(function (al) { var m = O.audioSaved(), n = 0;
+        al.forEach(function (x) { x.tracks.forEach(function (t) {
+          var name = x.name + (x.tracks.length > 1 || t.id ? ' · ' + T(t.label) : ''); if (!match(name)) return; n++;
+          var saved = m[x.tr + '|' + t.id] || {}, codes = Object.keys(t.books), todo = codes.filter(function (b) { return !saved[b]; }), left = 0;
+          todo.forEach(function (b) { left += t.books[b].bytes || 0; });
+          var li = row(ul, name, codes.length + ' ' + T(codes.length === 1 ? 'book' : 'books') + ' · ' + lsize(t.bytes) + (codes.length - todo.length ? ' · ✓ ' + (codes.length - todo.length) + ' ' + T('on this device') : ''),
+            [todo.length ? getBtn(T('Download all') + ' (' + lsize(left) + ')', jobAudio(x, t, todo.map(function (b) { return { code: b, name: lbook(b) }; }), name)) : lel('span', 'kjt-lib__ok', '✓')]);
+          var d = lel('details', 'kjt-lib__sub'); d.appendChild(lel('summary', '', T('Books'))); var u2 = lel('ul', 'kjt-lib__list');
+          codes.forEach(function (b) { row(u2, lbook(b), t.books[b].ch.length + ' ' + T('chapters') + ' · ' + lsize(t.books[b].bytes), [saved[b] ? lel('span', 'kjt-lib__ok', '✓') : getBtn('', jobAudio(x, t, [{ code: b, name: lbook(b) }], name + ' · ' + lbook(b)))]); });
+          d.appendChild(u2); li.appendChild(d);
+        }); });
+        if (!n) none(ul, libQ ? 'Nothing found' : 'No recordings to download now.');
+      }, function () { none(ul, 'The list comes with the internet.'); }); },
+    fathers: function (ul) { return hfLoad().then(function () { return KJT_FATHERS.lib.cat(); }).then(function (cat) {
+      var kept = KJT_FATHERS.lib.kept(), todo = (cat || []).filter(function (f) { return !kept[f.id]; });
+      if (todo.length && !libQ) { var all = 0; todo.forEach(function (f) { all += f.kb || 0; });
+        row(ul, T('All their writings'), todo.length + ' ' + T('Fathers') + ' · ' + lsize(all * 1024), [lbtn('kjt-lib__get', '⬇ ' + T('Download all'), function () { todo.forEach(function (f) { lqAdd(jobFather(f)); }); libDraw(); })]); }
+      todo.filter(function (f) { return match(f.name) || f.works.some(function (w) { return match(w.t); }); }).forEach(function (f) {
+        var kb = 0; f.works.forEach(function (w) { kb += w.kb || 0; });
+        row(ul, f.name, (f.when ? f.when + ' · ' : '') + f.works.length + ' ' + T(f.works.length === 1 ? 'work' : 'works') + ' · ' + lsize(kb * 1024), [getBtn('', jobFather(f))]); });
+      if (!todo.length) none(ul, 'Everything is on this device');
+    }, function () { none(ul, 'The list comes with the internet.'); }); },
+    study: function (ul) { return dictHere().then(function (dl) { var todo = dictLangs().filter(function (l) { return !(dl[l] && dl[l].full); });
+      todo.forEach(function (l) { row(ul, T('Bible Dictionary') + ' · ' + l.toUpperCase(), T('Every entry, and every place of the maps'), [getBtn('', jobDict(l))]); });
+      if (!todo.length) none(ul, 'Everything is on this device'); }); }
+  };
+  /* ---------- 4.93.0 (app 3.7) · several accounts on one phone, switched with one tap; an avatar for each ----------
+     The phone keeps, for each person who signed in here, a switch pass made by the website (never a password),
+     in the app's private storage. Switching sends what is waiting first, then opens the other person's study. */
+  var ACCT = {
+    can: function () { var N = window.KJTNative; return !!(N && N.accounts && N.setAccounts); },
+    list: function () { var N = window.KJTNative; try { return (N && N.accounts) ? (N.accounts() || []) : []; } catch (e) { return []; } },
+    save: function (l) { var N = window.KJTNative; if (N && N.setAccounts) N.setAccounts(l); }
+  };
+  function acctPost(data, file) {
+    var fd = new FormData(); fd.append('action', 'kjtb_acct'); Object.keys(data).forEach(function (k) { fd.append(k, data[k]); }); if (file) fd.append('photo', file);
+    return fetch(ajaxUrl(), { method: 'POST', credentials: 'same-origin', headers: { 'X-KJT-App': '1' }, body: fd }).then(function (r) { return r.json(); });
+  }
+  function avatarEl(av, name, cls) {
+    var e = document.createElement('span'); e.className = 'kjt-av' + (cls ? ' ' + cls : ''); av = av || {}; e.style.background = av.c || '#7a1f78';
+    if (av.t === 'photo' && av.url) { var im = document.createElement('img'); im.alt = ''; im.src = av.url; e.appendChild(im); }
+    else e.textContent = av.t === 'sym' && av.s ? av.s : (((name || '✓').trim()[0]) || '✓').toUpperCase();
+    return e;
+  }
+  function acctRemember(me) {
+    if (!ACCT.can() || !me || !me.id) return Promise.resolve();
+    var l = ACCT.list(), hit = l.filter(function (a) { return a.id === me.id; })[0];
+    if (hit) { hit.name = me.name; hit.avatar = me.avatar; ACCT.save(l); return Promise.resolve(); }
+    return acctPost({ op: 'pass', device: 'Android phone' }).then(function (j) {
+      if (j && j.success && j.data && j.data.pass) { var l2 = ACCT.list().filter(function (a) { return a.id !== j.data.id; }); l2.push({ id: j.data.id, name: j.data.name, avatar: j.data.avatar, pass: j.data.pass }); ACCT.save(l2); }
+    }).catch(function () {});
+  }
+  function acctSwitch(a, say) {
+    say(T('Opening…'));
+    var first = (window.KJTB_OFFLINE && KJTB_OFFLINE.flush) ? KJTB_OFFLINE.flush().catch(function () { return 'wait'; }) : Promise.resolve();
+    first.then(function (w) {
+      if (w === 'wait' && !confirm(T('Some changes of this account have not been sent yet (no internet). They stay on this phone and are sent when you come back to this account. Switch anyway?'))) { say(''); return; }
+      return acctPost({ op: 'switch', pass: a.pass }).then(function (j) {
+        if (j && j.success) { try { sessionStorage.removeItem('kjt_add_acct'); } catch (e) {} location.reload(); return; }
+        if (j && j.data && j.data.code === 'expired') { ACCT.save(ACCT.list().filter(function (x) { return x.id !== a.id; })); say(T('This account must sign in again on this phone (its password was changed, or it was not used for six months).')); return; }
+        say(T('Could not switch now. Please try again.'));
+      });
+    }).catch(function () { say(T('This needs the internet. Try again when you are connected.')); });
+  }
+  function acctForget(a) { acctPost({ op: 'forget', pass: a.pass }).catch(function () {}); ACCT.save(ACCT.list().filter(function (x) { return x.id !== a.id; })); }
+  function acctList(box, meId) {
+    if (!ACCT.can()) return;
+    var others = ACCT.list().filter(function (a) { return a.id !== meId; });
+    var sec = document.createElement('section'); sec.className = 'kjt-accts'; box.appendChild(sec);
+    var h = document.createElement('h3'); h.className = 'kjt-accts__h'; h.textContent = T('Accounts on this phone'); sec.appendChild(h);
+    var msg = document.createElement('p'); msg.className = 'kap-note'; var say = function (t) { msg.textContent = t; };
+    others.forEach(function (a) {
+      var r = document.createElement('div'); r.className = 'kjt-accts__row';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-accts__go'; b.appendChild(avatarEl(a.avatar, a.name)); var n = document.createElement('span'); n.textContent = a.name || T('My study'); b.appendChild(n);
+      var sw = document.createElement('small'); sw.textContent = T('Switch'); b.appendChild(sw); b.addEventListener('click', function () { acctSwitch(a, say); });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'kjt-accts__x'; x.textContent = '✕'; x.title = T('Forget on this phone'); x.setAttribute('aria-label', x.title);
+      x.addEventListener('click', function () { if (confirm(T('Forget this account on this phone? Its study stays safe on the website.'))) { acctForget(a); r.remove(); } });
+      r.appendChild(b); r.appendChild(x); sec.appendChild(r);
+    });
+    var add = document.createElement('button'); add.type = 'button'; add.className = 'kjt-accts__add'; add.textContent = '＋ ' + T('Add another account'); sec.appendChild(add);
+    add.addEventListener('click', function () {
+      if (!document.body.classList.contains('logged-in')) { signIn(); return; }
+      var first = (window.KJTB_OFFLINE && KJTB_OFFLINE.flush) ? KJTB_OFFLINE.flush().catch(function () {}) : Promise.resolve();
+      first.then(function () { return nonces(); }).then(function (n) { return fetch(ajaxUrl(), { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'kjtb_app_out', nonce: n.out }) }); })
+        .then(function () { try { localStorage.removeItem('kjtb_was_signed'); sessionStorage.setItem('kjt_add_acct', '1'); } catch (e) {} location.reload(); })
+        .catch(function () { say(T('This needs the internet. Try again when you are connected.')); });
+    });
+    var note = document.createElement('p'); note.className = 'kap-note'; note.textContent = T('Each person signs in once; then one tap switches. Only a switch pass is kept on this phone, never a password.'); sec.appendChild(note);
+    sec.appendChild(msg);
+  }
+  /* the avatar: a symbol on a colour, a photo, or the first letter */
+  function openAvatar(me, after) {
+    var pg = page('avatar', 'My avatar'), body = pg.querySelector('.kjt-page__body'); fromPage = 'account'; showPage('avatar');
+    body.innerHTML = ''; var box = document.createElement('div'); box.className = 'kap kjt-avpick'; body.appendChild(box);
+    var cur = me.avatar || {}, prev = document.createElement('div'); prev.className = 'kjt-avpick__prev'; box.appendChild(prev);
+    var msg = document.createElement('p'); msg.className = 'kap-note';
+    function show() { prev.innerHTML = ''; prev.appendChild(avatarEl(cur, me.name, 'kjt-av--big')); var n = document.createElement('strong'); n.textContent = me.name || ''; prev.appendChild(n); }
+    function set(data, file) {
+      msg.textContent = T('Saving…');
+      acctPost(data, file).then(function (j) {
+        if (j && j.success) { me = j.data; cur = me.avatar; show(); msg.textContent = '✓ ' + T('Saved'); acctRemember(me); if (after) after(me); }
+        else msg.textContent = j && j.data && (j.data.code === 'type' || j.data.code === 'file') ? T('Choose a picture (JPEG, PNG or WebP, under 8 MB).') : T('Could not save now. Please try again.');
+      }).catch(function () { msg.textContent = T('This needs the internet. Try again when you are connected.'); });
+    }
+    show();
+    var h1 = document.createElement('h3'); h1.textContent = T('A picture'); box.appendChild(h1);
+    var syms = document.createElement('div'); syms.className = 'kjt-avpick__syms'; box.appendChild(syms);
+    Object.keys(me.symbols || {}).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = me.symbols[k]; b.setAttribute('aria-label', k); b.addEventListener('click', function () { set({ op: 'avatar', t: 'sym', v: k, c: cur.c || '' }); }); syms.appendChild(b); });
+    var ph = document.createElement('label'); ph.className = 'kjt-avpick__photo'; ph.textContent = '📷 ' + T('Choose a photo'); var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true; ph.appendChild(inp); box.appendChild(ph);
+    inp.addEventListener('change', function () { if (inp.files && inp.files[0]) set({ op: 'avatar', t: 'photo', c: cur.c || '' }, inp.files[0]); });
+    var none = document.createElement('button'); none.type = 'button'; none.className = 'kjt-avpick__none'; none.textContent = T('Just my first letter'); none.addEventListener('click', function () { set({ op: 'avatar', t: 'none', c: cur.c || '' }); }); box.appendChild(none);
+    var h2 = document.createElement('h3'); h2.textContent = T('A colour'); box.appendChild(h2);
+    var cols = document.createElement('div'); cols.className = 'kjt-avpick__cols'; box.appendChild(cols);
+    (me.colours || []).forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c); b.addEventListener('click', function () { cur.c = c; set({ op: 'avatar', t: 'colour', c: c }); }); cols.appendChild(b); });
+    box.appendChild(msg);
+  }
+  /* a person who signed in is remembered on this phone at once; "Add another account" opens the sign-in after the page reloads */
+  if (ACCT.can()) setTimeout(function () {
+    if (document.body.classList.contains('logged-in')) fetch(ajaxUrl() + '?action=kjtb_acct&op=me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.success) acctRemember(j.data); }).catch(function () {});
+    else { var add = ''; try { add = sessionStorage.getItem('kjt_add_acct'); sessionStorage.removeItem('kjt_add_acct'); } catch (e) {} if (add) signIn(); }
+  }, 2500);
   function openAccount() {
-    if (!document.body.classList.contains('logged-in')) { signIn(); return; }
+    if (!document.body.classList.contains('logged-in')) {
+      if (!ACCT.list().length) { signIn(); return; }
+      /* signed out, with accounts kept here: choose one, or sign in */
+      var pg0 = page('account', 'My account'), b0 = pg0.querySelector('.kjt-page__body'); showPage('account');
+      b0.innerHTML = ''; var bx0 = document.createElement('div'); bx0.className = 'kap kjt-acct'; b0.appendChild(bx0); acctList(bx0, 0); return;
+    }
     var pg = page('account', 'My account'), body = pg.querySelector('.kjt-page__body');
     showPage('account');
     body.innerHTML = '<div class="kap kjt-acct"><p class="kap-note">' + T('Loading…') + '</p></div>';
@@ -838,8 +1407,12 @@ document.addEventListener('click', function (e) {
     fetch(ajaxUrl() + '?action=kjtb_app_me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       var me = (j && j.data) || {}; box.innerHTML = '';
       var mk = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-      var hd = mk('section', 'kjt-acct__me'); hd.append(mk('span', 'kjt-acct__av', ((me.name || '✓').trim()[0] || '✓').toUpperCase()), mk('strong', null, me.name || T('My study')), mk('small', null, me.email || (me.key ? T('Signed in with a study key') : T('Signed in'))));
+      var av = avatarEl((me.acct || {}).avatar, me.name, 'kjt-acct__av'); av.setAttribute('role', 'button'); av.title = T('Change my avatar'); av.tabIndex = 0;
+      var hd = mk('section', 'kjt-acct__me'); hd.append(av, mk('strong', null, me.name || T('My study')), mk('small', null, me.email || (me.key ? T('Signed in with a study key') : T('Signed in'))));
       box.appendChild(hd);
+      var openAv = function () { if (me.acct) openAvatar(me.acct, function (m) { me.acct = Object.assign({}, me.acct, m); }); };
+      av.addEventListener('click', openAv); av.addEventListener('keydown', function (e) { if (e.key === 'Enter') openAv(); });
+      if (me.acct) acctRemember(me.acct);
       var row = function (icon, title, sub, fn) { var b = mk('button', 'kjt-acct__row'); b.type = 'button'; b.append(mk('span', 'kjt-acct__i', icon), mk('span', 'kjt-acct__t', title), mk('small', null, sub || '')); b.addEventListener('click', fn); box.appendChild(b); return b; };
       var keyRow = row('🔑', T('My study key'), me.key ? T('Show it, to open your study on another device') : T('Add a study key, to sign in with no email'), function () {
         nonces().then(function (n) { return fetch(ajaxUrl() + '?action=kjtb_app_key&nonce=' + encodeURIComponent(n.out), { credentials: 'same-origin', cache: 'no-store' }); }).then(function (r) { return r.json(); }).then(function (k) {
@@ -853,13 +1426,14 @@ document.addEventListener('click', function (e) {
       row('🚪', T('Sign out'), T('On this phone'), function () {
         nonces().then(function (n) { return fetch(ajaxUrl(), { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'kjtb_app_out', nonce: n.out }) }); }).then(function () { try { localStorage.removeItem('kjtb_was_signed'); } catch (x) {} var nu = new URL(backUrl()); nu.searchParams.set('kjt_si', String(Date.now())); location.replace(nu.href); });
       });
+      if (me.acct) acctList(box, me.acct.id);
     }).catch(function () { box.innerHTML = '<p class="kap-note">' + T('No internet now. Your study is kept on this phone and is sent when the internet is back.') + '</p>'; });
   }
   /* 4.47.0 (app 2.0) · About Bible Corner, a page of the app (kept on the phone for when there is no internet) */
   function openAbout() {
     var pg = page('about', 'About Bible Corner'), body = pg.querySelector('.kjt-page__body'), lang = (document.documentElement.lang || 'en').slice(0, 2), KEY = 'kjt_about_' + lang;
     showPage('about');
-    var N = window.KJTNative, ic = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.icon) || '';
+    var N = window.KJTNative, ic = appIcon();
     body.innerHTML = '<div class="kap kjt-about"><div class="kjt-about__head">' + (ic ? '<img alt="" width="72" height="72" src="' + ic + '">' : '') + '<div><strong>Bible Corner - KJT</strong><small></small></div></div><div class="kjt-about__body"></div><div class="kjt-about__more"></div></div>';
     body.querySelector('.kjt-about__head small').textContent = (N && N.version ? T('App version') + ' ' + N.version + ' · ' : '') + T('The Holy Bible, to read, hear and study');
     var main = body.querySelector('.kjt-about__body'), more = body.querySelector('.kjt-about__more'), kept = '';
@@ -869,29 +1443,119 @@ document.addEventListener('click', function (e) {
       if (j && j.success && j.data && j.data.html) { main.innerHTML = j.data.html; try { localStorage.setItem(KEY, j.data.html); } catch (e) {} }
     }).catch(function () { if (!kept) main.innerHTML = '<p class="kap-note">' + T('Open this page once with internet: it is then kept on this device.') + '</p>'; });
     var mk = function (txt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-about__btn'; b.textContent = txt; b.addEventListener('click', fn); more.appendChild(b); };
-    mk('✝ Knowing Jesus Today', function () { var a = document.querySelector('.bc-credit a'); openWeb(a ? a.href : 'https://knowingjesus.today/', 'Knowing Jesus Today'); });
+    mk('✝ ' + T('KJT Website'), openKjt);
     if (N) mk('🛠 ' + T('Report a problem'), openReport);
   }
   /* 4.51.0 · Settings: Language, Notifications, Talk to us, About Bible Corner, Report a problem (and, for the website's admins, the daily post) */
   var SETTINGS = [
     ['lang', '🌐', 'Language', function () { openLang(); }],
     ['notes', '🔔', 'Notifications', function () { openNotes(); }],
+    ['tabs', '🧭', 'Bottom buttons', function () { openTabs(); }],
+    ['icon', '🎨', 'App icon', function () { openIcon(); }],
+    ['look', '🌗', 'Appearance', function () { openLook(); }],
     ['talk', '✉', 'Talk to us', function () { click(document.querySelector('.kjt-talk__btn--mail')); }],
     ['about', 'ℹ', 'About Bible Corner', function () { openAbout(); }],
     ['report', '🛠', 'Report a problem', function () { openReport(); }]
   ];
+  /* 4.81.0 · Appearance: as the phone, light or dark (as in the Linux app) */
+  function openLook() {
+    var pg = page('look', 'Appearance'), body = pg.querySelector('.kjt-page__body');
+    showPage('look');
+    var cur = window.KJT_LOOK ? KJT_LOOK.get() : 'auto';
+    body.innerHTML = ''; var box = document.createElement('div'); box.className = 'kap kjt-look'; body.appendChild(box);
+    [['auto', '📱', window.KJTNative ? 'Follow the phone' : 'Usual (light)'], ['light', '☀', 'Light'], ['dark', '🌙', 'Dark']].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-look__b' + (o[0] === cur ? ' is-on' : '');
+      b.innerHTML = '<span aria-hidden="true"></span><strong></strong>'; b.firstChild.textContent = o[1]; b.lastChild.textContent = T(o[2]);
+      b.addEventListener('click', function () { if (window.KJT_LOOK) KJT_LOOK.set(o[0]); [].forEach.call(box.children, function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); });
+      box.appendChild(b);
+    });
+    /* 4.87.0 · the reading page: paper colours that are easy on the eyes */
+    var P = window.KJTB_PAPER; if (!P) return;
+    var h = document.createElement('h3'); h.className = 'kjt-look__h'; h.textContent = T('Reading page'); box.appendChild(h);
+    var tip = document.createElement('p'); tip.className = 'kap-note'; tip.textContent = T('Dark letters on a warm, paper-like page are the clearest and the easiest on the eyes for long reading. Candlelight is only for a dark room.'); box.appendChild(tip);
+    var pw = document.createElement('div'); pw.className = 'kjt-look__papers'; box.appendChild(pw);
+    P.list.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-look__b kjt-look__p' + (o[0] === P.get() ? ' is-on' : '');
+      b.innerHTML = '<span aria-hidden="true">Aa</span><strong></strong>'; b.firstChild.style.cssText = 'background:' + o[2] + ';color:' + o[3] + ';border-radius:.5rem;padding:.25rem .45rem;font-family:Georgia,serif;border:1px solid rgba(0,0,0,.2)'; b.lastChild.textContent = T(o[1]);
+      b.addEventListener('click', function () { P.set(o[0]); [].forEach.call(pw.children, function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); });
+      pw.appendChild(b);
+    });
+  }
+  /* 4.81.0 · the menu button and the menu show the icon chosen for the app (or the usual one) */
+  function iconBase() {
+    var base = (document.querySelector('script[src*="/kjt-local-bible/assets/panels.js"]') || {}).src || '';
+    return base ? base.replace(/panels\.js.*$/, 'app-icons/') : '/wp-content/plugins/kjt-local-bible/assets/app-icons/';
+  }
+  function appIcon() {
+    var n = ''; try { n = window.KJTApp && KJTApp.icon ? String(KJTApp.icon() || '') : ''; } catch (e) {}
+    return n ? iconBase() + n.toLowerCase() + '.png' : ((window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.icon) || '');
+  }
+  function showIcon() { var u = appIcon(); if (u) [].forEach.call(document.querySelectorAll('.kjt-more-btn img, .kjt-more__head img, .kjt-about__head img'), function (im) { im.src = u; }); }
+  /* 4.80.0 (app 3.4) · App icon: the icons that come with the app; the chosen one shows on the home screen */
+  var ICON_WORDS = { Purple: 'Purple', Navy: 'Navy blue', Black: 'Black', Green: 'Green', Wine: 'Wine red' };
+  function openIcon() {
+    var pg = page('icon', 'App icon'), body = pg.querySelector('.kjt-page__body');
+    showPage('icon');
+    var app = window.KJTApp, names = (app && app.icons ? String(app.icons()) : '').split(',').filter(function (n) { return n && ICON_WORDS[n]; }), cur = '';
+    try { cur = app.icon(); } catch (e) {}
+    body.innerHTML = ''; var box = document.createElement('div'); box.className = 'kap kjt-iconset'; body.appendChild(box);
+    var p = document.createElement('p'); p.className = 'kjt-tabset__lead'; p.textContent = T('Choose the icon of the app on your home screen. The phone may take a few seconds to show it.'); box.appendChild(p);
+    var grid = document.createElement('div'); grid.className = 'kjt-iconset__grid'; box.appendChild(grid);
+    var base = iconBase();
+    names.forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-iconset__b' + (n === cur ? ' is-on' : '');
+      var im = document.createElement('img'); im.src = base + n.toLowerCase() + '.png'; im.alt = ''; b.appendChild(im);
+      var sm = document.createElement('small'); sm.textContent = T(ICON_WORDS[n] || n) + (n === 'Purple' ? ' · ' + T('usual') : ''); b.appendChild(sm);
+      b.addEventListener('click', function () {
+        if (n === cur) return;
+        var ok = false; try { ok = app.setIcon(n); } catch (e) {}
+        if (ok) { cur = n; [].forEach.call(grid.children, function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); showIcon(); msg.textContent = '✓ ' + T('The new icon appears on your home screen in a moment. If a home-screen shortcut disappears, add it again from the list of apps.'); }
+        else msg.textContent = T('This phone did not let the app change its icon.');
+      });
+      grid.appendChild(b);
+    });
+    var msg = document.createElement('p'); msg.className = 'kjt-iconset__msg'; box.appendChild(msg);
+  }
+  /* 4.56.0 · Bottom buttons: the four buttons beside the menu, chosen here (the menu then leaves them out) */
+  function openTabs() {
+    var pg = page('tabs', 'Bottom buttons'), body = pg.querySelector('.kjt-page__body');
+    showPage('tabs');
+    function draw2() {
+      body.innerHTML = ''; var box = document.createElement('div'); box.className = 'kap kjt-tabset'; body.appendChild(box);
+      var p = document.createElement('p'); p.className = 'kjt-tabset__lead'; p.textContent = T('Choose the four buttons beside the menu. What is on the bottom bar is not repeated in the menu.'); box.appendChild(p);
+      var ch = tabsChosen(), bar = document.createElement('div'); bar.className = 'kjt-tabset__bar';
+      [0, 1, -1, 2, 3].forEach(function (i) {
+        var cell = document.createElement('div'); cell.className = 'kjt-tabset__slot' + (i < 0 ? ' is-menu' : '');
+        if (i < 0) { cell.innerHTML = '<span class="kjt-tabset__i">☰</span><small></small>'; cell.querySelector('small').textContent = T('Menu'); bar.appendChild(cell); return; }
+        var t = TAB_ALL[ch[i]]; cell.innerHTML = '<span class="kjt-tabset__i"></span><small></small>'; cell.firstChild.textContent = t[0]; cell.querySelector('small').textContent = lbl(t[1]); bar.appendChild(cell);
+      });
+      box.appendChild(bar);
+      ch.forEach(function (k, i) {
+        var row = document.createElement('label'); row.className = 'kjt-tabset__row';
+        var sp = document.createElement('span'); sp.textContent = T('Button') + ' ' + (i + 1); row.appendChild(sp);
+        var sel = document.createElement('select');
+        Object.keys(TAB_ALL).forEach(function (o) { var it = ITEMS.filter(function (x) { return x[0] === o; })[0], n = NEEDS[o]; if (n && !document.querySelector(n)) return;
+          var op = document.createElement('option'); op.value = o; op.textContent = TAB_ALL[o][0] + ' ' + lbl(it ? it[2] : TAB_ALL[o][1]); if (o === k) op.selected = true; if (o !== k && ch.indexOf(o) >= 0) op.disabled = true; sel.appendChild(op); });
+        sel.addEventListener('change', function () { var c2 = tabsChosen(); c2[i] = sel.value; try { localStorage.setItem(TAB_KEY, JSON.stringify(c2)); } catch (e) {} buildTabs(); draw(); draw2(); });
+        row.appendChild(sel); box.appendChild(row);
+      });
+      var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'kjt-tabset__reset'; rs.textContent = '↺ ' + T('Back to the usual buttons');
+      rs.addEventListener('click', function () { try { localStorage.removeItem(TAB_KEY); } catch (e) {} buildTabs(); draw(); draw2(); }); box.appendChild(rs);
+    }
+    draw2();
+  }
   function openSettings() {
     var pg = page('settings', 'Settings'), body = pg.querySelector('.kjt-page__body');
     showPage('settings');
     body.innerHTML = ''; var box = document.createElement('div'); box.className = 'kap kjt-set'; body.appendChild(box);
     function row(k, ic, t, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'kjt-more__row kjt-more__row--set kjt-set__row'; b.dataset.k = k;
-      b.innerHTML = '<span class="kjt-more__i" aria-hidden="true">' + ic + '</span><span class="kjt-more__t"></span><span class="kjt-set__go" aria-hidden="true">›</span>'; b.querySelector('.kjt-more__t').textContent = lbl(t); b.addEventListener('click', fn); box.appendChild(b); return b; }
+      b.innerHTML = '<span class="kjt-more__i" aria-hidden="true">' + ic + '</span><span class="kjt-more__t"></span><span class="kjt-set__go" aria-hidden="true">›</span>'; b.querySelector('.kjt-more__t').textContent = lbl(t); b.addEventListener('click', function (e) { fromSettings = true; try { fn(e); } finally { setTimeout(function () { fromSettings = false; }, 0); } }); box.appendChild(b); return b; }
     SETTINGS.forEach(function (it) { var n = NEEDS[it[0]]; if (n && !document.querySelector(n)) return; row(it[0], it[1], it[2], it[3]); });
     dpInfo().then(function (d) { if (d && !box.querySelector('[data-k=post]')) row('post', '📣', 'Daily verse post', openPost).classList.add('kjt-set__row--admin'); }, function () {});
   }
   /* 4.51.0 (app 2.2) · The daily Verse of the day post, for the website's admins: the picture in each chosen language and its words,
      sent with one tap to the Telegram channel and groups (set in WordPress: Tools > App notifications), or shared (SimpleX and others) */
-  var DP_LANGS = [['en', 'English', 'eng-kjv', 'VERSE OF THE DAY'], ['ar', 'العربية', 'arb-vd', 'آية اليوم'], ['el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'], ['ru', 'Русский', 'russyn', 'СТИХ ДНЯ'], ['zh', '中文', 'cmn-cu89s', '每日经文'], ['fr', 'Français', 'fraLSG', 'VERSET DU JOUR'], ['hi', 'हिन्दी', 'hin2017', 'आज का वचन'], ['es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'], ['tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW']];
+  var DP_LANGS = [['en', 'English', 'eng-kjv', 'VERSE OF THE DAY'], ['ar', 'العربية', 'arb-vd', 'آية اليوم'], ['el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'], ['ru', 'Русский', 'russyn', 'СТИХ ДНЯ'], ['zh', '中文', 'cmn-cu89s', '每日经文'], ['fr', 'Français', 'fraLSG', 'VERSET DU JOUR'], ['hi', 'हिन्दी', 'hin2017', 'आज का वचन'], ['es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'], ['tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'], ['de', 'Deutsch', 'deu1912', 'VERS DES TAGES']];
   var dpCache = null;
   function dpInfo(fresh) {
     if (dpCache && !fresh) return dpCache;
@@ -914,7 +1578,8 @@ document.addEventListener('click', function (e) {
     function draw(info) {
       box.innerHTML = '';
       box.appendChild(el('p', 'kjt-dp__lead', 'The Verse of the day as a picture and words in each language you tick. Look at them, then send with one tap.'));
-      if (!info.telegram) box.appendChild(el('p', 'kjt-dp__warn', 'Telegram is not set up yet: in WordPress, Tools › App notifications › Daily Verse of the day post (the bot\'s token and your channel and groups). Share works already.'));
+      if (!info.simplex) box.appendChild(el('p', 'kjt-dp__warn', 'The SimpleX bot is not set up yet: in WordPress, Tools › App notifications › Daily posts (SimpleX). Until then, Share opens the SimpleX app on this phone.'));
+      if (!info.telegram) box.appendChild(el('p', 'kjt-dp__warn', 'Telegram is not set up yet: in WordPress, KJT › Bible Corner › App notifications & Telegram › Daily posts (the bot\'s token and your channel and groups). Share works already.'));
       /* the morning reminder (app 2.2) */
       if (N.setPostReminder) {
         var rm = N.postReminder ? N.postReminder() : {}, rw = el('div', 'kjt-dp__rem'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!rm.on;
@@ -923,7 +1588,15 @@ document.addEventListener('click', function (e) {
         var save = function () { var p = (tm.value || '07:00').split(':'); N.setPostReminder(cb.checked, +p[0], +p[1], 'Verse of the day', 'Today\'s post is ready: look and send.'); };
         cb.addEventListener('change', save); tm.addEventListener('change', save); box.appendChild(rw);
       }
-      /* where to (Telegram) */
+      /* 4.77.0: where to: SimpleX first, then Telegram */
+      var pickedSx = dpGet('groups', null), sxBox = el('div', 'kjt-dp__chats');
+      if (info.simplex) {
+        sxBox.appendChild(el('strong', '', 'SimpleX: '));
+        info.groups.forEach(function (c) { var l = el('label', 'kjt-dp__chip'), x = el('input'); x.type = 'checkbox'; x.value = c.i; x.checked = !pickedSx || pickedSx.indexOf(c.i) >= 0; l.appendChild(x); l.appendChild(document.createTextNode(' ' + c.l)); sxBox.appendChild(l); });
+        sxBox.addEventListener('change', function () { dpSet('groups', chosenGroups()); });
+        box.appendChild(sxBox);
+      }
+      function chosenGroups() { return [].map.call(sxBox.querySelectorAll('input:checked'), function (x) { return +x.value; }); }
       var picked = dpGet('chats', null), chatBox = el('div', 'kjt-dp__chats');
       if (info.telegram) {
         chatBox.appendChild(el('strong', '', 'Telegram: '));
@@ -936,7 +1609,7 @@ document.addEventListener('click', function (e) {
       var langs = dpGet('langs', null) || info.langs || ['en'], lw = el('div', 'kjt-dp__langs');
       DP_LANGS.forEach(function (L) { var l = el('label', 'kjt-dp__chip'), x = el('input'); x.type = 'checkbox'; x.value = L[0]; x.checked = langs.indexOf(L[0]) >= 0; l.appendChild(x); l.appendChild(document.createTextNode(' ' + L[1])); lw.appendChild(l); });
       box.appendChild(lw);
-      var all = el('button', 'kjt-dp__all', '📤 Send all to Telegram'); all.type = 'button'; all.hidden = !info.telegram; box.appendChild(all);
+      var all = el('button', 'kjt-dp__all', '📤 Send all' + (info.simplex ? ' to SimpleX' + (info.telegram ? ' and Telegram' : '') : ' to Telegram')); all.type = 'button'; all.hidden = !info.telegram && !info.simplex; box.appendChild(all);
       var list = el('div', 'kjt-dp__list'); box.appendChild(list);
       var cards = {};
       function sync() {
@@ -949,16 +1622,16 @@ document.addEventListener('click', function (e) {
       all.addEventListener('click', function () {
         var todo = DP_LANGS.filter(function (L) { return langs.indexOf(L[0]) >= 0 && cards[L[0]] && cards[L[0]].ready(); }).map(function (L) { return cards[L[0]]; });
         if (!todo.length) return; all.disabled = true;
-        (function next(i) { if (i >= todo.length) { all.disabled = false; return; } todo[i].send().then(function () { next(i + 1); }); })(0);
+        (function next(i) { if (i >= todo.length) { all.disabled = false; return; } (info.simplex ? todo[i].sendSx() : Promise.resolve()).then(function () { return info.telegram ? todo[i].send() : null; }).then(function () { next(i + 1); }); })(0);
       });
       function card(L) {
         var c = el('section', 'kjt-dp__card'), h = el('h3', '', L[1]), st = el('p', 'kjt-dp__st'), img = el('img', 'kjt-dp__img'), cap = el('textarea', 'kjt-dp__cap'), row = el('div', 'kjt-dp__btns');
-        var tg = el('button', 'kjt-dp__tg', '📤 Telegram'), sh = el('button', 'kjt-dp__sh', '↗ ' + T('Share')); tg.type = sh.type = 'button'; tg.hidden = !info.telegram;
-        img.alt = ''; cap.rows = 6; cap.dir = 'auto'; c.appendChild(h); c.appendChild(st); c.appendChild(img); c.appendChild(cap); row.appendChild(tg); row.appendChild(sh); c.appendChild(row);
+        var sx = el('button', 'kjt-dp__tg kjt-dp__sx', '📤 SimpleX'), tg = el('button', 'kjt-dp__tg', '📤 Telegram'), sh = el('button', 'kjt-dp__sh', '↗ ' + T('Share') + ' (SimpleX…)'); sx.type = tg.type = sh.type = 'button'; tg.hidden = !info.telegram; sx.hidden = !info.simplex;
+        img.alt = ''; cap.rows = 6; cap.dir = 'auto'; c.appendChild(h); c.appendChild(st); c.appendChild(img); c.appendChild(cap); row.appendChild(sx); row.appendChild(tg); row.appendChild(sh); c.appendChild(row);
         var b64 = '', ok = false, lg = info.log && info.log[L[0]];
         function posted(t) { st.textContent = '✓ Sent today at ' + t; st.className = 'kjt-dp__st is-ok'; tg.textContent = '📤 Send again'; }
         if (lg && lg.d === info.today) posted(lg.t); else st.textContent = '';
-        tg.disabled = sh.disabled = true; img.src = ''; cap.value = T('Loading…');
+        tg.disabled = sh.disabled = sx.disabled = true; img.src = ''; cap.value = T('Loading…');
         fetch(ajaxUrl() + '?action=kjtb_app_notices&since=0&votd=1&lang=' + L[0] + '&tr=' + encodeURIComponent(L[2]) + '&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
           var v = j && j.success && j.data && j.data.votd; if (!v || !v.text) throw new Error('none');
           var bib = (window.KJTB && KJTB.versions && KJTB.versions[L[2]] && KJTB.versions[L[2]][1]) || '', rtl = /[֐-ࣿ]/.test(v.text);
@@ -968,7 +1641,7 @@ document.addEventListener('click', function (e) {
           b64 = url.split(',')[1]; img.src = url;
           var site = location.origin && /biblecorner/.test(location.host) ? location.origin + '/' : 'https://biblecorner.com/';
           cap.value = '☦ ' + L[3] + (date ? ' · ' + date : '') + '\n\n' + (rtl ? '«' + v.text + '»' : '“' + v.text + '”') + '\n— ' + v.ref + (bib ? ' (' + bib + ')' : '') + '\n\n' + site;
-          ok = true; tg.disabled = sh.disabled = false;
+          ok = true; tg.disabled = sh.disabled = sx.disabled = false;
           if (v.tr && v.tr !== L[2]) { st.textContent = '⚠ ' + (bib || L[2]) + ' is not on the website: the verse is in another Bible (' + v.tr + '). Install it in KJT Local Bible > Bibles before sending.'; st.className = 'kjt-dp__st is-bad'; }
         }).catch(function (e) { cap.value = ''; st.textContent = e && e.message === 'card' ? 'The picture maker is not on this page: open Read once, then come back.' : 'The Verse of the day could not be loaded (internet?).'; st.className = 'kjt-dp__st is-bad'; });
         function send() {
@@ -983,6 +1656,19 @@ document.addEventListener('click', function (e) {
           }).catch(function () { st.textContent = '✗ Not sent: no internet?'; st.className = 'kjt-dp__st is-bad'; }).then(function () { tg.disabled = false; });
         }
         tg.addEventListener('click', send);
+        /* 4.77.0: to the SimpleX groups, by the website's SimpleX bot */
+        function sendSx() {
+          var gs = chosenGroups(); if (!ok) return Promise.resolve();
+          if (!gs.length) { st.textContent = 'Tick at least one SimpleX group above.'; st.className = 'kjt-dp__st is-bad'; return Promise.resolve(); }
+          sx.disabled = true; st.textContent = 'Sending to SimpleX… (it can take a minute)'; st.className = 'kjt-dp__st';
+          var fd = new FormData(); fd.append('action', 'kjtb_dpost_sx'); fd.append('nonce', info.nonce); fd.append('img', b64); fd.append('caption', cap.value); fd.append('lang', L[0]); fd.append('groups', gs.join(','));
+          return fetch(ajaxUrl(), { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+            var sent = (j && j.success && j.data && j.data.sent) || [], good = sent.filter(function (x) { return x.ok; }), bad = sent.filter(function (x) { return !x.ok; });
+            if (good.length && !bad.length) { var t = new Date(); posted(('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2)); st.textContent += ' · SimpleX: ' + good.map(function (x) { return x.l; }).join(', '); }
+            else { st.textContent = (good.length ? '✓ ' + good.map(function (x) { return x.l; }).join(', ') + ' · ' : '') + '✗ ' + (bad.length ? bad.map(function (x) { return x.l + ': ' + x.err; }).join(' · ') : 'Not sent (' + ((j && j.data && j.data.why) || 'error') + ')'); st.className = 'kjt-dp__st is-bad'; }
+          }).catch(function () { st.textContent = '✗ Not sent: no internet?'; st.className = 'kjt-dp__st is-bad'; }).then(function () { sx.disabled = false; });
+        }
+        sx.addEventListener('click', sendSx);
         sh.addEventListener('click', function () {
           if (!ok) return; var name = 'verse-of-the-day-' + L[0] + '.png';
           if (N.shareImage) { N.shareImage(b64, name, cap.value); return; }
@@ -991,7 +1677,7 @@ document.addEventListener('click', function (e) {
             var a = document.createElement('a'); a.href = img.src; a.download = name; document.body.appendChild(a); a.click(); a.remove();
           }).catch(function () {});
         });
-        return { el: c, send: send, ready: function () { return ok; } };
+        return { el: c, send: send, sendSx: sendSx, ready: function () { return ok; } };
       }
       sync();
     }
@@ -1017,11 +1703,11 @@ document.addEventListener('click', function (e) {
       }).catch(function () { send.disabled = false; msg.textContent = T('Could not send. Please try again later.'); });
     });
   }
-  /* 4.48.0 · The Holy Fathers: their writings, a page of the app (assets/fathers.js, loaded the first time);
+  /* 4.48.0 · The Church Fathers: their writings, a page of the app (assets/fathers.js, loaded the first time);
      a Father's writings can be kept on the phone to read without internet */
   var hfLoading = null;
   function openFathers() {
-    var pg = page('fathers', 'The Holy Fathers'), body = pg.querySelector('.kjt-page__body');
+    var pg = page('fathers', 'The Church Fathers'), body = pg.querySelector('.kjt-page__body');
     showPage('fathers');
     if (pg.dataset.made) return;
     var src = APPJS ? APPJS.replace(/app-pages\.js(\?.*)?$/, 'fathers.js$1') : '';
@@ -1038,13 +1724,14 @@ document.addEventListener('click', function (e) {
     }, function () { body.innerHTML = '<p class="kap-note">' + T('Open this page once with internet: it is then kept on this device.') + '</p>'; });
   }
   /* My KJT, on this address (so the app's sign-in holds) */
-  function myUrl(hash) { var a = document.querySelector('.kjt-myh__btn'), u; try { u = new URL(a ? a.href : '/my-kjt/', location.href); } catch (e) { u = new URL('/my-kjt/', location.href); } return location.origin + u.pathname + (hash || ''); }
+  /* 4.56.0: the My KJT page's address (the first .kjt-myh__btn can be a button with no address: it gave a blank page) */
+  function myUrl(hash) { var a = document.querySelector('a.kjt-myh__btn[href*="my-kjt"]'), m = (window.KJTB_MY && KJTB_MY.my) || (a && a.href) || '/my-kjt/', u; try { u = new URL(m, location.href); } catch (e) { u = new URL('/my-kjt/', location.href); } if (!/my-kjt/.test(u.pathname)) u = new URL('/my-kjt/', location.href); return location.origin + u.pathname + (hash || ''); }
   /* 4.40.0 · a page of the website, shown inside the app (only its content: no header, footer or browser) */
   function openWeb(url, title) {
     var pg = page('web', title || ''), body = pg.querySelector('.kjt-page__body'); pg.querySelector('.kjt-page__t').textContent = title || '';
     var u; try { u = new URL(url, location.href); } catch (e) { return; } u.searchParams.set('kjt_embed', '1');
     var h = u.hash; u.hash = ''; var src = u.href + h;
-    if (!navigator.onLine) { body.innerHTML = '<p class="kap-note">' + T('This page needs the internet. Try again when you are connected.') + '</p>'; showPage('web'); return; }
+    if (!navigator.onLine && !/\/bible-library\/?$/.test(u.pathname)) { body.innerHTML = '<p class="kap-note">' + T('This page needs the internet. Try again when you are connected.') + '</p>'; showPage('web'); return; }
     body.innerHTML = '<p class="kjt-page__wait"></p><iframe class="kjt-page__frame" title="" allow="geolocation; web-share; clipboard-write; fullscreen"></iframe>'; body.classList.remove('is-loaded');
     body.querySelector('.kjt-page__wait').textContent = T('Loading…');
     var fr = body.querySelector('iframe'); fr.title = title || ''; fr.addEventListener('load', function () { body.classList.add('is-loaded'); }); fr.src = src;
@@ -1052,7 +1739,7 @@ document.addEventListener('click', function (e) {
   }
   /* 4.46.0: the app's language (inside the app the website's language menu is hidden): everything - the
      menus, Today, the Verse of the day - in the chosen language, with that language's Bible; the passage stays */
-  var LANG_NAMES = { en: 'English', ar: 'العربية', el: 'Ελληνικά', es: 'Español', fr: 'Français', hi: 'हिन्दी', ru: 'Русский', tl: 'Filipino', zh: '中文' };
+  var LANG_NAMES = { en: 'English', ar: 'العربية', el: 'Ελληνικά', es: 'Español', fr: 'Français', de: 'Deutsch', hi: 'हिन्दी', ru: 'Русский', tl: 'Filipino', zh: '中文' };
   var curLang = function () { return (window.KJTB_UI_LANG || document.documentElement.lang || 'en').slice(0, 2); };
   if (window.KJTB_LANG_URLS) document.documentElement.setAttribute('data-kjt-langs', '');
   function goLang(l) {
@@ -1117,13 +1804,22 @@ document.addEventListener('click', function (e) {
       stat.textContent = st.allowed ? '✓ ' + T('Notifications are on.') : T('Notifications are off on this phone.');
       box.appendChild(stat);
       if (!st.allowed) { var al = document.createElement('button'); al.type = 'button'; al.className = 'kjt-notes__allow'; al.textContent = '🔔 ' + T('Allow notifications'); al.addEventListener('click', function () { N.askNotes(); setTimeout(draw, 1500); }); box.appendChild(al); }
-      [['news', 'News from Bible Corner', 'When we have something to tell you.'], ['verse', 'Verse of the day each morning', 'A verse from the Bible, in your language.']].forEach(function (x) {
+      [['news', 'News from Bible Corner', 'When we have something to tell you.'], ['verse', 'Verse of the day', 'A verse from the Bible, in your language, at the time you choose.']].forEach(function (x) {
         var row = document.createElement('label'); row.className = 'kjt-notes__row';
         row.innerHTML = '<span class="kjt-notes__t"><strong></strong><small></small></span><input type="checkbox" role="switch">';
         row.querySelector('strong').textContent = T(x[1]); row.querySelector('small').textContent = T(x[2]);
         var cb = row.querySelector('input'); cb.checked = st[x[0]] !== false;
-        cb.addEventListener('change', function () { var s2 = N.notes() || {}; s2[x[0]] = cb.checked; N.setNotes(s2.news !== false, s2.verse !== false); });
-        box.appendChild(row);
+        var vt = null;
+        /* 4.56.0 (app 2.3): the time of the Verse of the day */
+        if (x[0] === 'verse' && N.setVerseTime) {
+          var tv = N.verseTime ? N.verseTime() : {}, pd = function (n) { return ('0' + n).slice(-2); };
+          vt = document.createElement('div'); vt.className = 'kjt-notes__time'; vt.hidden = !cb.checked;
+          vt.innerHTML = '<span></span><input type="time" step="300">'; vt.querySelector('span').textContent = T('Send it at');
+          var vin = vt.querySelector('input'); vin.value = pd(tv.h == null ? 7 : tv.h) + ':' + pd(tv.m == null ? 0 : tv.m);
+          vin.addEventListener('change', function () { var t = (vin.value || '07:00').split(':'); N.setVerseTime(+t[0] || 0, +t[1] || 0); });
+        }
+        cb.addEventListener('change', function () { var s2 = N.notes() || {}; s2[x[0]] = cb.checked; N.setNotes(s2.news !== false, s2.verse !== false); if (vt) vt.hidden = !cb.checked; });
+        box.appendChild(row); if (vt) box.appendChild(vt);
       });
       var test = document.createElement('button'); test.type = 'button'; test.className = 'kjt-notes__test'; test.textContent = T('Send a test notification');
       var done = document.createElement('p'); done.className = 'kjt-notes__done'; done.setAttribute('aria-live', 'polite');
@@ -1135,6 +1831,12 @@ document.addEventListener('click', function (e) {
       vrow.querySelector('strong').textContent = T('Vibration'); vrow.querySelector('small').textContent = T('If you feel nothing, check that vibration is on in your phone’s sound settings.');
       var vb = vrow.querySelector('button'); vb.textContent = T('Test vibration'); vb.addEventListener('click', function () { try { navigator.vibrate([200, 120, 200]); } catch (e) {} });
       box.appendChild(vrow);
+      /* 4.57.0: a short buzz for every button */
+      var trw = document.createElement('label'); trw.className = 'kjt-notes__row';
+      trw.innerHTML = '<span class="kjt-notes__t"><strong></strong><small></small></span><input type="checkbox" role="switch">';
+      trw.querySelector('strong').textContent = T('Vibrate when I tap a button'); trw.querySelector('small').textContent = T('A short buzz, so you feel each tap.');
+      var tcb = trw.querySelector('input'); tcb.checked = tapBuzzOn(); tcb.addEventListener('change', function () { try { localStorage.setItem('kjt_tap_buzz', tcb.checked ? '1' : '0'); } catch (e) {} });
+      box.appendChild(trw);
       /* 4.47.0 (app 2.0): a daily reminder to read, at the time chosen */
       if (N.reminder) {
         var rm = N.reminder() || {}, pad = function (n) { return ('0' + n).slice(-2); };
@@ -1163,9 +1865,18 @@ document.addEventListener('click', function (e) {
   }, true);
   /* ---------- 4.38.0: a new version of the app on the website ---------- */
   (function () {
-    var apk = (window.KJTB_OFFLINE_CONFIG && KJTB_OFFLINE_CONFIG.apk) || '', m = /bible-corner-kjt-([0-9.]+)\.apk/.exec(apk); if (!m) return;
-    var isApk = false, mine = ''; try { isApk = sessionStorage.getItem('kjtb_apk') === '1'; mine = localStorage.getItem('kjtb_appv') || ''; } catch (e) {}
+    var isApk = false, mine = '', shown = ''; try { isApk = sessionStorage.getItem('kjtb_apk') === '1'; mine = localStorage.getItem('kjtb_appv') || ''; } catch (e) {}
     if (!isApk) return;
+    var cfg = window.KJTB_OFFLINE_CONFIG || {};
+    offer(cfg.apk || '');
+    /* 4.110.0: the page may be the copy the app keeps for a fast start, made before a new app was put on the website:
+       ask the website itself which app is the newest */
+    try {
+      fetch((cfg.ajax || '/wp-admin/admin-ajax.php') + '?action=kjtb_desk&op=info&_=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.json(); }).then(function (j) { var a = j && j.data && j.data.android; if (a && a.url) offer(a.url); }).catch(function () {});
+    } catch (e) {}
+    function offer(apk) {
+    var m = /bible-corner-kjt-([0-9.]+)\.apk/.exec(apk || ''); if (!m || shown === m[1]) return;
     var newer = function (a, b) { a = a.split('.').map(Number); b = b.split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
     if (mine && !newer(m[1], mine)) return;
     try { if (sessionStorage.getItem('kjtb_upd_later') === m[1]) return; } catch (e) {}
@@ -1189,7 +1900,9 @@ document.addEventListener('click', function (e) {
     }
     bar.querySelector('button').textContent = T('Later');
     bar.querySelector('button').addEventListener('click', function () { try { sessionStorage.setItem('kjtb_upd_later', m[1]); } catch (e) {} bar.remove(); });
-    root.appendChild(bar);
+    var old = root.querySelector('.kjt-update'); if (old) old.remove();
+    shown = m[1]; root.appendChild(bar);
+    }
   })();
   /* Study: one place, with its two parts side by side (My study · Bible Study Journey) */
   var seg = null;
@@ -1210,18 +1923,21 @@ document.addEventListener('click', function (e) {
   /* which tab is lit */
   function draw() {
     var sjEl = $('kjtb-sj'), full = document.querySelector('.kjtb-full'), tab = 'read';
-    if (pageOpen) tab = /^(today|you|pray)$/.test(pageOpen) ? 'today' : '';
+    if (pageOpen) { var onBar = tabsChosen(), pk = pageOpen === 'web' ? '' : pageOpen; tab = onBar.indexOf(pk) >= 0 ? pk : /^(today|you|pray)$/.test(pageOpen) ? 'today' : ''; }
     else if (full && full === sjEl) { var t = sjEl.getAttribute('data-tab'); tab = t === 'listen' ? 'listen' : t === 'study' || t === 'journey' ? 'study' : t === 'today' ? 'today' : ''; if (tab === 'study') lastStudyTab = t; }
     else if (full && full.id === 'kjtb-dict') tab = 'dict';
     else if (full) tab = '';
     studySeg(full && full === sjEl && /^(study|journey)$/.test(sjEl.getAttribute('data-tab')) ? sjEl : null);
     /* the window's title says what it shows (its own tab row is not shown in the app) */
-    if (full && full === sjEl) { var TITLES = { listen: 'Listen', study: 'Study (tab)', passage: 'Search', journey: 'Study (tab)', today: "Today's readings" }, ti = document.querySelector('.kjtb-full-bar .kjtb-full-title'), want = lbl(TITLES[sjEl.getAttribute('data-tab')] || 'Study (tab)'); if (ti && ti.textContent !== want) ti.textContent = want; }
+    if (full && full === sjEl) { var TITLES = { listen: 'Listen', fathers: 'Church Fathers', study: 'Study (tab)', passage: 'Search', journey: 'Study (tab)', today: "Today's readings" }, ti = document.querySelector('.kjtb-full-bar .kjtb-full-title'), want = lbl(TITLES[sjEl.getAttribute('data-tab')] || 'Study (tab)'); if (ti && ti.textContent !== want) ti.textContent = want; }
     if (!more.hidden) tab = 'menu';
     var cmpOn = !!document.querySelector('#kjtb-compare-options:not([hidden])'); [].forEach.call(document.querySelectorAll('.kjtb-head__cmp'), function (c) { c.classList.toggle('is-on', cmpOn); c.setAttribute('aria-pressed', cmpOn ? 'true' : 'false'); });
     [].forEach.call(nav.children, function (b) { var on = b.dataset.tab === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   }
-  nav.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
+  nav.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; var k = b.dataset.tab;
+    if (/^(read|listen|study|today|dict|menu)$/.test(k)) { goTab(k); return; }
+    if (k === 'offline') { closePage(); openLibrary('device'); setTimeout(draw, 80); return; } /* 4.97.0: the Library's On This Device */
+    var it = ITEMS.filter(function (x) { return x[0] === k; })[0]; if (it) { closePage(); it[3](); setTimeout(draw, 80); } });
   function goTab(t) {
     closeMore();
     if (t === 'today') { if (pageOpen === 'today') return; openToday(); return; }
@@ -1262,7 +1978,14 @@ document.addEventListener('click', function (e) {
       b.click();
     }, { passive: true });
   })();
-  nav.addEventListener('click', function () { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }, true);
+  /* 4.57.0: every button tapped in the app gives a short buzz (Settings › Notifications › Vibration can turn it off) */
+  function tapBuzzOn() { try { return localStorage.getItem('kjt_tap_buzz') !== '0'; } catch (e) { return true; } }
+  document.addEventListener('click', function (e) {
+    if (!tapBuzzOn() || !e.isTrusted) return;
+    var b = e.target.closest && e.target.closest('button, a[href], [role="button"], summary, select, input[type="checkbox"], input[type="radio"]');
+    if (!b || b.disabled) return;
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
+  }, true);
   /* 4.43.0: the app opened at one place: a home-screen shortcut (?kjt_go=listen) or a friend's game link (?kg_join=CODE&kg_game=chess) */
   (function () {
     var u; try { u = new URL(location.href); } catch (e) { return; }
@@ -1313,6 +2036,7 @@ document.addEventListener('click', function (e) {
       if (r.cssRules && r.media) { var inner = []; rules(r.cssRules, inner); if (inner.length) out.push('@media ' + r.media.mediaText + '{' + inner.join('') + '}'); continue; }
       if (r.cssRules && !r.selectorText) { rules(r.cssRules, out); continue; }
       if (!r.selectorText || !r.style) continue;
+      if (/data-kjt-paper/.test(r.selectorText)) continue;   /* 4.87.0: the reading pages keep their own colours */
       var st = r.style, decl = '';
       var clip = /text/.test(st.getPropertyValue('background-clip') + st.getPropertyValue('-webkit-background-clip'));
       PROPS.forEach(function (p) { var v = st.getPropertyValue(p[0]); if (!v || /var\(/.test(v) || (clip && /^background/.test(p[0]))) return; var m = swap(v, p[1]); if (m) decl += p[0] + ':' + m + (st.getPropertyPriority(p[0]) ? ' !important' : '') + ';'; });
@@ -1327,9 +2051,15 @@ document.addEventListener('click', function (e) {
     tag.textContent = out.join('\n'); made = true; seen = document.styleSheets.length;
   }
   function on() { return document.documentElement.classList.contains('kjt-dark'); }
-  window.addEventListener('kjt-dark', function () { if (on()) build(); });
+  /* 4.81.0 · Appearance (Settings): as the phone, or always light, or always dark */
+  function look() { try { return localStorage.getItem('kjt_look') || 'auto'; } catch (e) { return 'auto'; } }
+  function want() { var L = look(); if (L === 'dark') return true; if (L === 'light') return false; try { return !!(window.KJTNative && KJTNative.dark && KJTNative.dark()); } catch (e) { return false; } }
+  function apply() { var d = want(); if (on() !== d) document.documentElement.classList.toggle('kjt-dark', d); if (d) build(); }
+  window.KJT_LOOK = { get: look, set: function (v) { try { if (v === 'auto') localStorage.removeItem('kjt_look'); else localStorage.setItem('kjt_look', v); } catch (e) {} apply(); } };
+  window.addEventListener('kjt-native', apply);
+  window.addEventListener('kjt-dark', apply);
   /* panels and pages that bring their own styles later: made again when new styles arrive */
   setInterval(function () { if (on() && document.styleSheets.length !== seen) build(); }, 4000);
-  if (on()) build();
+  apply();
   window.KJT_DARK_BUILD = build;
 })();

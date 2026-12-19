@@ -202,6 +202,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  /* 3.8.2: sort saved passages (date added, Bible order, tag, recently changed). */
  const sortSel=panel.querySelector('#kjtb-study-sort');
  try{const v=localStorage.getItem('kjtb_study_sort');if(sortSel&&v&&[...sortSel.options].some(o=>o.value===v))sortSel.value=v}catch(e){}
+ /* 4.76.0: the Bible of each bookmark (its own column, as in the Linux app) */
+ function trName(x){return String(KJTB.versions[x.translation]?.[1]||x.translation||'')}
  function bookIndex(code){const o=[...(book?book.options:[])].map(x=>x.value);const i=o.indexOf(code);return i<0?999:i}
  function sorter(){
   const v=sortSel?sortSel.value:'added-new',added=x=>+(x.created||x.updated||0),rev=/-rev$/.test(v),base=v.replace(/-rev$/,'');
@@ -211,6 +213,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   else if(base==='tag')f=(a,b)=>{const ta=(a.tags||[]).slice().sort()[0],tb=(b.tags||[]).slice().sort()[0];if(!ta&&tb)return 1;if(ta&&!tb)return -1;return (ta||'').localeCompare(tb||'')||bookIndex(a.book)-bookIndex(b.book)||(+a.chapter)-(+b.chapter)};
   else if(base==='note')f=(a,b)=>{const na=(a.note||'').trim(),nb=(b.note||'').trim();if(!na&&nb)return 1;if(na&&!nb)return -1;return na.localeCompare(nb)};
   else if(base==='pad')f=(a,b)=>{const pa=padsOf(a).slice().sort()[0],pb=padsOf(b).slice().sort()[0];if(!pa&&pb)return 1;if(pa&&!pb)return -1;return (pa||'').localeCompare(pb||'')||bookIndex(a.book)-bookIndex(b.book)||(+a.chapter)-(+b.chapter)};
+  else if(base==='tr')f=(a,b)=>trName(a).localeCompare(trName(b))||bookIndex(a.book)-bookIndex(b.book)||(+a.chapter)-(+b.chapter)||(+a.verse)-(+b.verse);
+  else if(base==='color'){const C=['yellow','green','blue','pink','purple','orange','red'];const ci=x=>{const i=C.indexOf(x.color);return i<0?(x.color?50:99):i};f=(a,b)=>ci(a)-ci(b)||bookIndex(a.book)-bookIndex(b.book)||(+a.chapter)-(+b.chapter)||(+a.verse)-(+b.verse)}
   else if(base==='changed')f=(a,b)=>(+b.updated||0)-(+a.updated||0);
   else if(base==='changed-old')f=(a,b)=>(+a.updated||0)-(+b.updated||0);
   else f=(a,b)=>added(b)-added(a);
@@ -220,9 +224,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  if(sortSel)sortSel.addEventListener('change',()=>{try{localStorage.setItem('kjtb_study_sort',sortSel.value)}catch(e){}visibleCount=60;render()});
  /* 3.8.3: saved passages as a compact table in a scrollable box. Click a heading to sort. */
- const COLS=[['passage','Passage','bible','bible-rev'],['pads','Study Pads','pad','pad-rev'],['added','Added','added-new','added-old'],['edited','Edited','changed','changed-old']];
+ const COLS=[['passage','Passage','bible','bible-rev'],['bible','Bible','tr','tr-rev'],['pads','Study Pads','pad','pad-rev'],['added','Added','added-new','added-old'],['edited','Edited','changed','changed-old']];
  /* 3.8.4: resizable columns (widths in px, remembered on this device; double-click an edge to reset) */
- const WKEY='kjtb_saved_widths',MINW={sel:30,passage:140,pads:70,tags:70,added:70,edited:70,act:60};
+ const WKEY='kjtb_saved_widths',MINW={sel:30,passage:140,bible:70,pads:70,tags:70,added:70,edited:70,act:60};
  function getWidths(){try{return JSON.parse(localStorage.getItem(WKEY))||null}catch(e){return null}}
  function setWidths(w){try{if(w)localStorage.setItem(WKEY,JSON.stringify(w));else localStorage.removeItem(WKEY)}catch(e){}}
  function fmtDate(t){t=+t;if(!t)return '\u2014';const d=new Date(t*1000);return d.toLocaleDateString(window.KJTB_UI&&window.KJTB_UI_LANG!=='en'?window.KJTB_UI.locale:undefined,{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
@@ -278,7 +282,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!matches.length){list.append(el('p','kjtb-study-empty','No matching passages.'));return}
   const shown=matches.slice(0,visibleCount),texts=[];
   const table=el('table','kjtb-saved-table'),thead=el('thead'),hr=el('tr'),tbody=el('tbody'),colgroup=el('colgroup'),cols={};
-  ['sel','passage','pads','added','edited','act'].forEach(k=>{const c=el('col','col-'+k);cols[k]=c;colgroup.append(c)});
+  ['sel','passage','bible','pads','added','edited','act'].forEach(k=>{const c=el('col','col-'+k);cols[k]=c;colgroup.append(c)});
   const saved=getWidths();
   if(saved&&window.innerWidth>720){let sum=0;Object.keys(cols).forEach(k=>{const w=Math.max(MINW[k],+saved[k]||0);if(w){cols[k].style.width=w+'px';sum+=w}});table.style.width=sum+'px';table.classList.add('is-sized')}
   function startResize(key,th,e){
@@ -310,14 +314,17 @@ document.addEventListener('DOMContentLoaded',()=>{
    const cb=document.createElement('input');cb.type='checkbox';cb.className='kjtb-study-select';cb.checked=selected.has(item.id);cb.setAttribute('aria-label','Select '+label(item));
    cb.addEventListener('change',()=>{if(cb.checked)selected.add(item.id);else selected.delete(item.id);tr.classList.toggle('is-selected',cb.checked);panel.querySelector('#kjtb-selection-count').textContent=selected.size+' selected';panel.classList.toggle('kjtb-has-selection',selected.size>0);all.checked=shown.every(x=>selected.has(x.id))});
    const tdSel=el('td','c-sel');tdSel.append(cb);
-   const tdP=el('td','c-passage'),openBtn=el('button','kjtb-study-open',label(item));openBtn.prepend(ribbon(item.color));openBtn.type='button';openBtn.title='Open '+label(item);openBtn.addEventListener('click',()=>open(item));
+   const tdP=el('td','c-passage'),openBtn=el('button','kjtb-study-open',label(item));openBtn.prepend(ribbon(padHex(item)));openBtn.type='button';openBtn.title='Open '+label(item);openBtn.addEventListener('click',()=>open(item));
    const preview=el('span','kjtb-verse-preview','');texts.push([item.id,preview]);tdP.append(openBtn,preview);
    if((item.note||'').trim()){const nl=el('span','kjtb-note-line','\u270E '+item.note.trim().replace(/\s+/g,' '));nl.title=item.note;tdP.append(nl)}
    const tdPad=el('td','c-pads');padsOf(item).forEach(t=>{const b=padChip(t,false,()=>P()&&P().open(t));b.title=TT('Open the Study Pad')+': '+(P()&&P().nameOf?P().nameOf(t):t);tdPad.append(b)});tdPad.title=padsOf(item).map(t=>P()&&P().nameOf?P().nameOf(t):t).join(', ');if(!padsOf(item).length){const ad=el('button','kjtb-padadd','\uFF0B');ad.type='button';ad.title=TT('Put it in a Study Pad');ad.setAttribute('aria-label',ad.title);ad.addEventListener('click',()=>askDetails(item,{focus:'pads'}));tdPad.append(ad)}
+   const tdB=el('td','c-bible',trName(item));tdB.title=tdB.textContent;
+   /* on a phone the columns are folded: the date and the Bible stay seen under the passage */
+   tdP.append(el('span','kjtb-row-meta',fmtDate(item.created||item.updated)+(item.updated&&fmtDate(item.updated)!==fmtDate(item.created)?' \u00b7 '+TT('edited')+' '+fmtDate(item.updated):'')+' \u00b7 '+trName(item)));
    const tdA=el('td','c-added',fmtDate(item.created||item.updated)),tdE=el('td','c-edited',fmtDate(item.updated));
    const tdX=el('td','c-act'),more=iconBtn(openRows.has(item.id)?'\u2303':'\u2304',openRows.has(item.id)?'Hide details':'Show verse and full note',()=>toggleRow(item,tr,more),'kjtb-ic--more');
    tdX.append(more,iconBtn('\u270E','Edit bookmark',()=>askDetails(item),'kjtb-ic--edit'),iconSvgBtn(NOTEBOOK,'Put it in a Study Pad',()=>askDetails(item,{focus:'pads'}),'kjtb-ic--pad'),iconBtn('\u2197','Share '+label(item),()=>share(item),'kjtb-ic--share'),iconBtn('\u2715','Remove '+label(item),async()=>{if(!confirm('Remove the bookmark for '+label(item)+'?'))return;try{const r=await send('delete',{id:item.id});records=r.records;selected.delete(item.id);openRows.delete(item.id);render();say(guest?'Bookmark removed.':'Bookmark removed. You can bring it back from Recently deleted for 30 days.')}catch(e){say(e.message)}},'kjtb-ic--del'));
-   tr.append(tdSel,tdP,tdPad,tdA,tdE,tdX);tbody.append(tr);
+   tr.append(tdSel,tdP,tdB,tdPad,tdA,tdE,tdX);tbody.append(tr);
    tr.addEventListener('dblclick',e=>{if(e.target.closest('button,input'))return;toggleRow(item,tr,more)});
    if(openRows.has(item.id)){const dr=buildDetail(item);tbody.append(dr);texts.push([item.id,dr.querySelector('.kjtb-study-verse')])}
   });
@@ -329,7 +336,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
  }
  function syncNote(){const found=records.find(x=>key(x)===key(current()));selectedId=found?.id||'';note.value=found?.note||''}
-  function open(x){const h='#/read/'+[x.translation,x.book,x.chapter,x.verse||0].map(encodeURIComponent).join('/');
+  function open(x){/* 4.91.0: a bookmark of several verses opens as the whole passage (as Today's readings do) */const re=+x.verse>0?rangeEnd(x):null,vv=re?(+x.verse)+'-'+(re[0]!==+x.chapter?re[0]+':':'')+re[1]:(x.verse||0);const h='#/read/'+[x.translation,x.book,x.chapter].map(encodeURIComponent).join('/')+'/'+vv;
    if(window.KJTB_SOLO){let went=false;if(BC){const f=e=>{if(e.data&&e.data.t==='went'){went=true;BC.removeEventListener('message',f)}};BC.addEventListener('message',f);BC.postMessage({t:'go',hash:h})}
     setTimeout(()=>{if(went)return;try{if(window.opener&&!window.opener.closed){window.opener.location.hash=h;window.opener.focus();return}}catch(e){}window.open(location.pathname+h,'kjtb-bible')},450);say('Opened '+label(x)+'.');return}
    location.hash=h;window.dispatchEvent(new Event('hashchange'));last={translation:x.translation,book:x.book,chapter:x.chapter,verse:x.verse};note.value=x.note||'';selectedId=x.id||'';say('Opened '+label(x)+'.')}
@@ -369,7 +376,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const NOTEBOOK='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="2" width="14.5" height="20" rx="2.2" fill="currentColor"/><path d="M3.5 6h4M3.5 10h4M3.5 14h4M3.5 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 7.5h6.5M10.5 11h6.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></svg>';
  const HL={yellow:'#e0b400',green:'#43a047',blue:'#1e88e5',pink:'#d81b60',purple:'#8e24aa'};
  function svgIcon(svg,cls){const s=document.createElement('span');s.className='kjtb-svgic '+(cls||'');s.setAttribute('aria-hidden','true');s.innerHTML=svg;return s}
- function ribbon(color){const r=svgIcon(RIBBON,'kjtb-ribbon');r.style.color=HL[color]||'#8e2438';return r}
+ function ribbon(color){const r=svgIcon(RIBBON,'kjtb-ribbon');r.style.color=(color&&color[0]==='#')?color:(HL[color]||'#8e2438');return r}
+ function padHex(item){try{const P=window.KJTB_PADS;if(!P||localStorage.getItem('kjtb_padcol')==='0')return '';for(const t of (item.tags||[])){const c=P.colorOf(t);if(c)return c}}catch(e){}return ''}
  function iconSvgBtn(svg,title,fn,cls){const b=el('button','kjtb-ic'+(cls?' '+cls:''));b.append(svgIcon(svg));b.type='button';b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',e=>{e.stopPropagation();fn()});return b}
  const padRef=x=>[x.translation,String(x.book||'').toUpperCase(),+x.chapter,+(x.verse||0)].join('|');
  /* 4.19.0: one window to add or change a bookmark: the passage (from chapter:verse to chapter:verse), its colour,
@@ -379,7 +387,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const host=panel.closest('.kjtb')||document.body;host.querySelector('.kjtb-dlg-overlay')?.remove();
   const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   const fresh=!!opts.fresh,ov=mk('div','kjtb-dlg-overlay'),dlg=mk('div','kjtb-dlg kjtb-bmed');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
-  const title=mk('h3','kjtb-dlg__title');const rib=ribbon(item.color);title.append(rib,mk('span','',fresh?'Bookmark saved':'Edit bookmark'));dlg.setAttribute('aria-label',TT(fresh?'Bookmark saved':'Edit bookmark'));
+  const title=mk('h3','kjtb-dlg__title');const rib=ribbon(padHex(item));title.append(rib,mk('span','',fresh?'Bookmark saved':'Edit bookmark'));dlg.setAttribute('aria-label',TT(fresh?'Bookmark saved':'Edit bookmark'));
   dlg.append(title,mk('p','kjtb-dlg__ref',label(item)));
   /* --- this bookmark --- */
   const secB=mk('section','kjtb-bmed__sec kjtb-bmed__sec--bm');const hB=mk('h4','kjtb-bmed__h');hB.append(svgIcon(RIBBON,'kjtb-ribbon'),mk('span','','This bookmark'));secB.append(hB);
@@ -398,10 +406,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   verseMax(fv,fc.value);verseMax(tv,tc.value||fc.value);fc.addEventListener('change',()=>verseMax(fv,fc.value));tc.addEventListener('change',()=>verseMax(tv,tc.value||fc.value));
   tv.addEventListener('input',()=>{if(tv.value&&!tc.value){tc.value=fc.value;verseMax(tv,tc.value)}});
   /* colour */
-  let color=item.color||'';const sw=mk('div','kjtb-bmed__colors');sw.setAttribute('role','group');sw.setAttribute('aria-label','Colour');
+  /* 4.84.0: no colour of its own: a bookmark takes the colours of its Study Pads (an old colour is cleared when saved) */
+  let color='';const sw=mk('div','kjtb-bmed__colors');sw.setAttribute('role','group');sw.setAttribute('aria-label','Colour');
   const CN={yellow:'Yellow',green:'Green',blue:'Blue',pink:'Pink',purple:'Purple'};
   const drawSw=()=>{sw.replaceChildren();['',...Object.keys(HL)].forEach(c=>{const b=mk('button','kjtb-bmed__sw'+(c===color?' on':''));b.type='button';b.style.setProperty('--sw',HL[c]||'#fff');b.setAttribute('aria-pressed',c===color?'true':'false');const nm=c?CN[c]:'No colour';b.title=nm;b.setAttribute('aria-label',nm);if(!c)b.textContent='∅';b.addEventListener('click',()=>{color=c;rib.style.color=HL[c]||'#8e2438';drawSw()});sw.append(b)})};drawSw();
-  secB.append(mk('p','kjtb-dlg__label','Colour'),sw);
+  void sw;
   /* 4.32.0: no more hashtags. Study Pads are chosen here: tap one to put this passage in it, tap again to take it out.
      (Tags that are not Study Pads, such as a child's stickers, are kept as they are.) */
   const chosenP=new Set(padsOf(item)),keepT=plainTagsOf(item);
@@ -482,7 +491,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   btns.append(saveB,skipB);if(CHILD())dlg.append(nl,area,tl,chips,askl,msg,btns);else dlg.append(tl,chips,newTags,pchips,newPadSlot,nl,area,askl,msg,btns); /* 4.9.9: your tags first */ov.append(dlg);root.append(ov);
   setTimeout(()=>area.focus({preventScroll:true}),30);
  }
-  window.KJTB_STUDY_API={records:()=>records.slice(),reload:()=>sendRaw('list').then(r=>{records=r.records||[];render();syncNote();return records.slice()}),tell:()=>tell('pads'),setRecords:x=>{records=x||[];render();syncNote();tell('restore')},stickers:STICKERS,child:CHILD,bookmark:bookmarkRange,askDetails,shouldAsk,label,key,guest,
+  window.KJTB_STUDY_API={records:()=>records.slice(),reload:()=>sendRaw('list').then(r=>{records=r.records||[];render();syncNote();return records.slice()}),tell:()=>tell('pads'),setRecords:x=>{records=x||[];render();syncNote();tell('restore')},stickers:STICKERS,child:CHILD,bookmark:bookmarkRange,askDetails,shouldAsk,label,key,guest,open,
   tags:(id,tags)=>send('update_tags',{id,tags:tags.join(',')}).then(r=>{records=r.records;render();return records.slice()}),
   /* 4.33.0: a bookmark's verses and Study Pads in one step (the verse bar) */
   edit:data=>send('edit',data).then(r=>{records=r.records;render();return records.slice()}),
@@ -514,8 +523,16 @@ document.addEventListener('DOMContentLoaded',()=>{
      const body=new URLSearchParams({action:'kjtb_export_andbible',nonce:KJTB_STUDY.nonce,clientUser:String(KJTB_OFFLINE_CONFIG.userId)});
      const r=await fetch(KJTB_STUDY.ajax,{method:'POST',credentials:'same-origin',body,cache:'no-store'});const ct=r.headers.get('content-type')||'';
      if(!r.ok||!/zip/i.test(ct)){let m='Could not export the AndBible backup. Your study was not changed.';try{const j=await r.json();if(j&&j.data&&j.data.message)m=j.data.message}catch(e){}throw Error(m)}
+     /* 4.86.0: how many bookmarks went in, and how to bring them into AndBible */
+     const nb=+(r.headers.get('X-KJT-Export')||0),np=+(r.headers.get('X-KJT-Export-Pads')||0);
+     if(r.headers.get('X-KJT-Export')!==null&&!nb){throw Error(TT('There are no bookmarks in your study to export yet.'))}
      const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='my-study-andbible.abdb.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-     sayB('Your AndBible backup was downloaded. Your study was not changed.');
+     sayB(TT('Your AndBible file is ready')+': '+nb+' '+TT('bookmarks')+(np?', '+np+' '+TT('Study Pads'):'')+'. '+TT('To bring them into AndBible, open the file with AndBible (from your Downloads, or share it to AndBible). They are added to what AndBible already has; nothing there is replaced.'));
+     /* 4.87.0: in the phone app, the file goes straight into AndBible */
+     if(window.KJTNative&&KJTNative.andbible){const m=zone.querySelector('#kjtb-backup-message')||exportButton.parentNode;const ob=document.createElement('button');ob.type='button';ob.className='kjtb-button kjtb-andbible-open';ob.textContent=TT('Open in AndBible');ob.style.marginTop='.5em';ob.style.display='block';
+      zone.querySelectorAll('.kjtb-andbible-open').forEach(x=>x.remove());
+      ob.addEventListener('click',()=>{const fr=new FileReader();fr.onload=()=>{const t=String(fr.result);KJTNative.andbible(t.slice(t.indexOf(',')+1),'my-study-andbible.abdb.zip')};fr.readAsDataURL(blob)});
+      (m.after?m.after(ob):m.append(ob))}
     }catch(e){sayB(TT(e.message))}finally{exportButton.disabled=false}
     return;
   }

@@ -112,6 +112,7 @@ body.bc{margin:0;background:var(--bc-paper);color:var(--bc-ink);font:17px/1.6 sy
 .bc-results p{margin:.25rem 0 0;font-family:Georgia,serif}
 .bc-results mark{background:#ffe58a;padding:0 .1em;border-radius:.2em}
 .bc-none{color:var(--bc-muted)}
+.bc-fixed{margin:.2em 0 .6em;font-size:1.02em}
 .bc-verlist{padding-inline-start:1.2rem}
 .bc-verlist small{color:var(--bc-muted)}
 

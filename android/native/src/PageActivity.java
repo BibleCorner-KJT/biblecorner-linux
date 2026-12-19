@@ -39,6 +39,9 @@ public class PageActivity extends Activity {
 
     /** 4.27: the Living Atlas of the Levant, kept inside the app (works with no internet) */
     static final String ATLAS = "file:///android_asset/atlas/levant-atlas.html";
+    /** 4.37: The alphabet of the Bible lands (the website's section, with "write your name"), kept inside the app too */
+    static final String ALPHABET = "file:///android_asset/alphabet/alphabet.html";
+    static boolean local(String u) { return ATLAS.equals(u) || ALPHABET.equals(u); }
 
     static void open(Activity from, String url) { Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
 
@@ -63,6 +66,7 @@ public class PageActivity extends Activity {
         setContentView(root);
         url = getIntent().getData() != null ? getIntent().getData().toString() : Net.site();
         if (url.equals(ATLAS)) { out.setVisibility(View.GONE); title.setText(T.t("Living Atlas")); webPage(url); return; }
+        if (url.equals(ALPHABET)) { out.setVisibility(View.GONE); title.setText(T.t("The alphabet of the Bible lands")); webPage(url); return; }
         Uri u = Uri.parse(url);
         if (ours(u)) article(u); else webPage(url);
     }
@@ -137,14 +141,14 @@ public class PageActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri x = r.getUrl(); String sc = x.getScheme() == null ? "" : x.getScheme();
                 if (!sc.startsWith("http")) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
-                if (ATLAS.equals(url)) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
+                if (local(url)) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
                 return false;
             }
-            @Override public void onPageFinished(WebView v, String s) { v.evaluateJavascript(K.crossJs(PageActivity.this), null); if (v.getTitle() != null && !ATLAS.equals(url)) title.setText(v.getTitle()); }
+            @Override public void onPageFinished(WebView v, String s) { v.evaluateJavascript(K.crossJs(PageActivity.this), null); if (v.getTitle() != null && !local(url)) title.setText(v.getTitle()); }
         });
         body.addView(web);
-        if (!ATLAS.equals(u)) title.setText(Uri.parse(u).getHost());
-        web.loadUrl(ATLAS.equals(u) && !"en".equals(K.lang()) ? u + "#lang=" + K.lang() : u);
+        if (!local(u)) title.setText(Uri.parse(u).getHost());
+        web.loadUrl(local(u) ? u + "#lang=" + K.lang() + (K.dark() ? "&dark=1" : "") : u);
     }
 
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }

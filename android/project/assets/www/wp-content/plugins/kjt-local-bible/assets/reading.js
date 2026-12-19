@@ -117,6 +117,15 @@
     autoOn: function () { return !!(S.settings && S.settings.auto); },
     get: function () { return Object.keys(S.read || {}).length || Object.keys(S.days || {}).length ? JSON.parse(JSON.stringify(S)) : null; },
     church: function () { return JSON.parse(JSON.stringify(S.church || {})); },
+    /* 4.139.0: continuous reading marks the chapters added under the reader */
+    readOf: function (k) { return S.read[k] || null; },
+    markKey: function (k, how) { if (k && !S.read[k]) mark(k, how || 'button'); },
+    again: function (k) { if (k) mark(k, 'again'); },
+    unmarkKey: function (k) { unmark(k); },
+    label: function (k) { return label(k); },
+    today: function () { return today(); },
+    fmt: function (d) { return fmt(d); },
+    open: function (k) { openChapter(k); },
     add: function (x) { var c = clean(x); if (!c) return false; S = promote(merge(S, c), today()); persist(); if (R.signedIn) push(); try { drawPanel(); drawBar(); checkMilestones(true); } catch (e) {} return true; }
   };
   /* 4.34.0: back in the app or the tab: send what waits, and bring in what you read on your other devices */
@@ -206,7 +215,7 @@
     ['catholic', '\ud83e\udd1d', 'The Catholic Epistles', 'Read James to Jude', function (s) { return full(s, 'catholic'); }, 'Beloved, let us love one another: for love is of God.', '1 John 4:7'],
     ['revelation', '\ud83d\udc51', 'The Revelation', 'Read the Revelation of St John', function (s) { return full(s, 'revelation'); }, 'Even so, come, Lord Jesus.', 'Revelation 22:20'],
     ['nt', '\ud83d\udcd6', 'The New Testament', 'Read the whole New Testament', function (s) { return s.nt[1] > 0 && s.nt[0] >= s.nt[1]; }, 'For the word of God is quick, and powerful, and sharper than any twoedged sword.', 'Hebrews 4:12'],
-    ['bible', '\u2626\ufe0f', 'The whole Holy Bible', 'Read every chapter of the Bible. Glory to God for all things!', function (s) { return s.total > 0 && s.read >= s.total; }, 'The grass withereth, the flower fadeth: but the word of our God shall stand for ever.', 'Isaiah 40:8'],
+    ['bible', '\u2626', 'The whole Holy Bible', 'Read every chapter of the Bible. Glory to God for all things!', function (s) { return s.total > 0 && s.read >= s.total; }, 'The grass withereth, the flower fadeth: but the word of our God shall stand for ever.', 'Isaiah 40:8'],
     ['streak7', '\ud83c\udf05', 'New every morning', 'Read on 7 days in a row', function (s) { return s.bestStreak >= 7; }, 'His compassions fail not. They are new every morning.', 'Lamentations 3:22-23'],
     ['streak40', '\ud83c\udfd4\ufe0f', 'Forty days', 'Read on 40 days in a row, like the forty days of the Fast', function (s) { return s.bestStreak >= 40; }, 'Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God.', 'Matthew 4:4'],
     ['plan', '\ud83c\udfc1', 'A plan completed', 'Finish a reading plan', function () { return !!S.earned.plan || (planStatus() || {}).complete; }, 'I press toward the mark for the prize of the high calling of God in Christ Jesus.', 'Philippians 3:14']
@@ -260,6 +269,7 @@
     S.read[k] = r ? [r[0], t, (r[2] || 1) + 1] : [t, t, 1];
     S.days[t] = (S.days[t] || 0) + 1;
     persist(); drawBar(); checkMilestones(false); drawPanel();
+    try { document.dispatchEvent(new Event('kjtb-journey')); } catch (e) {}
     var b = BY[k.split('.')[0]];
     lastNote = b && b.group === 'gospels' ? 'Glory to Thee, O Lord, glory to Thee!' : how === 'auto' ? 'Marked as read.' : 'Glory to God!';
     drawBar();
@@ -269,6 +279,7 @@
     if ((r[2] || 1) > 1) S.read[k] = [r[0], r[1], r[2] - 1]; else delete S.read[k];
     var t = today(); if (S.days[t]) { S.days[t]--; if (!S.days[t]) delete S.days[t]; }
     lastNote = ''; persist(); drawBar(); drawPanel();
+    try { document.dispatchEvent(new Event('kjtb-journey')); } catch (e) {}
   }
   var bar = null, barTop = null, lastNote = '', shownAt = 0, shownKey = null, autoDone = false;
   /* 4.3.1: the same "Mark as read" control above the chapter too (bar at the end stays) */

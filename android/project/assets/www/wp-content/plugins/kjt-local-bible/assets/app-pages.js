@@ -48,8 +48,14 @@
       var sm = d.querySelector('summary'), spans = sm ? sm.querySelectorAll('span span') : [];
       var f = { id: d.id, title: txt(spans[0]) || txt(sm), sub: txt(spans[1]), passages: [] };
       [].forEach.call(d.querySelectorAll('a[href*="#/p/"]'), function (a) {
+        if (!/\d/.test(txt(a))) return; /* 4.84.0: "Read the whole chapter" is not a passage of its own */
         var block = a.parentElement, verses = [];
-        [].forEach.call(block.querySelectorAll('p'), function (p) { var n = p.querySelector('span'), num = txt(n), all = txt(p); verses.push([num, num && all.indexOf(num) === 0 ? all.slice(num.length).trim() : all]); });
+        [].forEach.call(block.querySelectorAll('p'), function (p) {
+          if (p.contains(a)) return;
+          var c = p.cloneNode(true); [].forEach.call(c.querySelectorAll('a'), function (x) { x.remove(); });
+          var n = c.querySelector('span'), num = txt(n), all = txt(c); if (!all) return;
+          verses.push([num, num && all.indexOf(num) === 0 ? all.slice(num.length).trim() : all]);
+        });
         f.passages.push({ ref: txt(a), href: a.getAttribute('href'), verses: verses });
       });
       if (f.title) out.feelings.push(f);
@@ -120,11 +126,11 @@
         if (a && txt(el) === txt(a)) { p.ref = txt(a); p.href = a.getAttribute('href'); return; }
         p.blocks.push({ q: !!el.closest('blockquote'), t: keepLines(el) });
       });
-      if (/lord.?s prayer|notre p|padre nuestro|отче|πάτερ|ابانا|أبانا|天父|हे हमारे/i.test(p.title) || !out.prayers.length) p.icon = '✝️';
+      if (/lord.?s prayer|notre p|padre nuestro|отче|πάτερ|ابانا|أبانا|天父|हे हमारे|vater ?unser/i.test(p.title) || !out.prayers.length) p.icon = '✝️';
       if (p.blocks.length) out.prayers.push(p);
     });
     var cr = doc.querySelector('#creed details');
-    if (cr) out.prayers.push({ id: 'creed', title: txt(cr.querySelector('h3')) || txt(doc.querySelector('#creed h2')), blocks: [].map.call(cr.querySelectorAll('p'), function (x) { return { t: keepLines(x) }; }), icon: '☦️' });
+    if (cr) out.prayers.push({ id: 'creed', title: txt(cr.querySelector('h3')) || txt(doc.querySelector('#creed h2')), blocks: [].map.call(cr.querySelectorAll('p'), function (x) { return { t: keepLines(x) }; }), icon: '☦' });
     var po = doc.querySelector('#poem');
     if (po) { var art = po.querySelector('article'); if (art) out.prayers.push({ id: 'poem', title: txt(po.querySelector('h2')), by: txt(po.querySelector('h2 + p')), blocks: [].map.call(art.querySelectorAll('p'), function (x) { return { t: keepLines(x), poem: true }; }), icon: '🕊️' }); }
     [].forEach.call(doc.querySelectorAll('#shared-prayers article'), function (ar, i) {

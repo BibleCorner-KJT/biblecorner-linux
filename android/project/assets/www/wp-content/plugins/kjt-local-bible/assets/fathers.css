@@ -1,4 +1,4 @@
-/* KJT Local Bible 4.48.0 · The Holy Fathers (the page and the app) */
+/* KJT Local Bible 4.48.0 · The Church Fathers (the page and the app) */
 .kjt-hf{max-width:62rem;margin:0 auto;color:#2a1630;font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 .kjt-hf__wait{padding:2rem 1rem;text-align:center;color:#6b5a70}
 .kjt-hf__intro p{margin:0 0 .6rem;font-size:1.05rem;line-height:1.65}.kjt-hf__note{color:#6b5a70;font-size:.92rem!important}
@@ -86,7 +86,7 @@
 .kjt-hf__bio dt{font:800 .72rem/1.9 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f3c548}
 .kjt-hf__bio dd{margin:0;color:#fff}
 @media (max-width:560px){.kjt-hf__bio{grid-template-columns:1fr;gap:.1rem}.kjt-hf__bio dd{margin-bottom:.45rem}}
-/* 4.50.0 · the Holy Fathers in the Bible reader: the switch, the choice, Listen, the Bible places */
+/* 4.50.0 · the Church Fathers in the Bible reader: the switch, the choice, Listen, the Bible places */
 .kjtb-mode{display:flex;justify-content:center;gap:4px;width:max-content;max-width:calc(100% - 24px);margin:12px auto 8px;padding:4px;border-radius:999px;background:#f3ecdc;border:1px solid #e3d3a0}
 .kjtb-mode button{display:inline-flex;align-items:center;gap:.35em;min-height:38px;padding:6px 18px;border:0;border-radius:999px;background:transparent;color:#3e093f;font:700 .95rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .kjtb-mode button[aria-selected=true]{background:#3e093f;color:#fff;box-shadow:0 2px 6px rgba(62,9,63,.25)}
@@ -152,3 +152,98 @@ html.kjt-app body #kjtb-reader-card.kjtb-mode-fathers{padding-top:calc(env(safe-
 .kjtb-fr__rl[hidden]{display:none}
 .kjtb-fr__home{display:inline-flex;align-items:center;min-height:38px;margin:2px 0 8px;padding:6px 16px;border:1px solid #d9c690;border-radius:999px;background:#fffdf6;color:#3e093f;font:800 .92rem system-ui,sans-serif;cursor:pointer}
 .kjtb-fr__home[hidden]{display:none}
+/* 4.52.0 · topics */
+.kjt-hf__th{margin:1.2rem 0 .5rem;font:800 .78rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a6a2a}
+.kjt-hf__topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1rem}
+.kjt-hf__topic{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;border:1px solid #e3d3a0;border-radius:999px;background:#fffdf6;color:#3e093f;font:700 .86rem system-ui,sans-serif;cursor:pointer;text-align:start}
+.kjt-hf__topic:hover,.kjt-hf__topic:focus-visible{border-color:#c9a227;background:#fbf2d5}
+.kjt-hf__topic.is-on{background:#3e093f;border-color:#3e093f;color:#fff}
+.kjt-hf__ti{font-size:1.05em;line-height:1}
+.kjt-hf__topics--small .kjt-hf__topic{min-height:30px;padding:3px 10px;font-size:.78rem}
+.kjt-hf__thead{display:flex;align-items:center;gap:.4em;margin:.6rem 0 .6rem;font:800 1.35rem "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjt-hf__tlist{display:flex;flex-direction:column;gap:14px}
+.kjt-hf__tfather{display:flex;flex-direction:column;gap:6px}
+.kjt-hf__tname{display:flex;align-items:center;gap:10px;margin:0}
+.kjt-hf__tname>span{display:flex;flex-direction:column}
+.kjt-hf__tname strong{font:700 1rem "Roboto Slab",Georgia,serif;color:#3e093f}
+.kjt-hf__tname small{font:.78rem system-ui,sans-serif;color:#8a6a2a}
+.kjt-hf__tface{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #c9a227;display:inline-flex;align-items:center;justify-content:center;background:#3e093f;font-size:1.1rem}
+.kjt-hf__ftopics{margin:.6rem 0}
+.kjt-hf__ftl{display:block;margin-bottom:4px;font:800 .72rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a6a2a}
+.kjt-hf__ftopics .kjt-hf__topics{margin:0}
+.kjtb-fr__start .kjt-hf__topics{margin-bottom:.4rem}
+.kjt-hf .kjt-hf__topic,.kjtb-fr .kjt-hf__topic{min-height:32px;padding:4px 11px;font-size:.84rem;line-height:1.25}
+.kjt-hf .kjt-hf__topics--small,.kjtb-fr .kjt-hf__topics--small{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.kjt-hf .kjt-hf__topics--small .kjt-hf__topic,.kjtb-fr .kjt-hf__topics--small .kjt-hf__topic{flex:none;white-space:nowrap;min-height:30px;font-size:.78rem}
+.kjt-hf .kjt-hf__ftopics .kjt-hf__topic{min-height:28px;padding:3px 10px;font-size:.78rem}
+.kjt-hf__ftopics{text-align:start}
+.kjt-hf .kjt-hf__work,.kjtb-fr .kjt-hf__work{flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:3px;text-align:start}
+.kjt-hf .kjt-hf__work small,.kjtb-fr .kjt-hf__work small{margin:0!important;text-align:start;line-height:1.4}
+.kjt-hf .kjt-hf__work small:empty,.kjtb-fr .kjt-hf__work small:empty{display:none}
+/* 4.55.0 · highlights in the Fathers' writings */
+.kjtb mark.kjtb-fm,.kjtb-fr mark.kjtb-fm{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;transition:box-shadow .3s}
+mark.kjtb-fm--yellow{background:rgba(255,200,61,.55)}mark.kjtb-fm--green{background:rgba(74,190,120,.45)}
+mark.kjtb-fm--blue{background:rgba(80,150,240,.4)}mark.kjtb-fm--pink{background:rgba(240,110,170,.42)}
+mark.kjtb-fm.is-flash{box-shadow:0 0 0 3px #8e2438;animation:kjtbFmFlash .6s 3}
+@keyframes kjtbFmFlash{50%{box-shadow:0 0 0 3px transparent}}
+.kjtb-fmbar{flex-wrap:wrap;justify-content:center;border-radius:22px!important;max-width:min(560px,calc(100vw - 24px))}
+.kjtb-fmbar .kjtb-fmbar__n{width:auto!important;min-width:44px;max-width:9.5em;padding:0 .7rem!important;border-radius:999px!important;color:#2a0a2c!important;font:800 .82rem system-ui,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kjtb-fmbar .is-on{outline:3px solid #fff;outline-offset:1px}
+.kjtb-fmbar .kjtb-pmbar__rm{color:#fff}
+.kjtb-fr__hlb{min-height:36px;padding:4px 12px;border:1px solid #d9c690;border-radius:999px;background:#fffdf6;color:#3e093f;font:800 .9rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__hlopen{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:2px 0 6px;padding:10px 14px;border:1px solid #d9c690;border-radius:12px;background:#fffdf6;color:#3e093f;font:inherit;cursor:pointer;text-align:left}
+.kjtb-fr__hlopen strong{font:800 1rem system-ui,sans-serif}.kjtb-fr__hlopen small{min-width:28px;padding:2px 8px;border-radius:999px;background:#3e093f;color:#fff;font:800 .8rem system-ui,sans-serif;text-align:center}
+.kjtb-fr__hlcols{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:.3rem 0}
+.kjtb-fr__hlcw{display:inline-flex;align-items:center;gap:2px}
+.kjtb-fr__hlc{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid #d8c6e0;border-radius:999px;background:#fff;color:#3e093f;font:700 .88rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__hlc.is-on{background:#3e093f;color:#fff;border-color:#3e093f}
+.kjtb-fr__hle{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#6b5a70;font-size:1rem;cursor:pointer}
+.kjtb-fr__sw{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
+.kjtb-fr__sw--yellow{background:#ffc83d}.kjtb-fr__sw--green{background:#4abe78}.kjtb-fr__sw--blue{background:#5096f0}.kjtb-fr__sw--pink{background:#f06eaa}
+.kjtb-fr__hlname{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border:1px solid #3e093f;border-radius:999px;background:#fff}
+.kjtb-fr__hlname input{width:9em;min-height:30px;border:0!important;outline:0;background:transparent!important;font:700 .9rem system-ui,sans-serif;color:#3e093f;padding:0!important;box-shadow:none!important}
+.kjtb-fr__hlok{min-height:30px;padding:2px 12px;border:0;border-radius:999px;background:#3e093f;color:#fff;font:800 .82rem system-ui,sans-serif;cursor:pointer}
+.kjtb-fr__hlnote{margin:.4rem 0;text-align:center;color:#6b5a70;font-size:.88rem}
+.kjtb-fr__hlnone{text-align:center;color:#6b5a70;padding:14px 0}
+.kjtb-fr__hllist{display:grid;gap:8px;margin-top:6px}
+.kjtb-fr__hli{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 12px;border:1px solid #eadfee;border-left:6px solid #ffc83d;border-radius:12px;background:#fff;color:#2a0a2c;font:inherit;text-align:left;cursor:pointer}
+.kjtb-fr__hli--green{border-left-color:#4abe78}.kjtb-fr__hli--blue{border-left-color:#5096f0}.kjtb-fr__hli--pink{border-left-color:#f06eaa}
+.kjtb-fr__hli:hover{background:#fdfaf2}
+.kjtb-fr__hlface{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.kjtb-fr__hltx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.kjtb-fr__hltx q{font:1rem/1.45 Georgia,serif;quotes:"“" "”"}
+.kjtb-fr__hltx small{color:#6b5a70;font:600 .8rem system-ui,sans-serif}
+/* 4.56.0 · Read by topic: a grid of coloured tiles */
+.kjt-hf__tgrid{margin:.4rem 0 1rem}
+.kjt-hf__tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kjt-hf__tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:12px 12px 10px;border:0;border-radius:18px;background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;text-align:start;cursor:pointer;overflow:hidden;box-shadow:0 6px 16px rgba(62,9,63,.16);transition:transform .15s,box-shadow .15s}
+.kjt-hf__tile::after{content:"";position:absolute;right:-26px;bottom:-26px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.14)}
+.kjt-hf__tile:hover,.kjt-hf__tile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(62,9,63,.22)}
+.kjt-hf__tile-i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.92);color:var(--c1);font-size:1.3rem;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.kjt-hf__tile strong{font:800 .98rem/1.25 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.kjt-hf__tile small{margin-top:auto;font:700 .78rem system-ui,sans-serif;color:rgba(255,255,255,.9)}
+.kjt-hf__tile--more{display:none}
+.kjt-hf__tgrid.is-open .kjt-hf__tile--more{display:flex}
+.kjt-hf__tmore{display:block;margin:10px auto 0;min-height:40px;padding:6px 18px;border:1px solid #d9c690;border-radius:999px;background:#fffdf6;color:#3e093f;font:800 .92rem system-ui,sans-serif;cursor:pointer}
+.kjt-hf__back--topics{display:inline-flex;margin-top:12px}
+@media (max-width:420px){.kjt-hf__tg{grid-template-columns:1fr 1fr;gap:8px}.kjt-hf__tile{min-height:104px;padding:10px}}
+/* 4.77.0: by era, or by author A to Z */
+.kjt-hf__how{display:inline-flex;gap:4px;margin:1.3rem 0 .2rem;padding:4px;border-radius:999px;background:#efe6d6}
+.kjt-hf__howb{border:0;background:transparent;border-radius:999px;padding:.5rem 1rem;font:700 .9rem system-ui,sans-serif;color:#5b4a35;cursor:pointer;min-height:40px}
+.kjt-hf__howb[aria-selected="true"]{background:#fff;color:#3e093f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kjt-hf__letter>h3{font:700 1.6rem Georgia,serif!important;color:#8a6a2a!important;margin:.8rem 0 .4rem!important}
+.kjt-hf__wlist{display:block;margin-top:.3rem;font-size:.78rem;line-height:1.35;color:#6f6152}
+
+/* 4.130.0: sayings by theme on a Father's page */
+.kjt-hf__say{margin:1.2rem 0 1.4rem}.kjt-hf__sayt{border:1px solid rgba(122,31,107,.18);border-radius:14px;margin:.5rem 0;background:rgba(255,255,255,.6)}
+.kjt-hf__sayt>summary{cursor:pointer;padding:.7rem .9rem;font-weight:700;list-style:none;display:flex;gap:.5rem;align-items:center}.kjt-hf__sayt>summary::-webkit-details-marker{display:none}
+.kjt-hf__sayt>summary::after{content:'▾';margin-inline-start:auto;opacity:.6}.kjt-hf__sayt[open]>summary::after{content:'▴'}
+.kjt-hf__sayq{margin:0;padding:.2rem 1rem .9rem;border-top:1px dashed rgba(122,31,107,.15)}.kjt-hf__sayq blockquote{margin:.6rem 0 .35rem;font:400 1.05rem/1.6 Georgia,'Times New Roman',serif;border-inline-start:3px solid #c9a227;padding-inline-start:.8rem}
+.kjt-hf__sayq figcaption{text-align:end;font-size:.88rem}.kjt-hf__sayc{background:none;border:0;color:#7a1f6b;font-weight:600;cursor:pointer;padding:.2rem 0;text-decoration:underline;text-underline-offset:3px}
+html.kjt-dark .kjt-hf__sayt{background:rgba(255,255,255,.04);border-color:#3a3346}html.kjt-dark .kjt-hf__sayc{color:#e3b0d8}
+@media print{.kjt-hf__sayt{break-inside:avoid}.kjt-hf__sayt:not([open])>*:not(summary){display:block}}
+
+/* 4.133.0: words of the Fathers into a Study Pad */
+.kjt-hf__selpad{position:fixed;z-index:9999;padding:.5rem .9rem;border:0;border-radius:999px;background:#3e093f;color:#fff;font:700 .9rem system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.kjt-hf__sayadd{margin-inline-end:.6rem;background:none;border:1px solid #d9cfe0;border-radius:999px;padding:.2rem .65rem;color:#3e093f;font:600 .82rem system-ui,sans-serif;cursor:pointer}
+html.kjt-dark .kjt-hf__sayadd{color:#e9e3f2;border-color:#3a3346}
