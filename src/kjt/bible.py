@@ -1639,8 +1639,16 @@ class BiblePage(Gtk.Box):
         except Exception:
             ms_hits = []
         sm = STORE.smart_search(self.tr, q, limit)   # 4.33: spelling forgiven, every form of a word, best first
-        if sm is not None and sm['fixed'] and ms_hits:
+        if sm is not None and ms_hits and (sm['fixed'] or not sm['rows']):
+            # "denarius": the word this Bible uses for it ("penny" in the King James), never a look-alike ("Darius")
             sm = dict(sm, rows=[], every=[], total=0, fixed=[])
+            for w in ms_hits[0][4]:
+                if ' ' in w.strip():
+                    continue
+                s2 = STORE.smart_search(self.tr, w, limit)
+                if s2 is not None and s2['rows'] and not s2['fixed']:
+                    sm = dict(s2, fixed=[(smartsearch.norm(q.split()[0]), w)] if len(q.split()) == 1 else [])
+                    break
         if sm is None:
             res = STORE.search(self.tr, q, limit, prefix=live); every = [True] * len(res); total = len(res)
             words = [fold(w) for w in q.split() if len(w) > 1]; mk = lambda t: marked(re.sub(r'<[^>]+>', '', t), words)

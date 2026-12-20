@@ -1223,7 +1223,19 @@ final class BiblePage implements Main.Page {
                 if (gen != searchGen) return;
                 list.removeView(wait);
                 final List<String[]> ms = Measures.search(s, Db.get().bibleLang(tr));   /* 4.45 */
-                if (res != null && !res.fixed.isEmpty() && !ms.isEmpty()) { res.rows.clear(); res.every.clear(); res.total = 0; res.fixed.clear(); }   /* "denarius" is not "Darius" */
+                if (res != null && !ms.isEmpty() && (!res.fixed.isEmpty() || res.rows.isEmpty())) {   /* 4.46: "denarius": the word this Bible uses ("penny"), never a look-alike ("Darius") */
+                    res.rows.clear(); res.every.clear(); res.total = 0; res.fixed.clear();
+                    Search ix = Search.of(tr);
+                    for (int j = 4; ix != null && j < ms.get(0).length; j++) {
+                        String w = ms.get(0)[j]; if (w.trim().contains(" ")) continue;
+                        Search.Result r2 = ix.search(w, limit);
+                        if (r2 != null && !r2.rows.isEmpty() && r2.fixed.isEmpty()) {
+                            res.rows.addAll(r2.rows); res.every.addAll(r2.every); res.total = r2.total; res.marks.clear(); res.marks.addAll(r2.marks);
+                            if (!s.trim().contains(" ")) res.fixed.add(new String[]{Search.words(s).isEmpty() ? s : Search.words(s).get(0), w});
+                            break;
+                        }
+                    }
+                }
                 if (res != null && !res.fixed.isEmpty()) {
                     StringBuilder fx = new StringBuilder();
                     for (String w : Search.words(s)) { String u = w; for (String[] f : res.fixed) if (f[0].equals(w)) u = f[1]; fx.append(fx.length() > 0 ? " " : "").append(u); }
