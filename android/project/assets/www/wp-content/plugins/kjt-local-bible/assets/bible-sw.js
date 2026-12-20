@@ -1,5 +1,5 @@
 /* 3.7.0: shell cache renewed; DATA keeps its 3.6.0 name so earlier offline downloads are kept. */
-const SHELL='kjtb-shell-4.150.0',DATA='kjtb-public-verses-3.6.0',AUDIO='kjtb-audio-1';
+const SHELL='kjtb-shell-4.151.0',DATA='kjtb-public-verses-3.6.0',AUDIO='kjtb-audio-1';
 const page=new URL('./',self.location.href).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(SHELL);

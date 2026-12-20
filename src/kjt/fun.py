@@ -675,7 +675,8 @@ WEB_GAMES = [('words', 'Word Builder', 'Build English words on the board: agains
              ('icons', 'Icon Detective', 'Recognise saints in icons by their symbols', False),
              ('manna', 'Manna from Heaven', 'Gather God’s bread in the desert, but only what you need', False),
              ('jonah', 'Jonah’s Voyage', 'Sail through the storm and out of the great fish', False),
-             ('twobytwo', 'Two by Two', 'Send the animals into the ark in pairs', False)]
+             ('twobytwo', 'Two by Two', 'Send the animals into the ark in pairs', False),
+             ('measures', 'How big? How long? How heavy?', 'Measures in the Bible: guess, then find out', False)]
 
 
 class FunPage(Gtk.Box):
@@ -824,6 +825,8 @@ class FunPage(Gtk.Box):
 
     def web(self, gid, name):
         """a game of the website's engine, in the app"""
+        if gid == 'measures':   # 4.43: kept inside the app, works with no internet
+            self.win.show('measures-kids'); return
         from . import webgame
         self.game = (gid, '', name, '', None); self.back.set_visible(True); self.title.set_label(_(name)); self.clear(); self.playing(True)
         if not NET.online():

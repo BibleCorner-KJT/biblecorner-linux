@@ -7,7 +7,7 @@ from .richtext import html_into, make_view
 
 PW = json.load(open(os.path.join(os.path.dirname(__file__), 'place_words.json'), encoding='utf-8'))
 HW = json.load(open(os.path.join(os.path.dirname(__file__), 'people_words.json'), encoding='utf-8'))
-KINDS = [('', 'All'), ('place', '🏛️ Places'), ('name', '👤 Names'), ('apostle', '🕊️ Apostles'), ('father', '📖 Fathers'), ('people', '🏕️ Peoples'), ('faith', '✝️ The faith')]
+KINDS = [('', 'All'), ('place', '🏛️ Places'), ('name', '👤 Names'), ('apostle', '🕊️ Apostles'), ('father', '📖 Fathers'), ('people', '🏕️ Peoples'), ('faith', '✝️ The faith'), ('measure', '📏 Measures & money')]
 _cache = {}
 
 

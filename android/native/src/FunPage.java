@@ -28,7 +28,7 @@ final class FunPage implements Main.Page {
          {"paul", "⛵", T.t("Paul’s Journeys"), "Follow Saint Paul across the Great Sea"}, {"icons", "🖼️", T.t("Icon Detective"), "Know the saints by their symbols"},
          {"manna", "🍞", T.t("Manna from Heaven"), "Gather only what you need"}, {"jonah", "🐋", T.t("Jonah’s Voyage"), "Through the storm and out of the great fish"},
          {"twobytwo", "🦒", T.t("Two by Two"), T.t("Send the animals into the ark in pairs")}, {"solitaire", "🀄", T.t("Solitaire"), "Bible Tiles or Bible Cards"},
-         {"puzzle", "🧩", T.t("Picture Puzzle"), T.t("Put the picture back together")}, {"diff", "👀", T.t("Spot the Difference"), "Find what has changed"}}};
+         {"puzzle", "🧩", T.t("Picture Puzzle"), T.t("Put the picture back together")}, {"diff", "👀", T.t("Spot the Difference"), "Find what has changed"}, {"measures", "📏", T.t("How big? How long? How heavy?"), "Measures in the Bible"}}};
 
     FunPage(Main m) {
         this.m = m;
@@ -56,7 +56,7 @@ final class FunPage implements Main.Page {
                 c.addView(K.text(m, x[2], 15, K.fg(), true));
                 TextView s = K.text(m, x[3], 12.5f, K.dim(), false); s.setMaxLines(2); c.addView(s);
                 c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
-                c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { GameActivity.open(m, GameActivity.game(x[0])); } });
+                c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (x[0].equals("measures")) { PageActivity.open(m, PageActivity.MEASURES_KIDS); return; } GameActivity.open(m, GameActivity.game(x[0])); } });
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
                 lp.width = 0; lp.setMargins(K.dp(5), K.dp(5), K.dp(5), K.dp(5)); grid.addView(c, lp);
             }

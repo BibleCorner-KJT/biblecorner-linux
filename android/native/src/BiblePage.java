@@ -251,6 +251,7 @@ final class BiblePage implements Main.Page {
         Map<Integer, JSONObject> marks = Study.inChapter(tr, book, ch);
         JSONObject red = redLetters();
         vpos.clear();
+        final String mLang = Db.get().bibleLang(tr), mBook = Db.canon(book);
         SpannableStringBuilder s = new SpannableStringBuilder();
         int a = s.length();
         s.append(name).append(" ").append(String.valueOf(ch)).append("\n");
@@ -267,6 +268,7 @@ final class BiblePage implements Main.Page {
             int t0 = s.length();
             String plain = K.strip((String) r[1]);
             s.append(plain);
+            Measures.mark(m, s, t0, plain, mLang, mBook, ch, v);   // 4.43: measures, weights and coins open a card
             JSONArray rl = red != null ? red.optJSONArray("" + v) : null;
             if (rl != null && plain.equals(rl.optString(0).trim())) {
                 JSONArray rs = rl.optJSONArray(1);

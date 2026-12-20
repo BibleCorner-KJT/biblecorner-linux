@@ -41,7 +41,10 @@ public class PageActivity extends Activity {
     static final String ATLAS = "file:///android_asset/atlas/levant-atlas.html";
     /** 4.37: The alphabet of the Bible lands (the website's section, with "write your name"), kept inside the app too */
     static final String ALPHABET = "file:///android_asset/alphabet/alphabet.html";
-    static boolean local(String u) { return ATLAS.equals(u) || ALPHABET.equals(u); }
+    /** 4.43: Measures and money in the Bible (History & Meaning), and How big? How long? How heavy? for children */
+    static final String MEASURES = "file:///android_asset/measures/measures.html";
+    static final String MEASURES_KIDS = "file:///android_asset/measures/measures.html#kids=1";
+    static boolean local(String u) { return ATLAS.equals(u) || ALPHABET.equals(u) || (u != null && u.startsWith(MEASURES)); }
 
     static void open(Activity from, String url) { Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
 
@@ -67,6 +70,7 @@ public class PageActivity extends Activity {
         url = getIntent().getData() != null ? getIntent().getData().toString() : Net.site();
         if (url.equals(ATLAS)) { out.setVisibility(View.GONE); title.setText(T.t("Living Atlas")); webPage(url); return; }
         if (url.equals(ALPHABET)) { out.setVisibility(View.GONE); title.setText(T.t("The alphabet of the Bible lands")); webPage(url); return; }
+        if (url.startsWith(MEASURES)) { out.setVisibility(View.GONE); title.setText(T.t(url.contains("kids=1") ? "How big? How long? How heavy?" : "Measures and money in the Bible")); webPage(url); return; }
         Uri u = Uri.parse(url);
         if (ours(u)) article(u); else webPage(url);
     }

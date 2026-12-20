@@ -557,6 +557,7 @@ class BiblePage(Gtk.Box):
             tag('hl-' + c, background=hx, background_full_height=False, **({'foreground': '#1d1a1f'} if dark else {}))
         tag('sel', background='#6b4d78' if dark else '#e9d8f3')
         tag('red', foreground=paper.colour('red', '#ff8a80', '#b3261e'))
+        tag('ms', underline=Pango.Underline.SINGLE, underline_rgba=Gdk.RGBA(red=0.88 if dark else 0.48, green=0.66 if dark else 0.12, blue=0.85 if dark else 0.42, alpha=0.5))   # 4.43: a measure in the text
         tag('notetext', scale=0.82 * fs, style=Pango.Style.ITALIC, foreground='#e0b040' if dark else '#8a5a00', left_margin=36, pixels_above_lines=2, pixels_below_lines=6)
         tag('names', scale=0.85 * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), pixels_above_lines=18)
         red = self.red_letters()
@@ -584,6 +585,9 @@ class BiblePage(Gtk.Box):
             tag('cmpname', weight=700, scale=0.72 * fs, foreground=paper.colour('title', '#c9a227', '#7a1f78'), style=Pango.Style.NORMAL)
         self.cmp_shown()
         marks = STUDY.in_chapter(self.tr, self.book, self.ch)
+        from .measures import find as measures_find
+        from .core import bible_lang as _bl, canon as _canon
+        ms_lang, ms_book = (_bl(self.tr) or '') if SET.get('measure_words') is not False else '', _canon(self.book)
         self.vpos, self.vnum, self.vend = [], [], []
         for v, text in rows:
             start = buf.get_char_count()
@@ -591,6 +595,10 @@ class BiblePage(Gtk.Box):
             s2 = buf.get_char_count()
             plain = re.sub(r'<[^>]+>', '', text).strip()
             buf.insert_with_tags_by_name(end(), plain, 'vt')
+            # 4.43: measures, weights and coins open a small card
+            for ma, mb, mu in measures_find(plain, ms_lang, ms_book, self.ch, v):
+                mt = t.lookup('ms:' + mu) or buf.create_tag('ms:' + mu)
+                buf.apply_tag(mt, buf.get_iter_at_offset(s2 + ma), buf.get_iter_at_offset(s2 + mb)); buf.apply_tag_by_name('ms', buf.get_iter_at_offset(s2 + ma), buf.get_iter_at_offset(s2 + mb))
             rr = red.get(str(v))
             if rr and rr[0].strip() == plain:
                 for a, z in rr[1]:
@@ -933,6 +941,9 @@ class BiblePage(Gtk.Box):
                 nm = t.get_property('name') or ''
                 if nm.startswith('link:'):
                     self.win.open_link(nm[5:]); return
+                if nm.startswith('ms:'):
+                    from . import measures
+                    measures.card(self.win, self.view, x, y, nm[3:]); return
                 if nm in ('note', 'notetext'):
                     v = self.verse_at(x, y)
                     if v:

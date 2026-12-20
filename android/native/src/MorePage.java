@@ -56,6 +56,7 @@ final class MorePage implements Main.Page {
             {"ic_map", T.t("Bible Maps"), "Places and journeys", "m.show(\"maps\", true)"},
             {"ic_map", T.t("Living Atlas"), "Five thousand years of the land", "atlas()"},
             {"ic_dict", T.t("The alphabet"), "22 letters, and your name in them", "alphabet()"},
+            {"ic_ruler", T.t("Measures and money"), "Cubits, shekels, talents, with a converter", "measures()"},
             {"ic_today", T.t("You Today"), "God's word for your day", "m.show(\"you\", true)"},
         });
         section(T.t("Daily Helps"));   // 4.8
@@ -135,6 +136,7 @@ final class MorePage implements Main.Page {
         else if (a.equals("agenda()")) GameActivity.tools(m, "agenda");
         else if (a.equals("atlas()")) PageActivity.open(m, PageActivity.ATLAS);
         else if (a.equals("alphabet()")) PageActivity.open(m, PageActivity.ALPHABET);
+        else if (a.equals("measures()")) PageActivity.open(m, PageActivity.MEASURES);
         else if (a.equals("nav()")) m.arrangeNav();   // 4.27: the Living Atlas, kept in the app
         else if (a.startsWith("tools(")) GameActivity.tools(m, a.substring(6, a.length() - 1));
         else PageActivity.open(m, Net.site());

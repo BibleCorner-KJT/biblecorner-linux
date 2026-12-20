@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 
 /** The Bible Dictionary: words of the faith, the Apostles, the Fathers, the people and the places of the Bible. */
 final class DictPage implements Main.Page {
-    static final String[][] KINDS = {{"", T.t("All")}, {"place", "Places"}, {"name", "People & names"}, {"apostle", "Apostles"}, {"father", "Church Fathers"}, {"people", "Peoples"}, {"faith", "The faith"}};
+    static final String[][] KINDS = {{"", T.t("All")}, {"place", "Places"}, {"name", "People & names"}, {"apostle", "Apostles"}, {"father", "Church Fathers"}, {"people", "Peoples"}, {"faith", "The faith"}, {"measure", "Measures & money"}};
     final Main m;
     final LinearLayout root, listBox;
     final ScrollView article;
@@ -57,7 +57,7 @@ final class DictPage implements Main.Page {
         q = new EditText(m); q.setHint(T.t("Find a word, a name or a place")); q.setSingleLine(true);
         LinearLayout top = new LinearLayout(m); top.setPadding(K.dp(10), K.dp(4), K.dp(10), 0);
         kinds = new Spinner(m);
-        List<String> names = new ArrayList<>(); for (String[] k : KINDS) names.add(k[1]);
+        List<String> names = new ArrayList<>(); for (String[] k : KINDS) names.add(T.t(k[1]));
         kinds.setAdapter(new ArrayAdapter<>(m, android.R.layout.simple_spinner_dropdown_item, names));
         top.addView(q, new LinearLayout.LayoutParams(0, -2, 1)); top.addView(kinds, new LinearLayout.LayoutParams(-2, -2));
         listBox.addView(top);

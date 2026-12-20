@@ -19,7 +19,7 @@
     try { var u = new URL(location.href); if (id) u.searchParams.set('kjtb_dict', id); else u.searchParams.delete('kjtb_dict'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
     if (box) { var r = box.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.6) box.scrollIntoView({ block: 'start' }); }
   }
-  var ICON = { place: '🏛️', name: '👤', apostle: '🕊️', father: '📖', people: '🏕️', faith: '✝️' };
+  var ICON = { place: '🏛️', name: '👤', apostle: '🕊️', father: '📖', people: '🏕️', faith: '✝️', measure: '📏' };
 
   /* ---------- the data (a small index first; every entry when the dictionary is opened) ---------- */
   var idx = {}, full = {};
@@ -205,7 +205,7 @@
     var inp = el('input'); inp.type = 'search'; inp.placeholder = T('search'); inp.value = state.q; inp.setAttribute('aria-label', T('search'));
     form.appendChild(inp); head.appendChild(h); head.appendChild(form);
     var chips = el('div', 'kd-chips'); chips.setAttribute('role', 'group');
-    [['', T('all')], ['place', T('place')], ['name', T('name')], ['apostle', T('apostle')], ['father', T('father')], ['people', T('people')], ['faith', T('faith')]].forEach(function (c) {
+    [['', T('all')], ['place', T('place')], ['name', T('name')], ['apostle', T('apostle')], ['father', T('father')], ['people', T('people')], ['faith', T('faith')], ['measure', T('measure')]].forEach(function (c) {
       var b = el('button', 'kd-chip', (c[0] ? ICON[c[0]] + ' ' : '') + c[1]); b.type = 'button'; b.setAttribute('aria-pressed', state.g === c[0] ? 'true' : 'false');
       b.addEventListener('click', function () { state.g = c[0]; fill(); [].forEach.call(chips.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
       chips.appendChild(b);
