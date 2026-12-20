@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.41";
+    static final String VER = "4.42";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -40,7 +40,7 @@ public class Main extends Activity {
     FrameLayout content;
     Player player;
     static boolean kjvaTried, helpsTried;   // once each time the app starts, until the books are here
-    LinearLayout nav;
+    LinearLayout nav, upd;
     String current;
 
     @Override protected void onCreate(Bundle b) {
@@ -54,6 +54,9 @@ public class Main extends Activity {
         w.setStatusBarColor(0xff3e093f); w.setNavigationBarColor(K.dark() ? 0xff17121a : 0xfffbf8fc);
         if (Build.VERSION.SDK_INT >= 26 && !K.dark()) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg());
+        upd = new LinearLayout(this); upd.setOrientation(LinearLayout.HORIZONTAL); upd.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        upd.setPadding(K.dp(14), K.dp(8), K.dp(10), K.dp(8)); upd.setBackgroundColor(K.dark() ? 0xff2a1f2d : 0xfff3e8f1); upd.setVisibility(View.GONE);
+        root.addView(upd, new LinearLayout.LayoutParams(-1, -2));   // 4.41: the update bar, as in KJT Finance
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         player = new Player(this); root.addView(player.view);   // 4.1: the app's own player
@@ -398,8 +401,31 @@ public class Main extends Activity {
                 // with "Update the app by itself" off, Settings › Updates says it is there, with "Install now"
                 Updater.offer(a.optString("ver"), a.optString("url"), a.optString("sha256"));
                 if (K.get("auto_update", "1").equals("1")) Updater.start(Main.this, a.optString("url"), true, a.optString("ver"));
+                updBar();
             }
         } });
+    }
+
+    /** 4.41: as KJT Finance: a slim bar at the top while a new version is there: downloading; ready (it installs
+        when you leave the app) with "Install now"; or available with "Update". Nothing pops up over the reading. */
+    void updBar() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) { K.ui.post(new Runnable() { public void run() { updBar(); } }); return; }
+        if (upd == null) return;
+        upd.removeAllViews();
+        boolean there = Updater.waiting >= 0 || (Updater.availVer.length() > 0 && newer(Updater.availVer, VER));
+        if (!there) { upd.setVisibility(View.GONE); return; }
+        String v = Updater.waiting >= 0 ? Updater.waitingVer : Updater.availVer, msg, btn = null;
+        if (Updater.waiting >= 0) { msg = String.format(T.t("Bible Corner %s is ready. It installs by itself when you leave the app."), v); btn = T.t("Install now"); }
+        else if (Updater.busy) msg = String.format(T.t("Downloading Bible Corner %s…"), v);
+        else { msg = String.format(T.t("Bible Corner %s is ready"), v); btn = T.t("Update"); }
+        TextView t = K.text(this, msg, 13.5f, K.fg(), false); upd.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (btn != null) {
+            TextView b = K.pill(this, btn, true, new View.OnClickListener() { public void onClick(View x) {
+                if (Updater.waiting >= 0) Updater.commitWaiting(Main.this); else if (Updater.availUrl.length() > 0) download(Updater.availVer, Updater.availUrl);
+            } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(K.dp(10), 0, 0, 0); upd.addView(b, lp);
+        }
+        upd.setVisibility(View.VISIBLE);
     }
 
     static boolean newer(String a, String b) {
@@ -456,7 +482,7 @@ public class Main extends Activity {
     }
 
     @Override protected void onResume() {
-        super.onResume(); K.act = this; T.direction(getWindow().getDecorView());
+        super.onResume(); K.act = this; T.direction(getWindow().getDecorView()); updBar();
         // 4.34: back in the app: it looks for a new version again (at most every half hour)
         if (System.currentTimeMillis() - lastLook > 30 * 60000L && lastLook > 0) background();
         lastLook = Math.max(lastLook, 1);

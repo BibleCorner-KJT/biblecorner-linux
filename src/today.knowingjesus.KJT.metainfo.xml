@@ -50,6 +50,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.42" date="2026-12-20"><description><p>As in KJT Finance: when a new version has been installed, a slim bar at the top of the window says so, with Restart. Nothing pops up over your reading.</p></description></release>
     <release version="4.41" date="2026-12-20"><description><p>The menu (the logo in the middle of the bottom bar) is a tidy list in groups (Read and learn, Pray and rest, This app), each page with its icon, instead of a grid of boxes. The tools of the chapter you read are small round icons.</p></description></release>
     <release version="4.40" date="2026-12-20"><description><p>Settings are shorter and simpler: a list of groups (Language, Account, Appearance, Reading, Listening, Notifications, Updates, Help), each opening on its own page. Updates are quieter, as in KJT Finance: a new version is installed in the background and opens the next time you start the app, with nothing interrupting your reading; Settings › Updates says where it is, with Restart now.</p></description></release>
     <release version="4.39" date="2026-12-20"><description><p>The small Orthodox cross icon (Church Fathers, Today with God) is drawn the right way round: its slanted bar raised on the viewer's left, Christ's right, as in the app icon.</p></description></release>

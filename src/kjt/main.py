@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.41'
+VERSION = '4.42'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -194,7 +194,10 @@ class Window(Adw.ApplicationWindow):
 
         # the pages (each made the first time it is opened, so the app starts at once)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120, vexpand=True, hhomogeneous=False, vhomogeneous=False)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); content.append(self.stack); content.append(self.audio)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # 4.41: as KJT Finance: a slim bar at the top when a new version is installed, with Restart (no pop-up)
+        self.upd = Adw.Banner(revealed=False); self.upd.connect('button-clicked', lambda *_a: app.updater.restart() if getattr(app, 'updater', None) else None)
+        content.append(self.upd); content.append(self.stack); content.append(self.audio)
         # 4.28: on a phone, the bottom bar: four buttons of your choice, and the menu (the logo) in the middle
         self.bnav = Gtk.Box(homogeneous=True, visible=False); self.bnav.add_css_class('kjt-bnav'); content.append(self.bnav)
         self.build_bnav()

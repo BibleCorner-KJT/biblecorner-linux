@@ -132,12 +132,22 @@ class Updater:
             if not quiet:
                 v = installed_version()
                 self.say((_('Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of Bible Corner is installed'))
-            self.refresh_settings()
+            self.refresh_settings(); self.show_bar()
         elif not quiet:
             self.say(_('This is the newest Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
         if how != 'installed':
             self.refresh_settings()
         return False
+
+    def show_bar(self):
+        """4.41: as KJT Finance: the bar at the top of the window: installed, Restart to use it"""
+        for w in self.app.get_windows():
+            b = getattr(w, 'upd', None)
+            if b is None:
+                continue
+            v = installed_version()
+            b.set_title(GLib.markup_escape_text((_('Bible Corner %s is installed. Restart to use it.') % v) if v else _('A new version of Bible Corner is installed')))
+            b.set_button_label(_('Restart')); b.set_revealed(self.ready)
 
     def refresh_settings(self):
         w = self.app.props.active_window

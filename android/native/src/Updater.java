@@ -154,7 +154,8 @@ public class Updater extends BroadcastReceiver {
                     s.close(); s = null; waiting = id; waitingVer = ver; lastVer = ver; busy = false;
                     K.ui.post(new Runnable() { public void run() {
                         if (started == 0) commitWaiting(c);   // the app was already left
-                        // 4.40: nothing interrupts the reading: Settings › Updates says it is ready
+                        // 4.40: nothing interrupts the reading: 4.41: the bar at the top says it is ready
+                        if (Main.live != null) Main.live.updBar();
                     } });
                     return;
                 }
@@ -168,7 +169,7 @@ public class Updater extends BroadcastReceiver {
                 try { new java.io.File(c.getCacheDir(), "update.apk").delete(); } catch (Throwable x) {}
                 if (!quiet) { note(c, 0, 0, 0, T.t("The new version could not be downloaded")); tell(0, 0, 0, "fail"); }
             }
-            busy = false;
+            busy = false; if (Main.live != null) Main.live.updBar();
         } }.start();
     }
 
