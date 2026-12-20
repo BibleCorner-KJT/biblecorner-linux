@@ -1632,7 +1632,15 @@ class BiblePage(Gtk.Box):
             self.side_show('search')
             return
         limit = 60 if live else 300
+        try:   # 4.45: a measure, a weight or a coin ("denarius"): its card first; no spelling "fix" to another word (Darius)
+            from . import measures as _ms
+            from .core import bible_lang as _bl
+            ms_hits = _ms.search(q, _bl(self.tr) or '')
+        except Exception:
+            ms_hits = []
         sm = STORE.smart_search(self.tr, q, limit)   # 4.33: spelling forgiven, every form of a word, best first
+        if sm is not None and sm['fixed'] and ms_hits:
+            sm = dict(sm, rows=[], every=[], total=0, fixed=[])
         if sm is None:
             res = STORE.search(self.tr, q, limit, prefix=live); every = [True] * len(res); total = len(res)
             words = [fold(w) for w in q.split() if len(w) > 1]; mk = lambda t: marked(re.sub(r'<[^>]+>', '', t), words)
@@ -1645,6 +1653,15 @@ class BiblePage(Gtk.Box):
         topic = topic_of(q)   # 2.59: chosen verses on a topic first, as on the website
         if topic:
             self.add_topic(topic)
+        try:   # 4.45: a measure, a weight or a coin: its card, and the word this Bible uses for it
+            for i, (uid, nm, val, note, say) in enumerate(ms_hits):
+                if not i:
+                    self._head('📏 ' + _('Measures & money'))
+                self._row('📏 %s · %s' % (nm, val), note, go=lambda u=uid: _ms.card(self.win, self.view, 0, 0, u))
+                for w in say:
+                    self._row('🔎 ' + w, _('Search'), go=lambda w=w: (self.sentry.set_text(w), self.do_search()))
+        except Exception:
+            pass
         cnt = ('%d%s %s' % (total, '+' if total > len(res) or len(res) >= limit and sm is None else '', _('found'))) if res else _('Nothing found')
         if live and len(res) >= limit:
             cnt += ' · ' + _('Press Enter for all the results')

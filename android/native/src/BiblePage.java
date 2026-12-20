@@ -1222,6 +1222,8 @@ final class BiblePage implements Main.Page {
             } }, new K.Done<Search.Result>() { public void done(Search.Result res, Throwable err) {
                 if (gen != searchGen) return;
                 list.removeView(wait);
+                final List<String[]> ms = Measures.search(s, Db.get().bibleLang(tr));   /* 4.45 */
+                if (res != null && !res.fixed.isEmpty() && !ms.isEmpty()) { res.rows.clear(); res.every.clear(); res.total = 0; res.fixed.clear(); }   /* "denarius" is not "Darius" */
                 if (res != null && !res.fixed.isEmpty()) {
                     StringBuilder fx = new StringBuilder();
                     for (String w : Search.words(s)) { String u = w; for (String[] f : res.fixed) if (f[0].equals(w)) u = f[1]; fx.append(fx.length() > 0 ? " " : "").append(u); }
@@ -1229,6 +1231,19 @@ final class BiblePage implements Main.Page {
                 }
                 final JSONObject topic = topicOf(s); /* 4.18: chosen verses on a topic first, as on the website */
                 if (topic != null) addTopic(list, topic, d);
+                try {   /* 4.45: a measure, a weight or a coin: its card, and the word this Bible uses for it */
+                    for (int i = 0; i < ms.size(); i++) {
+                        final String[] x = ms.get(i);
+                        if (i == 0) { TextView mh = K.text(m, "📏 " + T.t("Measures & money"), 13.5f, K.brand(), true); mh.setPadding(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); list.addView(mh); }
+                        list.addView(K.row(m, "📏 " + x[1] + " · " + x[2], x[3], new View.OnClickListener() { public void onClick(View v) { Measures.card(m, x[0]); } }));
+                        list.addView(K.divider(m));
+                        for (int j = 4; j < x.length; j++) {
+                            final String w = x[j];
+                            list.addView(K.row(m, "🔎 " + w, T.t("Search"), new View.OnClickListener() { public void onClick(View v) { q.setText(w); q.setSelection(w.length()); } }));
+                            list.addView(K.divider(m));
+                        }
+                    }
+                } catch (Throwable t) {}
                 int total = res == null ? 0 : res.total;
                 String cnt = total == 0 ? T.t("Nothing found") : total + (res.marks.contains("\u0000") && total >= limit ? "+ " : " ") + T.t("found");
                 if (limit < 400 && res != null && res.rows.size() >= limit) cnt += " · " + T.t("Press Enter for all the results");

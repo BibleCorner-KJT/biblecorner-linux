@@ -104,6 +104,42 @@ final class Measures {
         }
     }
 
+    /** 4.45: a measure, a weight or a coin typed in the Bible search ("denarius", "Elle", "динарий"): its card first,
+        with the word this Bible uses for it (the KJV says "penny"). Each: {id, name, value, note, word, word} */
+    static String norm(String s) {
+        String t = java.text.Normalizer.normalize(s == null ? "" : s.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD);
+        return t.replaceAll("\\p{M}+", "").replaceAll("[^\\p{L}\\p{N}]+", "");
+    }
+    static List<String> names(JSONObject d, String id) {
+        List<String> out = new ArrayList<>(); if (d == null) return out;
+        JSONArray u = d.optJSONObject("u") != null ? d.optJSONObject("u").optJSONArray(id) : null; String n0 = u != null ? u.optString(0) : "";
+        java.util.regex.Matcher mm = Pattern.compile("^(.*?)\\s*\\((.*)\\)\\s*$").matcher(n0);
+        if (mm.find()) { out.add(mm.group(1)); for (String x : mm.group(2).split("[,،;/]\\s*")) out.add(x); } else out.add(n0);
+        JSONObject o = d.optJSONObject("n"); if (o != null) for (String x : o.optString(id).split("[,،;/]\\s*")) if (x.trim().length() > 0) out.add(x);
+        JSONObject or = d.optJSONObject("o"); if (or != null && or.optString(id).length() > 0) out.add(or.optString(id));
+        return out;
+    }
+    static List<String[]> search(String q, String textLang) {
+        List<String[]> out = new ArrayList<>();
+        JSONObject d = data(K.lang()); if (d == null) d = data("en"); if (d == null || d.optJSONObject("u") == null) return out;
+        JSONObject en = data("en"), td = textLang == null || textLang.isEmpty() ? null : data(textLang);
+        String n = norm(q); if (n.length() < 2) return out;
+        java.util.Iterator<String> it = d.optJSONObject("u").keys();
+        while (it.hasNext() && out.size() < 2) {
+            String id = it.next(); List<String> all = names(d, id); all.addAll(names(en, id)); all.addAll(names(td, id));
+            boolean ok = false;
+            for (String x : all) { String y = norm(x); if (y.length() > 0 && (y.equals(n) || (n.length() >= 4 && y.startsWith(n)) || (y.length() >= 4 && n.startsWith(y) && n.length() - y.length() <= 2))) { ok = true; break; } }
+            if (!ok) continue;
+            JSONObject sd = td != null ? td : d; List<String> row = new ArrayList<>();
+            JSONArray u = d.optJSONObject("u").optJSONArray(id), val = d.optJSONObject("val").optJSONArray(id);
+            row.add(id); row.add(u.optString(0)); row.add(val != null ? val.optString(0) : ""); row.add(u.optString(1));
+            JSONObject sn = sd.optJSONObject("n");
+            if (sn != null) for (String w : sn.optString(id).split("[,،]\\s*")) if (w.trim().length() > 0 && !norm(w).equals(n) && row.size() < 6) row.add(w.trim());
+            out.add(row.toArray(new String[0]));
+        }
+        return out;
+    }
+
     /** the card: name, value today, a line about it; the dictionary entry; the whole section */
     static void card(final Main m, final String id) {
         JSONObject d = data(K.lang()); if (d == null) d = data("en"); if (d == null) return;

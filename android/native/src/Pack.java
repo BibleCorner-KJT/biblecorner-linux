@@ -82,13 +82,20 @@ final class Pack {
             if (sub != null && sub.length > 0) { copy(rel); continue; }
             String target = rel.substring("data/".length());
             File f = Db.get().file(target);
-            if (f.exists() && f.lastModified() > packTime()) continue;
+            if (f.exists() && f.lastModified() > packTime() && !refresh(target)) continue;
             f.getParentFile().mkdirs();
             InputStream in = K.app.getAssets().open(DIR + rel);
             File tmp = new File(f.getPath() + ".part"); FileOutputStream o = new FileOutputStream(tmp);
             byte[] buf = new byte[65536]; int k; while ((k = in.read(buf)) > 0) o.write(buf, 0, k);
             in.close(); o.close(); tmp.renameTo(f);
         }
+    }
+
+    /** 4.45: the folders the pack names in "refresh" (the dictionary) are always brought up to date */
+    static boolean refresh(String target) {
+        JSONArray r = manifest().optJSONArray("refresh"); if (r == null) return false;
+        for (int i = 0; i < r.length(); i++) if (target.startsWith(r.optString(i, "\u0000"))) return true;
+        return false;
     }
 
     static long packTime() {

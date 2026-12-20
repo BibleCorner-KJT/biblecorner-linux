@@ -79,6 +79,10 @@ def card_data(l):
     return _cards[l]
 
 
+# 4.45: a word does not end inside another: the vowel signs of Hindi and Arabic belong to the word
+_MK = '[\u0300-\u036f\u0483-\u0489\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]'
+
+
 def rules():
     global _rules
     if _rules is None:
@@ -87,7 +91,7 @@ def rules():
         for w in (d or {}).get('words', []):
             core = '(?:' + w[2] + ')'
             try:
-                rx = re.compile(core if w[1] == 'zh' else r'(?<![^\W_])' + core + r'(?![^\W_])', 0 if w[1] == 'de' else re.IGNORECASE)
+                rx = re.compile(core if w[1] == 'zh' else r'(?<![^\W_])(?<!' + _MK + ')' + core + r'(?![^\W_])(?!' + _MK + ')', 0 if w[1] == 'de' else re.IGNORECASE)
             except re.error:
                 continue
             _rules.append((w[0], w[1], rx, w[3], w[4]))
@@ -114,6 +118,46 @@ def find(plain, lang, bk, ch, v):
             if b > a and not any(a < y and x < b for x, y, _u in out):
                 out.append((a, b, uid))
     return sorted(out)
+
+
+def _names(d, uid):
+    import re as _r
+    u = d['u'].get(uid) or ['']
+    m = _r.match(r'^(.*?)\s*\((.*)\)\s*$', u[0] or '')
+    out = [m.group(1)] + _r.split(r'[,،;/]\s*', m.group(2)) if m else [u[0]]
+    out += [x for x in _r.split(r'[,،;/]\s*', (d.get('n') or {}).get(uid) or '') if x]
+    if (d.get('o') or {}).get(uid):
+        out.append(d['o'][uid])
+    return [x.strip() for x in out if x and x.strip()]
+
+
+def search(q, text_lang):
+    """4.45: a measure, a weight or a coin typed in the Bible search ("denarius", "Elle", "динарий"): its card first,
+    with the word this Bible uses for it (the KJV says "penny"). [(id, name, value, note, [words to search])]"""
+    import unicodedata
+    from .i18n import lang
+    def norm(s):
+        s = unicodedata.normalize('NFD', str(s or '').lower())
+        return ''.join(c for c in s if c.isalnum() and not unicodedata.combining(c))
+    ui = lang() or 'en'
+    d = card_data(ui) or card_data('en'); en = card_data('en'); td = card_data(text_lang) if text_lang else None
+    n = norm(q)
+    if not d or len(n) < 2:
+        return []
+    out = []
+    for uid in d['u']:
+        alls = _names(d, uid) + (_names(en, uid) if en else []) + (_names(td, uid) if td else [])
+        ok = False
+        for x in alls:
+            y = norm(x)
+            if y and (y == n or (len(n) >= 4 and y.startswith(n)) or (len(y) >= 4 and n.startswith(y) and len(n) - len(y) <= 2)):
+                ok = True; break
+        if ok:
+            say = [w.strip() for w in ((td or d).get('n') or {}).get(uid, '').replace('،', ',').split(',') if w.strip() and norm(w) != n][:2]
+            out.append((uid, d['u'][uid][0], (d['val'].get(uid) or [''])[0], d['u'][uid][1], say))
+        if len(out) >= 2:
+            break
+    return out
 
 
 def card(win, widget, x, y, uid):

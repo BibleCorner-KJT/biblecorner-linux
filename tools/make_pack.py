@@ -176,7 +176,7 @@ def main():
         log('games', len(idx['files']), 'files')
     except Exception as e:
         log('games', e)
-    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'bibles': trs, 'langs': LANGS}))
+    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/'], 'bibles': trs, 'langs': LANGS}))
     tot = sum(os.path.getsize(os.path.join(a, f)) for a, _d, fs in os.walk(OUT) for f in fs)
     log('done in %d s, %.1f MB' % (time.time() - t0, tot / 1e6))
 

@@ -99,7 +99,8 @@ def start(lang, after=None):
             for f in fs:
                 rel = os.path.relpath(os.path.join(a, f), src)
                 dst = os.path.join(FILES, rel)
-                if not os.path.exists(dst):
+                # 4.45: the folders the pack names in "refresh" (the dictionary) are always brought up to date
+                if not os.path.exists(dst) or any(rel.replace(os.sep, '/').startswith(x) for x in (manifest().get('refresh') or [])):
                     os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(a, f), dst)
         # Churches near me
         ix = js('churches/index.json')
