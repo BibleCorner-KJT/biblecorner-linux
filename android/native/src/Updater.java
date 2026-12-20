@@ -61,6 +61,9 @@ public class Updater extends BroadcastReceiver {
     /** 4.34: as KJT Finance: once Bible Corner installed itself (Android 12 and newer), its next updates need no tap.
         The new version is downloaded quietly and installed when you leave the app (never while you read). */
     static volatile int waiting = -1;
+    /** 4.40: the newest version the website offers (Settings › Updates shows it; "Install now") */
+    static volatile String availVer = "", availUrl = "";
+    static void offer(String ver, String url, String fingerprint) { availVer = ver == null ? "" : ver; availUrl = url == null ? "" : url; sha = fingerprint == null ? "" : fingerprint; }
     static volatile String waitingVer = "";
     @SuppressWarnings("deprecation")
     static boolean silentOk(Context c) {
@@ -99,6 +102,8 @@ public class Updater extends BroadcastReceiver {
         } catch (Throwable t) {}
     }
 
+    static volatile String lastVer = "";
+    static String waitingVerShown() { return lastVer.length() > 0 ? lastVer : availVer; }
     static void start(final Context ctx, final String url) { start(ctx, url, false, ""); }
     static void start(final Context ctx, final String url, final boolean quiet, final String ver) {
         if (busy || waiting >= 0) return;
@@ -146,10 +151,10 @@ public class Updater extends BroadcastReceiver {
                 fi.close(); s.fsync(out); out.close();
                 tmp.delete();
                 if (quiet) {   // installed when the app is left
-                    s.close(); s = null; waiting = id; waitingVer = ver; busy = false;
+                    s.close(); s = null; waiting = id; waitingVer = ver; lastVer = ver; busy = false;
                     K.ui.post(new Runnable() { public void run() {
                         if (started == 0) commitWaiting(c);   // the app was already left
-                        else K.toast(String.format(T.t("Bible Corner %s is ready: it is installed when you leave the app"), ver));
+                        // 4.40: nothing interrupts the reading: Settings › Updates says it is ready
                     } });
                     return;
                 }
@@ -203,7 +208,7 @@ public class Updater extends BroadcastReceiver {
                         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
                         if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", "Updates", NotificationManager.IMPORTANCE_DEFAULT); nm.createNotificationChannel(ch); }
                         Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "update") : new Notification.Builder(c);
-                        n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle(T.t("A new version of the app is ready. Install it now?")).setAutoCancel(true)
+                        n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("Bible Corner " + waitingVerShown()).setContentText(T.t("Install now")).setAutoCancel(true)
                          .setContentIntent(PendingIntent.getActivity(c, 65, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
                         nm.notify(NID, n.build());
                     } catch (Throwable t) {}

@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.39'
+VERSION = '4.40'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -442,6 +442,8 @@ class Window(Adw.ApplicationWindow):
             self.stack.set_visible_child_name(key)
             self.mark_bnav()
             SET.set('page', key)
+            if key == 'settings':
+                page.sec = None   # 4.40: Settings opens on its list of groups
             if getattr(page, 'fresh', False) or key in ('study', 'library', 'settings', 'today', 'you', 'pray', 'fun', 'church', 'helps'):
                 page.fresh = False
                 if hasattr(page, 'refresh'):

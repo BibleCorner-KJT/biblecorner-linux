@@ -37,11 +37,52 @@ class SettingsPage(Gtk.Box):
         self.win = win
         tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv)
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
-        hb.set_title_widget(Adw.WindowTitle(title=_('Settings')))
+        self.title = Adw.WindowTitle(title=_('Settings')); hb.set_title_widget(self.title)
+        # 4.40: as KJT Finance: a short list of groups; each opens on its own page, Back returns to the list
+        self.back_btn = Gtk.Button(icon_name='go-previous-symbolic', tooltip_text=_('Settings'), visible=False)
+        self.back_btn.connect('clicked', lambda *_a: self.open(None)); hb.pack_start(self.back_btn)
         self.page = Adw.PreferencesPage(); self.page.set_overflow(Gtk.Overflow.HIDDEN); tv.set_content(self.page); self.set_overflow(Gtk.Overflow.HIDDEN)
         self.groups = []
+        self.sec = None
+        self._sec = None   # the group the next built PreferencesGroups belong to
+        kc = Gtk.EventControllerKey(); kc.connect('key-pressed', lambda c, kv, code, st: kv == 0xff1b and self.back()); self.add_controller(kc)   # Escape
+
+    GROUPS = [('language', 'preferences-desktop-locale-symbolic', 'Language', 'The language of the app; Bibles in any language'),
+              ('account', 'avatar-default-symbolic', 'Account and sync', 'My account, my avatar and other accounts'),
+              ('look', 'applications-graphics-symbolic', 'Appearance', 'Light or dark, the reading page'),
+              ('reading', 'accessories-dictionary-symbolic', 'Reading', 'Study Pad colours, words of Christ in red, bottom bar'),
+              ('listening', 'audio-headphones-symbolic', 'Listening', 'Keep listening, follow along'),
+              ('notifications', 'preferences-system-notifications-symbolic', 'Notifications', 'Prayer requests, running in the background'),
+              ('updates', 'software-update-available-symbolic', 'Updates', 'Version and updates'),
+              ('help', 'help-browser-symbolic', 'Help', 'Report a problem, the connection, On This Device')]
+
+    def open(self, sec):
+        self.sec = sec
+        self.refresh()
+        try:
+            self.page.scroll_to_top()
+        except Exception:
+            pass
+
+    def back(self):
+        """Back (Escape, the phone's back gesture): from a group to the list"""
+        if self.sec:
+            self.open(None); return True
+        return False
 
     def add(self, g):
+        if self.sec is None or self._sec != self.sec:
+            return
+        self.page.add(g); self.groups.append(g)
+
+    def menu_list(self):
+        g = Adw.PreferencesGroup()
+        for key, icon, title, sub in self.GROUPS:
+            if key == 'updates':
+                sub = __import__('kjt.main', fromlist=['VERSION']).VERSION + '  ·  ' + status(self.win)
+            r = Adw.ActionRow(title=_(title), subtitle=_(sub) if key != 'updates' else sub, activatable=True)
+            r.add_prefix(Gtk.Image(icon_name=icon)); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
+            r.connect('activated', lambda *_a, k=key: self.open(k)); g.add(r)
         self.page.add(g); self.groups.append(g)
 
     def switch(self, g, title, sub, key, default=True, after=None):
@@ -57,7 +98,12 @@ class SettingsPage(Gtk.Box):
         for g in self.groups:
             self.page.remove(g)
         self.groups = []
+        self.back_btn.set_visible(self.sec is not None)
+        self.title.set_title(_('Settings') if self.sec is None else _(next((x[2] for x in self.GROUPS if x[0] == self.sec), 'Settings')))
+        if self.sec is None:
+            return self.menu_list()
         # language
+        self._sec = 'language'
         g = Adw.PreferencesGroup(title=_('Language'), description=_('The language of the Bible Dictionary, the Bible Maps and Today with God. Your Bibles can be in any language.'))
         dd = Adw.ComboRow(title=_('Language'), model=Gtk.StringList.new([LANG_NAMES[l] for l in LANGS]))
         dd.set_selected(LANGS.index(lang()) if lang() in LANGS else 0)
@@ -73,10 +119,12 @@ class SettingsPage(Gtk.Box):
         dd.connect('notify::selected', changed)
         g.add(dd); self.add(g)
         # 2.24: accounts and avatar (in Study Journey, where the account is)
+        self._sec = 'account'
         g = Adw.PreferencesGroup(title=_('Accounts on this computer'))
         r = Adw.ActionRow(title=_('My account, my avatar and other accounts'), activatable=True); r.add_prefix(Gtk.Image(icon_name='avatar-default-symbolic')); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
         r.connect('activated', lambda *_a: self.win.show('study')); g.add(r); self.add(g)
         # appearance
+        self._sec = 'look'
         g = Adw.PreferencesGroup(title=_('Appearance'))
         looks = [('auto', 'Follow the computer'), ('light', 'Light'), ('dark', 'Dark')]
         cur = SET.get('style') or 'auto'
@@ -109,6 +157,7 @@ class SettingsPage(Gtk.Box):
             ck.connect('toggled', pick, k); r.add_suffix(ck); r.set_activatable_widget(ck); g.add(r)
         self.add(g)
         # reading
+        self._sec = 'reading'
         g = Adw.PreferencesGroup(title=_('Reading'))
         rd = lambda: self.win.page('bible').show(keep=True) if 'bible' in getattr(self.win, 'pages', {}) else None
         self.switch(g, 'Colour verses by their Study Pads', '', 'pad_colours', True, rd)
@@ -120,12 +169,14 @@ class SettingsPage(Gtk.Box):
         r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); r.connect('activated', lambda *_a: self.win.arrange_nav()); g.add(r)
         self.add(g)
         # listening
+        self._sec = 'listening'
         g = Adw.PreferencesGroup(title=_('Listening'))
         au = lambda: (self.win.audio.follow_sw.set_active(SET.get('audio_follow') is not False), self.win.audio.keep_sw.set_active(SET.get('audio_keep') is not False)) if getattr(self.win, 'audio', None) else None
         self.switch(g, 'Follow along', 'The verse being read glows, and the chapter scrolls with it', 'audio_follow', True, au)
         self.switch(g, 'Keep listening', 'Go on to the next chapter by itself', 'audio_keep', True, au)
         self.add(g)
         # 2.22: closing the window
+        self._sec = 'notifications'
         g = Adw.PreferencesGroup(title=_('When the window is closed'))
         def bg():
             app = self.win.get_application()
@@ -141,14 +192,22 @@ class SettingsPage(Gtk.Box):
         self.switch(g, 'Notifications', 'When someone asks for prayer (🙏 New Prayer Request), and now and then news from Bible Corner. Checked about every half hour while the app runs.', 'n_news', True)
         self.switch(g, 'Keep running in the background', 'Closing the window hides it: the app keeps running, so notifications still come. Your computer asks you once to allow it. Open the app again from your list of apps; on GNOME it is also under Background Apps in the top-right menu. Quit closes it fully (Ctrl+Q).', 'bg_keep', False, bg)
         self.add(g)
-        # 4.34: updates, from inside the app
-        g = Adw.PreferencesGroup(title=_('Updates'))
-        self.switch(g, 'Update the app by itself', 'A new version is installed quietly while you read; a Restart button then appears. Your Bibles, notes and reading stay.', 'auto_update', True)
-        r = Adw.ActionRow(title=_('Look for an update'), subtitle=_('This version') + ': ' + __import__('kjt.main', fromlist=['VERSION']).VERSION, activatable=True)
+        # 4.34: updates, from inside the app; 4.40: quietly, as KJT Finance: the new version opens next time
+        self._sec = 'updates'
+        g = Adw.PreferencesGroup()
+        st = Adw.ActionRow(title=_('This version') + ': ' + __import__('kjt.main', fromlist=['VERSION']).VERSION, subtitle=status(self.win))
+        g.add(st)
+        up = getattr(self.win.get_application(), 'updater', None)
+        if up is not None and getattr(up, 'ready', False):
+            rb = Gtk.Button(label=_('Restart now'), valign=Gtk.Align.CENTER, css_classes=['suggested-action', 'pill'])
+            rb.connect('clicked', lambda *_a: up.restart()); st.add_suffix(rb)
+        self.switch(g, 'Update the app by itself', 'A new version is installed quietly; it opens the next time you start the app. Your Bibles, notes and reading stay.', 'auto_update', True)
+        r = Adw.ActionRow(title=_('Look for an update'), activatable=True)
         r.add_suffix(Gtk.Image(icon_name='view-refresh-symbolic'))
         r.connect('activated', lambda *_a: self.win.get_application().activate_action('update', None)); g.add(r)
         self.add(g)
         # the rest
+        self._sec = 'help'
         g = Adw.PreferencesGroup(title=_('Help'))
         r = Adw.ActionRow(title=_('Report a problem'), activatable=True); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
         r.connect('activated', lambda *_a: self.win.get_application().activate_action('report', None)); g.add(r)
@@ -168,6 +227,18 @@ class SettingsPage(Gtk.Box):
         r = Adw.ActionRow(title=_('On This Device'), subtitle=_('Everything downloaded, in the Library'), activatable=True); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
         r.connect('activated', lambda *_a: self.win.show('downloads')); g.add(r)
         self.add(g)
+
+
+def status(win):
+    """4.40: where the updates are, in one short line"""
+    up = getattr(win.get_application(), 'updater', None) if win else None
+    if up is not None and getattr(up, 'ready', False):
+        from .update import installed_version
+        v = installed_version()
+        return _('Bible Corner %s is installed: it opens the next time you start the app') % (v or '')
+    if up is not None and getattr(up, 'busy', False):
+        return _('Looking for an update…')
+    return _('Up to date')
 
 
 ICONS = [('purple', 'Purple'), ('navy', 'Navy blue'), ('black', 'Black'), ('green', 'Green'), ('wine', 'Wine red')]

@@ -18,7 +18,8 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 /** 4.3 · Settings, in the app itself: your account, the language, reading, listening, and the notifications
-    (prayer requests and news, the verse of the day, a daily reminder to read). */
+    (prayer requests and news, the verse of the day, a daily reminder to read).
+    4.40: as KJT Finance: a short list of groups; each opens on its own page, and Back returns to the list. */
 final class SettingsPage implements Main.Page {
     final Main m;
     final LinearLayout root, box;
@@ -31,7 +32,49 @@ final class SettingsPage implements Main.Page {
     }
 
     public View view() { return root; }
-    public boolean back() { return false; }
+    /** 4.40: the group shown (null: the list of groups) */
+    String sec = null;
+    public boolean back() { if (sec == null) return false; sec = null; show(); top(); return true; }
+    void open(String g) { sec = g; show(); top(); }
+    void top() { try { View v = root; while (v != null && !(v instanceof android.widget.ScrollView) && v instanceof android.view.ViewGroup && ((android.view.ViewGroup) v).getChildCount() > 0) v = ((android.view.ViewGroup) v).getChildAt(((android.view.ViewGroup) v).getChildCount() - 1); if (v instanceof android.widget.ScrollView) ((android.widget.ScrollView) v).scrollTo(0, 0); } catch (Throwable t) {} }
+
+    /* the groups: key, icon, title, what is inside */
+    static final String[][] GROUPS = {
+        {"account", "☁️", "Account and sync", "Sign in, your study on all your devices"},
+        {"language", "🌐", "Language", "The language of the app; Bibles in any language"},
+        {"reading", "📖", "Reading", "Text size, Study Pad colours, bottom bar"},
+        {"listening", "🎧", "Listening", "Keep listening, follow along"},
+        {"notifications", "🔔", "Notifications", "Prayer requests, verse of the day, a reminder"},
+        {"downloads", "💾", "Downloads and storage", "Bibles, audio and books kept on this phone"},
+        {"updates", "⬆️", "Updates", "Version and updates"},
+        {"about", "ℹ️", "About", "About the app"}};
+
+    void list() {
+        LinearLayout c = K.cardIn(m, box); c.setPadding(0, K.dp(4), 0, K.dp(4));
+        for (int i = 0; i < GROUPS.length; i++) {
+            final String[] g = GROUPS[i];
+            LinearLayout row = new LinearLayout(m); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(K.dp(16), K.dp(11), K.dp(12), K.dp(11));
+            TextView ic = K.text(m, g[1], 20, K.fg(), false); ic.setGravity(Gravity.CENTER); row.addView(ic, new LinearLayout.LayoutParams(K.dp(34), -2));
+            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(10), 0, K.dp(6), 0);
+            col.addView(K.text(m, T.t(g[2]), 15.5f, K.fg(), true));
+            String sub = g[0].equals("updates") ? Main.VER + "  ·  " + status() : T.t(g[3]);
+            col.addView(K.text(m, sub, 12.5f, K.dim(), false));
+            row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(K.text(m, "›", 22, K.dim(), false));
+            android.util.TypedValue tv = new android.util.TypedValue(); m.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true); row.setBackgroundResource(tv.resourceId);
+            row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (g[0].equals("downloads")) m.show("downloads", true); else open(g[0]); } });
+            c.addView(row);
+            if (i < GROUPS.length - 1) { View ln = new View(m); ln.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 1); lp.setMargins(K.dp(60), 0, 0, 0); c.addView(ln, lp); }
+        }
+    }
+
+    /** where the updates are, in one short line */
+    static String status() {
+        if (Updater.waiting >= 0) return String.format(T.t("Version %s is ready: it installs when you leave the app"), Updater.waitingVer);
+        if (Updater.busy && Updater.availVer.length() > 0) return String.format(T.t("Version %s is being downloaded…"), Updater.availVer);
+        if (Updater.availVer.length() > 0 && Main.newer(Updater.availVer, Main.VER)) return String.format(T.t("Version %s is available"), Updater.availVer);
+        return T.t("Up to date");
+    }
 
     SharedPreferences app() { return m.getSharedPreferences("app", 0); }
 
@@ -49,21 +92,29 @@ final class SettingsPage implements Main.Page {
 
     public void show() {
         box.removeAllViews();
-        // the account
-        head("Your account");
-        LinearLayout c = K.cardIn(m, box);
+        if (sec == null) { list(); return; }
+        String title = sec; for (String[] g : GROUPS) if (g[0].equals(sec)) title = T.t(g[2]);
+        LinearLayout bk = new LinearLayout(m); bk.setGravity(Gravity.CENTER_VERTICAL); bk.setPadding(0, K.dp(4), 0, K.dp(2));
+        TextView bkt = K.text(m, "‹ " + T.t("Settings"), 15, K.accent(), true); bkt.setPadding(K.dp(2), K.dp(8), K.dp(12), K.dp(8));
+        bkt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { back(); } });
+        bk.addView(bkt); box.addView(bk);
+        TextView h = K.text(m, title, 22, K.brand(), true); h.setPadding(K.dp(2), 0, 0, K.dp(4)); box.addView(h);
+        LinearLayout c;
+        switch (sec) {
+        case "account": {
+        c = K.cardIn(m, box);
         JSONObject u = Study.user();
         c.addView(K.text(m, u != null ? "☁ Signed in as " + u.optString("name", "you") : "Not signed in. Your study and reading journey are kept on this phone.", 15, K.fg(), u != null));
         c.addView(K.pill(m, u != null ? T.t("My study and account") : T.t("Sign in"), u == null, new View.OnClickListener() { public void onClick(View v) { m.show("study", true); } }));
-        // language
-        head(T.t("Language"));
+        break; }
+        case "language": {
         c = K.cardIn(m, box);
         String cur = K.lang(), name = cur; for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(cur)) name = K.LANG_NAMES[i];
         c.addView(K.text(m, name, 16, K.fg(), true));
         c.addView(K.para(m, "The language of Today with God, the Bible Dictionary and the prayers. Your Bibles can be in any language.", 13, K.dim()));
         c.addView(K.pill(m, T.t("Change the language, or keep more on the phone"), false, new View.OnClickListener() { public void onClick(View v) { m.show("downloads", true); } }));
-        // reading
-        head(T.t("Reading"));
+        break; }
+        case "reading": {
         c = K.cardIn(m, box);
         LinearLayout sz = new LinearLayout(m); sz.setGravity(Gravity.CENTER_VERTICAL);
         final TextView szl = K.text(m, "", 15, K.fg(), false);
@@ -78,13 +129,13 @@ final class SettingsPage implements Main.Page {
         check(c, "Study Pads colour their verses", "The verses in a Study Pad take its colour in the Bible.", K.get("pad_colours", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("pad_colours", v ? "1" : "0"); Study.changed(); } });
         c.addView(K.pill(m, T.t("Bottom bar") + ": " + T.t("Choose its four buttons"), false, new View.OnClickListener() { public void onClick(View v) { m.arrangeNav(); } }));   // 4.28
         c.addView(K.pill(m, "Bible Study Journey settings", false, new View.OnClickListener() { public void onClick(View v) { K.put("journey_tab", "settings"); m.show("plan", true); } }));
-        // listening
-        head(T.t("Listening"));
+        break; }
+        case "listening": {
         c = K.cardIn(m, box);
         check(c, "Keep listening", "When a chapter ends, the next one follows.", K.get("audio_keep", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("audio_keep", v ? "1" : "0"); } });
         check(c, "Follow along in the Bible", "The verse being read glows, and the page follows it.", K.get("audio_follow", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("audio_follow", v ? "1" : "0"); } });
-        // notifications
-        head(T.t("Notifications"));
+        break; }
+        case "notifications": {
         c = K.cardIn(m, box);
         boolean allowed = true;
         if (Build.VERSION.SDK_INT >= 33 && m.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) allowed = false;
@@ -100,12 +151,44 @@ final class SettingsPage implements Main.Page {
             p.edit().putBoolean("r_on", v).putString("r_t", "Time to read the Holy Bible").putString("r_x", "Thy word is a lamp unto my feet, and a light unto my path.").apply(); schedule();
         } });
         timeRow(c, "At", "r_h", "r_m", 7, 30);
-        // about
-        head("About");
+        break; }
+        case "updates": {
         c = K.cardIn(m, box);
-        c.addView(K.text(m, "Bible Corner – KJT " + Main.VER, 15, K.fg(), true));
-        check(c, "Update the app by itself", "A new version is downloaded quietly and installed when you leave the app. The first time, Android asks you once.", K.get("auto_update", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("auto_update", v ? "1" : "0"); } });
-        c.addView(K.pill(m, "Look for an update", false, new View.OnClickListener() { public void onClick(View v) { new MorePage(m).update(); } }));
+        c.addView(K.text(m, T.t("This version") + ": " + Main.VER, 15, K.fg(), true));
+        c.addView(K.para(m, status(), 14, Updater.waiting >= 0 || (Updater.availVer.length() > 0 && Main.newer(Updater.availVer, Main.VER)) ? K.accent() : K.dim()));
+        if (Updater.waiting >= 0 || (!Updater.busy && Updater.availVer.length() > 0 && Main.newer(Updater.availVer, Main.VER)))
+            c.addView(K.pill(m, T.t("Install now"), true, new View.OnClickListener() { public void onClick(View v) { installNow(); } }));
+        check(c, T.t("Update the app by itself"), T.t("A new version is downloaded quietly and installed when you leave the app."), K.get("auto_update", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("auto_update", v ? "1" : "0"); } });
+        c.addView(K.pill(m, T.t("Look for an update"), false, new View.OnClickListener() { public void onClick(View v) { look(true); } }));
+        break; }
+        case "about": {
+        c = K.cardIn(m, box);
+        c.addView(K.text(m, "Bible Corner – KJT " + Main.VER, 16, K.fg(), true));
+        c.addView(K.para(m, "Knowing Jesus Today", 14, K.dim()));
+        c.addView(K.pill(m, T.t("Website") + ": knowingjesus.today", false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://knowingjesus.today/")); } }));
+        c.addView(K.pill(m, T.t("Free and open source"), false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://github.com/BibleCorner-KJT/biblecorner-linux")); } }));
+        break; }
+        }
+    }
+
+    /** 4.40: asks the website for the newest version; with "Update the app by itself" it is downloaded quietly */
+    void look(final boolean say) {
+        if (!Net.online()) { if (say) K.toast("Looking for an update needs the internet"); return; }
+        if (say) K.toast(T.t("Looking for an update…"));
+        K.bg(new K.Work<JSONObject>() { public JSONObject run() { return Net.info(true); } }, new K.Done<JSONObject>() { public void done(JSONObject i, Throwable e) {
+            JSONObject a = i == null ? null : i.optJSONObject("android");
+            if (a != null && Main.newer(a.optString("ver"), Main.VER)) {
+                Updater.offer(a.optString("ver"), a.optString("url"), a.optString("sha256"));
+                if (K.get("auto_update", "1").equals("1")) Updater.start(m, Updater.availUrl, true, Updater.availVer);
+            } else if (say) K.toast(T.t("This is the newest Bible Corner") + " (" + Main.VER + ")");
+            show();
+        } });
+    }
+
+    /** 4.40: "Install now": the version that is ready installs at once; otherwise it is downloaded first (with its bar) */
+    void installNow() {
+        if (Updater.waiting >= 0) { Updater.commitWaiting(m); return; }
+        if (Updater.availUrl.length() > 0) m.download(Updater.availVer, Updater.availUrl);
     }
 
     void timeRow(LinearLayout into, String label, final String kh, final String km, int dh, int dm) {

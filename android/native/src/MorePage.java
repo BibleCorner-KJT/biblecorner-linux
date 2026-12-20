@@ -129,12 +129,10 @@ final class MorePage implements Main.Page {
         else PageActivity.open(m, Net.site());
     }
 
+    /** 4.40: Settings › Updates, which looks at once */
     void update() {
-        if (!Net.online()) { K.toast("Looking for an update needs the internet"); return; }
-        K.bg(new K.Work<org.json.JSONObject>() { public org.json.JSONObject run() { return Net.info(true); } }, new K.Done<org.json.JSONObject>() { public void done(org.json.JSONObject i, Throwable e) {
-            org.json.JSONObject a = i == null ? null : i.optJSONObject("android");
-            if (a != null && Main.newer(a.optString("ver"), Main.VER)) m.offerUpdate(a.optString("ver"), a.optString("url"));
-            else K.toast("This is the newest Bible Corner (" + Main.VER + ")");
-        } });
+        m.show("settings", true);
+        Main.Page p = m.pages.get("settings");
+        if (p instanceof SettingsPage) { ((SettingsPage) p).open("updates"); ((SettingsPage) p).look(true); }
     }
 }

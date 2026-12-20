@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.39";
+    static final String VER = "4.40";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -393,10 +393,11 @@ public class Main extends Activity {
             }
             JSONObject a = i.optJSONObject("android");
             if (a != null && newer(a.optString("ver"), VER)) {
-                Updater.sha = a.optString("sha256");
-                // 4.34: as KJT Finance: downloaded quietly and installed when you leave the app (once Android allows it)
-                if (K.get("auto_update", "1").equals("1") && Updater.silentOk(Main.this)) Updater.start(Main.this, a.optString("url"), true, a.optString("ver"));
-                else if (!a.optString("ver").equals(K.get("skip_update", "")) || System.currentTimeMillis() - Long.parseLong(K.get("skip_at", "0")) > 2L * 86400000L) offerUpdate(a.optString("ver"), a.optString("url"));
+                // 4.40: as KJT Finance: no question while you read. The new version is downloaded quietly and installed
+                // when you leave the app (when Android still wants a tap, a notification asks for it then);
+                // with "Update the app by itself" off, Settings › Updates says it is there, with "Install now"
+                Updater.offer(a.optString("ver"), a.optString("url"), a.optString("sha256"));
+                if (K.get("auto_update", "1").equals("1")) Updater.start(Main.this, a.optString("url"), true, a.optString("ver"));
             }
         } });
     }

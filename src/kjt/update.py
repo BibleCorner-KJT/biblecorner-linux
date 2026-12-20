@@ -104,12 +104,16 @@ class Updater:
                 self.say(_('This copy of the app cannot update itself. Install it from its channel (bash build.sh) to receive updates.'))
             return
         if self.ready:
-            return self.offer_restart()
+            if not quiet:
+                v = installed_version()
+                self.say((_('Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of Bible Corner is installed'))
+            return
         if self.busy:
             return
         self.busy = True
         if not quiet:
             self.say(_('Looking for an update…'))
+        GLib.idle_add(lambda: self.refresh_settings() or False)
 
         def work():
             try:
@@ -123,10 +127,26 @@ class Updater:
         self.busy = False
         if how == 'installed':
             self.ready = True
-            self.offer_restart()
+            # 4.40: as KJT Finance: nothing interrupts the reading; the new version opens the next time the app starts
+            # (Settings › Updates says so, with "Restart now"). Asked for by hand, a short note says it.
+            if not quiet:
+                v = installed_version()
+                self.say((_('Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of Bible Corner is installed'))
+            self.refresh_settings()
         elif not quiet:
             self.say(_('This is the newest Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
+        if how != 'installed':
+            self.refresh_settings()
         return False
+
+    def refresh_settings(self):
+        w = self.app.props.active_window
+        try:
+            pg = getattr(w, 'pages', {}).get('settings')
+            if pg is not None:
+                pg.refresh()
+        except Exception:
+            pass
 
     def offer_restart(self):
         from gi.repository import Adw
