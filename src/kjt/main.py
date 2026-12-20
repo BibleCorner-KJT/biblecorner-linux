@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.40'
+VERSION = '4.41'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -127,7 +127,9 @@ DARK = 'button.kjt-bk-law { background: alpha(#dc2626, 0.16); color: #f2eaf4; }\
 .kjt-bnav button.kjt-bnav-b { padding: 4px 2px; color: alpha(currentColor, 0.6); min-height: 48px; }
 .kjt-bnav button.kjt-bnav-on { color: @accent_color; }
 .kjt-bnav button.kjt-bnav-logo { padding: 0; min-height: 52px; }
-button.kjt-menu-tile { padding: 4px; min-height: 76px; }
+button.kjt-menu-tile { padding: 4px; min-height: 72px; }
+.kjt-menu-tools { background: @card_bg_color; border-radius: 12px; padding: 4px; box-shadow: 0 0 0 1px alpha(currentColor, 0.08); }
+.kjt-badge { background: alpha(@accent_color, 0.14); color: @accent_color; border-radius: 999px; }
 '''
 
 PAGES = [('today', 'Today with God', 'kjt-today-symbolic'), ('bible', 'The Holy Bible', 'kjt-bible-symbolic'),
@@ -394,20 +396,24 @@ class Window(Adw.ApplicationWindow):
         """the menu (the logo in the middle of the bottom bar): the tools of the chapter you read, then every page"""
         d = Adw.Dialog(title=_('Menu'), content_width=420, content_height=620)
         tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar()); d.set_child(tv)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=6, margin_bottom=18, margin_start=14, margin_end=14)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=6, margin_bottom=18, margin_start=16, margin_end=16)
+        def badge(icon, size=34):   # 4.41: the icon in a small round tinted badge
+            im = Gtk.Image(icon_name=icon, pixel_size=int(size * 0.5), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER); im.add_css_class('kjt-badge')
+            im.set_size_request(size, size); return im
         def tile(icon, label, fn, close=True):
-            b = Gtk.Button(); b.add_css_class('kjt-menu-tile')
-            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8, margin_bottom=8)
-            col.append(Gtk.Image(icon_name=icon, pixel_size=22)); lb = Gtk.Label(label=label, wrap=True, justify=Gtk.Justification.CENTER); lb.add_css_class('caption'); col.append(lb)
+            b = Gtk.Button(); b.add_css_class('flat'); b.add_css_class('kjt-menu-tile')
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, margin_top=4, margin_bottom=4)
+            col.append(badge(icon)); lb = Gtk.Label(label=label, wrap=True, justify=Gtk.Justification.CENTER, lines=2, ellipsize=Pango.EllipsizeMode.END); lb.add_css_class('caption'); col.append(lb)
             b.set_child(col)
             b.connect('clicked', lambda *_a: ((d.close() if close else None), fn()))
             return b
-        def grid():
-            return Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=3, max_children_per_line=4, homogeneous=True, row_spacing=6, column_spacing=6)
+        def head(t):
+            h = Gtk.Label(label=t, xalign=0, margin_start=4, margin_top=4, ellipsize=Pango.EllipsizeMode.END); h.add_css_class('heading'); h.add_css_class('accent'); return h
         if self.stack.get_visible_child_name() == 'bible':
             bp = self.bible
-            h = Gtk.Label(label=_('This chapter') + ' · ' + bp.where.get_label(), xalign=0, ellipsize=Pango.EllipsizeMode.END); h.add_css_class('heading'); box.append(h)
-            fb = grid()
+            box.append(head(_('This chapter') + ' · ' + bp.where.get_label()))
+            fb = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=4, max_children_per_line=5, homogeneous=True, row_spacing=0, column_spacing=0)
+            fb.add_css_class('kjt-menu-tools')
             for icon, label, fn in bp.chapter_tools():
                 fb.append(tile(icon, label if label.startswith('A') and len(label) == 2 else _(label), fn, close=not label.startswith('A') or len(label) != 2))
             box.append(fb)
@@ -416,12 +422,24 @@ class Window(Adw.ApplicationWindow):
                 r = Adw.SwitchRow(title=_(label)); r.set_active(SET.get(key) is True if not default else SET.get(key) is not False)
                 r.connect('notify::active', lambda row, _p, k=key: bp.set_option(k, row.get_active())); sw.add(r)
             box.append(sw)
-        h = Gtk.Label(label=_('All of Bible Corner'), xalign=0); h.add_css_class('heading'); box.append(h)
-        fb = grid()
-        for key, title, icon in PAGES:
-            fb.append(tile(icon, _(title), lambda k=key: self.show(k)))
-        fb.append(tile('kjt-settings-symbolic', _('Bottom bar'), self.arrange_nav))
-        box.append(fb)
+        # 4.41: every page as compact rows (icon, title, ›) in a few groups, as in Settings, not a grid of boxes
+        P = {k: (t, i) for k, t, i in PAGES}
+        groups = (('Read and learn', ('bible', 'study', 'you', 'fathers', 'dict', 'maps', 'atlas', 'alphabet', 'library')),
+                  ('Pray and rest', ('today', 'pray', 'helps', 'fun', 'church')),
+                  ('This app', ('settings', 'nav')))
+        for gt, keys in groups:
+            box.append(head(_(gt)))
+            lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list')
+            for k in keys:
+                if k == 'nav':
+                    t, i, fn = 'Bottom bar', 'kjt-settings-symbolic', self.arrange_nav
+                elif k in P:
+                    t, i = P[k]; fn = (lambda k=k: self.show(k))
+                else:
+                    continue
+                r = Adw.ActionRow(title=_(t), activatable=True); r.add_prefix(badge(i, 32)); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
+                r.connect('activated', lambda *_a, fn=fn: (d.close(), fn())); lb.append(r)
+            box.append(lb)
         sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(box)
         tv.set_content(sc); d.present(self)
 

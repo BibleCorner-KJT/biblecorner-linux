@@ -5,6 +5,10 @@ from .core import lang
 
 # en: ar, el, es, fr, hi, ru, tl, zh
 _T = {
+    # 4.41: the menu in groups
+    'Read and learn': ('اقرأ وتعلّم', 'Διάβασε και μάθε', 'Leer y aprender', 'Lire et apprendre', 'पढ़ें और सीखें', 'Читать и учиться', 'Magbasa at matuto', '阅读与学习', 'Lesen und lernen'),
+    'Pray and rest': ('صلِّ واسترح', 'Προσευχή και ανάπαυση', 'Orar y descansar', 'Prier et se reposer', 'प्रार्थना और विश्राम', 'Молитва и покой', 'Manalangin at magpahinga', '祈祷与安息', 'Beten und ruhen'),
+    'This app': ('هذا التطبيق', 'Αυτή η εφαρμογή', 'Esta aplicación', 'Cette application', 'यह ऐप', 'Это приложение', 'Ang app na ito', '本应用', 'Diese App'),
     # 4.40: compact Settings, quiet updates
     'Account and sync': ('الحساب والمزامنة', 'Λογαριασμός και συγχρονισμός', 'Cuenta y sincronización', 'Compte et synchronisation', 'खाता और सिंक', 'Аккаунт и синхронизация', 'Account at pag-sync', '账户与同步', 'Konto und Synchronisierung'),
     'Sign in, your study on all your devices': ('تسجيل الدخول، ودراستك على كل أجهزتك', 'Σύνδεση, η μελέτη σας σε όλες τις συσκευές σας', 'Iniciar sesión, su estudio en todos sus dispositivos', 'Connexion, votre étude sur tous vos appareils', 'साइन इन, आपका अध्ययन आपके सभी उपकरणों पर', 'Вход, ваше изучение на всех устройствах', 'Mag-sign in, ang iyong pag-aaral sa lahat ng iyong device', '登录，在所有设备上同步你的学习', 'Anmelden, Ihr Studium auf allen Geräten'),

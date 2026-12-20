@@ -32,20 +32,19 @@ final class MorePage implements Main.Page {
         final BiblePage bp = "bible".equals(m.moreFrom) ? m.bible() : null;
         if (bp != null) {
             section(T.t("This chapter") + " · " + K.bookName(bp.book, bp.tr) + " " + bp.ch);
-            GridLayout g = new GridLayout(m); g.setColumnCount(3);
+            // 4.41: the chapter's tools as small icons in one card, not boxes
+            LinearLayout cc = new LinearLayout(m); cc.setOrientation(LinearLayout.VERTICAL); cc.setBackground(K.round(K.card(), 14)); cc.setPadding(K.dp(4), K.dp(4), K.dp(4), K.dp(4));
+            GridLayout g = new GridLayout(m); g.setColumnCount(4);
             for (final Object[] it : bp.chapterTools()) {
-                LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setPadding(K.dp(6), K.dp(12), K.dp(6), K.dp(12));
-                c.setBackground(K.round(K.card(), 14)); c.setElevation(K.dp(1.5f));
-                ImageView im = new ImageView(m); im.setImageResource(m.icon((String) it[0])); im.setImageTintList(ColorStateList.valueOf(K.dark() ? 0xffe0a8d8 : 0xff7a1f6b));
-                c.addView(im, new LinearLayout.LayoutParams(K.dp(24), K.dp(24)));
-                TextView a = K.text(m, (String) it[1], 13.5f, K.fg(), true); a.setGravity(Gravity.CENTER); a.setPadding(0, K.dp(6), 0, 0); c.addView(a);
+                LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setPadding(K.dp(2), K.dp(10), K.dp(2), K.dp(10));
+                c.addView(badge((String) it[0], 34), new LinearLayout.LayoutParams(K.dp(34), K.dp(34)));
+                TextView a = K.text(m, (String) it[1], 11.5f, K.fg(), false); a.setGravity(Gravity.CENTER); a.setPadding(0, K.dp(4), 0, 0); a.setMaxLines(2); c.addView(a);
                 c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ((Runnable) it[2]).run(); } });
                 c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-                lp.width = 0; lp.setMargins(K.dp(4), K.dp(4), K.dp(4), K.dp(4));
-                g.addView(c, lp);
+                lp.width = 0; g.addView(c, lp);
             }
-            box.addView(g);
+            cc.addView(g); box.addView(cc);
             LinearLayout sw = K.cardIn(m, box);
             toggle(sw, T.t("Continuous reading"), bp.contOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setCont(on); } });
             toggle(sw, T.t("Pictures beside the text"), bp.picsOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setPics(on); } });
@@ -93,24 +92,36 @@ final class MorePage implements Main.Page {
         s.setPadding(0, K.dp(8), 0, K.dp(8)); s.setOnCheckedChangeListener(l); c.addView(s);
     }
 
-    void section(String s) { TextView t = K.text(m, s, 14, K.brand(), true); t.setPadding(K.dp(4), K.dp(14), 0, K.dp(6)); box.addView(t); }
+    void section(String s) { TextView t = K.text(m, s, 13, K.brand(), true); t.setPadding(K.dp(6), K.dp(18), 0, K.dp(8)); box.addView(t); }
 
+    /** 4.41: a small round tinted badge holding the icon */
+    View badge(String icon, int size) {
+        android.widget.FrameLayout f = new android.widget.FrameLayout(m);
+        android.graphics.drawable.GradientDrawable o = new android.graphics.drawable.GradientDrawable(); o.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        o.setColor(K.dark() ? 0x33e0a8d8 : 0x1a7a1f6b); f.setBackground(o);
+        ImageView im = new ImageView(m); im.setImageResource(m.icon(icon)); im.setImageTintList(ColorStateList.valueOf(K.dark() ? 0xffe0a8d8 : 0xff7a1f6b));
+        int s = K.dp(size * 0.55f); f.addView(im, new android.widget.FrameLayout.LayoutParams(s, s, Gravity.CENTER));
+        return f;
+    }
+
+    /** 4.41: a section is one card of compact rows (icon, title, one line, ›), as in Settings, not a grid of boxes */
     void grid(Object[][] items) {
-        GridLayout g = new GridLayout(m); g.setColumnCount(2);
+        LinearLayout card = new LinearLayout(m); card.setOrientation(LinearLayout.VERTICAL); card.setBackground(K.round(K.card(), 14));
+        int i = 0;
         for (final Object[] it : items) {
-            LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setPadding(K.dp(14), K.dp(14), K.dp(14), K.dp(14));
-            c.setBackground(K.round(K.card(), 14)); c.setElevation(K.dp(1.5f));
-            ImageView im = new ImageView(m); im.setImageResource(m.icon((String) it[0])); im.setImageTintList(ColorStateList.valueOf(K.dark() ? 0xffe0a8d8 : 0xff7a1f6b));
-            c.addView(im, new LinearLayout.LayoutParams(K.dp(26), K.dp(26)));
-            TextView a = K.text(m, (String) it[1], 15.5f, K.fg(), true); a.setPadding(0, K.dp(8), 0, 0); c.addView(a);
-            c.addView(K.text(m, T.t((String) it[2]), 12.5f, K.dim(), false));
-            c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { act((String) it[3]); } });
-            c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0; lp.setMargins(K.dp(5), K.dp(5), K.dp(5), K.dp(5));
-            g.addView(c, lp);
+            if (i++ > 0) { View d = new View(m); d.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, 1); dl.setMargins(K.dp(64), 0, 0, 0); card.addView(d, dl); }
+            LinearLayout r = new LinearLayout(m); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(K.dp(14), K.dp(12), K.dp(14), K.dp(12));
+            r.addView(badge((String) it[0], 36), new LinearLayout.LayoutParams(K.dp(36), K.dp(36)));
+            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(12), 0, K.dp(6), 0);
+            col.addView(K.text(m, (String) it[1], 15.5f, K.fg(), true));
+            TextView sub = K.text(m, T.t((String) it[2]), 12.5f, K.dim(), false); sub.setSingleLine(true); sub.setEllipsize(android.text.TextUtils.TruncateAt.END); col.addView(sub);
+            r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+            r.addView(K.text(m, "›", 22, K.dim(), false));
+            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { act((String) it[3]); } });
+            r.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
+            card.addView(r);
         }
-        box.addView(g);
+        box.addView(card);
     }
 
     void act(String a) {
