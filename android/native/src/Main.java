@@ -369,7 +369,7 @@ public class Main extends Activity {
                 final List<String> bibles = new ArrayList<>();
                 final List<String> ls = langs; final boolean fathers = all.isChecked();
                 K.bg(new K.Work<Boolean>() { public Boolean run() { Net.info(true); for (String l : ls) bibles.add(K.defaultBible(l)); return true; } },
-                     new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { Dl.start(bibles, ls, true, fathers); if (again) { reopen = "downloads"; recreate(); } else show("downloads", true); } });
+                     new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { Dl.start(bibles, ls, true, fathers); if (again) { reopen = "downloads"; try { player.stop(); } catch (Throwable t) {} recreate(); } else show("downloads", true); } });
             } })
             .setNegativeButton(T.t("Later"), null).show();
     }

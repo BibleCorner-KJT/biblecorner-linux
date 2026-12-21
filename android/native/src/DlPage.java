@@ -212,7 +212,7 @@ final class DlPage implements Main.Page {
             List<String> b = new ArrayList<>(); String def = K.defaultBible(l);
             if (!Db.get().bibles().contains(def)) b.add(def);
             if (Net.online()) Dl.start(b, one(l), false, false); else K.toast("The new language's files come with the internet");
-            Main.reopen = m.current != null ? m.current : "downloads"; m.recreate();   // 4.48: every screen is made again in the new language, with its direction and its size of letters
+            Main.reopen = m.current != null ? m.current : "downloads"; try { m.player.stop(); } catch (Throwable t) {} m.recreate();   // 4.48: every screen is made again in the new language, with its direction and its size of letters
         } }).show();
     }
 
