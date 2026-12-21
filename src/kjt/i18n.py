@@ -1088,6 +1088,40 @@ def quoted(s, l=None):
     return a[0] + s + a[1]
 
 
+def back():
+    """4.49: the arrow before "back" words, pointing the way the language is read"""
+    return '→ ' if rtl() else '← '
+
+
+def on():
+    """the arrow after "go on" words"""
+    return ' ←' if rtl() else ' →'
+
+
+_SIDE = re.compile(r'(border|margin|padding)-(left|right)')
+
+
+def rtlcss(css):
+    """4.49: the same style mirrored where the page runs from right to left (a coloured edge, a space beside a word)"""
+    out = [css]
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        if not _SIDE.search(body) or '@' in sel:
+            continue
+        new = []
+        for d in body.split(';'):
+            k, _c, v = d.partition(':'); k = k.strip(); v = v.strip(); m = _SIDE.match(k)
+            if not m:
+                continue
+            other = 'right' if m.group(2) == 'left' else 'left'
+            if k in ('border-left', 'border-right'):
+                new.append('%s: 0 solid transparent' % k)
+            elif not k.startswith('border'):
+                new.append('%s: 0' % k)
+            new.append('%s: %s' % (k.replace(m.group(2), other), v))
+        out.append('%s { %s; }' % (', '.join(x.strip() + ':dir(rtl)' for x in sel.split(',') if x.strip()), '; '.join(new)))
+    return '\n'.join(out)
+
+
 def ui():
     """4.48: larger letters everywhere in Arabic: its joined letters and vowel marks need the room"""
     return 1.2 if rtl() else 1.0

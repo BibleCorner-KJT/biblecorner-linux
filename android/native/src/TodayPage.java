@@ -29,7 +29,7 @@ final class TodayPage implements Main.Page {
     TodayPage(Main m) {
         this.m = m;
         title = m.barTitle(T.t("Today with God"));
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(12), K.dp(12), K.dp(12), K.dp(30));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(30));
         root = m.scrollPage(m.bar(title,
             m.barButton("ic_prev", T.t("The day before"), new View.OnClickListener() { public void onClick(View v) { day.add(Calendar.DAY_OF_MONTH, -1); show(); } }),
             m.barButton("ic_today", T.t("Today"), new View.OnClickListener() { public void onClick(View v) { day.setTimeInMillis(System.currentTimeMillis()); show(); } }),
@@ -49,12 +49,12 @@ final class TodayPage implements Main.Page {
     LinearLayout card(String head, String icon) {
         LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(K.round(K.dark() ? 0xff241c28 : 0xfffffbf0, 14)); c.setElevation(K.dp(1.5f));
-        c.setPadding(K.dp(16), K.dp(14), K.dp(16), K.dp(14));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, 0, 0, K.dp(12));
+        c.setPaddingRelative(K.dp(16), K.dp(14), K.dp(16), K.dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, 0, 0, 0, K.dp(12));
         box.addView(c, lp);
         if (head != null) {
             LinearLayout h = new LinearLayout(m); h.setGravity(Gravity.CENTER_VERTICAL);
-            if (icon != null) { android.widget.ImageView im = new android.widget.ImageView(m); im.setImageResource(m.icon(icon)); im.setImageTintList(android.content.res.ColorStateList.valueOf(0xff7a1f6b)); LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(K.dp(20), K.dp(20)); ip.setMargins(0, 0, K.dp(10), 0); h.addView(im, ip); }
+            if (icon != null) { android.widget.ImageView im = new android.widget.ImageView(m); im.setImageResource(m.icon(icon)); im.setImageTintList(android.content.res.ColorStateList.valueOf(0xff7a1f6b)); LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(K.dp(20), K.dp(20)); K.margins(ip, 0, 0, K.dp(10), 0); h.addView(im, ip); }
             TextView t = K.text(m, head, 18, K.brand(), true); t.setTypeface(K.read(T.rtl(), true)); h.addView(t);
             c.addView(h);
         }
@@ -62,7 +62,7 @@ final class TodayPage implements Main.Page {
     }
 
     TextView line(LinearLayout c, CharSequence s, float sp, int color) {
-        TextView t = new TextView(m); t.setText(s instanceof String ? T.t((String) s) : s); t.setTextSize(sp); t.setTextColor(color); t.setPadding(0, K.dp(6), 0, 0); t.setTextIsSelectable(true);
+        TextView t = new TextView(m); t.setText(s instanceof String ? T.t((String) s) : s); t.setTextSize(sp); t.setTextColor(color); t.setPaddingRelative(0, K.dp(6), 0, 0); t.setTextIsSelectable(true);
         c.addView(t); return t;
     }
 
@@ -120,7 +120,7 @@ final class TodayPage implements Main.Page {
     void showOnce() { if (once) return; once = true; show(); }
 
     void refButton(LinearLayout c, String label, final String book, final int ch, final int v) {
-        TextView b = K.text(m, label + "  →", 15, K.accent(), true); b.setPadding(0, K.dp(10), 0, K.dp(2));
+        TextView b = K.text(m, label + "  →", 15, K.accent(), true); b.setPaddingRelative(0, K.dp(10), 0, K.dp(2));
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { m.openPassage(book, ch, v, null); } });
         c.addView(b);
     }
@@ -131,7 +131,7 @@ final class TodayPage implements Main.Page {
         final String tr = bibleFor(book);
         String label = r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
                 + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2);
-        final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPadding(0, K.dp(12), 0, K.dp(2));
+        final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPaddingRelative(0, K.dp(12), 0, K.dp(2));
         final TextView body = new TextView(m); body.setTextColor(K.fg()); body.setTextIsSelectable(true);
         SpannableStringBuilder s = new SpannableStringBuilder();
         List<Object[]> rows = tr != null ? Db.get().passage(tr, book, c1, v1, c2, v2) : new java.util.ArrayList<Object[]>();
@@ -144,11 +144,11 @@ final class TodayPage implements Main.Page {
         body.setText(s); K.reading(body, s, 19, false);
         final boolean open = r.optBoolean("main") || r.optInt("main") == 1;
         body.setVisibility(open ? View.VISIBLE : View.GONE);
-        head.setText((open ? "▾ " : "▸ ") + label);
+        head.setText(T.arrows((open ? "▾ " : "▸ ") + label));
         final String lab = label;
-        head.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { boolean o = body.getVisibility() != View.VISIBLE; body.setVisibility(o ? View.VISIBLE : View.GONE); head.setText((o ? "▾ " : "▸ ") + lab); } });
+        head.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { boolean o = body.getVisibility() != View.VISIBLE; body.setVisibility(o ? View.VISIBLE : View.GONE); head.setText(T.arrows((o ? "▾ " : "▸ ") + lab)); } });
         c.addView(head); c.addView(body);
-        TextView go = K.text(m, T.t("Read in the Holy Bible  →"), 14, K.accent(), true); go.setPadding(0, K.dp(6), 0, K.dp(4));
+        TextView go = K.text(m, T.t("Read in the Holy Bible  →"), 14, K.accent(), true); go.setPaddingRelative(0, K.dp(6), 0, K.dp(4));
         go.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { m.openPassage(book, c1, v1, tr); } });
         c.addView(go);
     }
@@ -187,19 +187,19 @@ final class TodayPage implements Main.Page {
         } }, new K.Done<Boolean>() { public void done(Boolean ok, Throwable e) { if (Boolean.TRUE.equals(ok) && then != null) then.run(); } });
     }
 
-    static final String[] MONTHS = {T.t("January"), T.t("February"), T.t("March"), T.t("April"), T.t("May"), T.t("June"), T.t("July"), T.t("August"), T.t("September"), T.t("October"), T.t("November"), T.t("December")};
+    static final String[] MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
 
     void calendar() {
         final Calendar mon = (Calendar) day.clone(); mon.set(Calendar.DAY_OF_MONTH, 1);
-        final LinearLayout box2 = new LinearLayout(m); box2.setOrientation(LinearLayout.VERTICAL); box2.setPadding(K.dp(12), K.dp(8), K.dp(12), K.dp(8));
+        final LinearLayout box2 = new LinearLayout(m); box2.setOrientation(LinearLayout.VERTICAL); box2.setPaddingRelative(K.dp(12), K.dp(8), K.dp(12), K.dp(8));
         final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
         final Runnable[] draw = new Runnable[1];
         draw[0] = new Runnable() { public void run() {
             box2.removeAllViews();
             LinearLayout hd = new LinearLayout(m); hd.setGravity(Gravity.CENTER_VERTICAL);
             TextView pv = K.text(m, "‹", 28, K.brand(), true), nx = K.text(m, "›", 28, K.brand(), true);
-            pv.setPadding(K.dp(14), 0, K.dp(14), 0); nx.setPadding(K.dp(14), 0, K.dp(14), 0);
-            TextView t = K.text(m, MONTHS[mon.get(Calendar.MONTH)] + " " + mon.get(Calendar.YEAR), 18, K.fg(), true); t.setGravity(Gravity.CENTER);
+            pv.setPaddingRelative(K.dp(14), 0, K.dp(14), 0); nx.setPaddingRelative(K.dp(14), 0, K.dp(14), 0);
+            TextView t = K.text(m, T.t(MONTHS[mon.get(Calendar.MONTH)]) + " " + mon.get(Calendar.YEAR), 18, K.fg(), true); t.setGravity(Gravity.CENTER);
             pv.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mon.add(Calendar.MONTH, -1); draw[0].run(); } });
             nx.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mon.add(Calendar.MONTH, 1); draw[0].run(); } });
             hd.addView(pv); hd.addView(t, new LinearLayout.LayoutParams(0, -2, 1)); hd.addView(nx); box2.addView(hd);
@@ -216,7 +216,7 @@ final class TodayPage implements Main.Page {
                 boolean feast = x != null && (x.optString("icon").length() > 0 || x.optInt("level") >= 7);
                 boolean fast = x != null && x.optString("fast").length() > 0;
                 TextView c = K.text(m, "" + dd + (feast ? "\n✦" : fast ? "\n·" : "\n "), 15, feast ? (K.dark() ? 0xffff9a9a : 0xff8a1f2b) : K.fg(), feast);
-                c.setGravity(Gravity.CENTER); c.setPadding(0, K.dp(6), 0, K.dp(4));
+                c.setGravity(Gravity.CENTER); c.setPaddingRelative(0, K.dp(6), 0, K.dp(4));
                 if (iso.equals(todayIso)) c.setBackground(K.round(K.sel(), 10));
                 c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                     day.setTime(mon.getTime()); day.set(Calendar.DAY_OF_MONTH, dn); if (dlg[0] != null) dlg[0].dismiss(); show();
@@ -224,11 +224,11 @@ final class TodayPage implements Main.Page {
                 g.addView(c, cell());
             }
             box2.addView(g);
-            TextView key = K.text(m, T.t("✦ great feast   · fast day"), 12.5f, K.dim(), false); key.setPadding(K.dp(4), K.dp(8), 0, 0); box2.addView(key);
+            TextView key = K.text(m, T.t("✦ great feast   · fast day"), 12.5f, K.dim(), false); key.setPaddingRelative(K.dp(4), K.dp(8), 0, 0); box2.addView(key);
             if (have < 28 && Net.online() && !prefix.equals(asked)) { asked = prefix; fetchFrom(mon, draw[0]); }
         } };
         draw[0].run();
-        dlg[0] = new android.app.AlertDialog.Builder(m).setTitle(T.t("The Church calendar")).setView(box2).setNegativeButton(T.t("Close"), null).show();
+        dlg[0] = new Ask(m).setTitle(T.t("The Church calendar")).setView(box2).setNegativeButton(T.t("Close"), null).show();
     }
 
     android.widget.GridLayout.LayoutParams cell() {

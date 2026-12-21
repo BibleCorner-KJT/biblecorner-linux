@@ -29,15 +29,15 @@ final class PrayPage implements Main.Page {
 
     PrayPage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(14), K.dp(6), K.dp(14), K.dp(40));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(14), K.dp(6), K.dp(14), K.dp(40));
         title = m.barTitle(T.t("Prayer"));
         LinearLayout inner = new LinearLayout(m); inner.setOrientation(LinearLayout.VERTICAL);
-        tabs = new LinearLayout(m); tabs.setPadding(K.dp(10), K.dp(8), K.dp(10), K.dp(4));
+        tabs = new LinearLayout(m); tabs.setPaddingRelative(K.dp(10), K.dp(8), K.dp(10), K.dp(4));
         String[][] t = {{"pray", "🙏 Pray"}, {"ask", "✍️ Ask"}, {"board", "🤝 Prayer board"}};
         for (final String[] x : t) {
             Button b = K.button(m, x[1], false); b.setTag(x[0]); b.setTextSize(13.5f);
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { tab = x[0]; draw(); } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1); lp.setMargins(K.dp(3), 0, K.dp(3), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1); K.margins(lp, K.dp(3), 0, K.dp(3), 0);
             tabs.addView(b, lp);
         }
         inner.addView(tabs); inner.addView(box);
@@ -194,36 +194,36 @@ final class PrayPage implements Main.Page {
     void top() { View p = (View) box.getParent().getParent(); if (p instanceof android.widget.ScrollView) ((android.widget.ScrollView) p).scrollTo(0, 0); }
 
     TextView ref(final String ref, final String href) {
-        TextView t = K.text(m, ref + "  →", 15, K.accent(), true); t.setPadding(0, K.dp(6), 0, K.dp(6));
+        TextView t = K.text(m, ref + "  →", 15, K.accent(), true); t.setPaddingRelative(0, K.dp(6), 0, K.dp(6));
         t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.link(href); } });
         return t;
     }
 
     void pending() {
         int n = queue().length();
-        if (n > 0) { TextView t = K.text(m, T.t("⏳ Waiting to be sent (no internet): ") + n, 14, K.dim(), false); t.setPadding(0, K.dp(10), 0, 0); box.addView(t); }
+        if (n > 0) { TextView t = K.text(m, T.t("⏳ Waiting to be sent (no internet): ") + n, 14, K.dim(), false); t.setPaddingRelative(0, K.dp(10), 0, 0); box.addView(t); }
     }
 
     void draw() {
         open = null; title.setText(T.t("Prayer")); box.removeAllViews(); markTabs(); top();
         if (tab.equals("ask")) { ask(); return; }
         JSONObject d = data();
-        if (d == null) { TextView t = K.text(m, Net.online() ? "Loading…" : "Open this page once with the internet: it is then kept on the phone.", 15, K.dim(), false); t.setPadding(0, K.dp(16), 0, 0); box.addView(t); return; }
+        if (d == null) { TextView t = K.text(m, Net.online() ? "Loading…" : "Open this page once with the internet: it is then kept on the phone.", 15, K.dim(), false); t.setPaddingRelative(0, K.dp(16), 0, 0); box.addView(t); return; }
         if (tab.equals("board")) { board(d); return; }
         JSONObject q = d.optJSONObject("quote");
         if (q != null && q.optString("text").length() > 0) {
-            LinearLayout hero = new LinearLayout(m); hero.setOrientation(LinearLayout.VERTICAL); hero.setPadding(K.dp(18), K.dp(14), K.dp(18), K.dp(14));
+            LinearLayout hero = new LinearLayout(m); hero.setOrientation(LinearLayout.VERTICAL); hero.setPaddingRelative(K.dp(18), K.dp(14), K.dp(18), K.dp(14));
             hero.setBackground(K.round(K.dark() ? 0xff2d1f35 : 0xfff4e9f8, 16));
             TextView qt = K.para(m, T.q(q.optString("text")), 18, K.fg()); K.reading(qt, q.optString("text"), 18, true); hero.addView(qt);
             if (q.optString("ref").length() > 0) hero.addView(ref(q.optString("ref"), q.optString("href")));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, K.dp(6), 0, K.dp(6)); box.addView(hero, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, 0, K.dp(6), 0, K.dp(6)); box.addView(hero, lp);
         }
         JSONArray ps = d.optJSONArray("prayers");
         for (int i = 0; ps != null && i < ps.length(); i++) {
             final JSONObject p = ps.optJSONObject(i);
             LinearLayout c = K.cardIn(m, box); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
             c.addView(K.text(m, p.optString("icon", "📿"), 28, K.fg(), false));
-            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(12), 0, 0, 0);
+            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(K.dp(12), 0, 0, 0);
             col.addView(K.text(m, p.optString("title"), 16, K.fg(), true));
             JSONArray b = p.optJSONArray("blocks"); String first = b != null && b.length() > 0 ? T.t(b.optJSONObject(0).optString("t")).replaceAll("\\s+", " ") : "";
             TextView s = K.text(m, first, 13, K.dim(), false); s.setMaxLines(2); s.setEllipsize(android.text.TextUtils.TruncateAt.END); col.addView(s);
@@ -238,7 +238,7 @@ final class PrayPage implements Main.Page {
         LinearLayout c = K.cardIn(m, box);
         LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(K.text(m, p.optString("icon", "📿"), 34, K.fg(), false));
-        TextView h = K.text(m, p.optString("title"), 21, K.brand(), true); h.setPadding(K.dp(12), 0, 0, 0); head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView h = K.text(m, p.optString("title"), 21, K.brand(), true); h.setPaddingRelative(K.dp(12), 0, 0, 0); head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
         c.addView(head);
         if (p.optString("by").length() > 0) c.addView(K.text(m, p.optString("by"), 14, K.dim(), false));
         StringBuilder all = new StringBuilder(p.optString("title")).append("\n\n");
@@ -246,12 +246,12 @@ final class PrayPage implements Main.Page {
         for (int i = 0; b != null && i < b.length(); i++) {
             JSONObject x = b.optJSONObject(i);
             TextView t = K.para(m, x.optString("t"), 19, K.fg()); K.reading(t, t.getText(), 19, x.optBoolean("poem"));
-            t.setPadding(x.optBoolean("q") ? K.dp(14) : 0, K.dp(6), 0, K.dp(6));
+            t.setPaddingRelative(x.optBoolean("q") ? K.dp(14) : 0, K.dp(6), 0, K.dp(6));
             c.addView(t); all.append(T.t(x.optString("t"))).append("\n\n");
         }
         if (p.optString("ref").length() > 0) { c.addView(ref(p.optString("ref"), p.optString("href"))); all.append("— ").append(p.optString("ref")); }
         final String txt = all.toString().trim();
-        LinearLayout end = new LinearLayout(m); end.setGravity(Gravity.CENTER); end.setPadding(0, K.dp(10), 0, 0);
+        LinearLayout end = new LinearLayout(m); end.setGravity(Gravity.CENTER); end.setPaddingRelative(0, K.dp(10), 0, 0);
         end.addView(K.pill(m, T.t("⎘ Copy"), false, new View.OnClickListener() { public void onClick(View v) { K.copy(txt); } }));
         end.addView(K.pill(m, T.t("↗ Share"), false, new View.OnClickListener() { public void onClick(View v) { Share.text(m, txt + "\n\nbiblecorner.com"); } }));   // 4.5
         end.addView(K.pill(m, T.t("← All prayers"), false, new View.OnClickListener() { public void onClick(View v) { draw(); } }));
@@ -294,7 +294,7 @@ final class PrayPage implements Main.Page {
         final JSONObject prayed = K.kvJson("prayed") instanceof JSONObject ? (JSONObject) K.kvJson("prayed") : new JSONObject();
         JSONArray b = d.optJSONArray("board");
         if (b == null || b.length() == 0) { box.addView(K.text(m, T.t("No shared prayers yet."), 15, K.dim(), false)); return; }
-        TextView hint = K.text(m, T.t("Pray for one another. Tap 🙏 when you have prayed."), 14, K.dim(), false); hint.setPadding(0, K.dp(6), 0, K.dp(4)); box.addView(hint);
+        TextView hint = K.text(m, T.t("Pray for one another. Tap 🙏 when you have prayed."), 14, K.dim(), false); hint.setPaddingRelative(0, K.dp(6), 0, K.dp(4)); box.addView(hint);
         for (int i = 0; i < b.length(); i++) {
             final JSONObject it = b.optJSONObject(i);
             final LinearLayout c = K.cardIn(m, box);
@@ -307,12 +307,12 @@ final class PrayPage implements Main.Page {
             JSONArray rs = it.optJSONArray("replies");
             for (int j = 0; rs != null && j < rs.length(); j++) {
                 JSONObject r = rs.optJSONObject(j);
-                LinearLayout rb = new LinearLayout(m); rb.setOrientation(LinearLayout.VERTICAL); rb.setPadding(K.dp(12), K.dp(6), K.dp(8), K.dp(6));
+                LinearLayout rb = new LinearLayout(m); rb.setOrientation(LinearLayout.VERTICAL); rb.setPaddingRelative(K.dp(12), K.dp(6), K.dp(8), K.dp(6));
                 rb.setBackground(K.round(K.dark() ? 0xff2d2433 : 0xfff6f0f8, 10));
                 rb.addView(K.text(m, r.optString("name"), 14, K.fg(), true)); rb.addView(K.para(m, r.optString("text"), 15, K.fg()));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(K.dp(10), K.dp(4), 0, K.dp(4)); c.addView(rb, lp);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, K.dp(10), K.dp(4), 0, K.dp(4)); c.addView(rb, lp);
             }
-            LinearLayout row = new LinearLayout(m); row.setPadding(0, K.dp(6), 0, 0);
+            LinearLayout row = new LinearLayout(m); row.setPaddingRelative(0, K.dp(6), 0, 0);
             final String key = it.optString("key");
             final Button pb = K.pill(m, (prayed.has(key) ? "✓ " : "🙏 ") + "I prayed", prayed.has(key), null);
             pb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {

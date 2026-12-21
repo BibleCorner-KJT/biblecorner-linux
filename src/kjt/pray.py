@@ -6,7 +6,7 @@ import re, time, json
 from urllib.parse import urljoin, urlencode
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
-from .i18n import _, quoted
+from .i18n import _, quoted, back as i18n_back, on as i18n_on
 from .pageparse import Tree, keep_lines, by_id, page_url
 
 LORDS = re.compile(r"lord.?s prayer|notre p|padre nuestro|vater ?unser|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", re.I)
@@ -162,7 +162,7 @@ class PrayPage(Gtk.Box):
             b = Gtk.ToggleButton(label=lab, group=first); first = first or b
             b.connect('toggled', lambda b, k=k: (setattr(self, 'tab', k), self.draw()) if b.get_active() else None)
             self.seg.append(b); self.segs[k] = b
-        self.title = Gtk.Label(label=_('Prayer'), ellipsize=Pango.EllipsizeMode.END); self.title.add_css_class('heading')
+        self.title = Gtk.Label(label=_('Prayer'), ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER); self.title.add_css_class('heading')
         self.titlestack = Gtk.Stack(); self.titlestack.add_named(self.seg, 'seg'); self.titlestack.add_named(self.title, 'title')
         hb.set_title_widget(self.titlestack)
         # 2.34: on a phone (narrow window) the three tabs get a row of their own under the top bar, full width
@@ -247,7 +247,7 @@ class PrayPage(Gtk.Box):
         self.box.append(f); return inner
 
     def ref_button(self, ref, href):
-        b = Gtk.Button(label=ref + ' →', halign=Gtk.Align.START, tooltip_text=_('Read the chapter')); b.add_css_class('flat'); b.add_css_class('kjt-you-ref')
+        b = Gtk.Button(label=ref + i18n_on(), halign=Gtk.Align.START, tooltip_text=_('Read the chapter')); b.add_css_class('flat'); b.add_css_class('kjt-you-ref')
         b.connect('clicked', lambda *_a: self.win.open_link(href)); return b
 
     def copy_button(self, text):
@@ -311,7 +311,7 @@ class PrayPage(Gtk.Box):
         if p.get('ref'):
             inner.append(self.ref_button(p['ref'], p.get('href', '')))
         inner.append(self.copy_button(p['title'] + '\n\n' + '\n\n'.join(_(b['t']) for b in p['blocks']) + ('\n— ' + p['ref'] if p.get('ref') else '')))
-        allb = Gtk.Button(label='← ' + _('All prayers'), halign=Gtk.Align.CENTER); allb.add_css_class('pill'); allb.connect('clicked', lambda *_a: self.draw())
+        allb = Gtk.Button(label=i18n_back() + _('All prayers'), halign=Gtk.Align.CENTER); allb.add_css_class('pill'); allb.connect('clicked', lambda *_a: self.draw())
         self.box.append(allb)
 
     def field(self, box, label, w):

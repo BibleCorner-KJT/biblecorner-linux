@@ -51,28 +51,28 @@ final class ChurchPage implements Main.Page {
     JSONArray cells = new JSONArray();
     static final int DETAIL = 9, MAXLIST = 80;
     static final String[] KINDS = {"church", "cathedral", "monastery", "chapel", "mission"};
-    static final String[] KIND_NAMES = {T.t("Church"), T.t("Cathedral"), T.t("Monastery"), T.t("Chapel"), T.t("Mission")};
+    static final String[] KIND_NAMES = {"Church", "Cathedral", "Monastery", "Chapel", "Mission"};
     static final String[] KIND_ICON = {"⛪", "⛪", "☦", "✝", "✝"};
     static final Map<String, String> JURS = new java.util.LinkedHashMap<>();
     static final Map<String, Integer> JUR_COL = new HashMap<>();
     static {
-        String[] j = {"greek", T.t("Greek Orthodox"), "#1e5aa8", "antiochian", T.t("Antiochian Orthodox"), "#8e2438", "oca", T.t("Orthodox Church in America (OCA)"), "#2e7d6b",
-            "russian", T.t("Russian Orthodox (ROCOR or Moscow)"), "#b5442c", "serbian", T.t("Serbian Orthodox"), "#a8326e", "romanian", T.t("Romanian Orthodox"), "#c9a227",
-            "bulgarian", T.t("Bulgarian Orthodox"), "#3c8a3c", "ukrainian", T.t("Ukrainian Orthodox"), "#2b6ab0", "carpatho", T.t("Carpatho-Russian Orthodox (ACROD)"), "#6b4c9a",
-            "georgian", T.t("Georgian Orthodox"), "#9a3c3c", "albanian", T.t("Albanian Orthodox"), "#b03030", "jerusalem", T.t("Patriarchate of Jerusalem"), "#7a1f78",
-            "alexandria", T.t("Patriarchate of Alexandria"), "#1f6f78", "constantinople", T.t("Ecumenical Patriarchate of Constantinople"), "#6d4c2f", "cyprus", T.t("Church of Cyprus"), "#d08a1f",
-            "polish", T.t("Polish Orthodox"), "#c03c5c", "czech", T.t("Orthodox Church of the Czech Lands and Slovakia"), "#4c6b9a",
-            "rus-africa", T.t("Russian Orthodox, Exarchate of Africa"), "#8a6a3a", "other", T.t("Orthodox (jurisdiction not given)"), "#555555"};
+        String[] j = {"greek", "Greek Orthodox", "#1e5aa8", "antiochian", "Antiochian Orthodox", "#8e2438", "oca", "Orthodox Church in America (OCA)", "#2e7d6b",
+            "russian", "Russian Orthodox (ROCOR or Moscow)", "#b5442c", "serbian", "Serbian Orthodox", "#a8326e", "romanian", "Romanian Orthodox", "#c9a227",
+            "bulgarian", "Bulgarian Orthodox", "#3c8a3c", "ukrainian", "Ukrainian Orthodox", "#2b6ab0", "carpatho", "Carpatho-Russian Orthodox (ACROD)", "#6b4c9a",
+            "georgian", "Georgian Orthodox", "#9a3c3c", "albanian", "Albanian Orthodox", "#b03030", "jerusalem", "Patriarchate of Jerusalem", "#7a1f78",
+            "alexandria", "Patriarchate of Alexandria", "#1f6f78", "constantinople", "Ecumenical Patriarchate of Constantinople", "#6d4c2f", "cyprus", "Church of Cyprus", "#d08a1f",
+            "polish", "Polish Orthodox", "#c03c5c", "czech", "Orthodox Church of the Czech Lands and Slovakia", "#4c6b9a",
+            "rus-africa", "Russian Orthodox, Exarchate of Africa", "#8a6a3a", "other", "Orthodox (jurisdiction not given)", "#555555"};
         for (int i = 0; i < j.length; i += 3) { JURS.put(j[i], j[i + 1]); JUR_COL.put(j[i], 0xff000000 | Integer.parseInt(j[i + 2].substring(1), 16)); }
     }
-    static final String RUS_AFRICA = T.t("The Exarchate of Africa was set up by the Moscow Patriarchate in 2021. The Patriarchate of Alexandria, to which the Orthodox Church in Africa belongs, does not recognise it.");
+    static final String RUS_AFRICA = "The Exarchate of Africa was set up by the Moscow Patriarchate in 2021. The Patriarchate of Alexandria, to which the Orthodox Church in Africa belongs, does not recognise it.";
 
     ChurchPage(final Main m) {
         this.m = m;
         root = new LinearLayout(m); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg());
         root.addView(m.bar(m.barTitle(T.t("Churches near me")),
             m.barButton("ic_plus", T.t("Add a church"), new View.OnClickListener() { public void onClick(View v) { ChurchForm.open(m, ChurchPage.this, null); } })));
-        LinearLayout sr = new LinearLayout(m); sr.setGravity(Gravity.CENTER_VERTICAL); sr.setPadding(K.dp(8), K.dp(6), K.dp(8), K.dp(4));
+        LinearLayout sr = new LinearLayout(m); sr.setGravity(Gravity.CENTER_VERTICAL); sr.setPaddingRelative(K.dp(8), K.dp(6), K.dp(8), K.dp(4));
         entry = new EditText(m); entry.setHint(T.t("Town, postcode or church name")); entry.setSingleLine(true); entry.setTextColor(K.fg()); entry.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         entry.setOnEditorActionListener(new TextView.OnEditorActionListener() { public boolean onEditorAction(TextView v, int a, KeyEvent e) { search(); return true; } });
         sr.addView(entry, new LinearLayout.LayoutParams(0, -2, 1));
@@ -86,18 +86,18 @@ final class ChurchPage implements Main.Page {
         for (final String[] z : new String[][]{{"+", "1"}, {"−", "-1"}}) {
             TextView b = K.text(m, z[0], 22, K.fg(), true); b.setGravity(Gravity.CENTER); b.setBackground(K.round(K.card(), 8)); b.setElevation(K.dp(3));
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { map.zoomAt(map.getWidth() / 2f, map.getHeight() / 2f, Integer.parseInt(z[1])); } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(40), K.dp(40)); lp.setMargins(0, 0, 0, K.dp(6)); zoom.addView(b, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(40), K.dp(40)); K.margins(lp, 0, 0, 0, K.dp(6)); zoom.addView(b, lp);
         }
-        FrameLayout.LayoutParams zl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); zl.setMargins(0, K.dp(8), K.dp(8), 0); mf.addView(zoom, zl);
-        final TextView layer = K.text(m, "", 13, K.fg(), true); layer.setPadding(K.dp(10), K.dp(6), K.dp(10), K.dp(6)); layer.setBackground(K.round(K.card(), 16)); layer.setElevation(K.dp(3));
+        FrameLayout.LayoutParams zl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); K.margins(zl, 0, K.dp(8), K.dp(8), 0); mf.addView(zoom, zl);
+        final TextView layer = K.text(m, "", 13, K.fg(), true); layer.setPaddingRelative(K.dp(10), K.dp(6), K.dp(10), K.dp(6)); layer.setBackground(K.round(K.card(), 16)); layer.setElevation(K.dp(3));
         layer.setText(map.sat ? T.t("🗺 Map") : T.t("🛰 Satellite"));
         layer.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { map.setSat(!map.sat); layer.setText(map.sat ? T.t("🗺 Map") : T.t("🛰 Satellite")); } });
-        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); ll.setMargins(K.dp(8), K.dp(8), 0, 0); mf.addView(layer, ll);
+        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); K.margins(ll, K.dp(8), K.dp(8), 0, 0); mf.addView(layer, ll);
         int h = m.getResources().getDisplayMetrics().heightPixels;
         root.addView(mf, new LinearLayout.LayoutParams(-1, Math.max(K.dp(220), h * 38 / 100)));
-        status = K.text(m, "", 13.5f, K.dim(), false); status.setPadding(K.dp(12), K.dp(6), K.dp(12), K.dp(4));
+        status = K.text(m, "", 13.5f, K.dim(), false); status.setPaddingRelative(K.dp(12), K.dp(6), K.dp(12), K.dp(4));
         root.addView(status);
-        LinearLayout inner = new LinearLayout(m); inner.setOrientation(LinearLayout.VERTICAL); inner.setPadding(0, 0, 0, K.dp(30));
+        LinearLayout inner = new LinearLayout(m); inner.setOrientation(LinearLayout.VERTICAL); inner.setPaddingRelative(0, 0, 0, K.dp(30));
         favBox = new LinearLayout(m); favBox.setOrientation(LinearLayout.VERTICAL); inner.addView(favBox);
         list = new LinearLayout(m); list.setOrientation(LinearLayout.VERTICAL); inner.addView(list);
         recentBox = new LinearLayout(m); recentBox.setOrientation(LinearLayout.VERTICAL); inner.addView(recentBox);
@@ -156,7 +156,7 @@ final class ChurchPage implements Main.Page {
         if (loc.length() > 0) return loc;
         String n = r.optString("name"), en = r.optString("name_en");
         if (en.length() > 0 && K.lang().equals("en") && !n.matches(".*[A-Za-z].*")) return en;
-        return n.length() > 0 ? n : en.length() > 0 ? en : KIND_NAMES[kindIndex(r.optString("kind"))];
+        return n.length() > 0 ? n : en.length() > 0 ? en : T.t(KIND_NAMES[kindIndex(r.optString("kind"))]);
     }
 
     static double km(double a, double b, double c, double d) {
@@ -393,25 +393,25 @@ final class ChurchPage implements Main.Page {
         }
     }
 
-    TextView head(String s) { TextView t = K.text(m, s, 14.5f, K.brand(), true); t.setPadding(K.dp(14), K.dp(12), K.dp(14), K.dp(4)); return t; }
+    TextView head(String s) { TextView t = K.text(m, s, 14.5f, K.brand(), true); t.setPaddingRelative(K.dp(14), K.dp(12), K.dp(14), K.dp(4)); return t; }
 
     final Map<String, LinearLayout> rowsById = new HashMap<>();
 
     View row(final JSONObject r) {
         final LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout top = new LinearLayout(m); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(K.dp(14), K.dp(10), K.dp(8), K.dp(10));
+        LinearLayout top = new LinearLayout(m); top.setGravity(Gravity.CENTER_VERTICAL); top.setPaddingRelative(K.dp(14), K.dp(10), K.dp(8), K.dp(10));
         top.addView(K.text(m, KIND_ICON[kindIndex(r.optString("kind"))], 22, K.fg(), false));
-        LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(10), 0, 0, 0);
+        LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(K.dp(10), 0, 0, 0);
         col.addView(K.text(m, name(r), 16, K.fg(), true));
         String sub = T.t(KIND_NAMES[kindIndex(r.optString("kind"))]) + " · " + T.t(JURS.containsKey(r.optString("jur")) ? JURS.get(r.optString("jur")) : JURS.get("other"));
         double d = r.has("d") ? r.optDouble("d") : -1; if (d >= 0) sub += " · " + dist(d);
         TextView st = K.text(m, sub, 13, K.dim(), false); st.setMaxLines(2); col.addView(st);
         top.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
-        final TextView star = K.text(m, isFav(cid(r)) ? "★" : "☆", 26, 0xffd4a017, false); star.setPadding(K.dp(10), 0, K.dp(6), 0); star.setContentDescription(T.t("My churches"));
+        final TextView star = K.text(m, isFav(cid(r)) ? "★" : "☆", 26, 0xffd4a017, false); star.setPaddingRelative(K.dp(10), 0, K.dp(6), 0); star.setContentDescription(T.t("My churches"));
         star.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { boolean on = !isFav(cid(r)); setFav(r, on); star.setText(on ? "★" : "☆"); } });
         top.addView(star);
         box.addView(top);
-        final LinearLayout det = new LinearLayout(m); det.setOrientation(LinearLayout.VERTICAL); det.setPadding(K.dp(16), 0, K.dp(16), K.dp(12)); det.setVisibility(View.GONE);
+        final LinearLayout det = new LinearLayout(m); det.setOrientation(LinearLayout.VERTICAL); det.setPaddingRelative(K.dp(16), 0, K.dp(16), K.dp(12)); det.setVisibility(View.GONE);
         box.addView(det);
         top.setBackgroundResource(android.R.drawable.list_selector_background);
         top.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
@@ -441,7 +441,7 @@ final class ChurchPage implements Main.Page {
         if (r.optString("email").length() > 0) acts.addView(link("✉ Email", "mailto:" + r.optString("email")));
         if (r.optString("contact").startsWith("http")) acts.addView(link("💬 Contact", r.optString("contact")));
         det.addView(acts); det.addView(dirBox);
-        TextView fix = K.text(m, T.t("⚠ Error? Fix it here"), 14, K.accent(), true); fix.setPadding(0, K.dp(10), 0, 0); fix.setGravity(Gravity.END);
+        TextView fix = K.text(m, T.t("⚠ Error? Fix it here"), 14, K.accent(), true); fix.setPaddingRelative(0, K.dp(10), 0, 0); fix.setGravity(Gravity.END);
         fix.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ChurchForm.open(m, ChurchPage.this, r); } });
         det.addView(fix);
     }
@@ -523,7 +523,7 @@ final class ChurchPage implements Main.Page {
                 for (int k = 0; steps != null && k < steps.length(); k++) {
                     JSONObject s = steps.optJSONObject(k); String t = stepText(s);
                     if (t.isEmpty()) continue;
-                    LinearLayout row = new LinearLayout(m); row.setPadding(0, K.dp(3), 0, K.dp(3));
+                    LinearLayout row = new LinearLayout(m); row.setPaddingRelative(0, K.dp(3), 0, K.dp(3));
                     row.addView(K.text(m, t, 14, K.fg(), false), new LinearLayout.LayoutParams(0, -2, 1));
                     double dd = s.optDouble("distance"); if (dd > 0) row.addView(K.text(m, dd < 1000 ? Math.round(dd) + " m" : String.format(java.util.Locale.US, "%.1f km", dd / 1000), 13, K.dim(), false));
                     box.addView(row);
@@ -651,7 +651,7 @@ final class ChurchPage implements Main.Page {
         TextView h = head((open ? "▾ " : "▸ ") + "🕘 Recently viewed (" + rs.size() + ")");
         h.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put("ch_open_recent", open ? "0" : "1"); drawRecent(); } });
         hr.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView clr = K.text(m, T.t("Clear"), 13, K.accent(), true); clr.setPadding(K.dp(10), K.dp(10), K.dp(14), K.dp(4));
+        TextView clr = K.text(m, T.t("Clear"), 13, K.accent(), true); clr.setPaddingRelative(K.dp(10), K.dp(10), K.dp(14), K.dp(4));
         clr.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put("ch_recent", "[]"); drawRecent(); } });
         hr.addView(clr); recentBox.addView(hr);
         if (open) for (JSONObject r : rs) recentBox.addView(row(r));

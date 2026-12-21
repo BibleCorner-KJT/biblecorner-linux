@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.48'
+VERSION = '4.49'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -382,7 +382,7 @@ class Window(Adw.ApplicationWindow):
                 key, title, icon = choice[order[i if i < 2 else i - 1]]
                 b = Gtk.Button(); b.add_css_class('flat'); b.add_css_class('kjt-bnav-b')
                 col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-                col.append(Gtk.Image(icon_name=icon)); lb = Gtk.Label(label=_(title), ellipsize=Pango.EllipsizeMode.END); lb.add_css_class('caption'); col.append(lb)
+                col.append(Gtk.Image(icon_name=icon)); lb = Gtk.Label(label=_(title), ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER); lb.add_css_class('caption'); col.append(lb)
                 b.set_child(col); b.set_tooltip_text(_(title))
                 b.connect('clicked', lambda _b, k=key: self.nav_go(k))
                 self.bnav_items[key] = b
@@ -558,7 +558,7 @@ class Window(Adw.ApplicationWindow):
     def open_dict(self, i):
         self.show('dict')
         if not self.dict.open_id(i):
-            self.toast('Not in the Bible Dictionary yet')
+            self.toast(_('Not in the Bible Dictionary yet'))
 
     def show_on_map(self, pid):
         if pid:
@@ -622,7 +622,7 @@ class Window(Adw.ApplicationWindow):
     def language_changed(self):
         from .dictionary import forget
         forget()
-        # 2.8: the menus in the new language at once (the rest of the words when the app is opened again)
+        # 2.8: the menus in the new language at once (the pages: rebuild, below)
         self.menu_btn.set_menu_model(self.make_menu()); self.menu_btn.set_tooltip_text(_('Menu'))
         r = self.nav.get_first_child()
         while r:
@@ -632,17 +632,31 @@ class Window(Adw.ApplicationWindow):
         # 2.18: right to left for Arabic, at once; and every page in the new language with one press
         from .i18n import rtl
         Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
-        try:
-            t = Adw.Toast(title=GLib.markup_escape_text(_('Restart the app to show every page in the new language.')), timeout=0, button_label=_('Restart now'))
-            t.connect('button-clicked', lambda *_: self.restart())
-            self.toasts.add_toast(t)
-        except Exception:
-            pass
-        for k, p in self.pages.items():
-            p.fresh = True
-        cur = self.stack.get_visible_child_name()
-        if cur:
-            self.show(cur)
+        # 4.49: everything at once, with no restart: the bottom bar, the player and every page are made again
+        GLib.timeout_add(120, self.rebuild)
+
+    def rebuild(self):
+        cur = self.stack.get_visible_child_name() or 'bible'
+        sec = getattr(self.pages.get('settings'), 'sec', None)
+        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        old = list(self.pages.items()); self.pages = {}; self.side_buttons = []
+        for k, p in old:
+            try:
+                p.set_visible(False)
+            except Exception:
+                pass
+            if p.get_parent() is self.stack:
+                self.stack.remove(p)
+        sp = self.stack.get_child_by_name('failed')
+        if sp is not None:
+            self.stack.remove(sp)
+        self.build_bnav(); self.audio.relabel()
+        self.show(cur if cur != 'failed' else 'bible')
+        if cur == 'settings' and sec:
+            self.pages['settings'].open(sec)
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.side_buttons_shown(); self.mark_bnav()
+        return False
 
     def restart(self):
         """opens the app again (same window size and place in the Bible: they are kept as always)"""
@@ -931,14 +945,14 @@ class App(Adw.Application):
         except Exception:
             pass
         # 2.18: Arabic reads from right to left: the whole app is laid out that way
-        from .i18n import rtl
+        from .i18n import rtl, rtlcss
         Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
         disp = Gdk.Display.get_default()
         Gtk.IconTheme.get_for_display(disp).add_search_path(os.path.join(os.path.dirname(__file__), 'icons'))
         from .journey import CSS as JCSS, CSS_DARK as JDARK   # 2.11: Bible Study Journey
-        p = Gtk.CssProvider(); p.load_from_data((CSS + JCSS).encode(), -1)
+        p = Gtk.CssProvider(); p.load_from_data(rtlcss(CSS + JCSS).encode(), -1)
         Gtk.StyleContext.add_provider_for_display(disp, p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        dark = Gtk.CssProvider(); dark.load_from_data((DARK + JDARK).encode(), -1)
+        dark = Gtk.CssProvider(); dark.load_from_data(rtlcss(DARK + JDARK).encode(), -1)
         sm = Adw.StyleManager.get_default()
         def scheme(*_):
             if sm.get_dark():
@@ -1060,7 +1074,7 @@ class App(Adw.Application):
         Gtk.UriLauncher.new(uri).launch(self.props.active_window, None, None, None)
 
     def keys(self, *_):
-        d = Adw.AlertDialog(heading='Keyboard shortcuts',
+        d = Adw.AlertDialog(heading=_('Keyboard shortcuts'),
                             body=_('Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit'))
         d.add_response('ok', 'OK'); d.present(self.props.active_window)
 

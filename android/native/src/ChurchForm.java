@@ -29,8 +29,8 @@ import java.util.regex.Pattern;
     The place: touch it on the map (Map or Satellite), or paste it from Google Maps, Google Earth or OpenStreetMap,
     in any of their ways of writing it. Canada and the United States: province or state, and postal or ZIP code. */
 final class ChurchForm {
-    static final String[][] WRONG = {{"name", T.t("The name")}, {"address", T.t("The address")}, {"kind", T.t("Church or monastery, or the jurisdiction")}, {"place", T.t("The place on the map")},
-        {"contact", T.t("Website, email or phone")}, {"closed", T.t("It is closed, or not Orthodox")}};
+    static final String[][] WRONG = {{"name", "The name"}, {"address", "The address"}, {"kind", "Church or monastery, or the jurisdiction"}, {"place", "The place on the map"},
+        {"contact", "Website, email or phone"}, {"closed", "It is closed, or not Orthodox"}};
     static final String US = "AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|PR Puerto Rico|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming";
     static final String CA = "AB Alberta|BC British Columbia|MB Manitoba|NB New Brunswick|NL Newfoundland and Labrador|NS Nova Scotia|NT Northwest Territories|NU Nunavut|ON Ontario|PE Prince Edward Island|QC Quebec|SK Saskatchewan|YT Yukon";
 
@@ -101,9 +101,9 @@ final class ChurchForm {
     static void open(final Main m, final ChurchPage page, final JSONObject r) {
         final Dialog d = new Dialog(m, K.dark() ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
         LinearLayout outer = new LinearLayout(m); outer.setOrientation(LinearLayout.VERTICAL); outer.setBackgroundColor(K.bg());
-        final TextView send = K.text(m, T.t("Send"), 16, 0xfff3c548, true); send.setPadding(K.dp(14), 0, K.dp(14), 0); send.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView send = K.text(m, T.t("Send"), 16, 0xfff3c548, true); send.setPaddingRelative(K.dp(14), 0, K.dp(14), 0); send.setGravity(Gravity.CENTER_VERTICAL);
         outer.addView(m.bar(m.barTitle(r != null ? T.t("Error? Fix it here") : T.t("Add a church")), m.barButton("ic_close", T.t("Cancel"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } })));
-        final LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(16), K.dp(8), K.dp(16), K.dp(40));
+        final LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(16), K.dp(8), K.dp(16), K.dp(40));
         ScrollView sv = new ScrollView(m); sv.addView(box); outer.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         final TextView say = K.text(m, "", 15, 0xffb3261e, true); box.addView(say);
         final List<Object[]> checks = new ArrayList<>();
@@ -115,7 +115,7 @@ final class ChurchForm {
         box.addView(K.text(m, T.t("\nThe church"), 17, K.fg(), true));
         final EditText name = field(m, box, "Name of the church or monastery", r != null ? r.optString("name") : "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         final EditText nameEn = field(m, box, "Name in English", r != null ? r.optString("name_en") : "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        List<String> kn = new ArrayList<>(); for (String k : ChurchPage.KIND_NAMES) kn.add(k);
+        List<String> kn = new ArrayList<>(); for (String k : ChurchPage.KIND_NAMES) kn.add(T.t(k));
         final Spinner kind = spinner(m, box, T.t("Kind"), kn);
         final List<String> jk = new ArrayList<>(ChurchPage.JURS.keySet());
         Collections.sort(jk, new Comparator<String>() { public int compare(String a, String b) { if (a.equals("other")) return 1; if (b.equals("other")) return -1; return ChurchPage.JURS.get(a).compareTo(ChurchPage.JURS.get(b)); } });
@@ -161,9 +161,9 @@ final class ChurchForm {
         final double[] pos = {Double.NaN, Double.NaN};
         final TileMap pm = new TileMap(m);
         FrameLayout mf = new FrameLayout(m); mf.addView(pm, new FrameLayout.LayoutParams(-1, -1));
-        final TextView layer = K.text(m, pm.sat ? T.t("🗺 Map") : T.t("🛰 Satellite"), 13, K.fg(), true); layer.setPadding(K.dp(10), K.dp(6), K.dp(10), K.dp(6)); layer.setBackground(K.round(K.card(), 16));
+        final TextView layer = K.text(m, pm.sat ? T.t("🗺 Map") : T.t("🛰 Satellite"), 13, K.fg(), true); layer.setPaddingRelative(K.dp(10), K.dp(6), K.dp(10), K.dp(6)); layer.setBackground(K.round(K.card(), 16));
         layer.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pm.setSat(!pm.sat); layer.setText(pm.sat ? T.t("🗺 Map") : T.t("🛰 Satellite")); } });
-        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); ll.setMargins(K.dp(8), K.dp(8), 0, 0); mf.addView(layer, ll);
+        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); K.margins(ll, K.dp(8), K.dp(8), 0, 0); mf.addView(layer, ll);
         box.addView(mf, new LinearLayout.LayoutParams(-1, K.dp(300)));
         final TextView posText = K.text(m, "", 14, K.fg(), true); box.addView(posText);
         final EditText paste = field(m, box, "…or paste the position", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -235,7 +235,7 @@ final class ChurchForm {
                 else say.setText("⚠ " + T.t(j.optString("message", "It could not be sent. Please try again.")));
             } });
         } });
-        d.setContentView(outer);
+        T.direction(outer); d.setContentView(outer);
         d.show();
         cc[0].run();
     }

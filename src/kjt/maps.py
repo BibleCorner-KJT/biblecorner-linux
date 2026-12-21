@@ -3,7 +3,7 @@ import json, math, re
 import cairo
 from gi.repository import Gtk, Adw, Gdk, GdkPixbuf, GLib, Pango, PangoCairo
 from .core import STORE, SET, lang, read_file, file_path, book_name, ref_fix, strip_tags
-from .i18n import _, place
+from .i18n import _, place, back as i18n_back, on as i18n_on, rtlcss
 
 COL = {'s': '#7a1f6b', 'r': '#8a7a5a', 'm': '#6d4c2f', 'w': '#1f6f9b', 'i': '#2e7d6b', 'v': '#6b7a2e', 'c': '#b5442c', 'o': '#555555'}
 WATERS = [['w_med', 27.6, 33.3, 1.6], ['w_dead', 35.47, 31.1, 0], ['w_gal', 35.6, 32.95, 0], ['w_red', 38.6, 20.5, 1.2], ['w_black', 34.5, 43.4, 1.3],
@@ -563,7 +563,7 @@ def paint_class(hexcol):
     h = (hexcol or '#999999').lstrip('#').lower()
     if h not in _PAINTED:
         css = '.kjt-story.kjt-sb-%s { border-left: 6px solid #%s; }' % (h, h)
-        pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
+        css = rtlcss(css); pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), pr, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         _PAINTED.add(h)
     return h
@@ -601,7 +601,7 @@ class MapsPage(Gtk.Box):
         ov.add_overlay(ctl)
         # a story's steps, on the map
         self.snav = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER, valign=Gtk.Align.START, margin_top=10, visible=False); self.snav.add_css_class('osd'); self.snav.add_css_class('toolbar')
-        self.snav_label = Gtk.Label(width_chars=8, ellipsize=Pango.EllipsizeMode.END, max_width_chars=22)
+        self.snav_label = Gtk.Label(width_chars=8, ellipsize=Pango.EllipsizeMode.END, max_width_chars=22, justify=Gtk.Justification.CENTER)
         for w in (Gtk.Button(icon_name='kjt-prev-symbolic', tooltip_text=_('Previous')), self.snav_label, Gtk.Button(icon_name='kjt-next-symbolic', tooltip_text=_('Next'))):
             if isinstance(w, Gtk.Button):
                 w.add_css_class('flat')
@@ -791,7 +791,7 @@ class MapsPage(Gtk.Box):
         for p in hits[:80]:
             b = Gtk.Button(label='%s · %s' % (M.nm(p), M.T('verses', p['n']))); b.add_css_class('flat'); b.get_child().set_xalign(0)
             b.connect('clicked', lambda _b, p=p: self.choose(p, True)); self.side.append(b)
-        back = Gtk.Button(label='← ' + M.T('back').replace(M.T('stories'), '').strip() if False else '← ' + M.T('allp')); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
+        back = Gtk.Button(label=i18n_back() + M.T('back').replace(M.T('stories'), '').strip() if False else i18n_back() + M.T('allp')); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
 
     def choose(self, p, center=False):
         self.snav.set_visible(False)
@@ -826,7 +826,7 @@ class MapsPage(Gtk.Box):
         if len(p['v']) > 30:
             more = Gtk.Button(label=M.T('more')); more.add_css_class('flat'); more.connect('clicked', lambda b: (b.set_visible(False), self.verses(p['v'][30:])))
             self.side.append(more)
-        back = Gtk.Button(label='← ' + M.T('allp'), margin_top=10); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
+        back = Gtk.Button(label=i18n_back() + M.T('allp'), margin_top=10); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
 
     def verses(self, vs):
         for v in vs:
@@ -866,12 +866,12 @@ class MapsPage(Gtk.Box):
                 stops.append({'x': p['x'], 'y': p['y'], 'i': i, 'r': p.get('r'), 'id': p.get('id'), 'n': p.get('n'), 'leg': li, 'col': col, 'label': lab}); i += 1
         self.mv.stops = stops
         self.clear_side()
-        back = Gtk.Button(label='← ' + M.T('back'), halign=Gtk.Align.START); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.set_mode('stories')); self.side.append(back)
+        back = Gtk.Button(label=i18n_back() + M.T('back'), halign=Gtk.Align.START); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.set_mode('stories')); self.side.append(back)
         h = self.label(M.T('s_' + sid), 'title-2'); h.set_markup('<span foreground="%s">%s</span>' % (st['c'], GLib.markup_escape_text(M.T('s_' + sid))))
         self.label(M.T('i_' + sid))
         nav = Gtk.Box(spacing=6, homogeneous=True)
-        self.pv = Gtk.Button(label='← ' + M.T('prev')); self.pv.connect('clicked', lambda *_: self.go_step(max(0, self.mv.step_i - 1)))
-        self.nx = Gtk.Button(label=M.T('start') + ' →'); self.nx.add_css_class('suggested-action'); self.nx.connect('clicked', lambda *_: self.go_step(min(len(stops) - 1, self.mv.step_i + 1)))
+        self.pv = Gtk.Button(label=i18n_back() + M.T('prev')); self.pv.connect('clicked', lambda *_: self.go_step(max(0, self.mv.step_i - 1)))
+        self.nx = Gtk.Button(label=M.T('start') + i18n_on()); self.nx.add_css_class('suggested-action'); self.nx.connect('clicked', lambda *_: self.go_step(min(len(stops) - 1, self.mv.step_i + 1)))
         self.pv.set_sensitive(False); nav.append(self.pv); nav.append(self.nx); self.side.append(nav)
         self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); self.side.append(self.card)
         last = -1
@@ -905,7 +905,7 @@ class MapsPage(Gtk.Box):
         self.snav.set_visible(True); self.snav_label.set_label('%d / %d  %s' % (i + 1, len(self.mv.stops), p['label']))
         if self.compact:
             self.osv.set_show_sidebar(False)
-        self.pv.set_sensitive(i > 0); self.nx.set_label(M.T('next') + ' →'); self.nx.set_sensitive(i < len(self.mv.stops) - 1)
+        self.pv.set_sensitive(i > 0); self.nx.set_label(M.T('next') + i18n_on()); self.nx.set_sensitive(i < len(self.mv.stops) - 1)
         while self.card.get_first_child():
             self.card.remove(self.card.get_first_child())
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8, margin_bottom=8, margin_start=10, margin_end=10)
@@ -946,7 +946,7 @@ class MapsPage(Gtk.Box):
         for p in sorted((M.BY[i] for i in ids), key=lambda p: -p['n']):
             b = Gtk.Button(label=M.nm(p)); b.add_css_class('flat'); b.get_child().set_xalign(0)
             b.connect('clicked', lambda _b, p=p: self.choose(p, True)); self.side.append(b)
-        back = Gtk.Button(label='← ' + M.T('allp'), margin_top=10); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
+        back = Gtk.Button(label=i18n_back() + M.T('allp'), margin_top=10); back.add_css_class('flat'); back.connect('clicked', lambda *_: self.clear_only()); self.side.append(back)
         pts = [M.BY[i] for i in ids]
         self.later(lambda: self.mv.fit_points(pts, 30) if pts else self.mv.home())
 

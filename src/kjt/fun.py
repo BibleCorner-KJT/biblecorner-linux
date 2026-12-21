@@ -6,7 +6,7 @@ Verse Builder and Who Am I?"""
 import json, os, random, re, time
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
-from .i18n import _
+from .i18n import _, back as i18n_back, on as i18n_on
 from . import sfx
 
 LEVELS = (('easy', 'Easy', '🥉'), ('medium', 'Medium', '🥈'), ('hard', 'Hard', '🥇'))
@@ -871,6 +871,6 @@ class FunPage(Gtk.Box):
         row = Gtk.Box(spacing=8)
         again = Gtk.Button(label='🔁 ' + _('Play again')); again.add_css_class('pill'); again.add_css_class('suggested-action')
         again.connect('clicked', lambda *_a: self.play(self.game, game.level)); row.append(again)
-        allg = Gtk.Button(label='← ' + _('All games')); allg.add_css_class('pill'); allg.connect('clicked', lambda *_a: self.hub()); row.append(allg)
+        allg = Gtk.Button(label=i18n_back() + _('All games')); allg.add_css_class('pill'); allg.connect('clicked', lambda *_a: self.hub()); row.append(allg)
         inner.append(row)
         self.box.prepend(bar); self.top()

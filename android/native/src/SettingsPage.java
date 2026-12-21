@@ -27,7 +27,7 @@ final class SettingsPage implements Main.Page {
 
     SettingsPage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(14), K.dp(6), K.dp(14), K.dp(40));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(14), K.dp(6), K.dp(14), K.dp(40));
         root = m.scrollPage(m.bar(m.barTitle(T.t("Settings"))), box);
     }
 
@@ -50,12 +50,12 @@ final class SettingsPage implements Main.Page {
         {"about", "ℹ️", "About", "About the app"}};
 
     void list() {
-        LinearLayout c = K.cardIn(m, box); c.setPadding(0, K.dp(4), 0, K.dp(4));
+        LinearLayout c = K.cardIn(m, box); c.setPaddingRelative(0, K.dp(4), 0, K.dp(4));
         for (int i = 0; i < GROUPS.length; i++) {
             final String[] g = GROUPS[i];
-            LinearLayout row = new LinearLayout(m); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(K.dp(16), K.dp(11), K.dp(12), K.dp(11));
+            LinearLayout row = new LinearLayout(m); row.setGravity(Gravity.CENTER_VERTICAL); row.setPaddingRelative(K.dp(16), K.dp(11), K.dp(12), K.dp(11));
             TextView ic = K.text(m, g[1], 20, K.fg(), false); ic.setGravity(Gravity.CENTER); row.addView(ic, new LinearLayout.LayoutParams(K.dp(34), -2));
-            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(10), 0, K.dp(6), 0);
+            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(K.dp(10), 0, K.dp(6), 0);
             col.addView(K.text(m, T.t(g[2]), 15.5f, K.fg(), true));
             String sub = g[0].equals("updates") ? Main.VER + "  ·  " + status() : T.t(g[3]);
             col.addView(K.text(m, sub, 12.5f, K.dim(), false));
@@ -64,7 +64,7 @@ final class SettingsPage implements Main.Page {
             android.util.TypedValue tv = new android.util.TypedValue(); m.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true); row.setBackgroundResource(tv.resourceId);
             row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (g[0].equals("downloads")) m.show("downloads", true); else open(g[0]); } });
             c.addView(row);
-            if (i < GROUPS.length - 1) { View ln = new View(m); ln.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 1); lp.setMargins(K.dp(60), 0, 0, 0); c.addView(ln, lp); }
+            if (i < GROUPS.length - 1) { View ln = new View(m); ln.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 1); K.margins(lp, K.dp(60), 0, 0, 0); c.addView(ln, lp); }
         }
     }
 
@@ -78,11 +78,11 @@ final class SettingsPage implements Main.Page {
 
     SharedPreferences app() { return m.getSharedPreferences("app", 0); }
 
-    void head(String s) { TextView t = K.text(m, s, 15, K.brand(), true); t.setPadding(K.dp(2), K.dp(18), 0, K.dp(4)); box.addView(t); }
+    void head(String s) { TextView t = K.text(m, s, 15, K.brand(), true); t.setPaddingRelative(K.dp(2), K.dp(18), 0, K.dp(4)); box.addView(t); }
 
     CheckBox check(LinearLayout into, String text, String note, boolean on, CompoundButton.OnCheckedChangeListener l) {
         CheckBox c = new CheckBox(m); c.setText(T.t(text)); c.setTextColor(K.fg()); c.setTextSize(15.5f); c.setChecked(on); c.setOnCheckedChangeListener(l); into.addView(c);
-        if (note != null) { TextView n = K.para(m, note, 13, K.dim()); n.setPadding(K.dp(32), 0, 0, K.dp(6)); into.addView(n); }
+        if (note != null) { TextView n = K.para(m, note, 13, K.dim()); n.setPaddingRelative(K.dp(32), 0, 0, K.dp(6)); into.addView(n); }
         return c;
     }
 
@@ -94,11 +94,11 @@ final class SettingsPage implements Main.Page {
         box.removeAllViews();
         if (sec == null) { list(); return; }
         String title = sec; for (String[] g : GROUPS) if (g[0].equals(sec)) title = T.t(g[2]);
-        LinearLayout bk = new LinearLayout(m); bk.setGravity(Gravity.CENTER_VERTICAL); bk.setPadding(0, K.dp(4), 0, K.dp(2));
-        TextView bkt = K.text(m, "‹ " + T.t("Settings"), 15, K.accent(), true); bkt.setPadding(K.dp(2), K.dp(8), K.dp(12), K.dp(8));
+        LinearLayout bk = new LinearLayout(m); bk.setGravity(Gravity.CENTER_VERTICAL); bk.setPaddingRelative(0, K.dp(4), 0, K.dp(2));
+        TextView bkt = K.text(m, "‹ " + T.t("Settings"), 15, K.accent(), true); bkt.setPaddingRelative(K.dp(2), K.dp(8), K.dp(12), K.dp(8));
         bkt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { back(); } });
         bk.addView(bkt); box.addView(bk);
-        TextView h = K.text(m, title, 22, K.brand(), true); h.setPadding(K.dp(2), 0, 0, K.dp(4)); box.addView(h);
+        TextView h = K.text(m, title, 22, K.brand(), true); h.setPaddingRelative(K.dp(2), 0, 0, K.dp(4)); box.addView(h);
         LinearLayout c;
         switch (sec) {
         case "account": {
@@ -195,7 +195,7 @@ final class SettingsPage implements Main.Page {
 
     void timeRow(LinearLayout into, String label, final String kh, final String km, int dh, int dm) {
         final SharedPreferences p = app();
-        final TextView t = K.text(m, "", 15, K.accent(), true); t.setPadding(K.dp(32), 0, 0, K.dp(10));
+        final TextView t = K.text(m, "", 15, K.accent(), true); t.setPaddingRelative(K.dp(32), 0, 0, K.dp(10));
         t.setText(label + " " + hm(p.getInt(kh, dh), p.getInt(km, dm)) + T.t("  (change)"));
         final int h0 = p.getInt(kh, dh), m0 = p.getInt(km, dm);
         t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {

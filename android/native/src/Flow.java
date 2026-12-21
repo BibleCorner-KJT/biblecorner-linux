@@ -22,10 +22,12 @@ final class Flow extends ViewGroup {
 
     @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
         int max = r - l - getPaddingLeft() - getPaddingRight(), x = 0, y = 0, line = 0;
+        boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;   // 4.49: Arabic begins on the right
         for (int i = 0; i < getChildCount(); i++) {
             View c = getChildAt(i); if (c.getVisibility() == GONE) continue;
             if (x > 0 && x + c.getMeasuredWidth() > max) { x = 0; y += line + gap; line = 0; }
-            c.layout(getPaddingLeft() + x, getPaddingTop() + y, getPaddingLeft() + x + c.getMeasuredWidth(), getPaddingTop() + y + c.getMeasuredHeight());
+            int cx = getPaddingLeft() + (rtl ? max - x - c.getMeasuredWidth() : x);
+            c.layout(cx, getPaddingTop() + y, cx + c.getMeasuredWidth(), getPaddingTop() + y + c.getMeasuredHeight());
             x += c.getMeasuredWidth() + gap; line = Math.max(line, c.getMeasuredHeight());
         }
     }

@@ -46,9 +46,17 @@ final class T {
             String r = done.get(s); if (r != null) return r;
             if (done.size() > 3000) done.clear();
         }
-        String r; try { r = tr(s, at, 0); } catch (Throwable t) { r = s; }
+        String r; try { r = arrows(tr(s, at, 0)); } catch (Throwable t) { r = s; }
         synchronized (done) { done.put(s, r); }
         return r;
+    }
+    /** 4.49: arrows point the way the language is read ("Next →" is "التالي ←" in Arabic; "← Back" begins with "→") */
+    static String arrows(String s) {
+        if (!rtl() || s == null) return s;
+        s = s.replace('▸', '◂');
+        if (s.indexOf('→') > 0) s = s.charAt(0) + s.substring(1).replace('→', '←');
+        if (s.length() > 1 && s.charAt(0) == '←') s = "→" + s.substring(1);
+        return s;
     }
     static CharSequence t(CharSequence s) { return s instanceof String ? t((String) s) : s; }
     /** a saying in the quotation marks of its language, never two pairs */

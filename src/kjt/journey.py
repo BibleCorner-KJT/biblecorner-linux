@@ -10,7 +10,7 @@ merged so that nothing read is ever lost."""
 import datetime, json, os, threading, time
 from gi.repository import Gtk, Adw, GLib, Pango
 from .core import STORE, SET, NET, CONF, lang, book_name, run_bg, canon
-from .i18n import _, quoted
+from .i18n import _, quoted, back as i18n_back, on as i18n_on
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
@@ -554,6 +554,8 @@ def lab(text, *cls, wrap=True, x=0, sel=False):
     l = Gtk.Label(label=text, xalign=x, wrap=wrap, selectable=sel)
     if wrap:
         l.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+    if x == 0.5:
+        l.set_justify(Gtk.Justification.CENTER)
     for c in cls:
         l.add_css_class(c)
     return l
@@ -685,14 +687,14 @@ class JourneyView(Gtk.Box):
                 c.append(lab('%d %s' % (ps['behind'], T('earlier chapters still to read. No worries: take them at your own pace. God is patient with us.')), 'caption'))
             nx = J.next_unread([k for x in ps['parts'] for k in x])
             if nx:
-                b = btn(T('Continue with') + ' ' + label(nx) + ' →', lambda: self.open_chapter(nx), 'kjj-btn'); b.set_halign(Gtk.Align.START); c.append(b)
+                b = btn(T('Continue with') + ' ' + label(nx) + i18n_on(), lambda: self.open_chapter(nx), 'kjj-btn'); b.set_halign(Gtk.Align.START); c.append(b)
         else:
             c.append(lab(T('Read the whole Bible, one chapter at a time'), 'kjj-card-title'))
             c.append(lab(T('Choose a reading plan, or simply continue from where you are. Tap “Mark as read” under each chapter.'), 'dim-label'))
             row = wrap_row()
             nu = J.next_unread()
             if nu:
-                row.append_btn(btn(T('Continue with') + ' ' + label(nu) + ' →', lambda: self.open_chapter(nu), 'kjj-btn'))
+                row.append_btn(btn(T('Continue with') + ' ' + label(nu) + i18n_on(), lambda: self.open_chapter(nu), 'kjj-btn'))
             row.append_btn(btn(T('Choose a reading plan'), lambda: self.go_tab('plans'), 'kjj-ghost'))
             c.append(row)
         # the Church readings marked as read (Today with God)
@@ -913,7 +915,7 @@ class MarkBar(Gtk.Box):
             ps = JOURNEY.plan_status()
             nx = JOURNEY.next_unread([x for p in ps['parts'] for x in p]) if ps else None
             if nx and nx != k:
-                fb.append(btn(T('Next in my plan') + ': ' + label(nx) + ' →', lambda: self.page.open_ref(nx.split('.')[0], int(nx.split('.')[1])), 'kjj-ghost'))
+                fb.append(btn(T('Next in my plan') + ': ' + label(nx) + i18n_on(), lambda: self.page.open_ref(nx.split('.')[0], int(nx.split('.')[1])), 'kjj-ghost'))
         self.append(fb)
 
     def mark(self, how):

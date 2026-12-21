@@ -239,7 +239,7 @@ class LibraryPage(Gtk.Box):
     def ask_remove(self, c):
         d = Adw.AlertDialog(heading=_('Remove “%s”?') % (c.get('Description') or c['_name']), body=_('It can be downloaded again at any time. Your bookmarks and notes are not touched.'))
         d.add_response('cancel', _('Keep it')); d.add_response('go', _('Remove')); d.set_response_appearance('go', Adw.ResponseAppearance.DESTRUCTIVE)
-        d.connect('response', lambda _d, r: (S.remove(c), self.fill(), self.win.toast('Removed')) if r == 'go' else None); d.present(self.win)
+        d.connect('response', lambda _d, r: (S.remove(c), self.fill(), self.win.toast(_('Removed'))) if r == 'go' else None); d.present(self.win)
 
     # ---------- reading ----------
     def open(self, c, book=None, ch=None, v=None):

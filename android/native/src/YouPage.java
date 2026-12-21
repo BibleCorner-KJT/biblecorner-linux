@@ -35,7 +35,7 @@ final class YouPage implements Main.Page {
 
     YouPage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(14), K.dp(10), K.dp(14), K.dp(40));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(14), K.dp(10), K.dp(14), K.dp(40));
         title = m.barTitle(T.t("You Today"));
         root = m.scrollPage(m.bar(title), box);
     }
@@ -109,7 +109,7 @@ final class YouPage implements Main.Page {
     }
 
     TextView ref(final String ref, final String href) {
-        TextView t = K.text(m, ref + "  →", 15, K.accent(), true); t.setPadding(0, K.dp(6), 0, K.dp(6));
+        TextView t = K.text(m, ref + "  →", 15, K.accent(), true); t.setPaddingRelative(0, K.dp(6), 0, K.dp(6));
         t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.link(href); } });
         return t;
     }
@@ -117,25 +117,25 @@ final class YouPage implements Main.Page {
     void list() {
         open = null; title.setText(T.t("You Today")); box.removeAllViews();
         JSONObject d = data();
-        LinearLayout hero = new LinearLayout(m); hero.setOrientation(LinearLayout.VERTICAL); hero.setPadding(K.dp(18), K.dp(16), K.dp(18), K.dp(16));
+        LinearLayout hero = new LinearLayout(m); hero.setOrientation(LinearLayout.VERTICAL); hero.setPaddingRelative(K.dp(18), K.dp(16), K.dp(18), K.dp(16));
         hero.setBackground(K.round(K.dark() ? 0xff2d1f35 : 0xfff4e9f8, 16));
         hero.addView(K.text(m, T.t("💬 YOU TODAY"), 12, K.gold(), true));
         hero.addView(K.text(m, T.t("How are you today?"), 24, K.brand(), true));
         hero.addView(K.text(m, T.t("Choose how you feel. God speaks to you in the Scriptures."), 14, K.dim(), false));
         JSONObject q = d == null ? null : d.optJSONObject("quote");
         if (q != null && q.optString("text").length() > 0) {
-            TextView qt = K.para(m, T.q(q.optString("text")), 18, K.fg()); K.reading(qt, q.optString("text"), 18, true); qt.setPadding(0, K.dp(10), 0, 0); hero.addView(qt);
+            TextView qt = K.para(m, T.q(q.optString("text")), 18, K.fg()); K.reading(qt, q.optString("text"), 18, true); qt.setPaddingRelative(0, K.dp(10), 0, 0); hero.addView(qt);
             if (q.optString("ref").length() > 0) hero.addView(ref(q.optString("ref"), q.optString("href")));
         }
         box.addView(hero);
-        if (d == null) { TextView t = K.text(m, Net.online() ? "Loading…" : "Open this page once with the internet: it is then kept on the phone.", 15, K.dim(), false); t.setPadding(0, K.dp(16), 0, 0); box.addView(t); return; }
+        if (d == null) { TextView t = K.text(m, Net.online() ? "Loading…" : "Open this page once with the internet: it is then kept on the phone.", 15, K.dim(), false); t.setPaddingRelative(0, K.dp(16), 0, 0); box.addView(t); return; }
         GridLayout g = new GridLayout(m); g.setColumnCount(m.getResources().getDisplayMetrics().widthPixels > K.dp(560) ? 3 : 2);
         JSONArray all = d.optJSONArray("feelings"); JSONArray list = new JSONArray();
         for (int i = 0; all != null && i < all.length(); i++) list.put(all.opt(i));
         if (d.optJSONObject("comfort") != null) list.put(d.optJSONObject("comfort"));
         for (int i = 0; i < list.length(); i++) {
             final JSONObject f = list.optJSONObject(i);
-            LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setPadding(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
+            LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
             c.setBackground(K.round(f.optString("id").equals("comfort") ? (K.dark() ? 0xff2a2418 : 0xfffff6df) : K.card(), 14)); c.setElevation(K.dp(1.5f));
             c.addView(K.text(m, EMO.containsKey(f.optString("id")) ? EMO.get(f.optString("id")) : "✨", 26, K.fg(), false));
             c.addView(K.text(m, f.optString("title"), 15.5f, K.fg(), true));
@@ -143,10 +143,10 @@ final class YouPage implements Main.Page {
             c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
             c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { detail(f); } });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0; lp.setMargins(K.dp(5), K.dp(5), K.dp(5), K.dp(5));
+            lp.width = 0; K.margins(lp, K.dp(5), K.dp(5), K.dp(5), K.dp(5));
             g.addView(c, lp);
         }
-        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2); gl.setMargins(0, K.dp(10), 0, 0);
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2); K.margins(gl, 0, K.dp(10), 0, 0);
         box.addView(g, gl);
         top();
     }
@@ -157,7 +157,7 @@ final class YouPage implements Main.Page {
         open = f; title.setText(f.optString("title")); box.removeAllViews();
         LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(K.text(m, EMO.containsKey(f.optString("id")) ? EMO.get(f.optString("id")) : "✨", 40, K.fg(), false));
-        LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(12), 0, 0, 0);
+        LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(K.dp(12), 0, 0, 0);
         col.addView(K.text(m, f.optString("title"), 22, K.brand(), true));
         if (f.optString("sub").length() > 0) col.addView(K.text(m, f.optString("sub"), 14, K.dim(), false));
         head.addView(col, new LinearLayout.LayoutParams(0, -2, 1)); box.addView(head);
@@ -177,15 +177,15 @@ final class YouPage implements Main.Page {
                 sb.append(t).append(' ');
             }
             final String cp = plain.toString();
-            TextView copy = K.text(m, "⎘", 20, K.dim(), false); copy.setPadding(K.dp(10), 0, K.dp(4), 0); copy.setContentDescription(T.t("Copy"));
+            TextView copy = K.text(m, "⎘", 20, K.dim(), false); copy.setPaddingRelative(K.dp(10), 0, K.dp(4), 0); copy.setContentDescription(T.t("Copy"));
             copy.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.copy(cp); } });
             top.addView(copy);
-            TextView share = K.text(m, "↗", 20, K.dim(), false); share.setPadding(K.dp(10), 0, K.dp(4), 0); share.setContentDescription(T.t("Share"));   // 4.5
+            TextView share = K.text(m, "↗", 20, K.dim(), false); share.setPaddingRelative(K.dp(10), 0, K.dp(4), 0); share.setContentDescription(T.t("Share"));   // 4.5
             share.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Share.text(m, cp + "\n\nbiblecorner.com"); } });
             top.addView(share); c.addView(top);
             TextView vt = K.para(m, sb, 19, K.fg()); K.reading(vt, sb, 19, false); c.addView(vt);
         }
-        LinearLayout end = new LinearLayout(m); end.setGravity(Gravity.CENTER); end.setPadding(0, K.dp(10), 0, 0);
+        LinearLayout end = new LinearLayout(m); end.setGravity(Gravity.CENTER); end.setPaddingRelative(0, K.dp(10), 0, 0);
         end.addView(K.pill(m, T.t("🙏 Pray about it"), true, new View.OnClickListener() { public void onClick(View v) { m.show("pray", true); } }));
         end.addView(K.pill(m, T.t("← All feelings"), false, new View.OnClickListener() { public void onClick(View v) { list(); } }));
         box.addView(end);

@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.48";
+    static final String VER = "4.49";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -58,7 +58,7 @@ public class Main extends Activity {
         if (Build.VERSION.SDK_INT >= 26 && !K.dark()) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg());
         upd = new LinearLayout(this); upd.setOrientation(LinearLayout.HORIZONTAL); upd.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        upd.setPadding(K.dp(14), K.dp(8), K.dp(10), K.dp(8)); upd.setBackgroundColor(K.dark() ? 0xff2a1f2d : 0xfff3e8f1); upd.setVisibility(View.GONE);
+        upd.setPaddingRelative(K.dp(14), K.dp(8), K.dp(10), K.dp(8)); upd.setBackgroundColor(K.dark() ? 0xff2a1f2d : 0xfff3e8f1); upd.setVisibility(View.GONE);
         root.addView(upd, new LinearLayout.LayoutParams(-1, -2));   // 4.41: the update bar, as in KJT Finance
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -127,7 +127,7 @@ public class Main extends Activity {
     LinearLayout navBar() {
         LinearLayout n = new LinearLayout(this); n.setOrientation(LinearLayout.HORIZONTAL); n.setGravity(Gravity.CENTER_VERTICAL);
         n.setBackgroundColor(K.card()); n.setElevation(K.dp(8));
-        n.setPadding(0, K.dp(4), 0, K.dp(4));
+        n.setPaddingRelative(0, K.dp(4), 0, K.dp(4));
         String[] o = navOrder(); String[][] items = new String[5][];
         for (int i = 0, j = 0; i < 5; i++) {
             if (i == 2) { items[i] = new String[]{"more", "", ""}; continue; }
@@ -137,7 +137,7 @@ public class Main extends Activity {
             LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER);
             if (it[0].equals("more")) {
                 ImageView im = new ImageView(this); im.setImageResource(getResources().getIdentifier("ic_purple", "mipmap", getPackageName()));
-                im.setBackground(K.round(0xff3e093f, 30)); im.setPadding(K.dp(2), K.dp(2), K.dp(2), K.dp(2)); im.setElevation(K.dp(4));
+                im.setBackground(K.round(0xff3e093f, 30)); im.setPaddingRelative(K.dp(2), K.dp(2), K.dp(2), K.dp(2)); im.setElevation(K.dp(4));
                 im.setContentDescription(T.t("Menu"));
                 // 4.26: the logo sits whole inside the bar (it was lifted above it and its top was cut off)
                 b.addView(im, new LinearLayout.LayoutParams(K.dp(50), K.dp(50)));
@@ -169,11 +169,11 @@ public class Main extends Activity {
         String[] names = {T.t("First button"), T.t("Second button"), T.t("Fourth button"), T.t("Fifth button")};
         for (int i = 0; i < 4; i++) rows[i] = names[i] + ": " + T.t(navChoice(o[i])[1]);
         rows[4] = T.t("As at first");
-        new android.app.AlertDialog.Builder(this).setTitle(T.t("Bottom bar")).setItems(T.all(rows), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, final int slot) {
+        new Ask(this).setTitle(T.t("Bottom bar")).setItems(T.all(rows), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, final int slot) {
             if (slot == 4) { K.put("nav", NAV_DEFAULT); rebuildNav(); return; }
             String[] labels = new String[NAV_CHOICES.length]; int cur = 0;
             for (int i = 0; i < NAV_CHOICES.length; i++) { labels[i] = T.t(NAV_CHOICES[i][1]); if (NAV_CHOICES[i][0].equals(o[slot])) cur = i; }
-            new android.app.AlertDialog.Builder(Main.this).setTitle(names[slot]).setSingleChoiceItems(labels, cur, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
+            new Ask(Main.this).setTitle(names[slot]).setSingleChoiceItems(labels, cur, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
                 String pick = NAV_CHOICES[w][0];
                 for (int i = 0; i < 4; i++) if (o[i].equals(pick)) o[i] = o[slot];   // already in the bar: the two swap places
                 o[slot] = pick; K.put("nav", android.text.TextUtils.join(",", o)); d2.dismiss(); rebuildNav(); arrangeNav();
@@ -252,12 +252,12 @@ public class Main extends Activity {
         final BiblePage b = (BiblePage) page("bible");
         if (p.optString("book").equals(b.book) && p.optInt("ch") == b.ch && p.optInt("v") <= 2) return;
         final LinearLayout card = new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(K.round(0xf03e093f, 14)); card.setElevation(K.dp(8)); card.setPadding(K.dp(16), K.dp(6), K.dp(6), K.dp(6));
+        card.setBackground(K.round(0xf03e093f, 14)); card.setElevation(K.dp(8)); card.setPaddingRelative(K.dp(16), K.dp(6), K.dp(6), K.dp(6));
         TextView t = K.text(this, "Continue reading where you left off: " + K.bookName(p.optString("book"), p.optString("tr")) + " " + p.optInt("ch") + K.cv() + p.optInt("v"), 14, 0xffffffff, false);
         card.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         android.widget.Button go = new android.widget.Button(this); go.setText(T.t("Continue")); go.setAllCaps(false); go.setTextColor(0xfff3c548); go.setBackgroundResource(android.R.drawable.list_selector_background);
         card.addView(go);
-        final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); lp.setMargins(K.dp(12), 0, K.dp(12), K.dp(16));
+        final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); K.margins(lp, K.dp(12), 0, K.dp(12), K.dp(16));
         content.addView(card, lp);
         go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             content.removeView(card);
@@ -271,14 +271,14 @@ public class Main extends Activity {
     /** a page's top bar: a title (or a widget) and buttons */
     LinearLayout bar(View title, View... buttons) {
         LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.HORIZONTAL); b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setBackgroundColor(0xff3e093f); b.setPadding(K.dp(6), 0, K.dp(4), 0);
+        b.setBackgroundColor(0xff3e093f); b.setPaddingRelative(K.dp(6), 0, K.dp(4), 0);
         b.addView(title, new LinearLayout.LayoutParams(0, K.dp(56), 1));
         for (View x : buttons) b.addView(x, new LinearLayout.LayoutParams(K.dp(46), K.dp(56)));
         return b;
     }
 
     TextView barTitle(String s) {
-        TextView t = K.text(this, s, 19, 0xffffffff, true); t.setGravity(Gravity.CENTER_VERTICAL); t.setPadding(K.dp(10), 0, 0, 0);
+        TextView t = K.text(this, s, 19, 0xffffffff, true); t.setGravity(Gravity.CENTER_VERTICAL); t.setPaddingRelative(K.dp(10), 0, 0, 0);
         t.setSingleLine(true); t.setEllipsize(TextUtils.TruncateAt.END);
         return t;
     }
@@ -347,7 +347,7 @@ public class Main extends Activity {
         // 4.0: English and Arabic come inside the app; once, the app offers the rest (other languages, the Church Fathers, the dictionary and maps)
         if (K.get("welcomed", "").length() > 0) { background(); return; }
         K.put("welcomed", "1");
-        final LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(20), K.dp(8), K.dp(20), 0);
+        final LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(20), K.dp(8), K.dp(20), 0);
         TextView t = K.text(this, T.t("The app keeps the Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps on this phone, so you can read them without the internet. Choose your languages:"), 15, K.fg(), false);
         box.addView(t);
         final List<CheckBox> checks = new ArrayList<>();
@@ -358,7 +358,7 @@ public class Main extends Activity {
         }
         final CheckBox all = new CheckBox(this); all.setText(T.t("Also the Church Fathers' writings and commentary (about 60 MB)")); all.setChecked(true); box.addView(all);
         ScrollView sv = new ScrollView(this); sv.addView(box);
-        new AlertDialog.Builder(this).setTitle(T.t("Welcome to Bible Corner")).setView(sv)
+        new Ask(this).setTitle(T.t("Welcome to Bible Corner")).setView(sv)
             .setPositiveButton(T.t("Download"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 List<String> langs = new ArrayList<>();
                 for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
@@ -428,7 +428,7 @@ public class Main extends Activity {
             TextView b = K.pill(this, btn, true, new View.OnClickListener() { public void onClick(View x) {
                 if (Updater.waiting >= 0) Updater.commitWaiting(Main.this); else if (Updater.availUrl.length() > 0) download(Updater.availVer, Updater.availUrl);
             } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(K.dp(10), 0, 0, 0); upd.addView(b, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); K.margins(lp, K.dp(10), 0, 0, 0); upd.addView(b, lp);
         }
         upd.setVisibility(View.VISIBLE);
     }
@@ -445,7 +445,7 @@ public class Main extends Activity {
     }
 
     void offerUpdate(final String ver, final String url) {
-        new AlertDialog.Builder(this).setTitle("Bible Corner " + ver).setMessage(T.t("A new version of the app is ready. Install it now?"))
+        new Ask(this).setTitle("Bible Corner " + ver).setMessage(T.t("A new version of the app is ready. Install it now?"))
             .setPositiveButton(T.t("Install"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 download(ver, url);
             } })
@@ -456,12 +456,12 @@ public class Main extends Activity {
     /** 4.14: the download of a new version, with a bar: how far it has come, in megabytes; it can be hidden
         (it goes on, and the notifications show it too) */
     void download(String ver, String url) {
-        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(22), K.dp(16), K.dp(22), K.dp(6));
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(22), K.dp(16), K.dp(22), K.dp(6));
         final android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100); bar.setIndeterminate(true);
-        final TextView line = K.text(this, T.t("Starting…"), 14, K.fg(), false); line.setPadding(0, K.dp(10), 0, 0);
+        final TextView line = K.text(this, T.t("Starting…"), 14, K.fg(), false); line.setPaddingRelative(0, K.dp(10), 0, 0);
         box.addView(bar, new LinearLayout.LayoutParams(-1, -2)); box.addView(line);
-        final AlertDialog d = new AlertDialog.Builder(this).setTitle(T.t("Downloading the new version…") + " " + ver).setView(box)
+        final AlertDialog d = new Ask(this).setTitle(T.t("Downloading the new version…") + " " + ver).setView(box)
             .setNegativeButton(T.t("Hide"), null).create();
         d.setCanceledOnTouchOutside(false);
         Updater.watch = new Updater.Watch() {

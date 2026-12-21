@@ -25,13 +25,13 @@ import java.util.Locale;
 final class PostPage implements Main.Page {
     final Main m;
     final LinearLayout root, box;
-    static final String[][] LANGS = {{"en", T.t("English"), "eng-kjv", "VERSE OF THE DAY"}, {"ar", "العربية", "arb-vd", "آية اليوم"}, {"el", "Ελληνικά", "grcorth", "ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ"},
+    static final String[][] LANGS = {{"en", "English", "eng-kjv", "VERSE OF THE DAY"}, {"ar", "العربية", "arb-vd", "آية اليوم"}, {"el", "Ελληνικά", "grcorth", "ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ"},
         {"ru", "Русский", "russyn", "СТИХ ДНЯ"}, {"zh", "中文", "cmn-cu89s", "每日经文"}, {"fr", "Français", "fraLSG", "VERSET DU JOUR"},
-        {"hi", "हिन्दी", "hin2017", "आज का वचन"}, {"es", "Español", "spaRV1909", "VERSÍCULO DEL DÍA"}, {"tl", T.t("Tagalog"), "tglulb", "TALATA NG ARAW"}, {"de", "Deutsch", "deu1912", "VERS DES TAGES"}};
+        {"hi", "हिन्दी", "hin2017", "आज का वचन"}, {"es", "Español", "spaRV1909", "VERSÍCULO DEL DÍA"}, {"tl", "Tagalog", "tglulb", "TALATA NG ARAW"}, {"de", "Deutsch", "deu1912", "VERS DES TAGES"}};
 
     PostPage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(14), K.dp(8), K.dp(14), K.dp(40));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(14), K.dp(8), K.dp(14), K.dp(40));
         root = m.scrollPage(m.bar(m.barTitle(T.t("Daily verse post"))), box);
     }
 
@@ -85,7 +85,7 @@ final class PostPage implements Main.Page {
         final LinearLayout cardBox = new LinearLayout(m); cardBox.setOrientation(LinearLayout.VERTICAL);
         final List<CheckBox> lchecks = new ArrayList<>();
         for (final String[] L : LANGS) {
-            CheckBox c = new CheckBox(m); c.setText(L[1]); c.setTextColor(K.fg()); c.setChecked(("," + langs + ",").contains("," + L[0] + ",")); lchecks.add(c); box.addView(c);
+            CheckBox c = new CheckBox(m); c.setText(T.t(L[1])); c.setTextColor(K.fg()); c.setChecked(("," + langs + ",").contains("," + L[0] + ",")); lchecks.add(c); box.addView(c);
         }
         final Runnable sync = new Runnable() { public void run() {
             StringBuilder s = new StringBuilder();
@@ -123,8 +123,8 @@ final class PostPage implements Main.Page {
 
         Card(String[] L, JSONObject info, List<CheckBox> groups, List<CheckBox> chats) {
             this.L = L; this.info = info; this.groups = groups; this.chats = chats;
-            view = new LinearLayout(m); view.setOrientation(LinearLayout.VERTICAL); view.setBackground(K.round(K.card(), 14)); view.setPadding(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, K.dp(12), 0, 0); view.setLayoutParams(lp);
+            view = new LinearLayout(m); view.setOrientation(LinearLayout.VERTICAL); view.setBackground(K.round(K.card(), 14)); view.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, 0, K.dp(12), 0, 0); view.setLayoutParams(lp);
             view.addView(K.text(m, L[1], 19, K.fg(), true));
             st = K.text(m, "", 13, K.dim(), false); view.addView(st);
             pic = new ImageView(m); pic.setAdjustViewBounds(true); view.addView(pic, new LinearLayout.LayoutParams(-1, -2));

@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 
 /** The Bible Dictionary: words of the faith, the Apostles, the Fathers, the people and the places of the Bible. */
 final class DictPage implements Main.Page {
-    static final String[][] KINDS = {{"", T.t("All")}, {"place", "Places"}, {"name", "People & names"}, {"apostle", "Apostles"}, {"father", "Church Fathers"}, {"people", "Peoples"}, {"faith", "The faith"}, {"measure", "Measures & money"}};
+    static final String[][] KINDS = {{"", "All"}, {"place", "Places"}, {"name", "People & names"}, {"apostle", "Apostles"}, {"father", "Church Fathers"}, {"people", "Peoples"}, {"faith", "The faith"}, {"measure", "Measures & money"}};
     final Main m;
     final LinearLayout root, listBox;
     final ScrollView article;
@@ -55,13 +55,13 @@ final class DictPage implements Main.Page {
         root.addView(m.bar(title));
         listBox = new LinearLayout(m); listBox.setOrientation(LinearLayout.VERTICAL);
         q = new EditText(m); q.setHint(T.t("Find a word, a name or a place")); q.setSingleLine(true);
-        LinearLayout top = new LinearLayout(m); top.setPadding(K.dp(10), K.dp(4), K.dp(10), 0);
+        LinearLayout top = new LinearLayout(m); top.setPaddingRelative(K.dp(10), K.dp(4), K.dp(10), 0);
         kinds = new Spinner(m);
         List<String> names = new ArrayList<>(); for (String[] k : KINDS) names.add(T.t(k[1]));
         kinds.setAdapter(new ArrayAdapter<>(m, android.R.layout.simple_spinner_dropdown_item, names));
         top.addView(q, new LinearLayout.LayoutParams(0, -2, 1)); top.addView(kinds, new LinearLayout.LayoutParams(-2, -2));
         listBox.addView(top);
-        count = K.text(m, "", 12, K.dim(), false); count.setPadding(K.dp(16), 0, 0, K.dp(4)); listBox.addView(count);
+        count = K.text(m, "", 12, K.dim(), false); count.setPaddingRelative(K.dp(16), 0, 0, K.dp(4)); listBox.addView(count);
         list = new ListView(m); list.setDivider(new android.graphics.drawable.ColorDrawable(K.line())); list.setDividerHeight(1);
         list.setAdapter(adapter);
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() { public void onItemClick(AdapterView<?> p, View v, int i, long id) { show(found.get(i)); } });
@@ -170,7 +170,7 @@ final class DictPage implements Main.Page {
         }
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(m); t.setText(s); t.setTextColor(K.fg()); t.setTextSize(18); t.setLineSpacing(K.dp(3), T.rtl() ? 1.25f : 1.14f);
-        t.setLinkTextColor(K.accent()); t.setMovementMethod(LinkMovementMethod.getInstance()); t.setPadding(K.dp(18), K.dp(10), K.dp(18), K.dp(30));
+        t.setLinkTextColor(K.accent()); t.setMovementMethod(LinkMovementMethod.getInstance()); t.setPaddingRelative(K.dp(18), K.dp(10), K.dp(18), K.dp(30));
         box.addView(t);
         String mapId = e.optString("map", "");
         if (mapId.isEmpty() && "place".equals(e.optString("g"))) {
@@ -181,7 +181,7 @@ final class DictPage implements Main.Page {
             final String pid = mapId;
             android.widget.Button mb = K.button(m, T.t("Show on the Bible Maps"), false);
             mb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.mapPlace(pid); } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(K.dp(18), 0, 0, K.dp(30)); box.addView(mb, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); K.margins(lp, K.dp(18), 0, 0, K.dp(30)); box.addView(mb, lp);
         }
         article.removeAllViews(); article.addView(box); article.scrollTo(0, 0);
         listBox.setVisibility(View.GONE); article.setVisibility(View.VISIBLE);

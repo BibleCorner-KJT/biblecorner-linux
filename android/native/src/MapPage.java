@@ -71,10 +71,10 @@ final class MapPage implements Main.Page {
         f.addView(mv, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout zoom = new LinearLayout(m); zoom.setOrientation(LinearLayout.VERTICAL);
         zoom.addView(round("ic_plus", T.t("Zoom in"), 1.6f)); zoom.addView(round("ic_minus", T.t("Zoom out"), 1 / 1.6f));
-        FrameLayout.LayoutParams zp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP); zp.setMargins(0, K.dp(10), K.dp(10), 0);
+        FrameLayout.LayoutParams zp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP); K.margins(zp, 0, K.dp(10), K.dp(10), 0);
         f.addView(zoom, zp);
         root.addView(f, new LinearLayout.LayoutParams(-1, 0, 1));
-        panel = new LinearLayout(m); panel.setOrientation(LinearLayout.VERTICAL); panel.setPadding(K.dp(16), K.dp(8), K.dp(16), K.dp(12));
+        panel = new LinearLayout(m); panel.setOrientation(LinearLayout.VERTICAL); panel.setPaddingRelative(K.dp(16), K.dp(8), K.dp(16), K.dp(12));
         panelScroll = new ScrollView(m); panelScroll.addView(panel); panelScroll.setBackgroundColor(K.card()); panelScroll.setElevation(K.dp(6));
         root.addView(panelScroll, new LinearLayout.LayoutParams(-1, -2));
         panelScroll.setVisibility(View.GONE);
@@ -84,7 +84,7 @@ final class MapPage implements Main.Page {
         ImageButton b = new ImageButton(m); b.setImageResource(m.icon(ic)); b.setImageTintList(android.content.res.ColorStateList.valueOf(0xffffffff));
         b.setBackground(K.round(0xcc3e093f, 21)); b.setContentDescription(desc);
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mv.zoom(f, mv.getWidth() / 2f, mv.getHeight() / 2f); } });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(42), K.dp(42)); lp.setMargins(0, 0, 0, K.dp(8)); b.setLayoutParams(lp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(42), K.dp(42)); K.margins(lp, 0, 0, 0, K.dp(8)); b.setLayoutParams(lp);
         return b;
     }
 
@@ -181,7 +181,7 @@ final class MapPage implements Main.Page {
         final String dict = p.optString("d").length() > 0 ? p.optString("d") : "p-" + p.optString("id");
         android.widget.Button b = K.button(m, T("dict"), false);
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.openDict(dict); } });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(0, K.dp(8), 0, K.dp(4)); panel.addView(b, lp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); K.margins(lp, 0, K.dp(8), 0, K.dp(4)); panel.addView(b, lp);
         String[] vs = p.optString("v").isEmpty() ? new String[0] : p.optString("v").split(" ");
         for (int i = 0; i < Math.min(12, vs.length); i++) verse(vs[i]);
         panelScroll.setVisibility(View.VISIBLE);
@@ -203,8 +203,8 @@ final class MapPage implements Main.Page {
     void find() {
         if (!ok) return;
         final EditText q = new EditText(m); q.setHint(T("search")); q.setSingleLine(true);
-        FrameLayout f = new FrameLayout(m); f.setPadding(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(q);
-        new AlertDialog.Builder(m).setTitle(T.t("Find a place")).setView(f).setPositiveButton(T.t("Find"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int x) {
+        FrameLayout f = new FrameLayout(m); f.setPaddingRelative(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(q);
+        new Ask(m).setTitle(T.t("Find a place")).setView(f).setPositiveButton(T.t("Find"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int x) {
             String t = BiblePage.fold(q.getText().toString().trim()); if (t.isEmpty()) return;
             final List<JSONObject> hits = new ArrayList<>();
             for (JSONObject p : P) if (BiblePage.fold(nm(p)).startsWith(t) || BiblePage.fold(p.optString("en")).startsWith(t)) hits.add(p);
@@ -214,7 +214,7 @@ final class MapPage implements Main.Page {
             if (hits.size() == 1) { choose(hits.get(0), true); return; }
             String[] items = new String[Math.min(60, hits.size())];
             for (int i = 0; i < items.length; i++) items[i] = nm(hits.get(i)) + " · " + T("verses", hits.get(i).optInt("n"));
-            new AlertDialog.Builder(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int i) { choose(hits.get(i), true); } }).show();
+            new Ask(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int i) { choose(hits.get(i), true); } }).show();
         } }).setNegativeButton(T.t("Cancel"), null).show();
     }
 
@@ -243,7 +243,7 @@ final class MapPage implements Main.Page {
         if (!ok || stories == null) return;
         String[] items = new String[stories.length()];
         for (int i = 0; i < items.length; i++) items[i] = T("s_" + stories.optJSONObject(i).optString("id"));
-        new AlertDialog.Builder(m).setTitle(T("stories")).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { story(stories.optJSONObject(i)); } }).show();
+        new Ask(m).setTitle(T("stories")).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { story(stories.optJSONObject(i)); } }).show();
     }
 
     void story(JSONObject st) {
@@ -275,9 +275,9 @@ final class MapPage implements Main.Page {
         final JSONObject st = mv.story;
         panel.removeAllViews();
         LinearLayout nav = new LinearLayout(m); nav.setGravity(Gravity.CENTER_VERTICAL);
-        android.widget.Button pv = K.button(m, "←", false), nx = K.button(m, mv.step < 0 ? T("start") + " →" : "→", true);
+        android.widget.Button pv = K.button(m, T.rtl() ? "→" : "←", false), nx = K.button(m, mv.step < 0 ? T("start") + " →" : T.rtl() ? "←" : "→", true);
         TextView where = K.text(m, mv.step < 0 ? T("i_" + st.optString("id")) : T("step", mv.step + 1, mv.stops.size()), 14, K.dim(), false);
-        where.setPadding(K.dp(10), 0, K.dp(10), 0); where.setMaxLines(3);
+        where.setPaddingRelative(K.dp(10), 0, K.dp(10), 0); where.setMaxLines(3);
         pv.setEnabled(mv.step > 0);
         pv.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(mv.step - 1); } });
         nx.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(mv.step + 1); } });

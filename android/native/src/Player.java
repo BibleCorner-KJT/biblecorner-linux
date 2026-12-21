@@ -49,15 +49,15 @@ final class Player {
     Player(Main m) {
         this.m = m; final Player old = live; live = this;
         view = new LinearLayout(m); view.setOrientation(LinearLayout.VERTICAL);
-        view.setBackgroundColor(K.dark() ? 0xff2a2030 : 0xfff6efe0); view.setPadding(K.dp(4), K.dp(2), K.dp(4), K.dp(2)); view.setElevation(K.dp(6));
+        view.setBackgroundColor(K.dark() ? 0xff2a2030 : 0xfff6efe0); view.setPaddingRelative(K.dp(4), K.dp(2), K.dp(4), K.dp(2)); view.setElevation(K.dp(6));
         LinearLayout row = new LinearLayout(m); row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(btn("ic_prev", T.t("Previous verse"), new View.OnClickListener() { public void onClick(View v) { stepVerse(-1); } }), new LinearLayout.LayoutParams(K.dp(40), K.dp(44)));
         play = btn("ic_pause", T.t("Play or pause"), new View.OnClickListener() { public void onClick(View v) { toggle(); } });
         play.setBackground(K.round(0xff3e093f, 22)); play.setImageTintList(ColorStateList.valueOf(0xffffffff));
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(K.dp(44), K.dp(44)); pl.setMargins(K.dp(2), 0, K.dp(2), 0);
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(K.dp(44), K.dp(44)); K.margins(pl, K.dp(2), 0, K.dp(2), 0);
         row.addView(play, pl);
         row.addView(btn("ic_next", T.t("Next verse"), new View.OnClickListener() { public void onClick(View v) { stepVerse(1); } }), new LinearLayout.LayoutParams(K.dp(40), K.dp(44)));
-        LinearLayout names = new LinearLayout(m); names.setOrientation(LinearLayout.VERTICAL); names.setPadding(K.dp(6), 0, 0, 0);
+        LinearLayout names = new LinearLayout(m); names.setOrientation(LinearLayout.VERTICAL); names.setPaddingRelative(K.dp(6), 0, 0, 0);
         title = K.text(m, "", 14, K.fg(), true); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         verseLabel = K.text(m, "", 12, K.dim(), false); verseLabel.setSingleLine(true);
         names.addView(title); names.addView(verseLabel);
@@ -356,19 +356,19 @@ final class Player {
         final boolean follow = K.get("audio_follow", "1").equals("1");
         items.add((follow ? "✓ " : "    ") + T.t("Follow along in the Bible")); acts.add(new Runnable() { public void run() { K.put("audio_follow", follow ? "0" : "1"); } });
         items.add("⬇ " + T.t("Download audio")); acts.add(new Runnable() { public void run() { Audio.pick(m, tr, book, ch, track); } });   // 4.48
-        new AlertDialog.Builder(m).setTitle(title.getText()).setItems(T.all(items.toArray(new String[0])), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { acts.get(i).run(); } }).show();
+        new Ask(m).setTitle(title.getText()).setItems(T.all(items.toArray(new String[0])), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { acts.get(i).run(); } }).show();
     }
 
     void speedMenu() {
         String[] l = new String[SPEEDS.length]; for (int i = 0; i < l.length; i++) l[i] = SPEEDS[i] + "×";
-        new AlertDialog.Builder(m).setTitle(T.t("Speed")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setTitle(T.t("Speed")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             K.putf("audio_rate", Float.parseFloat(SPEEDS[i])); if (mp != null && prepared) { speed(mp); state(mp.isPlaying()); }
         } }).show();
     }
 
     void sleepMenu() {
         final String[] l = {T.t("Off"), "At the end of this chapter", "15 minutes", "30 minutes", "60 minutes"};
-        new AlertDialog.Builder(m).setTitle(T.t("Sleep timer")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setTitle(T.t("Sleep timer")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             sleepAt = 0; sleepChapter = false;
             if (i == 1) sleepChapter = true; else if (i > 1) sleepAt = System.currentTimeMillis() + (i == 2 ? 15 : i == 3 ? 30 : 60) * 60000L;
             verse = -1;   // the label is written again

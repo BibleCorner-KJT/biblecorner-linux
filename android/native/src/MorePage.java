@@ -18,7 +18,7 @@ final class MorePage implements Main.Page {
 
     MorePage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(12), K.dp(12), K.dp(12), K.dp(30));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(30));
         TextView brand = m.barTitle("KJT ☦  Bible Corner"); brand.setTextColor(0xfff3c548); brand.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
         root = m.scrollPage(m.bar(brand), box);
     }
@@ -33,12 +33,12 @@ final class MorePage implements Main.Page {
         if (bp != null) {
             section(T.t("This chapter") + " · " + K.bookName(bp.book, bp.tr) + " " + bp.ch);
             // 4.41: the chapter's tools as small icons in one card, not boxes
-            LinearLayout cc = new LinearLayout(m); cc.setOrientation(LinearLayout.VERTICAL); cc.setBackground(K.round(K.card(), 14)); cc.setPadding(K.dp(4), K.dp(4), K.dp(4), K.dp(4));
+            LinearLayout cc = new LinearLayout(m); cc.setOrientation(LinearLayout.VERTICAL); cc.setBackground(K.round(K.card(), 14)); cc.setPaddingRelative(K.dp(4), K.dp(4), K.dp(4), K.dp(4));
             GridLayout g = new GridLayout(m); g.setColumnCount(4);
             for (final Object[] it : bp.chapterTools()) {
-                LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setPadding(K.dp(2), K.dp(10), K.dp(2), K.dp(10));
+                LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER); c.setPaddingRelative(K.dp(2), K.dp(10), K.dp(2), K.dp(10));
                 c.addView(badge((String) it[0], 34), new LinearLayout.LayoutParams(K.dp(34), K.dp(34)));
-                TextView a = K.text(m, (String) it[1], 11.5f, K.fg(), false); a.setGravity(Gravity.CENTER); a.setPadding(0, K.dp(4), 0, 0); a.setMaxLines(2); c.addView(a);
+                TextView a = K.text(m, (String) it[1], 11.5f, K.fg(), false); a.setGravity(Gravity.CENTER); a.setPaddingRelative(0, K.dp(4), 0, 0); a.setMaxLines(2); c.addView(a);
                 c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ((Runnable) it[2]).run(); } });
                 c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
@@ -86,15 +86,15 @@ final class MorePage implements Main.Page {
             {"ic_heart", T.t("Daily verse post"), "For the website's administrators", "m.show(\"post\", true)"},
         });
         TextView t = K.text(m, "Bible Corner – KJT " + Main.VER + " · biblecorner.com\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
-        t.setGravity(Gravity.CENTER); t.setPadding(0, K.dp(18), 0, 0); box.addView(t);
+        t.setGravity(Gravity.CENTER); t.setPaddingRelative(0, K.dp(18), 0, 0); box.addView(t);
     }
 
     void toggle(LinearLayout c, String label, boolean on, android.widget.CompoundButton.OnCheckedChangeListener l) {
         android.widget.Switch s = new android.widget.Switch(m); s.setText(T.t(label)); s.setTextSize(15); s.setTextColor(K.fg()); s.setChecked(on);
-        s.setPadding(0, K.dp(8), 0, K.dp(8)); s.setOnCheckedChangeListener(l); c.addView(s);
+        s.setPaddingRelative(0, K.dp(8), 0, K.dp(8)); s.setOnCheckedChangeListener(l); c.addView(s);
     }
 
-    void section(String s) { TextView t = K.text(m, s, 13, K.brand(), true); t.setPadding(K.dp(6), K.dp(18), 0, K.dp(8)); box.addView(t); }
+    void section(String s) { TextView t = K.text(m, s, 13, K.brand(), true); t.setPaddingRelative(K.dp(6), K.dp(18), 0, K.dp(8)); box.addView(t); }
 
     /** 4.41: a small round tinted badge holding the icon */
     View badge(String icon, int size) {
@@ -111,10 +111,10 @@ final class MorePage implements Main.Page {
         LinearLayout card = new LinearLayout(m); card.setOrientation(LinearLayout.VERTICAL); card.setBackground(K.round(K.card(), 14));
         int i = 0;
         for (final Object[] it : items) {
-            if (i++ > 0) { View d = new View(m); d.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, 1); dl.setMargins(K.dp(64), 0, 0, 0); card.addView(d, dl); }
-            LinearLayout r = new LinearLayout(m); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(K.dp(14), K.dp(12), K.dp(14), K.dp(12));
+            if (i++ > 0) { View d = new View(m); d.setBackgroundColor(K.dark() ? 0x22ffffff : 0x14000000); LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, 1); K.margins(dl, K.dp(64), 0, 0, 0); card.addView(d, dl); }
+            LinearLayout r = new LinearLayout(m); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL); r.setPaddingRelative(K.dp(14), K.dp(12), K.dp(14), K.dp(12));
             r.addView(badge((String) it[0], 36), new LinearLayout.LayoutParams(K.dp(36), K.dp(36)));
-            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(12), 0, K.dp(6), 0);
+            LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(K.dp(12), 0, K.dp(6), 0);
             col.addView(K.text(m, (String) it[1], 15.5f, K.fg(), true));
             TextView sub = K.text(m, T.t((String) it[2]), 12.5f, K.dim(), false); sub.setSingleLine(true); sub.setEllipsize(android.text.TextUtils.TruncateAt.END); col.addView(sub);
             r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));

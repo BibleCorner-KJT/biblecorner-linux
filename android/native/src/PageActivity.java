@@ -58,12 +58,12 @@ public class PageActivity extends Activity {
         super.onCreate(s);
         getWindow().setStatusBarColor(0xff3e093f);
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg()); T.direction(root);
-        LinearLayout bar = new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setBackgroundColor(0xff3e093f); bar.setPadding(K.dp(4), 0, K.dp(4), 0);
-        TextView close = K.text(this, "✕", 20, 0xffffffff, true); close.setPadding(K.dp(12), 0, K.dp(12), 0); close.setGravity(Gravity.CENTER); close.setContentDescription(T.t("Close"));
+        LinearLayout bar = new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setBackgroundColor(0xff3e093f); bar.setPaddingRelative(K.dp(4), 0, K.dp(4), 0);
+        TextView close = K.text(this, "✕", 20, 0xffffffff, true); close.setPaddingRelative(K.dp(12), 0, K.dp(12), 0); close.setGravity(Gravity.CENTER); close.setContentDescription(T.t("Close"));
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
         bar.addView(close, new LinearLayout.LayoutParams(-2, K.dp(56)));
         title = K.text(this, "", 17, 0xffffffff, true); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END); bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView out = K.text(this, "⤴", 22, 0xfff3c548, true); out.setPadding(K.dp(12), 0, K.dp(12), 0); out.setGravity(Gravity.CENTER); out.setContentDescription(T.t("Open in the browser"));
+        TextView out = K.text(this, "⤴", 22, 0xfff3c548, true); out.setPaddingRelative(K.dp(12), 0, K.dp(12), 0); out.setGravity(Gravity.CENTER); out.setContentDescription(T.t("Open in the browser"));
         out.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(web != null && web.getUrl() != null ? web.getUrl() : url))); } catch (Throwable t) {} } });
         bar.addView(out, new LinearLayout.LayoutParams(-2, K.dp(56)));
         root.addView(bar);
@@ -102,10 +102,10 @@ public class PageActivity extends Activity {
     void show(String head, String html, String date) {
         title.setText(head);
         body.removeAllViews();
-        ScrollView sv = new ScrollView(this); LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(18), K.dp(16), K.dp(18), K.dp(50));
+        ScrollView sv = new ScrollView(this); LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(18), K.dp(16), K.dp(18), K.dp(50));
         TextView h = K.text(this, head, 24, K.brand(), true); h.setTypeface(K.read(K.arabic(head), true)); box.addView(h);
         if (date.length() >= 10) box.addView(K.text(this, date.substring(0, 10), 13, K.dim(), false));
-        final TextView t = new TextView(this); t.setTextColor(K.fg()); t.setTextSize(18); t.setLineSpacing(K.dp(3), K.arabic(head) ? 1.3f : 1.14f); t.setTextIsSelectable(true); t.setPadding(0, K.dp(12), 0, 0);
+        final TextView t = new TextView(this); t.setTextColor(K.fg()); t.setTextSize(18); t.setLineSpacing(K.dp(3), K.arabic(head) ? 1.3f : 1.14f); t.setTextIsSelectable(true); t.setPaddingRelative(0, K.dp(12), 0, 0);
         t.setLinkTextColor(K.accent());
         Html.ImageGetter ig = new Html.ImageGetter() { public Drawable getDrawable(final String src) {
             final LevelListDrawable d = new LevelListDrawable(); d.setBounds(0, 0, 1, 1);

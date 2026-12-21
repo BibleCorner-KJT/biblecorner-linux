@@ -30,7 +30,7 @@ final class StudyPage implements Main.Page {
 
     StudyPage(Main m) {
         this.m = m;
-        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(0, K.dp(6), 0, K.dp(30));
+        box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(0, K.dp(6), 0, K.dp(30));
         root = m.scrollPage(m.bar(m.barTitle(T.t("My Study")),
             m.barButton("ic_refresh", T.t("Bring in step with My KJT now"), new View.OnClickListener() { public void onClick(View v) { sync(); } })), box);
         Study.listeners.add(new Study.Listener() { public void changed() { if (root.isAttachedToWindow()) show(); } });
@@ -39,7 +39,7 @@ final class StudyPage implements Main.Page {
     public View view() { return root; }
     public boolean back() { if (filter.length() > 0) { filter = ""; show(); return true; } return false; }
 
-    TextView heading(String s) { TextView t = K.text(m, s, 14, K.brand(), true); t.setPadding(K.dp(16), K.dp(16), K.dp(16), K.dp(6)); box.addView(t); return t; }
+    TextView heading(String s) { TextView t = K.text(m, s, 14, K.brand(), true); t.setPaddingRelative(K.dp(16), K.dp(16), K.dp(16), K.dp(6)); box.addView(t); return t; }
 
     public void show() {
         box.removeAllViews();
@@ -71,19 +71,19 @@ final class StudyPage implements Main.Page {
                     pr.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { sharePad(tag, recs); return true; } });
                     box.addView(pr); box.addView(K.divider(m));
                 }
-                TextView hint = K.text(m, T.t("Touch a pad to show its verses · touch and hold to share it."), 12.5f, K.dim(), false); hint.setPadding(K.dp(16), K.dp(6), K.dp(16), 0); box.addView(hint);
+                TextView hint = K.text(m, T.t("Touch a pad to show its verses · touch and hold to share it."), 12.5f, K.dim(), false); hint.setPaddingRelative(K.dp(16), K.dp(6), K.dp(16), 0); box.addView(hint);
             }
         }
         // 4.5: bookmarks and notes: search, show only some, sort
         final boolean ropen = K.get("st_open_recs", "1").equals("1");
         fold((filter.length() > 0 ? Study.padLabel(filter) : "🔖 Bookmarks and notes") + " (" + recs.size() + ")", ropen, "st_open_recs");
         if (!ropen) return;
-        if (recs.isEmpty()) { TextView t = K.text(m, T.t("Nothing yet. In the Bible, touch and hold a verse, then bookmark it, put it in a Study Pad or write a note."), 15, K.dim(), false); t.setPadding(K.dp(16), 0, K.dp(16), 0); box.addView(t); return; }
+        if (recs.isEmpty()) { TextView t = K.text(m, T.t("Nothing yet. In the Bible, touch and hold a verse, then bookmark it, put it in a Study Pad or write a note."), 15, K.dim(), false); t.setPaddingRelative(K.dp(16), 0, K.dp(16), 0); box.addView(t); return; }
         final android.widget.EditText q = new android.widget.EditText(m); q.setHint(T.t("🔎 Search your verses and notes")); q.setSingleLine(true); q.setText(query); q.setTextColor(K.fg());
-        LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2); ql.setMargins(K.dp(12), 0, K.dp(12), 0); box.addView(q, ql);
+        LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2); K.margins(ql, K.dp(12), 0, K.dp(12), 0); box.addView(q, ql);
         box.addView(choices(new String[][]{{"all", "All"}, {"notes", "With a note"}, {"pads", "In a pad"}, {"plain", "Bookmarks only"}}, K.get("st_kind", "all"), "st_kind"));
         box.addView(choices(new String[][]{{"new", "Newest"}, {"old", "Oldest"}, {"bible", "Bible order"}}, K.get("st_sort", "new"), "st_sort"));
-        if (filter.length() > 0) { TextView f = K.text(m, T.t("✕ Showing only ") + Study.padName(filter) + T.t(" · show all"), 13.5f, K.accent(), true); f.setPadding(K.dp(16), K.dp(4), K.dp(16), K.dp(4)); f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { filter = ""; show(); } }); box.addView(f); }
+        if (filter.length() > 0) { TextView f = K.text(m, T.t("✕ Showing only ") + Study.padName(filter) + T.t(" · show all"), 13.5f, K.accent(), true); f.setPaddingRelative(K.dp(16), K.dp(4), K.dp(16), K.dp(4)); f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { filter = ""; show(); } }); box.addView(f); }
         final LinearLayout list = new LinearLayout(m); list.setOrientation(LinearLayout.VERTICAL); box.addView(list);
         final Runnable draw = new Runnable() { public void run() { drawRecords(list, recs); } };
         q.addTextChangedListener(new android.text.TextWatcher() {
@@ -97,19 +97,19 @@ final class StudyPage implements Main.Page {
     String query = "";
 
     void fold(String title, final boolean open, final String key) {
-        TextView t = K.text(m, (open ? "▾ " : "▸ ") + title, 15.5f, K.brand(), true); t.setPadding(K.dp(16), K.dp(18), K.dp(16), K.dp(8));
+        TextView t = K.text(m, (open ? "▾ " : "▸ ") + title, 15.5f, K.brand(), true); t.setPaddingRelative(K.dp(16), K.dp(18), K.dp(16), K.dp(8));
         t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put(key, open ? "0" : "1"); show(); } });
         box.addView(t);
     }
 
     View choices(String[][] items, String cur, final String key) {
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(m); hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout row = new LinearLayout(m); row.setPadding(K.dp(12), K.dp(4), K.dp(12), K.dp(4));
+        LinearLayout row = new LinearLayout(m); row.setPaddingRelative(K.dp(12), K.dp(4), K.dp(12), K.dp(4));
         for (final String[] it : items) {
             boolean on = it[0].equals(cur);
-            TextView c = K.text(m, it[1], 13.5f, on ? 0xffffffff : K.fg(), on); c.setPadding(K.dp(12), K.dp(6), K.dp(12), K.dp(6)); c.setBackground(K.round(on ? 0xff3e093f : K.card(), 16));
+            TextView c = K.text(m, it[1], 13.5f, on ? 0xffffffff : K.fg(), on); c.setPaddingRelative(K.dp(12), K.dp(6), K.dp(12), K.dp(6)); c.setBackground(K.round(on ? 0xff3e093f : K.card(), 16));
             c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put(key, it[0]); show(); } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMargins(0, 0, K.dp(6), 0); row.addView(c, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); K.margins(lp, 0, 0, K.dp(6), 0); row.addView(c, lp);
         }
         hs.addView(row); return hs;
     }
@@ -130,7 +130,7 @@ final class StudyPage implements Main.Page {
             if (its != null) for (int i = 0; i < its.length(); i++) {
                 JSONObject it = its.optJSONObject(i); if (it == null || !"text".equals(it.optString("t"))) continue;
                 TextView tv = new TextView(m); tv.setTextColor(K.fg()); tv.setTextSize(17); tv.setLineSpacing(K.dp(3), T.rtl() ? 1.2f : 1.12f);
-                tv.setPadding(K.dp(16 + 14 * Math.min(4, it.optInt("indent"))), K.dp(10), K.dp(16), K.dp(10));
+                tv.setPaddingRelative(K.dp(16 + 14 * Math.min(4, it.optInt("indent"))), K.dp(10), K.dp(16), K.dp(10));
                 tv.setText(K.cx(android.text.Html.fromHtml(it.optString("html"), android.text.Html.FROM_HTML_MODE_COMPACT))); tv.setTextIsSelectable(true);
                 tv.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
                 list.addView(tv); list.addView(K.divider(m));
@@ -156,7 +156,7 @@ final class StudyPage implements Main.Page {
             final boolean old = sort.equals("old");
             Collections.sort(shown, new Comparator<JSONObject>() { public int compare(JSONObject a, JSONObject b) { int c = Long.compare(b.optLong("updated", b.optLong("created")), a.optLong("updated", a.optLong("created"))); return old ? -c : c; } });
         }
-        TextView cnt = K.text(m, shown.size() + (shown.size() == 1 ? " verse" : " verses"), 12.5f, K.dim(), false); cnt.setPadding(K.dp(16), K.dp(4), K.dp(16), K.dp(2)); list.addView(cnt);
+        TextView cnt = K.text(m, shown.size() + (shown.size() == 1 ? " verse" : " verses"), 12.5f, K.dim(), false); cnt.setPaddingRelative(K.dp(16), K.dp(4), K.dp(16), K.dp(2)); list.addView(cnt);
         int count = 0;
         for (final JSONObject r : shown) {
             if (++count > 400) break;
@@ -170,20 +170,20 @@ final class StudyPage implements Main.Page {
             if (cols.isEmpty() && r.has("color")) cols.add(K.color(r.optString("color")));
             if (!cols.isEmpty()) {
                 LinearLayout bar = new LinearLayout(m);
-                for (int c : cols) { View dot = new View(m); dot.setBackground(K.round(c, 3)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(22), K.dp(5)); lp.setMargins(0, 0, K.dp(4), K.dp(4)); bar.addView(dot, lp); }
+                for (int c : cols) { View dot = new View(m); dot.setBackground(K.round(c, 3)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(22), K.dp(5)); K.margins(lp, 0, 0, K.dp(4), K.dp(4)); bar.addView(dot, lp); }
                 row.addView(bar, 0);
             }
             row.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View x) { actions(r); return true; } });
             list.addView(row); list.addView(K.divider(m));
         }
-        TextView t = K.text(m, T.t("Touch and hold a verse to share, copy or remove it."), 13, K.dim(), false); t.setPadding(K.dp(16), K.dp(10), K.dp(16), 0); list.addView(t);
+        TextView t = K.text(m, T.t("Touch and hold a verse to share, copy or remove it."), 13, K.dim(), false); t.setPaddingRelative(K.dp(16), K.dp(10), K.dp(16), 0); list.addView(t);
     }
 
     /** 4.5: share, copy, picture or remove */
     void actions(final JSONObject r) {
         final String ref = refOf(r), txt = textOf(r), note = r.optString("note").trim();
         final String words = "“" + txt + "”\n— " + ref + " (" + K.shortBible(r.optString("translation")) + ")" + (note.length() > 0 ? "\n\n" + note : "");
-        new AlertDialog.Builder(m).setTitle(ref).setItems(K.cx(new String[]{T.t("Open in the Bible"), "☦ " + T.t("The Church Fathers on this verse"), T.t("Share"), T.t("Share as a picture"), T.t("Copy"), T.t("Remove")}), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setTitle(ref).setItems(K.cx(new String[]{T.t("Open in the Bible"), "☦ " + T.t("The Church Fathers on this verse"), T.t("Share"), T.t("Share as a picture"), T.t("Copy"), T.t("Remove")}), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             switch (i) {
                 case 0: m.openPassage(r.optString("book"), r.optInt("chapter"), Math.max(1, r.optInt("verse")), r.optString("translation")); break;
                 case 1: Study.fathersOn(m, r.optString("book"), r.optInt("chapter"), r.optInt("verse"), r.optInt("verse_end")); break; /* 4.17 */
@@ -203,7 +203,7 @@ final class StudyPage implements Main.Page {
     }
 
     void remove(final JSONObject r) {
-        new AlertDialog.Builder(m).setTitle(T.t("Remove this?")).setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + r.optInt("verse"))
+        new Ask(m).setTitle(T.t("Remove this?")).setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + r.optInt("verse"))
             .setPositiveButton(T.t("Remove"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.delete(r); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }
@@ -212,8 +212,8 @@ final class StudyPage implements Main.Page {
     void account() {
         JSONObject u = Study.user();
         LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setBackground(K.round(K.card(), 14)); c.setElevation(K.dp(1.5f));
-        c.setPadding(K.dp(16), K.dp(14), K.dp(16), K.dp(14));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(K.dp(12), K.dp(6), K.dp(12), K.dp(4));
+        c.setPaddingRelative(K.dp(16), K.dp(14), K.dp(16), K.dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, K.dp(12), K.dp(6), K.dp(12), K.dp(4));
         box.addView(c, lp);
         if (u != null) {
             c.addView(K.text(m, u.optString("name", "Signed in"), 18, K.brand(), true));
@@ -233,14 +233,14 @@ final class StudyPage implements Main.Page {
             }
             android.widget.Button out = K.button(m, T.t("Sign out"), false);
             out.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { signOut(); } });
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); bp.setMargins(0, K.dp(10), 0, 0); bp.gravity = Gravity.END;
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); K.margins(bp, 0, K.dp(10), 0, 0); bp.gravity = Gravity.END;
             c.addView(out, bp);
         } else {
             c.addView(K.text(m, T.t("My KJT account"), 18, K.brand(), true));
             c.addView(K.text(m, T.t("Your bookmarks and notes stay on this phone. Sign in to keep them in step with My KJT on the website and your computer."), 14, K.dim(), false));
             android.widget.Button in = K.button(m, T.t("Sign in"), true);
             in.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { signIn(null); } });
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); bp.setMargins(0, K.dp(10), 0, 0); bp.gravity = Gravity.END;
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2); K.margins(bp, 0, K.dp(10), 0, 0); bp.gravity = Gravity.END;
             c.addView(in, bp);
         }
     }
@@ -248,11 +248,11 @@ final class StudyPage implements Main.Page {
     /** 4.20: the study key is back (the app's own sign-in had only the name and password): a study opens with its key,
         as on the website and in the Linux app; or with the name (or e-mail) and password */
     void signIn(String error) {
-        LinearLayout f = new LinearLayout(m); f.setOrientation(LinearLayout.VERTICAL); f.setPadding(K.dp(22), K.dp(6), K.dp(22), 0);
+        LinearLayout f = new LinearLayout(m); f.setOrientation(LinearLayout.VERTICAL); f.setPaddingRelative(K.dp(22), K.dp(6), K.dp(22), 0);
         if (error != null) { TextView e = K.text(m, T.t(error), 14, 0xffc0392b, true); f.addView(e); }
         f.addView(K.text(m, T.t("Open your study with your study key, or with the name (or e-mail) and password of your account on knowingjesus.today."), 13.5f, K.dim(), false));
         final boolean keyFirst = !"pw".equals(K.get("signin_how", "key"));
-        LinearLayout tabs = new LinearLayout(m); tabs.setPadding(0, K.dp(10), 0, K.dp(4));
+        LinearLayout tabs = new LinearLayout(m); tabs.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
         final android.widget.Button tKey = K.button(m, T.t("🔑 Study key"), keyFirst), tPw = K.button(m, T.t("Name and password"), !keyFirst);
         tabs.addView(tKey, new LinearLayout.LayoutParams(0, -2, 1)); tabs.addView(tPw, new LinearLayout.LayoutParams(0, -2, 1));
         f.addView(tabs);
@@ -261,7 +261,7 @@ final class StudyPage implements Main.Page {
         final EditText key = new EditText(m); key.setHint(T.t("Your study key  (KJT-XXXX-XXXX-XXXX-XXXX)")); key.setSingleLine(true);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         kb.addView(key);
-        TextView lost = K.text(m, T.t("Lost your study key? Get a new one on the website"), 14, K.accent(), false); lost.setPadding(0, K.dp(10), 0, K.dp(4));
+        TextView lost = K.text(m, T.t("Lost your study key? Get a new one on the website"), 14, K.accent(), false); lost.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
         lost.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
         kb.addView(lost);
         f.addView(kb);
@@ -271,11 +271,11 @@ final class StudyPage implements Main.Page {
         login.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         final EditText pw = new EditText(m); pw.setHint(T.t("Password")); pw.setSingleLine(true); pw.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pb.addView(login); pb.addView(pw);
-        TextView forgot = K.text(m, T.t("Forgot your password?"), 14, K.accent(), false); forgot.setPadding(0, K.dp(10), 0, K.dp(4));
+        TextView forgot = K.text(m, T.t("Forgot your password?"), 14, K.accent(), false); forgot.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
         forgot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/wp-login.php?action=lostpassword"); } });
         pb.addView(forgot);
         f.addView(pb);
-        TextView reg = K.text(m, T.t("No study yet? Make one on the website (a study key needs no e-mail)"), 14, K.accent(), false); reg.setPadding(0, K.dp(8), 0, K.dp(4));
+        TextView reg = K.text(m, T.t("No study yet? Make one on the website (a study key needs no e-mail)"), 14, K.accent(), false); reg.setPaddingRelative(0, K.dp(8), 0, K.dp(4));
         reg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
         f.addView(reg);
         final boolean[] useKey = { keyFirst };
@@ -288,7 +288,7 @@ final class StudyPage implements Main.Page {
         tPw.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { useKey[0] = false; showPart.run(); login.requestFocus(); } });
         showPart.run();
         ScrollView sv = new ScrollView(m); sv.addView(f);
-        new AlertDialog.Builder(m).setTitle(T.t("Sign in to My KJT")).setView(sv)
+        new Ask(m).setTitle(T.t("Sign in to My KJT")).setView(sv)
             .setPositiveButton(T.t("Sign in"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 final boolean byKey = useKey[0];
                 String k = key.getText().toString().trim(), l = login.getText().toString().trim(), p = pw.getText().toString();
@@ -307,7 +307,7 @@ final class StudyPage implements Main.Page {
     }
 
     void signOut() {
-        new AlertDialog.Builder(m).setTitle(T.t("Sign out?")).setMessage(T.t("Your study stays safe in My KJT on the website. This phone forgets it until you sign in again."))
+        new Ask(m).setTitle(T.t("Sign out?")).setMessage(T.t("Your study stays safe in My KJT on the website. This phone forgets it until you sign in again."))
             .setPositiveButton(T.t("Sign out"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 K.bg.execute(new Runnable() { public void run() { Study.signOut(new Runnable() { public void run() { K.toast(T.t("Signed out")); show(); } }); } });
             } })

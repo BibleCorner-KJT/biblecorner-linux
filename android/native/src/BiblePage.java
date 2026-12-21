@@ -85,7 +85,7 @@ final class BiblePage implements Main.Page {
         this.m = m;
         tr = K.get("tr", ""); tr2 = K.get("tr2", ""); book = K.get("book", "JHN"); ch = K.geti("ch", 1); size = K.getf("size", 1f);
         root = new LinearLayout(m); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(K.bg());
-        trBtn = m.barTitle(""); trBtn.setTextSize(14); trBtn.setPadding(K.dp(10), 0, K.dp(4), 0);
+        trBtn = m.barTitle(""); trBtn.setTextSize(14); trBtn.setPaddingRelative(K.dp(10), 0, K.dp(4), 0);
         trBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { chooseBible(false); } });
         where = m.barTitle(""); where.setGravity(Gravity.CENTER);
         where.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pickBook(); } });
@@ -98,17 +98,17 @@ final class BiblePage implements Main.Page {
         FrameLayout body = new FrameLayout(m);
         scroll = new ScrollView(m);
         text = new TextView(m);
-        text.setPadding(K.dp(18), K.dp(14), K.dp(18), K.dp(8));
+        text.setPaddingRelative(K.dp(18), K.dp(14), K.dp(18), K.dp(8));
         text.setTextColor(K.fg());
         text.setMovementMethod(LinkMovementMethod.getInstance());
         text.setHighlightColor(0x00000000);
         // 4.2: "Mark as read" under the chapter (Bible Study Journey)
         LinearLayout page = new LinearLayout(m); page.setOrientation(LinearLayout.VERTICAL);
         // 4.13: People and places in this chapter, folded, above the Bible text (the same as the website and the Linux app)
-        ppBox = new LinearLayout(m); ppBox.setOrientation(LinearLayout.VERTICAL); ppBox.setPadding(K.dp(18), K.dp(10), K.dp(18), 0);
+        ppBox = new LinearLayout(m); ppBox.setOrientation(LinearLayout.VERTICAL); ppBox.setPaddingRelative(K.dp(18), K.dp(10), K.dp(18), 0);
         page.addView(ppBox);
         page.addView(text);
-        markBar = new LinearLayout(m); markBar.setOrientation(LinearLayout.VERTICAL); markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(90));
+        markBar = new LinearLayout(m); markBar.setOrientation(LinearLayout.VERTICAL); markBar.setPaddingRelative(K.dp(18), K.dp(4), K.dp(18), K.dp(90));
         page.addView(markBar);
         contBox = new LinearLayout(m); contBox.setOrientation(LinearLayout.VERTICAL);
         page.addView(contBox);
@@ -127,7 +127,7 @@ final class BiblePage implements Main.Page {
             public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
                 if (a == null || b == null) return false;
                 float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
-                if (Math.abs(dx) > K.dp(90) && Math.abs(dx) > 2 * Math.abs(dy) && Math.abs(vx) > 600) { step(dx < 0 ? 1 : -1); return true; }
+                if (Math.abs(dx) > K.dp(90) && Math.abs(dx) > 2 * Math.abs(dy) && Math.abs(vx) > 600) { step((dx < 0) != T.rtl() ? 1 : -1); return true; }
                 return false;
             }
         });
@@ -153,7 +153,7 @@ final class BiblePage implements Main.Page {
     } };
 
     FrameLayout.LayoutParams corner(int g) {
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(K.dp(44), K.dp(44), g); p.setMargins(K.dp(12), 0, K.dp(12), K.dp(12)); return p;
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(K.dp(44), K.dp(44), g); K.margins(p, K.dp(12), 0, K.dp(12), K.dp(12)); return p;
     }
 
     ImageButton roundButton(String ic, String desc, final int d) {
@@ -342,7 +342,7 @@ final class BiblePage implements Main.Page {
         if (key.equals(contKey) && !contItems.isEmpty()) return;
         contKey = key;
         contBox.removeAllViews(); contItems.clear(); contCurB = null;
-        markBar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(on ? 10 : 90));
+        markBar.setPaddingRelative(K.dp(18), K.dp(4), K.dp(18), K.dp(on ? 10 : 90));
         if (on) contAdd();
     }
     String[] contAfter(String b, int c) {
@@ -361,7 +361,7 @@ final class BiblePage implements Main.Page {
         List<Object[]> rows = Db.get().chapter(tr, nb, nc); if (rows.isEmpty()) return;
         LinearLayout block = new LinearLayout(m); block.setOrientation(LinearLayout.VERTICAL);
         TextView tv = new TextView(m);
-        tv.setPadding(K.dp(18), K.dp(22), K.dp(18), K.dp(6));
+        tv.setPaddingRelative(K.dp(18), K.dp(22), K.dp(18), K.dp(6));
         tv.setTextColor(K.fg());
         tv.setTextDirection(K.rtl(tr) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         letters(tv);
@@ -400,12 +400,12 @@ final class BiblePage implements Main.Page {
         tv.setText(s, TextView.BufferType.SPANNABLE);
         tv.setMovementMethod(LinkMovementMethod.getInstance()); tv.setHighlightColor(0x00000000);
         block.addView(tv);
-        final LinearLayout bar = new LinearLayout(m); bar.setOrientation(LinearLayout.VERTICAL); bar.setPadding(K.dp(18), K.dp(4), K.dp(18), K.dp(4));
+        final LinearLayout bar = new LinearLayout(m); bar.setOrientation(LinearLayout.VERTICAL); bar.setPaddingRelative(K.dp(18), K.dp(4), K.dp(18), K.dp(4));
         block.addView(bar);
         String bc = Db.canon(nb); Journey.init();
         final String k = Journey.BY.containsKey(bc) ? bc + "." + nc : null;
         contBar(bar, k);
-        LinearLayout row = new LinearLayout(m); row.setPadding(K.dp(18), 0, K.dp(18), K.dp(8));
+        LinearLayout row = new LinearLayout(m); row.setPaddingRelative(K.dp(18), 0, K.dp(18), K.dp(8));
         row.addView(K.pill(m, "↗ " + K.bookName(nb, tr) + " " + nc, false, new View.OnClickListener() { public void onClick(View v) { go(nb, nc, 0); } }));
         block.addView(row);
         contBox.addView(block);
@@ -535,13 +535,13 @@ final class BiblePage implements Main.Page {
         ppBox.setVisibility(View.VISIBLE);
         int np = 0; for (String[] x : names) if (x[2].equals("👤")) np++;
         final boolean open = "1".equals(K.get("pp_open", "0"));
-        final LinearLayout card = new LinearLayout(m); card.setOrientation(LinearLayout.VERTICAL); card.setPadding(K.dp(14), K.dp(10), K.dp(14), K.dp(open ? 12 : 10));
+        final LinearLayout card = new LinearLayout(m); card.setOrientation(LinearLayout.VERTICAL); card.setPaddingRelative(K.dp(14), K.dp(10), K.dp(14), K.dp(open ? 12 : 10));
         card.setBackground(K.round(K.dark() ? 0xff1f1b26 : 0xfffaf8fd, 12));
         String title = names.isEmpty() ? T.t("People and places in this chapter") : ppTitle(np, names.size() - np);
         TextView h = K.text(m, title + (open ? "  ▾" : "  ▸"), 15, K.fg(), true);
         card.addView(h);
         if (open) {
-            Flow f = new Flow(m); f.setPadding(0, K.dp(8), 0, 0);
+            Flow f = new Flow(m); f.setPaddingRelative(0, K.dp(8), 0, 0);
             for (final String[] x : names) f.addView(K.pill(m, x[2] + " " + x[1], false, new View.OnClickListener() { public void onClick(View v) { m.openDict(x[0]); } }));
             card.addView(f, new LinearLayout.LayoutParams(-1, -2));
             if (missing) card.addView(K.pill(m, Dl.busy ? T.t("📚 Downloading…") : T.t("📚 Show people and places"), false, new View.OnClickListener() { public void onClick(View v) {
@@ -575,7 +575,7 @@ final class BiblePage implements Main.Page {
             if (!pts.isEmpty()) {
                 if (!baseTried) { baseTried = true; Object b = ppRead("maps/base.json"); if (b instanceof JSONObject) { JSONObject j = (JSONObject) b; landPath = MapPage.path(j.optString("land"), true); lakesPath = MapPage.path(j.optString("lakes"), true); riversPath = MapPage.path(j.optString("rivers"), false); } }
                 View mv = new MiniMap(m, pts, pnames);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(150), K.dp(107)); lp.rightMargin = K.dp(10);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(150), K.dp(107)); lp.setMarginEnd(K.dp(10));
                 mv.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.mapChapter(book, ch); } });
                 row.addView(mv, lp);
             }
@@ -588,13 +588,13 @@ final class BiblePage implements Main.Page {
                 ImageView iv = new ImageView(m); iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 try { iv.setImageBitmap(android.graphics.BitmapFactory.decodeStream(m.getAssets().open("saints/" + pid + ".jpg"))); } catch (Throwable t) {}
                 android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable(); ring.setShape(android.graphics.drawable.GradientDrawable.OVAL); ring.setStroke(K.dp(2), 0xffc9a227);
-                iv.setForeground(ring); iv.setPadding(0, 0, 0, 0);
+                iv.setForeground(ring); iv.setPaddingRelative(0, 0, 0, 0);
                 iv.setOutlineProvider(new android.view.ViewOutlineProvider() { public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } }); iv.setClipToOutline(true);
                 col.addView(iv, new LinearLayout.LayoutParams(K.dp(54), K.dp(54)));
                 TextView t = K.text(m, nm, 12, K.dark() ? 0xffe9dff0 : 0xff3e093f, true); t.setGravity(android.view.Gravity.CENTER); t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 col.addView(t, new LinearLayout.LayoutParams(K.dp(70), -2));
                 col.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { m.openDict(pid); } });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.rightMargin = K.dp(6);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMarginEnd(K.dp(6));
                 row.addView(col, lp);
             }
             return hs;
@@ -663,13 +663,13 @@ final class BiblePage implements Main.Page {
     /** a long press on a verse: everything you can do with it */
     void menu() {
         final String[] items = {T.t("Copy"), T.t("Share"), T.t("Share as a picture"), T.t("Bookmark"), T.t("Highlight…"), T.t("Write a note"), T.t("Put in a Study Pad"), T.t("The Church Fathers on it"), T.t("Cross-references"), T.t("Greek and Hebrew words"), T.t("Compare with another Bible"), T.t("Listen from this verse"), T.t("Places on the map")};
-        new AlertDialog.Builder(m).setTitle(ref()).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setTitle(ref()).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             switch (i) {
                 case 0: copy(); break;
                 case 1: Share.text(m, chosenText() + "\nbiblecorner.com"); break;   // 4.5
                 case 2: Share.picture(m, plainText(), ref()); break;   // 4.5
                 case 3: mark(null); break;
-                case 4: new AlertDialog.Builder(m).setTitle(T.t("Highlight")).setItems(T.all(K.COLORS), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int c) { mark(K.COLORS[c]); } }).show(); break;
+                case 4: new Ask(m).setTitle(T.t("Highlight")).setItems(T.all(K.COLORS), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int c) { mark(K.COLORS[c]); } }).show(); break;
                 case 5: note(); break;
                 case 6: pads(); break;
                 case 7: fathers(); break;
@@ -688,7 +688,7 @@ final class BiblePage implements Main.Page {
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
         html = T.t(html); box.addView(m.bar(m.barTitle(title), m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } })));
         ScrollView sv = new ScrollView(m);
-        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
+        TextView t = new TextView(m); t.setPaddingRelative(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
         SpannableStringBuilder sp = new SpannableStringBuilder(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT));
         for (android.text.style.URLSpan u : sp.getSpans(0, sp.length(), android.text.style.URLSpan.class)) {
             final String href = u.getURL(); int a = sp.getSpanStart(u), z = sp.getSpanEnd(u); sp.removeSpan(u);
@@ -699,7 +699,7 @@ final class BiblePage implements Main.Page {
         }
         t.setText(sp); t.setMovementMethod(LinkMovementMethod.getInstance()); t.setLinkTextColor(K.accent());
         sv.addView(t); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
-        d.setContentView(box); d.show();
+        T.direction(box); d.setContentView(box); d.show();
     }
 
     String[] refText(String ref) {
@@ -778,7 +778,7 @@ final class BiblePage implements Main.Page {
     // ---------- what to do with the chosen verses ----------
     LinearLayout selectionBar() {
         LinearLayout b = new LinearLayout(m); b.setOrientation(LinearLayout.VERTICAL); b.setBackgroundColor(K.card()); b.setElevation(K.dp(6));
-        b.setPadding(K.dp(10), K.dp(6), K.dp(10), K.dp(6));
+        b.setPaddingRelative(K.dp(10), K.dp(6), K.dp(10), K.dp(6));
         LinearLayout top = new LinearLayout(m); top.setGravity(Gravity.CENTER_VERTICAL);
         selLabel = K.text(m, "", 15, K.brand(), true);
         top.addView(selLabel, new LinearLayout.LayoutParams(0, -2, 1));
@@ -786,7 +786,7 @@ final class BiblePage implements Main.Page {
             final String c = K.COLORS[i];
             View d = new View(m); d.setBackground(K.round(K.COLOR_VALUES[i], 13)); d.setContentDescription(T.t("Highlight ") + c);
             d.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mark(c); } });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(26), K.dp(26)); lp.setMargins(K.dp(4), 0, K.dp(4), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(K.dp(26), K.dp(26)); K.margins(lp, K.dp(4), 0, K.dp(4), 0);
             top.addView(d, lp);
         }
         b.addView(top);
@@ -861,15 +861,15 @@ final class BiblePage implements Main.Page {
     void note() {
         final JSONObject r = record();
         final EditText e = new EditText(m); e.setText(r.optString("note")); e.setMinLines(4); e.setGravity(Gravity.TOP);
-        FrameLayout f = new FrameLayout(m); f.setPadding(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(e);
-        new AlertDialog.Builder(m).setTitle(T.t("Note") + " · " + ref()).setView(f)
+        FrameLayout f = new FrameLayout(m); f.setPaddingRelative(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(e);
+        new Ask(m).setTitle(T.t("Note") + " · " + ref()).setView(f)
             .setPositiveButton(T.t("Save"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.setNote(r, e.getText().toString().trim()); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }
 
     void pads() {
         final JSONObject r = record();
-        LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(20), K.dp(6), K.dp(20), 0);
+        LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(20), K.dp(6), K.dp(20), 0);
         final List<CheckBox> checks = new ArrayList<>();
         List<String> mine = Study.tags(r);
         for (JSONObject p : Db.get().pads()) {
@@ -880,7 +880,7 @@ final class BiblePage implements Main.Page {
         }
         final EditText e = new EditText(m); e.setHint(T.t("New Study Pad (its name)")); e.setSingleLine(true); box.addView(e);
         ScrollView sv = new ScrollView(m); sv.addView(box);
-        new AlertDialog.Builder(m).setTitle(T.t("Study Pads · ") + ref()).setView(sv)
+        new Ask(m).setTitle(T.t("Study Pads · ") + ref()).setView(sv)
             .setPositiveButton(T.t("Save"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 List<String> t = new ArrayList<>(); for (CheckBox c : checks) if (c.isChecked()) t.add((String) c.getTag());
                 String n = e.getText().toString().trim();
@@ -897,7 +897,7 @@ final class BiblePage implements Main.Page {
         if (compare) names.add(T.t("No comparison"));
         for (String t : have) names.add(K.bibleName(t));
         names.add("🌐 " + T.t("More Bibles…"));   // 4.47: every Bible of the website, read here natively
-        new AlertDialog.Builder(m).setTitle(compare ? T.t("Compare with") : T.t("The Bible")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
+        new Ask(m).setTitle(compare ? T.t("Compare with") : T.t("The Bible")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int i) {
                 if (i == names.size() - 1) { moreBibles(compare); return; }
                 if (compare) { tr2 = i == 0 ? "" : have.get(i - 1); K.put("tr2", tr2); draw(true, 0); return; }
@@ -923,7 +923,7 @@ final class BiblePage implements Main.Page {
             for (String k : keys) { trs.add(k); names.add(v.optJSONArray(k).optString(1).split(" · ")[0] + " · " + T.t(v.optJSONArray(k).optString(0))); }
         } catch (Throwable t) {}
         if (trs.isEmpty()) { K.toast(T.t("The list of Bibles comes with the internet.")); return; }
-        new AlertDialog.Builder(m).setTitle(T.t("More Bibles…")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
+        new Ask(m).setTitle(T.t("More Bibles…")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int i) {
                 String t = trs.get(i);
                 if (!Db.get().bibles().contains(t) && !Net.online()) { K.toast(T.t("This Bible opens from the website the first time: please connect to the internet.")); return; }
@@ -941,7 +941,7 @@ final class BiblePage implements Main.Page {
         if (K.dark()) d.getContext().setTheme(android.R.style.Theme_DeviceDefault_NoActionBar);
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
         final EditText q = new EditText(m); q.setHint(T.t("Type a book…")); q.setSingleLine(true); q.setImeOptions(EditorInfo.IME_ACTION_GO);
-        LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL); head.setPadding(K.dp(8), K.dp(4), K.dp(8), 0);
+        LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL); head.setPaddingRelative(K.dp(8), K.dp(4), K.dp(8), 0);
         ImageButton close = new ImageButton(m); close.setImageResource(m.icon("ic_close")); close.setImageTintList(ColorStateList.valueOf(K.brand()));
         close.setBackgroundResource(android.R.drawable.list_selector_background);
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
@@ -949,21 +949,21 @@ final class BiblePage implements Main.Page {
         box.addView(head);
         // 4.28: which Bible, at the top of the chooser
         TextView bib = K.text(m, T.t("Bible") + ": " + K.shortBible(tr) + "  ▾", 16, K.brand(), true);
-        bib.setPadding(K.dp(16), K.dp(10), K.dp(16), K.dp(10)); bib.setBackgroundResource(android.R.drawable.list_selector_background);
+        bib.setPaddingRelative(K.dp(16), K.dp(10), K.dp(16), K.dp(10)); bib.setBackgroundResource(android.R.drawable.list_selector_background);
         bib.setContentDescription(T.t("Choose the Bible"));
         bib.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); chooseBible(false); } });
         box.addView(bib);
         final ScrollView sv = new ScrollView(m);
-        final LinearLayout list = new LinearLayout(m); list.setOrientation(LinearLayout.VERTICAL); list.setPadding(K.dp(10), 0, K.dp(10), K.dp(20));
+        final LinearLayout list = new LinearLayout(m); list.setOrientation(LinearLayout.VERTICAL); list.setPaddingRelative(K.dp(10), 0, K.dp(10), K.dp(20));
         sv.addView(list); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         final List<Object[]> buttons = new ArrayList<>();
         List<String[]> bks = Db.get().books(tr);
-        GridLayout legend = new GridLayout(m); legend.setColumnCount(2); legend.setPadding(K.dp(4), K.dp(4), 0, K.dp(4));
+        GridLayout legend = new GridLayout(m); legend.setColumnCount(2); legend.setPaddingRelative(K.dp(4), K.dp(4), 0, K.dp(4));
         java.util.HashSet<String> present = new java.util.HashSet<>(); for (String[] b : bks) present.add(cat(b[0])[0]);
         for (String[] k : CATS) {
             if (!present.contains(k[0])) continue;
-            SpannableStringBuilder l = new SpannableStringBuilder("■ " + k[1]); l.setSpan(new ForegroundColorSpan(android.graphics.Color.parseColor(k[3])), 0, 1, 0);
-            TextView lt = K.text(m, "", 12, K.dim(), false); lt.setText(l); lt.setPadding(0, 0, K.dp(12), K.dp(2)); legend.addView(lt);
+            SpannableStringBuilder l = new SpannableStringBuilder("■ " + T.t(k[1])); l.setSpan(new ForegroundColorSpan(android.graphics.Color.parseColor(k[3])), 0, 1, 0);
+            TextView lt = K.text(m, "", 12, K.dim(), false); lt.setText(l); lt.setPaddingRelative(0, 0, K.dp(12), K.dp(2)); legend.addView(lt);
         }
         list.addView(legend);
         for (int part = 0; part < 2; part++) {
@@ -978,15 +978,15 @@ final class BiblePage implements Main.Page {
                 android.graphics.drawable.GradientDrawable bg = K.round(K.dark() ? (android.graphics.Color.parseColor(k[3]) & 0x00ffffff) | 0x33000000 : android.graphics.Color.parseColor(k[4]), 10);
                 bg.setStroke(K.dp(b[0].equals(book) ? 2.5f : 1.2f), android.graphics.Color.parseColor(b[0].equals(book) ? "#3e093f" : k[3]));
                 x.setBackground(bg); x.setTextColor(K.dark() ? 0xfff2eaf4 : android.graphics.Color.parseColor(k[5]));
-                x.setPadding(K.dp(4), 0, K.dp(4), 0);
+                x.setPaddingRelative(K.dp(4), 0, K.dp(4), 0);
                 x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { chapters(d, list, b[0]); } });
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-                lp.width = 0; lp.setMargins(K.dp(3), K.dp(3), K.dp(3), K.dp(3));
+                lp.width = 0; K.margins(lp, K.dp(3), K.dp(3), K.dp(3), K.dp(3));
                 g.addView(x, lp);
                 buttons.add(new Object[]{fold(nm + " " + b[1] + " " + b[0]), x, b[0]});
             }
             if (n > 0) {
-                TextView h = K.text(m, part == 0 ? T.t("Old Testament") : T.t("New Testament"), 15, K.brand(), true); h.setPadding(K.dp(4), K.dp(12), 0, K.dp(4));
+                TextView h = K.text(m, part == 0 ? T.t("Old Testament") : T.t("New Testament"), 15, K.brand(), true); h.setPaddingRelative(K.dp(4), K.dp(12), 0, K.dp(4));
                 list.addView(h); list.addView(g);
             }
         }
@@ -1003,7 +1003,7 @@ final class BiblePage implements Main.Page {
             for (Object[] o : buttons) if (((View) o[1]).getVisibility() == View.VISIBLE) { chapters(d, list, (String) o[2]); return true; }
             return true;
         } });
-        d.setContentView(box);
+        T.direction(box); d.setContentView(box);
         d.show();
     }
 
@@ -1016,13 +1016,13 @@ final class BiblePage implements Main.Page {
         }
         if (chs.size() == 1) { verses(d, list, b, chs.get(0)); return; }
         list.removeAllViews();
-        TextView h = K.text(m, K.bookName(b, tr), 20, K.brand(), true); h.setPadding(K.dp(4), K.dp(12), 0, K.dp(8)); list.addView(h);
+        TextView h = K.text(m, K.bookName(b, tr), 20, K.brand(), true); h.setPaddingRelative(K.dp(4), K.dp(12), 0, K.dp(8)); list.addView(h);
         GridLayout g = new GridLayout(m); g.setColumnCount(6);
         for (final int c : chs) {
-            Button x = K.button(m, "" + c, b.equals(book) && c == ch); x.setPadding(0, 0, 0, 0); x.setTextSize(15);
+            Button x = K.button(m, "" + c, b.equals(book) && c == ch); x.setPaddingRelative(0, 0, 0, 0); x.setTextSize(15);
             x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { verses(d, list, b, c); } });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0; lp.setMargins(K.dp(3), K.dp(3), K.dp(3), K.dp(3));
+            lp.width = 0; K.margins(lp, K.dp(3), K.dp(3), K.dp(3), K.dp(3));
             g.addView(x, lp);
         }
         list.addView(g);
@@ -1030,18 +1030,18 @@ final class BiblePage implements Main.Page {
 
     void verses(final Dialog d, LinearLayout list, final String b, final int c) {
         list.removeAllViews();
-        TextView h = K.text(m, K.bookName(b, tr) + " " + c, 20, K.brand(), true); h.setPadding(K.dp(4), K.dp(12), 0, K.dp(8)); list.addView(h);
+        TextView h = K.text(m, K.bookName(b, tr) + " " + c, 20, K.brand(), true); h.setPaddingRelative(K.dp(4), K.dp(12), 0, K.dp(8)); list.addView(h);
         Button whole = K.button(m, T.t("The whole chapter"), true);
         whole.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); go(b, c, 0); } });
         list.addView(whole);
-        TextView t = K.text(m, T.t("Or go to a verse:"), 14, K.dim(), false); t.setPadding(K.dp(4), K.dp(12), 0, K.dp(4)); list.addView(t);
+        TextView t = K.text(m, T.t("Or go to a verse:"), 14, K.dim(), false); t.setPaddingRelative(K.dp(4), K.dp(12), 0, K.dp(4)); list.addView(t);
         GridLayout g = new GridLayout(m); g.setColumnCount(6);
         for (Object[] r : Db.get().chapter(tr, b, c)) {
             final int v = (Integer) r[0];
-            Button x = K.button(m, "" + v, false); x.setPadding(0, 0, 0, 0); x.setTextSize(15);
+            Button x = K.button(m, "" + v, false); x.setPaddingRelative(0, 0, 0, 0); x.setTextSize(15);
             x.setOnClickListener(new View.OnClickListener() { public void onClick(View w) { d.dismiss(); go(b, c, v); } });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
-            lp.width = 0; lp.setMargins(K.dp(3), K.dp(3), K.dp(3), K.dp(3));
+            lp.width = 0; K.margins(lp, K.dp(3), K.dp(3), K.dp(3), K.dp(3));
             g.addView(x, lp);
         }
         list.addView(g);
@@ -1066,7 +1066,7 @@ final class BiblePage implements Main.Page {
     void more() {
         String[] items = {T.t("Compare with another Bible…"), T.t("Map of this chapter"), T.t("Larger text"), T.t("Smaller text"), T.t("Usual text size"),
             (contOn() ? "☑ " : "☐ ") + T.t("Continuous reading"), ("1".equals(K.get("pics", "1")) ? "☑ " : "☐ ") + T.t("Pictures beside the text")};
-        new AlertDialog.Builder(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             if (i == 5) { K.put("cont", contOn() ? "0" : "1"); draw(true, 0); return; }
             if (i == 6) { K.put("pics", "1".equals(K.get("pics", "1")) ? "0" : "1"); ppBar(); return; }
             if (i == 0) chooseBible(true);
@@ -1113,10 +1113,10 @@ final class BiblePage implements Main.Page {
         html = T.t(html); ImageButton close = m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
         box.addView(m.bar(m.barTitle(title), close));
         ScrollView sv = new ScrollView(m);
-        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
+        TextView t = new TextView(m); t.setPaddingRelative(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
         t.setText(K.cx(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT))); t.setTextIsSelectable(true);
         sv.addView(t); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
-        d.setContentView(box); d.show();
+        T.direction(box); d.setContentView(box); d.show();
     }
 
     // ---------- search ----------
@@ -1183,7 +1183,7 @@ final class BiblePage implements Main.Page {
     }
     void addTopic(LinearLayout list, JSONObject t, final Dialog d) {
         JSONObject n = t.optJSONObject("n"); String name = n != null ? n.optString(K.lang(), n.optString("en")) : t.optString("id");
-        TextView h = K.text(m, "📖 " + T.t("Chosen verses") + ": " + name, 13.5f, K.brand(), true); h.setPadding(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); list.addView(h);
+        TextView h = K.text(m, "📖 " + T.t("Chosen verses") + ": " + name, 13.5f, K.brand(), true); h.setPaddingRelative(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); list.addView(h);
         org.json.JSONArray r = t.optJSONArray("r"); int shown = 0;
         for (int i = 0; r != null && i < r.length() && shown < 4; i++) {
             java.util.regex.Matcher mm = java.util.regex.Pattern.compile("^([0-9A-Z]{3}) (\\d+):(\\d+)(?:-(\\d+))?$").matcher(r.optString(i)); if (!mm.find()) continue;
@@ -1205,7 +1205,7 @@ final class BiblePage implements Main.Page {
         final String[] ws = fold(s).split("\\s+");
         final JSONObject names = K.info().optJSONObject("fathers");
         final TextView[] head = new TextView[1];
-        final Runnable header = new Runnable() { public void run() { if (head[0] != null) return; head[0] = K.text(m, "☦ " + T.t("Church Fathers"), 13.5f, K.brand(), true); head[0].setPadding(K.dp(16), K.dp(14), K.dp(16), K.dp(4)); list.addView(head[0]); } };
+        final Runnable header = new Runnable() { public void run() { if (head[0] != null) return; head[0] = K.text(m, "☦ " + T.t("Church Fathers"), 13.5f, K.brand(), true); head[0].setPaddingRelative(K.dp(16), K.dp(14), K.dp(16), K.dp(4)); list.addView(head[0]); } };
         /* the sayings (on the phone) */
         try {
             if (sayingsAll == null) { java.io.InputStream in = m.getAssets().open("sayings.json"); java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[16384]; int k; while ((k = in.read(buf)) > 0) b.write(buf, 0, k); in.close(); sayingsAll = new JSONObject(b.toString("UTF-8")); }
@@ -1237,7 +1237,7 @@ final class BiblePage implements Main.Page {
         final Dialog d = new Dialog(m, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
         final EditText q = new EditText(m); q.setHint(T.t("Search words in ") + K.shortBible(tr)); q.setSingleLine(true); q.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL); head.setPadding(K.dp(8), K.dp(4), K.dp(8), 0);
+        LinearLayout head = new LinearLayout(m); head.setGravity(Gravity.CENTER_VERTICAL); head.setPaddingRelative(K.dp(8), K.dp(4), K.dp(8), 0);
         ImageButton close = new ImageButton(m); close.setImageResource(m.icon("ic_close")); close.setImageTintList(ColorStateList.valueOf(K.brand()));
         close.setBackgroundResource(android.R.drawable.list_selector_background);
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
@@ -1259,7 +1259,7 @@ final class BiblePage implements Main.Page {
             }
             boolean cjk = s.matches(".*[\\u3400-\\u9fff\\u3040-\\u30ff\\uac00-\\ud7af].*");
             if (s.length() < 3 && !cjk) return;
-            final TextView wait = K.text(m, T.t("Searching…"), 14, K.dim(), false); wait.setPadding(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(wait);
+            final TextView wait = K.text(m, T.t("Searching…"), 14, K.dim(), false); wait.setPaddingRelative(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(wait);
             K.bg(new K.Work<Search.Result>() { public Search.Result run() {   /* 4.33: the smarter search (spelling forgiven, every form of a word, best first) */
                 if (gen != searchGen) return null;
                 Search ix = Search.of(tr);
@@ -1288,14 +1288,14 @@ final class BiblePage implements Main.Page {
                 if (res != null && !res.fixed.isEmpty()) {
                     StringBuilder fx = new StringBuilder();
                     for (String w : Search.words(s)) { String u = w; for (String[] f : res.fixed) if (f[0].equals(w)) u = f[1]; fx.append(fx.length() > 0 ? " " : "").append(u); }
-                    TextView sf = K.text(m, T.t("Showing results for") + ": " + fx, 15, K.fg(), true); sf.setPadding(K.dp(16), K.dp(10), K.dp(16), 0); list.addView(sf);
+                    TextView sf = K.text(m, T.t("Showing results for") + ": " + fx, 15, K.fg(), true); sf.setPaddingRelative(K.dp(16), K.dp(10), K.dp(16), 0); list.addView(sf);
                 }
                 final JSONObject topic = topicOf(s); /* 4.18: chosen verses on a topic first, as on the website */
                 if (topic != null) addTopic(list, topic, d);
                 try {   /* 4.45: a measure, a weight or a coin: its card, and the word this Bible uses for it */
                     for (int i = 0; i < ms.size(); i++) {
                         final String[] x = ms.get(i);
-                        if (i == 0) { TextView mh = K.text(m, "📏 " + T.t("Measures & money"), 13.5f, K.brand(), true); mh.setPadding(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); list.addView(mh); }
+                        if (i == 0) { TextView mh = K.text(m, "📏 " + T.t("Measures & money"), 13.5f, K.brand(), true); mh.setPaddingRelative(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); list.addView(mh); }
                         list.addView(K.row(m, "📏 " + x[1] + " · " + x[2], x[3], new View.OnClickListener() { public void onClick(View v) { Measures.card(m, x[0]); } }));
                         list.addView(K.divider(m));
                         for (int j = 4; j < x.length; j++) {
@@ -1308,11 +1308,11 @@ final class BiblePage implements Main.Page {
                 int total = res == null ? 0 : res.total;
                 String cnt = total == 0 ? T.t("Nothing found") : total + (res.marks.contains("\u0000") && total >= limit ? "+ " : " ") + T.t("found");
                 if (limit < 400 && res != null && res.rows.size() >= limit) cnt += " · " + T.t("Press Enter for all the results");
-                TextView n = K.text(m, cnt, 14, K.dim(), false); n.setPadding(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(n);
+                TextView n = K.text(m, cnt, 14, K.dim(), false); n.setPaddingRelative(K.dp(16), K.dp(8), 0, K.dp(4)); list.addView(n);
                 boolean most = false;
                 if (res != null) for (int i = 0; i < res.rows.size(); i++) {
                     final Object[] x = res.rows.get(i);
-                    if (!res.every.get(i) && !most) { most = true; TextView h2 = K.text(m, T.t("Verses with most of the words"), 15, K.brand(), true); h2.setPadding(K.dp(16), K.dp(14), 0, K.dp(4)); list.addView(h2); }
+                    if (!res.every.get(i) && !most) { most = true; TextView h2 = K.text(m, T.t("Verses with most of the words"), 15, K.brand(), true); h2.setPaddingRelative(K.dp(16), K.dp(14), 0, K.dp(4)); list.addView(h2); }
                     CharSequence body = res.marks.contains("\u0000") ? marked((String) x[3], s) : marked((String) x[3], res.marks);
                     list.addView(K.row(m, K.bookName((String) x[0], tr) + " " + x[1] + K.cv() + x[2], body, new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go((String) x[0], (Integer) x[1], (Integer) x[2]); } }));
                     list.addView(K.divider(m));
@@ -1342,7 +1342,7 @@ final class BiblePage implements Main.Page {
             return true;
         } });
         d.setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface x) { searchGen++; if (live[0] != null) h.removeCallbacks(live[0]); } });
-        d.setContentView(box); d.show();
+        T.direction(box); d.setContentView(box); d.show();
         q.setText(K.get("last_search", "")); q.setSelection(q.getText().length());
         q.requestFocus();
     }
@@ -1379,7 +1379,7 @@ final class BiblePage implements Main.Page {
     void markBar() {
         markBar.removeAllViews();
         // 4.6: the map of this chapter, and the people and places (they need the dictionary and the maps on the phone)
-        LinearLayout pp = new LinearLayout(m); pp.setPadding(0, 0, 0, K.dp(8));
+        LinearLayout pp = new LinearLayout(m); pp.setPaddingRelative(0, 0, 0, K.dp(8));
         pp.addView(K.pill(m, T.t("🗺 Map of this chapter"), false, new View.OnClickListener() { public void onClick(View v) { m.mapChapter(book, ch); } }));
         boolean helps = Db.get().file("maps/places.json").exists() && Db.get().file("dictionary/people.json").exists();
         markBar.addView(pp);

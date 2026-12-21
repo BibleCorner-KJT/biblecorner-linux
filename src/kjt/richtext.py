@@ -50,8 +50,9 @@ def setup_tags(buf, size=1.0, paper=False, ar=False):
     tag('p', pixels_below_lines=10, scale=size, **({'family': NASKH} if ar else {}))
     tag('sup', rise=6 * Pango.SCALE, scale=0.7)
     tag('small', scale=0.85)
-    tag('quote', left_margin=24, style=slant, pixels_below_lines=8, scale=size, paragraph_background='rgba(243,197,72,0.12)')
-    tag('li', left_margin=22, pixels_below_lines=4, scale=size)
+    side = 'right_margin' if ar else 'left_margin'   # 4.49
+    tag('quote', **{side: 24}, style=slant, pixels_below_lines=8, scale=size, paragraph_background='rgba(243,197,72,0.12)')
+    tag('li', **{side: 22}, pixels_below_lines=4, scale=size)
     from .paper import is_dark, theme
     from gi.repository import Adw
     th = theme() if paper else None; dk = is_dark() if paper else Adw.StyleManager.get_default().get_dark()

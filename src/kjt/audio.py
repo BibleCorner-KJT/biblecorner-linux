@@ -32,7 +32,7 @@ def icon_btn(icon, tip, fn, *cls):
     b = Gtk.Button(icon_name=icon, tooltip_text=_(tip), valign=Gtk.Align.CENTER)
     for c in cls or ('flat',):
         b.add_css_class(c)
-    b.connect('clicked', lambda *_: fn())
+    b.connect('clicked', lambda *_: fn()); b.tip_en = tip
     return b
 
 
@@ -114,7 +114,7 @@ class Audio(Gtk.Revealer):
         self.more.connect('toggled', lambda b: (self.opts.set_reveal_child(b.get_active()), SET.set('audio_more', b.get_active())))
         fb = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=8, column_spacing=10, row_spacing=4, homogeneous=False)
         def labelled(text, w):
-            b = Gtk.Box(spacing=6); l = Gtk.Label(label=_(text)); l.add_css_class('dim-label'); b.append(l); b.append(w); return b
+            b = Gtk.Box(spacing=6); l = Gtk.Label(label=_(text)); l.text_en = text; l.add_css_class('dim-label'); b.append(l); b.append(w); return b
         self.track_dd = Gtk.DropDown.new_from_strings([]); self.track_dd.connect('notify::selected', self.on_track)
         self.track_box = labelled('Recording', self.track_dd); self.track_box.set_visible(False); fb.append(self.track_box)
         self.speed_dd = Gtk.DropDown.new_from_strings(['%s×' % s for s in SPEEDS])
@@ -139,6 +139,7 @@ class Audio(Gtk.Revealer):
         fb.append(self.save_btn); fb.append(self.book_btn)
         self.opts.set_child(fb); outer.append(self.opts)
         self.set_child(outer)
+        self.back_btn.text_en = 'Back to the verse'; self.more.tip_en = 'More'; self.save_btn.tip_en = 'Keep this chapter on this computer'; self.book_btn.text_en = 'Keep the whole book'
         GLib.timeout_add(250, self.tick)
         from .journey import JOURNEY
         JOURNEY.listen(lambda: GLib.idle_add(lambda: (self.draw_mark(), False)[1]))
@@ -327,6 +328,22 @@ class Audio(Gtk.Revealer):
             self.player.set_state(Gst.State.PAUSED); self.play_btn.set_icon_name('kjt-play-symbolic')
         else:
             self.player.set_state(Gst.State.PLAYING); self.play_btn.set_icon_name('kjt-pause-symbolic')
+
+    def relabel(self):
+        """4.49: the player's words in the language just chosen (what is playing goes on)"""
+        def walk(w):
+            if hasattr(w, 'tip_en'):
+                w.set_tooltip_text(_(w.tip_en))
+            if hasattr(w, 'text_en'):
+                w.set_label(_(w.text_en))
+            c = w.get_first_child()
+            while c:
+                walk(c); c = c.get_next_sibling()
+        walk(self)
+        i = self.sleep_dd.get_selected(); at, sl = self.sleep_at, self.sleep
+        self.sleep_dd.set_model(Gtk.StringList.new([_(x[1]) for x in SLEEP])); self.sleep_dd.set_selected(i); self.sleep_at, self.sleep = at, sl
+        if self.cur:
+            tr, book, ch = self.cur[:3]; self.title.set_label('%s %d' % (book_name(book, tr=tr), ch)); self.draw_mark()
 
     def stop(self):
         self.keep_place()

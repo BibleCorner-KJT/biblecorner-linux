@@ -20,7 +20,7 @@ class MeasuresPage(Gtk.Box):
         self.win = win; self.wv = None; self.unit = ''
         tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv); self.tv = tv
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
-        t = Gtk.Label(label=_('How big? How long? How heavy?') if self.KIDS else _('Measures and money in the Bible'), ellipsize=3); t.add_css_class('heading'); hb.set_title_widget(t)
+        t = Gtk.Label(label=_('How big? How long? How heavy?') if self.KIDS else _('Measures and money in the Bible'), ellipsize=3, justify=Gtk.Justification.CENTER); t.add_css_class('heading'); hb.set_title_widget(t)
         self.draw()
 
     def uri(self):

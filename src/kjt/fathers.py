@@ -3,7 +3,7 @@ import re
 import json, os
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import SET, read_file, lang, SITE
-from .i18n import _
+from .i18n import _, back as i18n_back, on as i18n_on, rtlcss
 from .richtext import html_into, make_view
 
 META = json.load(open(os.path.join(os.path.dirname(__file__), 'fathers_meta.json'), encoding='utf-8'))
@@ -345,11 +345,11 @@ class FathersPage(Gtk.Box):
         if len(parts) > 1:
             bar = Gtk.ActionBar()
             if n > 0:
-                b = Gtk.Button(label='← ' + (parts[n - 1].get('t') or _('Before'))); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+                b = Gtk.Button(label=i18n_back() + (parts[n - 1].get('t') or _('Before'))); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
                 b.connect('clicked', lambda *_: (self.nav.pop(), self.open_part(a, wid, n - 1))); bar.pack_start(b)
             bar.set_center_widget(Gtk.Label(label='%d / %d' % (n + 1, len(parts)), css_classes=['dim-label']))
             if n < len(parts) - 1:
-                b = Gtk.Button(label=(parts[n + 1].get('t') or _('Next')) + ' →'); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+                b = Gtk.Button(label=(parts[n + 1].get('t') or _('Next')) + i18n_on()); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
                 b.connect('clicked', lambda *_: (self.nav.pop(), self.open_part(a, wid, n + 1))); bar.pack_end(b)
             tv.add_bottom_bar(bar)
         page.set_child(tv); self.nav.push(page)
@@ -360,7 +360,7 @@ _PAINTED = set()
 
 
 def _css(css):
-    pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
+    css = rtlcss(css); pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
     Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), pr, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 

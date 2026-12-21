@@ -15,7 +15,7 @@ class AlphabetPage(Gtk.Box):
         self.win = win; self.wv = None
         tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv); self.tv = tv
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
-        t = Gtk.Label(label=_('The alphabet of the Bible lands'), ellipsize=3); t.add_css_class('heading'); hb.set_title_widget(t)
+        t = Gtk.Label(label=_('The alphabet of the Bible lands'), ellipsize=3, justify=Gtk.Justification.CENTER); t.add_css_class('heading'); hb.set_title_widget(t)
         self.draw()
 
     def uri(self):

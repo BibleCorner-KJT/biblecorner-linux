@@ -62,7 +62,7 @@ final class Audio {
             if (rs.isEmpty()) { K.toast("This Bible has no recordings yet"); return; }
             for (Rec r : rs) if (rs.size() == 1 || r.id.equals(track)) { parts(m, r, book, ch); return; }
             String[] n = new String[rs.size()]; for (int i = 0; i < n.length; i++) { long s = 0; for (long x : rs.get(i).size.values()) s += x; n[i] = T.t(rs.get(i).label) + "  ·  " + mb(s); }
-            new AlertDialog.Builder(m).setTitle(T.t("Choose the recording")).setItems(n, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { parts(m, rs.get(i), book, ch); } }).setNegativeButton(T.t("Cancel"), null).show();
+            new Ask(m).setTitle(T.t("Choose the recording")).setItems(n, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { parts(m, rs.get(i), book, ch); } }).setNegativeButton(T.t("Cancel"), null).show();
         } });
     }
 
@@ -76,7 +76,7 @@ final class Audio {
         final List<Part> show = new ArrayList<>(); for (Part p : ps) if (p.all > 0) show.add(p);
         String[] n = new String[show.size()];
         for (int i = 0; i < n.length; i++) { Part p = show.get(i); n[i] = p.name + "  ·  " + (p.want.isEmpty() ? T.t("✓ On this phone") : (p.one ? "" : mb(p.bytes) + (p.here > 0 ? "  ·  ✓ " + p.here + " / " + p.all : ""))).replaceAll("  ·  $", ""); n[i] = n[i].replaceAll("\\s+·\\s*$", ""); }
-        new AlertDialog.Builder(m).setTitle(T.t("Download audio") + " · " + K.shortBible(r.tr)).setItems(n, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new Ask(m).setTitle(T.t("Download audio") + " · " + K.shortBible(r.tr)).setItems(n, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             Part p = show.get(i); if (p.want.isEmpty()) { K.toast("✓ On this phone"); return; }
             if (Dl.busy) { K.toast("Another download is running. Try again when it has ended."); return; }
             long free = Db.get().file("").getUsableSpace(); if (free > 0 && free < p.bytes + 100000000L) { K.toast("There is not enough room on this phone"); return; }
@@ -118,5 +118,5 @@ final class Audio {
         }
     }
     static boolean asking;
-    static View pad(View v) { v.setPadding(K.dp(18), K.dp(10), K.dp(18), K.dp(10)); return v; }
+    static View pad(View v) { v.setPaddingRelative(K.dp(18), K.dp(10), K.dp(18), K.dp(10)); return v; }
 }

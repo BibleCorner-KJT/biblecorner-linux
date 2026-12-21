@@ -147,8 +147,9 @@ def fetch(url, method='GET', body=None, ctype=None):
         return k
     if not keepable and method == 'GET' and '/wp-admin/admin-ajax.php' in url:
         return 200, 'application/json', b'{"success":false,"data":{"code":"offline"}}'
-    return 404, 'text/html', ('<html><body style="font-family:sans-serif;padding:2em">' +
-                              'This needs the internet once, then it is kept on this computer.</body></html>').encode()
+    from .i18n import _, rtl
+    return 404, 'text/html; charset=utf-8', ('<html dir="%s"><head><meta charset="utf-8"></head><body style="font-family:sans-serif;padding:2em">%s</body></html>' %
+                                             ('rtl' if rtl() else 'ltr', _('This needs the internet once, then it is kept on this computer.'))).encode()
 
 
 TOOLS = '/wp-content/plugins/kjt-local-bible/assets/tools/'

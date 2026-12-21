@@ -333,11 +333,11 @@ final class Study {
         final List<JSONObject> ps = Db.get().pads();
         final List<String> names = new ArrayList<>(); for (JSONObject p : ps) names.add(padLabel(p.optString("tag")));
         names.add("＋ " + T.t("New Study Pad"));
-        new android.app.AlertDialog.Builder(a).setTitle("🗂 " + T.t("Add to a Study Pad"))
+        new Ask(a).setTitle("🗂 " + T.t("Add to a Study Pad"))
             .setItems(names.toArray(new String[0]), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int i) {
                 if (i < ps.size()) { String tag = ps.get(i).optString("tag"); addText(tag, html); K.toast("✓ " + T.t("Added to") + " " + padName(tag)); return; }
                 final android.widget.EditText in = new android.widget.EditText(a); in.setHint(T.t("New Study Pad")); in.setSingleLine(true);
-                new android.app.AlertDialog.Builder(a).setTitle(T.t("New Study Pad")).setView(in)
+                new Ask(a).setTitle(T.t("New Study Pad")).setView(in)
                     .setPositiveButton(T.t("OK"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
                         String nm = in.getText().toString().trim(); if (nm.isEmpty()) return;
                         String tag = newPad(nm); addText(tag, html); K.toast("✓ " + T.t("Added to") + " " + padName(tag));
@@ -363,10 +363,10 @@ final class Study {
         if (rows.isEmpty()) { K.toast(o == null ? T.t("Not on this phone yet. Open the menu, then Downloads.") : T.t("The Fathers in our library do not comment on this verse.")); return; }
         String[] items = new String[rows.size()];
         for (int i = 0; i < rows.size(); i++) { String q = rows.get(i)[2]; items[i] = "☦ " + rows.get(i)[0] + "\n" + (q.length() > 220 ? q.substring(0, 210) + "…" : q); }
-        new android.app.AlertDialog.Builder(a).setTitle(T.t("The Church Fathers on this verse"))
+        new Ask(a).setTitle(T.t("The Church Fathers on this verse"))
             .setItems(K.cx(items), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface dd, int i) {
                 final String[] r = rows.get(i);
-                new android.app.AlertDialog.Builder(a).setTitle(K.cx("☦ " + r[0])).setMessage(r[2] + (r[1].isEmpty() ? "" : "\n\n— " + r[1]))
+                new Ask(a).setTitle(K.cx("☦ " + r[0])).setMessage(r[2] + (r[1].isEmpty() ? "" : "\n\n— " + r[1]))
                     .setPositiveButton("＋ " + T.t("Study Pad"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d3, int w) { pick(a, fathersHtml(r[2], r[0], r[1], null)); } })
                     .setNegativeButton(T.t("Close"), null).show();
             } }).setNegativeButton(T.t("Close"), null).show();

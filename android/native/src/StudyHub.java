@@ -26,11 +26,11 @@ final class StudyHub implements Main.Page {
     /** the two tabs, just under the page's own title bar */
     void addTabs(View page) {
         if (!(page instanceof LinearLayout)) return;
-        LinearLayout row = new LinearLayout(m); row.setPadding(K.dp(14), K.dp(8), K.dp(14), K.dp(4));
-        LinearLayout seg = new LinearLayout(m); seg.setBackground(K.round(K.card(), 22)); seg.setPadding(K.dp(3), K.dp(3), K.dp(3), K.dp(3));
+        LinearLayout row = new LinearLayout(m); row.setPaddingRelative(K.dp(14), K.dp(8), K.dp(14), K.dp(4));
+        LinearLayout seg = new LinearLayout(m); seg.setBackground(K.round(K.card(), 22)); seg.setPaddingRelative(K.dp(3), K.dp(3), K.dp(3), K.dp(3));
         String[][] tabs = {{"study", T.t("My Study")}, {"journey", T.t("Bible Study Journey")}};
         for (final String[] t : tabs) {
-            TextView b = K.text(m, t[1], 14, 0, true); b.setGravity(Gravity.CENTER); b.setPadding(K.dp(10), K.dp(9), K.dp(10), K.dp(9));
+            TextView b = K.text(m, t[1], 14, 0, true); b.setGravity(Gravity.CENTER); b.setPaddingRelative(K.dp(10), K.dp(9), K.dp(10), K.dp(9));
             b.setTag("tab:" + t[0]);
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { open(t[0]); } });
             seg.addView(b, new LinearLayout.LayoutParams(0, -2, 1));

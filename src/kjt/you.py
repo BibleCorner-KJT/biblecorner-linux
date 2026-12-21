@@ -4,7 +4,7 @@ so editing that page updates the app; a copy is kept on this computer, so it wor
 import re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
-from .i18n import _, quoted
+from .i18n import _, quoted, back as i18n_back, on as i18n_on
 from .pageparse import Tree, page_url
 
 EMO = {'thankful': '🙏', 'angry': '😠', 'anxious': '😟', 'betrayed': '💔', 'dealing-with-loss': '🕊️', 'discouraged': '😞', 'financial-issues': '🪙', 'hatred': '🔥', 'in-danger': '🛡️', 'jealous': '😒', 'lacking-faith': '🕯️', 'lazy': '💤', 'leaving-on-a-trip': '🧳', 'lonely': '🫂', 'need-courage': '🦁', 'need-direction': '🧭', 'prayerful': '📿', 'sad': '😢', 'scared': '😨', 'seeking-peace': '🌿', 'sinful': '🤲', 'tempted': '⚠️', 'weak': '🌱', 'comfort': '🤍'}
@@ -60,7 +60,7 @@ class YouPage(Gtk.Box):
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
         self.back = Gtk.Button(icon_name='kjt-prev-symbolic', tooltip_text=_('All feelings'), visible=False); self.back.connect('clicked', lambda *_a: self.list())
         hb.pack_start(self.back)
-        self.title = Gtk.Label(label=_('You Today'), ellipsize=Pango.EllipsizeMode.END); self.title.add_css_class('heading'); hb.set_title_widget(self.title)
+        self.title = Gtk.Label(label=_('You Today'), ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER); self.title.add_css_class('heading'); hb.set_title_widget(self.title)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=18, margin_bottom=30, margin_start=16, margin_end=16)
         c = Adw.Clamp(maximum_size=820); c.set_child(self.box)
         self.sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.sc.set_child(c); tv.set_content(self.sc)
@@ -110,7 +110,7 @@ class YouPage(Gtk.Box):
         return l
 
     def ref_button(self, ref, href):
-        b = Gtk.Button(label=ref + ' →', halign=Gtk.Align.START, tooltip_text=_('Read the chapter')); b.add_css_class('flat'); b.add_css_class('kjt-you-ref')
+        b = Gtk.Button(label=ref + i18n_on(), halign=Gtk.Align.START, tooltip_text=_('Read the chapter')); b.add_css_class('flat'); b.add_css_class('kjt-you-ref')
         b.connect('clicked', lambda *_a: self.win.open_link(href)); return b
 
     def list(self):
@@ -170,6 +170,6 @@ class YouPage(Gtk.Box):
         end = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER, margin_top=6)
         pray = Gtk.Button(label='🙏 ' + _('Pray about it')); pray.add_css_class('suggested-action'); pray.add_css_class('pill')
         pray.connect('clicked', lambda *_a: self.win.show('pray')); end.append(pray)
-        allb = Gtk.Button(label='← ' + _('All feelings')); allb.add_css_class('pill'); allb.connect('clicked', lambda *_a: self.list()); end.append(allb)
+        allb = Gtk.Button(label=i18n_back() + _('All feelings')); allb.add_css_class('pill'); allb.connect('clicked', lambda *_a: self.list()); end.append(allb)
         self.box.append(end)
         GLib.idle_add(lambda: (self.sc.get_vadjustment().set_value(0), False)[1])

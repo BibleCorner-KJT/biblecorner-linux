@@ -2,7 +2,7 @@
 import datetime, re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, ref_fix, run_bg, strip_tags, file_path
-from .i18n import _, fmt_date, quoted
+from .i18n import _, fmt_date, quoted, back as i18n_back, on as i18n_on
 from .bible import bible_name
 
 
@@ -16,7 +16,7 @@ class TodayPage(Gtk.Box):
         win.sidebar_button(hb)
         self.prev = Gtk.Button(icon_name='kjt-prev-symbolic', tooltip_text=_('The day before')); self.prev.connect('clicked', lambda *_: self.move(-1))
         self.next = Gtk.Button(icon_name='kjt-next-symbolic', tooltip_text=_('The day after')); self.next.connect('clicked', lambda *_: self.move(1))
-        self.label = Gtk.Label(ellipsize=3); self.label.add_css_class('heading')
+        self.label = Gtk.Label(ellipsize=3, justify=Gtk.Justification.CENTER); self.label.add_css_class('heading')
         t = Gtk.Box(spacing=6); t.append(self.prev); t.append(self.label); t.append(self.next)
         hb.set_title_widget(t)
         # 2.10: a plain 'Today' button (the sun looked like a light/dark switch); it shows only on another day
@@ -228,7 +228,7 @@ class TodayPage(Gtk.Box):
                 box.append(self.text(quoted(txt), 'kjt-verse', sel=False))
             ref = ref_fix('%s %d:%d%s' % (book_name(v['book'], tr=tr), v['c'], v['v1'], '–%d' % v['v2'] if v['v2'] > v['v1'] else ''), tr=tr)
             vtext.update(t=txt.strip(), ref=ref + (' (%s)' % bible_name(tr).split(' · ')[0] if tr else ''))
-            b = Gtk.Button(label=ref + '  →', halign=Gtk.Align.START); b.add_css_class('flat'); b.add_css_class('kjt-ref')
+            b = Gtk.Button(label=ref + i18n_on(), halign=Gtk.Align.START); b.add_css_class('flat'); b.add_css_class('kjt-ref')
             b.connect('clicked', lambda *_: self.win.open_passage(v['book'], v['c'], v['v1'])); box.append(b)
         # the readings
         if d.get('readings'):

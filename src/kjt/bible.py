@@ -2,7 +2,7 @@
 import bisect, json, math, os, re, time, unicodedata
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, ref_fix, lang, read_file, version, NET, run_bg
-from .i18n import _, _h, place
+from .i18n import _, _h, place, rtl as _rtl
 from .study import STUDY, COLORS
 from .richtext import html_into, make_view, setup_tags
 from . import smartsearch
@@ -90,7 +90,7 @@ class BiblePage(Gtk.Box):
         self.p_search = ib('kjt-search-symbolic', _('Search the Bible (Ctrl+F)'), toggle=True); self.p_search.set_visible(False); hb.pack_end(self.p_search)
         self.trbtn = Gtk.MenuButton(tooltip_text=_('Choose the Bible')); self.trbtn.set_popover(self.make_tr_menu(False)); hb.pack_start(self.trbtn)
         # a long Bible name is cut short (the whole name is in the tooltip and the list)
-        self.trlabel = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, max_width_chars=18, width_chars=4); self.trbtn.set_child(self.trlabel)
+        self.trlabel = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, max_width_chars=18, width_chars=4, justify=Gtk.Justification.CENTER); self.trbtn.set_child(self.trlabel)
         self.prev = ib('kjt-prev-symbolic', _('Previous chapter (←)'), lambda: self.step(-1))
         self.next = ib('kjt-next-symbolic', _('Next chapter (→)'), lambda: self.step(1))
         self.where = Gtk.MenuButton(always_show_arrow=True, tooltip_text=_('Choose a book and chapter')); self.where.add_css_class('flat')
@@ -354,7 +354,7 @@ class BiblePage(Gtk.Box):
         for key, label, _bs in CATS:
             if key not in present:
                 continue
-            lb = Gtk.Label(xalign=0); lb.set_markup('<span foreground="%s">■</span> <small>%s</small>' % (CAT_COLORS[key][0], GLib.markup_escape_text(label))); legend.append(lb)
+            lb = Gtk.Label(xalign=0); lb.set_markup('<span foreground="%s">■</span> <small>%s</small>' % (CAT_COLORS[key][0], GLib.markup_escape_text(_(label)))); legend.append(lb)
         box.append(legend)
         buttons = []
         for title, part in (('Old Testament', lambda c: canon(c) not in NT), ('New Testament', lambda c: canon(c) in NT)):
@@ -372,7 +372,7 @@ class BiblePage(Gtk.Box):
                 b.connect('clicked', lambda _b, code=code: self.pick_chapter(code))
                 fb.append(b); buttons.append((fold(name + ' ' + (nm or '') + ' ' + code), b, code))
             if n:
-                box.append(Gtk.Label(label=title, xalign=0, css_classes=['heading'])); box.append(fb)
+                box.append(Gtk.Label(label=_(title), xalign=0, css_classes=['heading'])); box.append(fb)
         if not books:   # 4.47: its books from the website
             from . import online
             if online.can(self.tr, ''):
@@ -604,7 +604,7 @@ class BiblePage(Gtk.Box):
         tag('sel', background='#6b4d78' if dark else '#e9d8f3')
         tag('red', foreground=paper.colour('red', '#ff8a80', '#b3261e'))
         tag('ms', underline=Pango.Underline.SINGLE, underline_rgba=Gdk.RGBA(red=0.88 if dark else 0.48, green=0.66 if dark else 0.12, blue=0.85 if dark else 0.42, alpha=0.5))   # 4.43: a measure in the text
-        tag('notetext', scale=0.78 * fs, style=Pango.Style.NORMAL if ar else Pango.Style.ITALIC, foreground='#e0b040' if dark else '#8a5a00', left_margin=36, pixels_above_lines=2, pixels_below_lines=6)
+        tag('notetext', scale=0.78 * fs, style=Pango.Style.NORMAL if ar else Pango.Style.ITALIC, foreground='#e0b040' if dark else '#8a5a00', **{'right_margin' if bible_dir(self.tr) else 'left_margin': 36}, pixels_above_lines=2, pixels_below_lines=6)
         tag('names', scale=0.75 * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), pixels_above_lines=18)
         red = self.red_letters()
         rtl = bible_dir(self.tr)
@@ -1074,7 +1074,7 @@ class BiblePage(Gtk.Box):
         return '“%s”\n— %s (%s)' % (txt, self.sel_label.get_label(), bible_name(self.tr).split(' · ')[0])
 
     def copy(self):
-        Gdk.Display.get_default().get_clipboard().set(self.selected_text()); self.win.toast('Copied')
+        Gdk.Display.get_default().get_clipboard().set(self.selected_text()); self.win.toast(_('Copied'))
 
     def bookmark(self, color=None):
         a, b = min(self.sel), max(self.sel)
@@ -1189,9 +1189,9 @@ class BiblePage(Gtk.Box):
         if isinstance(self.get_root().get_focus(), (Gtk.Button, Gtk.CheckButton, Gtk.Switch, Gtk.DropDown)) and keyval in (Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_space):
             return False                      # moving between buttons with the keyboard
         if keyval in (Gdk.KEY_Left,) and plain:
-            self.step(-1); return True
+            self.step(1 if _rtl() else -1); return True   # 4.49: Arabic turns its pages the other way
         if keyval in (Gdk.KEY_Right,) and plain:
-            self.step(1); return True
+            self.step(-1 if _rtl() else 1); return True
         # 2.15: the arrows, Page Up/Down, Space, Home and End scroll the text
         adj = self.scroll.get_vadjustment(); page = adj.get_page_size(); top = adj.get_value(); bottom = adj.get_upper() - page
         move = {Gdk.KEY_Down: 56, Gdk.KEY_Up: -56, Gdk.KEY_KP_Down: 56, Gdk.KEY_KP_Up: -56,
@@ -1835,7 +1835,7 @@ class BiblePage(Gtk.Box):
         """what a Greek or Hebrew word means (STEPBible's brief lexicons)"""
         lex = read_file('words/lexicon.json.gz') or {}
         e = lex.get(num) or lex.get(num[0] + num[1:].zfill(4))
-        h = ['<p><a href="words:back">← Back to the verse</a></p>']
+        h = ['<p><a href="words:back">' + ('→ ' if _rtl() else '← ') + _('Back to the verse') + '</a></p>']
         if not e:
             h.append(_h('<p>%s is not in the lexicon on this computer.</p>') % esc(num))
         else:

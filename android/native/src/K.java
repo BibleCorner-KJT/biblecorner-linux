@@ -211,6 +211,9 @@ final class K {
         TextView t = text(c, s, 22, brand(), true); t.setTypeface(read(T.rtl(), true)); return t;
     }
 
+    /** 4.49: margins that follow the language: the second is on the side where the line begins */
+    static void margins(android.view.ViewGroup.MarginLayoutParams p, int start, int top, int end, int bottom) { p.setMargins(start, top, end, bottom); p.setMarginStart(start); p.setMarginEnd(end); }
+
     static GradientDrawable round(int color, float radiusDp) {
         GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(radiusDp)); return g;
     }
@@ -220,7 +223,7 @@ final class K {
         b.setText(T.t(s)); b.setAllCaps(false); b.setTextSize(15);
         b.setTextColor(main ? 0xffffffff : brand());
         b.setBackground(round(main ? 0xff3e093f : (dark() ? 0xff33283a : 0xfff1e8f4), 22));
-        b.setPadding(dp(18), dp(8), dp(18), dp(8));
+        b.setPaddingRelative(dp(18), dp(8), dp(18), dp(8));
         b.setMinHeight(dp(44)); b.setMinimumHeight(dp(44));
         return b;
     }
@@ -228,7 +231,7 @@ final class K {
     /** a flat tappable row: a title and a smaller line under it */
     static LinearLayout row(Context c, CharSequence title, CharSequence sub, View.OnClickListener click) {
         LinearLayout r = new LinearLayout(c); r.setOrientation(LinearLayout.VERTICAL);
-        r.setPadding(dp(16), dp(11), dp(16), dp(11));
+        r.setPaddingRelative(dp(16), dp(11), dp(16), dp(11));
         TextView a = text(c, "", 16, fg(), false); a.setText(T.t(title)); r.addView(a);
         if (sub != null && sub.length() > 0) { TextView b = text(c, "", 13, dim(), false); b.setText(T.t(sub)); b.setMaxLines(3); b.setEllipsize(TextUtils.TruncateAt.END); r.addView(b); }
         if (click != null) { r.setOnClickListener(click); r.setBackgroundResource(android.R.drawable.list_selector_background); }
@@ -267,12 +270,12 @@ final class K {
     // 4.2: helpers for the pages made from the website's pages
     static LinearLayout cardIn(Context c, LinearLayout parent) {
         LinearLayout f = new LinearLayout(c); f.setOrientation(LinearLayout.VERTICAL);
-        f.setBackground(round(card(), 14)); f.setElevation(dp(1.5f)); f.setPadding(dp(16), dp(12), dp(16), dp(12));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, dp(6), 0, dp(6));
+        f.setBackground(round(card(), 14)); f.setElevation(dp(1.5f)); f.setPaddingRelative(dp(16), dp(12), dp(16), dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, 0, dp(6), 0, dp(6));
         parent.addView(f, lp); return f;
     }
     static TextView para(Context c, CharSequence s, float sp, int color) {
-        TextView t = text(c, "", sp, color, false); t.setText(T.t(s)); t.setTextIsSelectable(true); t.setLineSpacing(dp(2), T.rtl() ? 1.2f : 1.12f); t.setPadding(0, dp(3), 0, dp(3)); return t;
+        TextView t = text(c, "", sp, color, false); t.setText(T.t(s)); t.setTextIsSelectable(true); t.setLineSpacing(dp(2), T.rtl() ? 1.2f : 1.12f); t.setPaddingRelative(0, dp(3), 0, dp(3)); return t;
     }
     static void copy(String s) {
         try { ((android.content.ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Bible Corner", s)); toast(T.t("Copied")); } catch (Throwable t) {}

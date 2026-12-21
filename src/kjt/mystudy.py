@@ -2,7 +2,7 @@
 import time
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
 from .core import STORE, SET, NET, OT, NT, info, book_name, ref_fix, strip_tags, canon, run_bg, read_file
-from .i18n import _
+from .i18n import _, rtlcss
 from .study import STUDY, COLORS
 
 
@@ -661,8 +661,8 @@ class StudyPage(Gtk.Box):
             e.connect('entry-activated', lambda *_: d.get_response_enabled('go') and (d.close(), go()))
         def go():
             if not NET.online():
-                self.win.toast('Signing in needs the internet'); return
-            self.win.toast('Signing in…')
+                self.win.toast(_('Signing in needs the internet')); return
+            self.win.toast(_('Signing in…'))
             if mode() == 'key':
                 STUDY.sign_in('', '', done, key=key.get_text().strip())
             else:
@@ -688,7 +688,7 @@ class StudyPage(Gtk.Box):
         d.add_response('cancel', 'Cancel'); d.add_response('out', 'Sign out'); d.set_response_appearance('out', Adw.ResponseAppearance.DESTRUCTIVE)
         def resp(_d, res):
             if res == 'out':
-                STUDY.sign_out(lambda: (self.fill(), self.win.toast('Signed out')))
+                STUDY.sign_out(lambda: (self.fill(), self.win.toast(_('Signed out'))))
         d.connect('response', resp); d.present(self.win)
 
     def sync(self):
@@ -714,7 +714,7 @@ def paint(widget, hexcol):
         r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
         fg = '#1d1d1d' if (r * 299 + g * 587 + b * 114) / 1000 > 150 else '#ffffff'
         css = '.kjt-pc-%s { background-color: #%s; color: %s; } .kjt-padcard.kjt-pb-%s { border-left-color: #%s; }' % (h, h, fg, h, h)
-        pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
+        css = rtlcss(css); pr = Gtk.CssProvider(); pr.load_from_string(css) if hasattr(pr, 'load_from_string') else pr.load_from_data(css, -1)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), pr, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         _PAINTED.add(h)
     return h
@@ -784,7 +784,7 @@ def ref_of(r):
 def edit(win, r, focus='note'):
     """edit one bookmark in one place: its colour, its note and its Study Pads; or remove it"""
     r = next((x for x in STUDY.records() if x['id'] == r['id']), r)
-    d = Adw.AlertDialog(heading='Edit', body=ref_of(r))
+    d = Adw.AlertDialog(heading=_('Edit'), body=ref_of(r))
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     # 2.15: no colour of its own: the colour is its Study Pads' colour
     chosen = {'c': None}

@@ -145,14 +145,14 @@ final class Measures {
         JSONObject d = data(K.lang()); if (d == null) d = data("en"); if (d == null) return;
         JSONArray u = d.optJSONObject("u").optJSONArray(id), val = d.optJSONObject("val").optJSONArray(id);
         if (u == null) return;
-        LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(22), K.dp(8), K.dp(22), 0); T.direction(box);
+        LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(22), K.dp(8), K.dp(22), 0); T.direction(box);
         TextView k = K.text(m, "📏 " + d.optJSONObject("t").optString("title"), 12, K.brand(), true); box.addView(k);
-        TextView t = K.text(m, u.optString(0), 20, K.fg(), true); t.setTypeface(K.read(T.rtl(), true)); t.setPadding(0, K.dp(4), 0, K.dp(4)); box.addView(t);
+        TextView t = K.text(m, u.optString(0), 20, K.fg(), true); t.setTypeface(K.read(T.rtl(), true)); t.setPaddingRelative(0, K.dp(4), 0, K.dp(4)); box.addView(t);
         if (val != null) {
             TextView v = K.text(m, val.optString(0) + (val.optString(1).length() > 0 ? "  ·  " + val.optString(1) : ""), 16, K.dark() ? 0xffe0a8d8 : 0xff7a1f6b, true); box.addView(v);
         }
-        TextView x = K.text(m, u.optString(1), 15, K.fg(), false); x.setPadding(0, K.dp(8), 0, 0); x.setLineSpacing(0, 1.15f); box.addView(x);
-        new AlertDialog.Builder(m).setView(box)
+        TextView x = K.text(m, u.optString(1), 15, K.fg(), false); x.setPaddingRelative(0, K.dp(8), 0, 0); x.setLineSpacing(0, 1.15f); box.addView(x);
+        new Ask(m).setView(box)
             .setPositiveButton("📚 " + T.t("Bible Dictionary"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { m.openDict("measure-" + id); } })
             .setNeutralButton(T.t("Measures and money"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { PageActivity.open(m, PageActivity.MEASURES + "#ms-" + id); } })
             .setNegativeButton(T.t("Close"), null).show();
