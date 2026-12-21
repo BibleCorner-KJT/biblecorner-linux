@@ -111,7 +111,7 @@
   var bar = document.createElement('div'); bar.className = 'kjtb-hlbar'; bar.hidden = true; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Highlight verses');
   root.appendChild(bar);
   var asking = false, lastColour = '', padsOpen = false, padGrid = null;
-  function rangeLabel() { return bookName() + ' ' + sel.c + ':' + sel.v1 + (sel.v2 > sel.v1 ? '\u2013' + sel.v2 : ''); }
+  function rangeLabel() { return bookName() + ' ' + sel.c + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + sel.v1 + (sel.v2 > sel.v1 ? '\u2013' + sel.v2 : ''); }
   function overlapsHighlight() {
     if (!sel) return false; var hl = load()[bookCode() + '.' + sel.c] || [];
     if (hl.some(function (h) { return h.v2 >= sel.v1 && h.v1 <= sel.v2; })) return true;
@@ -243,7 +243,7 @@
       if (!vs.length) { box.appendChild(el('p', 'kjtb-xcredit', TT('No related verses for this verse.'))); return; }
       vs.forEach(function (y) {
         var b = el('button', 'kjtb-hit'); b.type = 'button';
-        b.appendChild(el('b', '', (y.book || y.book_code) + ' ' + y.chapter + ':' + y.verse + (y.verse_end ? '\u2013' + y.verse_end : '') + ' '));
+        b.appendChild(el('b', '', (y.book || y.book_code) + ' ' + y.chapter + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + y.verse + (y.verse_end ? '\u2013' + y.verse_end : '') + ' '));
         var t = document.createElement('span'); t.innerHTML = y.text; b.appendChild(t);
         b.addEventListener('click', function () { sel = null; markSelection(); drawBar(); location.hash = '#/read/' + [translation(), y.book_code, y.chapter].map(encodeURIComponent).join('/') + '/' + y.verse + (y.verse_end && +y.verse_end > +y.verse ? '-' + y.verse_end : ''); });
         box.appendChild(b);

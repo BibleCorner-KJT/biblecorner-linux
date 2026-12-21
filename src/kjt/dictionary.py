@@ -1,7 +1,7 @@
 """The Bible Dictionary: places, names, the Apostles, the Fathers, peoples and words of the faith; and every place on the Bible Maps."""
 import json, os, re, html, unicodedata
 from gi.repository import Gtk, Adw, GLib, Pango
-from .core import STORE, SET, lang, read_file, book_name, strip_tags, info
+from .core import STORE, SET, lang, read_file, book_name, ref_fix, strip_tags, info
 from .i18n import _
 from .richtext import html_into, make_view
 
@@ -32,7 +32,7 @@ def place_entries(l):
     W = PW.get(l) or PW['en']
     en = ((STORE.kv('info') or {}).get('books') or {}).get('en') or {}
     def ref(v):
-        p = v.split('.'); return '%s %s:%s' % (book_name(p[0], l), p[1], p[2])
+        p = v.split('.'); return ref_fix('%s %s:%s' % (book_name(p[0], l), p[1], p[2]), lg=l)
     def link(v):
         p = v.split('.'); return '<a href="#/p/kjva/%s/%s/%s">%s</a>' % (en.get(p[0], p[0]), p[1], p[2], html.escape(ref(v)))
     def where(x):
@@ -82,10 +82,10 @@ def people_entries(l, base):
     for r in d['p']:
         t = r[2] or r[1]
         if cnt[t] > 1 and r[5]:
-            p = r[5].split(' ')[0].split('.'); t += ' (%s %s:%s)' % (book_name(p[0], l), p[1], p[2])
+            p = r[5].split(' ')[0].split('.'); t += ref_fix(' (%s %s:%s)' % (book_name(p[0], l), p[1], p[2]), lg=l)
         title[r[0]] = t
     def ref(v):
-        p = v.split('.'); return '%s %s:%s' % (book_name(p[0], l), p[1], p[2])
+        p = v.split('.'); return ref_fix('%s %s:%s' % (book_name(p[0], l), p[1], p[2]), lg=l)
     def link(v):
         p = v.split('.'); return '<a href="#/p/kjva/%s/%s/%s">%s</a>' % (en.get(p[0], p[0]), p[1], p[2], html.escape(ref(v)))
     def who(ids):

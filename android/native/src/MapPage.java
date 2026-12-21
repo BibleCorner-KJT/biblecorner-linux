@@ -197,7 +197,7 @@ final class MapPage implements Main.Page {
         StringBuilder s = new StringBuilder();
         if (tr != null) for (Object[] r : Db.get().passage(tr, b, c, v1, c, v2)) { if (s.length() > 0) s.append(' '); s.append(K.strip((String) r[2])); }
         final String t = tr;
-        panel.addView(K.row(m, K.bookName(b, tr) + " " + c + ":" + v1 + (v2 > v1 ? "–" + v2 : ""), s.toString(), new View.OnClickListener() { public void onClick(View v) { m.openPassage(b, c, v1, t); } }));
+        panel.addView(K.row(m, K.bookName(b, tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), s.toString(), new View.OnClickListener() { public void onClick(View v) { m.openPassage(b, c, v1, t); } }));
     }
 
     void find() {

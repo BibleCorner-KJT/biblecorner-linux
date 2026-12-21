@@ -199,7 +199,7 @@ final class DictPage implements Main.Page {
 
     static String fmt(String s, Object... a) { for (int i = 0; i < a.length; i++) s = s.replace("{" + i + "}", String.valueOf(a[i])); return s; }
 
-    static String ref(String v, String l) { String[] p = v.split("\\."); return K.bookName(p[0], null) + " " + p[1] + ":" + p[2]; }
+    static String ref(String v, String l) { String[] p = v.split("\\."); return K.bookName(p[0], null) + " " + p[1] + K.cv() + p[2]; }
 
     static String link(String v, JSONObject en, String l) {
         String[] p = v.split("\\.");

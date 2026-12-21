@@ -195,7 +195,7 @@
     var last = '';
     refs.forEach(function (x, i) {
       var b = x[0], c = x[1], v = x[2], c2 = x[3], v2 = x[4];
-      var s = c2 !== c ? c + ':' + v + '\u2013' + c2 + ':' + v2 : (v2 !== v ? c + ':' + v + '\u2013' + v2 : c + ':' + v);
+      var s = c2 !== c ? c + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v + '\u2013' + c2 + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v2 : (v2 !== v ? c + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v + '\u2013' + v2 : c + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v);
       if (i) into.appendChild(document.createTextNode(LANG === 'ar' ? '\u060C ' : ', '));
       /* 4.13.0: on the other pages of the site the site's language helper names the book, and gives the
          chapter and verse numbers of that language's Bible (the Psalms as in the Septuagint for Greek and Russian) */

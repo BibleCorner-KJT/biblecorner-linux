@@ -1,7 +1,7 @@
 """My Study: bookmarks, highlights, notes and Study Pads; and your My KJT account (signing in here, in the app)."""
 import time
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio
-from .core import STORE, SET, NET, OT, NT, info, book_name, strip_tags, canon, run_bg, read_file
+from .core import STORE, SET, NET, OT, NT, info, book_name, ref_fix, strip_tags, canon, run_bg, read_file
 from .i18n import _
 from .study import STUDY, COLORS
 
@@ -778,7 +778,7 @@ def pad_dialog(win, tag=None, done=None):
 def ref_of(r):
     v2 = r.get('verse_end'); c1 = int(r['chapter']); c2 = int(r.get('chapter_end') or c1)
     end = ('–%d:%d' % (c2, int(v2)) if c2 != c1 else '–%d' % int(v2)) if v2 and int(v2) else ''
-    return '%s %d:%d%s' % (book_name(r['book'], tr=r.get('translation')), c1, int(r.get('verse') or 1), end)
+    return ref_fix('%s %d:%d%s' % (book_name(r['book'], tr=r.get('translation')), c1, int(r.get('verse') or 1), end), tr=r.get('translation'))
 
 
 def edit(win, r, focus='note'):

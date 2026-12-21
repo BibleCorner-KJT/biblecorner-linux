@@ -1,7 +1,7 @@
 """Today with God: the verse of the day, the day in the Church (feast, fast, saints) and its readings, read from the Bibles kept here."""
 import datetime, re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
-from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, run_bg, strip_tags, file_path
+from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, ref_fix, run_bg, strip_tags, file_path
 from .i18n import _, fmt_date
 from .bible import bible_name
 
@@ -226,7 +226,7 @@ class TodayPage(Gtk.Box):
             txt = ' '.join(strip_tags(r[2]).strip() for r in rows) if rows else (strip_tags(v.get('text', '')) if lang() == 'en' else '')
             if txt.strip():
                 box.append(self.text('“%s”' % txt.strip(), 'kjt-verse', sel=False))
-            ref = '%s %d:%d%s' % (book_name(v['book'], tr=tr), v['c'], v['v1'], '–%d' % v['v2'] if v['v2'] > v['v1'] else '')
+            ref = ref_fix('%s %d:%d%s' % (book_name(v['book'], tr=tr), v['c'], v['v1'], '–%d' % v['v2'] if v['v2'] > v['v1'] else ''), tr=tr)
             vtext.update(t=txt.strip(), ref=ref + (' (%s)' % bible_name(tr).split(' · ')[0] if tr else ''))
             b = Gtk.Button(label=ref + '  →', halign=Gtk.Align.START); b.add_css_class('flat'); b.add_css_class('kjt-ref')
             b.connect('clicked', lambda *_: self.win.open_passage(v['book'], v['c'], v['v1'])); box.append(b)
@@ -247,8 +247,8 @@ class TodayPage(Gtk.Box):
     def reading(self, box, r, ref):
         book, c1, v1, c2, v2 = ref
         tr = self.bible_for(book)
-        title = '%s%s — %s %d:%d%s' % (r.get('src', ''), ' (%s)' % r['desc'] if r.get('desc') else '', book_name(book, tr=tr), c1, v1,
-                                      ('–%d' % v2 if c2 == c1 else '–%d:%d' % (c2, v2)) if (c2, v2) != (c1, v1) else '')
+        title = ref_fix('%s%s — %s %d:%d%s' % (r.get('src', ''), ' (%s)' % r['desc'] if r.get('desc') else '', book_name(book, tr=tr), c1, v1,
+                                      ('–%d' % v2 if c2 == c1 else '–%d:%d' % (c2, v2)) if (c2, v2) != (c1, v1) else ''), tr=tr)
         ex = Gtk.Expander(label=title, expanded=bool(r.get('main')) and SET.get('readings_open', True))
         lw = ex.get_label_widget()
         if lw:
@@ -267,7 +267,7 @@ class TodayPage(Gtk.Box):
         b.connect('clicked', lambda *_: self.win.open_passage(book, c1, v1))
         acts = Gtk.Box(spacing=6); acts.append(b)
         if rows:
-            ref = '%s %d:%d%s' % (book_name(book, tr=tr), c1, v1, ('–%d' % v2 if c2 == c1 else '–%d:%d' % (c2, v2)) if (c2, v2) != (c1, v1) else '')
+            ref = ref_fix('%s %d:%d%s' % (book_name(book, tr=tr), c1, v1, ('–%d' % v2 if c2 == c1 else '–%d:%d' % (c2, v2)) if (c2, v2) != (c1, v1) else ''), tr=tr)
             words = ' '.join(strip_tags(t).strip() for _c, _v, t in rows)
             acts.append(self.share_btn(lambda: (words, ref + ' (%s)' % bible_name(tr).split(' · ')[0])))
         inner.append(acts)

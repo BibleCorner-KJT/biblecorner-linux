@@ -855,7 +855,7 @@ var FACE_DIR = (document.currentScript && document.currentScript.src || '').repl
       }
       var c = +d.c, v = +d.v, v2 = +d.v2 || 0, name = d.n, tr = trNow();
       pop.hidden = false; pop._go = null;
-      pop.querySelector('.kjtb-fr__pt').textContent = name + ' ' + c + ':' + v + (v2 ? '–' + v2 : '');
+      pop.querySelector('.kjtb-fr__pt').textContent = name + ' ' + c + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v + (v2 ? '–' + v2 : '');
       var pv = pop.querySelector('.kjtb-fr__pv'), pn = pop.querySelector('.kjtb-fr__pn'); pv.textContent = T('Loading…'); pn.innerHTML = '';
       if (d.b === 'PSA' && c >= 9 && c <= 147) {
         pn.appendChild(document.createTextNode(T('The Fathers often number the Psalms as the Greek Bible does.') + ' '));

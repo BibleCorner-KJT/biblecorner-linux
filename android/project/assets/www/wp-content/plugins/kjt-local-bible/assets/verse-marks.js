@@ -103,7 +103,7 @@
     card.appendChild(head);
     list.forEach(function (r) {
       var item = el('div', 'kjtb-vcard__item');
-      var ref = el('p', 'kjtb-vcard__ref kjtb-note-line', A && A.label ? A.label(r) : (r.book + ' ' + r.chapter + ':' + r.verse));
+      var ref = el('p', 'kjtb-vcard__ref kjtb-note-line', A && A.label ? A.label(r) : (r.book + ' ' + r.chapter + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + r.verse));
       item.appendChild(ref);
       if (hasNote(r)) item.appendChild(el('p', 'kjtb-vcard__note kjtb-study-note', r.note));
       else item.appendChild(el('p', 'kjtb-vcard__empty', T('No note yet.')));

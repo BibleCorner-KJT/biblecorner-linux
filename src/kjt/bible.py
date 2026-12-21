@@ -1,7 +1,7 @@
 """The Holy Bible: reading, comparing, searching, listening, the Church Fathers beside each chapter, and your study."""
 import bisect, json, math, os, re, time, unicodedata
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
-from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, lang, read_file, version, NET, run_bg
+from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, ref_fix, lang, read_file, version, NET, run_bg
 from .i18n import _
 from .study import STUDY, COLORS
 from .richtext import html_into, make_view, setup_tags
@@ -323,6 +323,8 @@ class BiblePage(Gtk.Box):
                     lb.add_css_class('heading')
                 b.connect('clicked', lambda _b, t=t: (pop.popdown(), self.set_tr(t)))
                 box.append(b)
+            m = Gtk.Button(label='🌐 ' + _('More Bibles…')); m.add_css_class('flat'); m.set_margin_top(4)   # 4.47: every Bible of the website
+            m.connect('clicked', lambda *_: (pop.popdown(), self.more_bibles())); box.append(m)
         pop.connect('show', fill)
         return pop
 
@@ -371,8 +373,13 @@ class BiblePage(Gtk.Box):
                 fb.append(b); buttons.append((fold(name + ' ' + (nm or '') + ' ' + code), b, code))
             if n:
                 box.append(Gtk.Label(label=title, xalign=0, css_classes=['heading'])); box.append(fb)
-        if not books:
-            box.append(Gtk.Label(label=_('This Bible is not on this computer yet. Open Downloads to keep it.'), wrap=True))
+        if not books:   # 4.47: its books from the website
+            from . import online
+            if online.can(self.tr, ''):
+                box.append(Gtk.Label(label=_('Opening this Bible from the website…'), wrap=True))
+                online.ensure(self.tr, '', lambda: self.fill_picker())
+            else:
+                box.append(Gtk.Label(label=_('This Bible is not on this computer yet. With the internet it opens from the website; or open Downloads to keep it.'), wrap=True))
         def filt(*_):
             t = fold(q.get_text().strip())
             for s, b, _c in buttons:
@@ -385,6 +392,11 @@ class BiblePage(Gtk.Box):
 
     def pick_chapter(self, code):
         chs = STORE.chapters(self.tr, code)
+        if not chs:   # 4.47: the book from the website, then its chapters
+            from . import online
+            if online.can(self.tr, code):
+                online.ensure(self.tr, code, lambda: self.pick_chapter(code) if STORE.chapters(self.tr, code) else None)
+                return
         if len(chs) == 1:
             self.pick_verse(code, chs[0], back='books'); return
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=8, margin_start=8, margin_end=8)
@@ -432,7 +444,7 @@ class BiblePage(Gtk.Box):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=8, margin_start=8, margin_end=8)
         hb = Gtk.Box(spacing=8)
         hb.append(ib('kjt-prev-symbolic', 'The verses', lambda: self.pstack.set_visible_child_name('verses')))
-        hb.append(Gtk.Label(label='%s %d:%d' % (book_name(code, tr=self.tr), ch, v1), css_classes=['title-4'], hexpand=True, xalign=0))
+        hb.append(Gtk.Label(label=ref_fix('%s %d:%d' % (book_name(code, tr=self.tr), ch, v1), tr=self.tr), css_classes=['title-4'], hexpand=True, xalign=0))
         only = Gtk.Button(label=_('Only verse %d') % v1); only.add_css_class('suggested-action')
         only.connect('clicked', lambda *_: (self.where.popdown(), self.go(code, ch, v1))); hb.append(only)
         box.append(hb)
@@ -444,6 +456,32 @@ class BiblePage(Gtk.Box):
             fb.append(b)
         box.append(fb)
         self.picker_page(box, 'to')
+
+    def more_bibles(self):
+        """4.47: all the Bibles of the website, by language (this Bible's language first); one is read from the website book by
+        book, natively, and each book opened stays on this computer. Downloads keeps a whole Bible."""
+        from .core import info as _info, bible_lang
+        v = (_info() or {}).get('versions') or {}
+        if not v:
+            self.win.toast(_('The list of Bibles comes with the internet.')) if hasattr(self.win, 'toast') else None
+            return
+        mine = bible_lang(self.tr)
+        keys = sorted(v, key=lambda k: (bible_lang(k) != mine, v[k][0], v[k][1]))
+        dlg = Adw.Dialog(title=_('More Bibles…'), content_width=460, content_height=560)
+        tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar())
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=6, margin_bottom=6, margin_start=10, margin_end=10)
+        q = Gtk.SearchEntry(placeholder_text=_('Search')); outer.append(q)
+        lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list')
+        rows = []
+        for k in keys:
+            r = Adw.ActionRow(title=GLib.markup_escape_text(v[k][1].split(' · ')[0]), subtitle=GLib.markup_escape_text(_(v[k][0])), activatable=True)
+            if k in STORE.bibles():
+                r.add_suffix(Gtk.Image(icon_name='emblem-ok-symbolic'))
+            r.connect('activated', lambda _r, k=k: (dlg.close(), self.set_tr(k)))
+            lb.append(r); rows.append((fold(v[k][0] + ' ' + _(v[k][0]) + ' ' + v[k][1] + ' ' + k), r))
+        q.connect('search-changed', lambda *_: [r.set_visible(not q.get_text().strip() or fold(q.get_text().strip()) in t) for t, r in rows])
+        sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(lb); outer.append(sc)
+        tv.set_content(outer); dlg.set_child(tv); dlg.present(self.win)
 
     def set_tr(self, t):
         b = STORE.find_book(t, self.book) or (STORE.books(t)[0][0] if STORE.books(t) else self.book)
@@ -564,6 +602,10 @@ class BiblePage(Gtk.Box):
         rtl = bible_dir(self.tr)
         self.view.set_direction(Gtk.TextDirection.RTL if rtl else Gtk.TextDirection.LTR)
         rows = STORE.chapter(self.tr, self.book, self.ch)
+        if not rows:   # 4.47: this Bible's own code (JOH / JHN)
+            fb = STORE.find_book(self.tr, self.book)
+            if fb and fb != self.book:
+                self.book = fb; rows = STORE.chapter(self.tr, self.book, self.ch)
         name = book_name(self.book, tr=self.tr)
         self.where_label()
         full = bible_name(self.tr); self.trlabel.set_label(full.split(' · ')[0]); self.trbtn.set_tooltip_text('Choose the Bible · ' + full)
@@ -572,8 +614,14 @@ class BiblePage(Gtk.Box):
         if not rows:
             if STORE.books(self.tr) and not STORE.find_book(self.tr, self.book):
                 buf.insert_with_tags_by_name(end(), '%s does not have this book. Choose another Bible at the top left.\n' % bible_name(self.tr).split(' · ')[0], 'vt')
-            else:
-                buf.insert_with_tags_by_name(end(), 'This chapter is not on this computer. Open Downloads to keep this Bible.\n', 'vt')
+            else:   # 4.47: read from the website, natively, and kept on this computer
+                from . import online
+                if online.can(self.tr, self.book):
+                    buf.insert_with_tags_by_name(end(), _('Opening this book from the website…') + '\n', 'vt')
+                    t0, b0, c0 = self.tr, self.book, self.ch
+                    online.ensure(self.tr, self.book, lambda: self.show(keep=True) if (self.tr, self.book, self.ch) == (t0, b0, c0) else None)
+                else:
+                    buf.insert_with_tags_by_name(end(), _('This chapter is not on this computer yet. With the internet it opens from the website; or open Downloads to keep this Bible.') + '\n', 'vt')
         others = []
         for t2 in self.tr2s:
             if t2 != self.tr:
@@ -991,7 +1039,7 @@ class BiblePage(Gtk.Box):
         if not self.sel:
             self.bar.set_reveal_child(False); return
         a, b = min(self.sel), max(self.sel)
-        self.sel_label.set_label('%s %d:%d%s' % (book_name(self.book, tr=self.tr), self.ch, a, '–%d' % b if b > a else ''))
+        self.sel_label.set_label(ref_fix('%s %d:%d%s' % (book_name(self.book, tr=self.tr), self.ch, a, '–%d' % b if b > a else ''), tr=self.tr))
         self.less_btn.set_visible(len(self.sel) > 1); self.more_btn.set_sensitive(b < (max(self.vnum) if self.vnum else b))
         r = self.current()
         self.fill_pads(r)
@@ -1462,7 +1510,7 @@ class BiblePage(Gtk.Box):
         b, c, v1 = m.group(1), int(m.group(2)), int(m.group(3)); v2 = int(m.group(4) or v1)
         tr = self.tr if STORE.find_book(self.tr, b) else next((t for t in STORE.bibles() if STORE.find_book(t, b)), None)
         rows = STORE.passage(tr, b, c, v1, c, v2) if tr else []
-        label = '%s %d:%d%s' % (book_name(b, tr=tr or self.tr), c, v1, '–%d' % v2 if v2 > v1 else '')
+        label = ref_fix('%s %d:%d%s' % (book_name(b, tr=tr or self.tr), c, v1, '–%d' % v2 if v2 > v1 else ''), tr=tr or self.tr)
         return label, ' '.join(re.sub(r'<[^>]+>', '', r[2]).strip() for r in rows), '#/p/kjva/%s/%d/%d' % (b, c, v1)
 
     def show_xref(self):
@@ -1495,7 +1543,7 @@ class BiblePage(Gtk.Box):
         else:
             for v in sorted(self.sel)[:6]:
                 ws = (d.get(str(self.ch)) or {}).get(str(v)) or []
-                h.append('<h3>%s %d:%d</h3>' % (esc(book_name(self.book, tr=self.tr)), self.ch, v))
+                h.append(ref_fix('<h3>%s %d:%d</h3>' % (esc(book_name(self.book, tr=self.tr)), self.ch, v), tr=self.tr))
                 if not ws:
                     h.append('<p><small>Not available for this verse.</small></p>')
                 gram = read_file('words/morph.json.gz') or {}   # 2.10: the grammar of each word (STEPBible)
@@ -1681,7 +1729,7 @@ class BiblePage(Gtk.Box):
             nm = names.get(b) or names.setdefault(b, book_name(b, tr=self.tr))
             row = Gtk.Button(); row.add_css_class('flat')
             bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            bx.append(Gtk.Label(label='%s %d:%d' % (nm, c, v), xalign=0, css_classes=['heading']))
+            bx.append(Gtk.Label(label=ref_fix('%s %d:%d' % (nm, c, v), tr=self.tr), xalign=0, css_classes=['heading']))
             bx.append(Gtk.Label(label=mk(t), use_markup=True, xalign=0, wrap=True, lines=3, ellipsize=Pango.EllipsizeMode.END, max_width_chars=40))
             row.set_child(bx)
             row.connect('clicked', lambda _b, b=b, c=c, v=v: (self.go(b, c, v), self.compact and self.close_side()))
@@ -1720,7 +1768,7 @@ class BiblePage(Gtk.Box):
             if not tx:
                 continue
             shown += 1
-            self._row('%s %d:%d%s' % (book_name(book, tr=self.tr), c, v1, ('–%d' % v2) if v2 > v1 else ''), tx, go=lambda b=book, c=c, v=v1: (self.go(b, c, v), self.compact and self.close_side()))
+            self._row(ref_fix('%s %d:%d%s' % (book_name(book, tr=self.tr), c, v1, ('–%d' % v2) if v2 > v1 else ''), tr=self.tr), tx, go=lambda b=book, c=c, v=v1: (self.go(b, c, v), self.compact and self.close_side()))
 
     def open_father(self, f, w, n):
         if read_file('library/%s.json.gz' % f) is not None:

@@ -150,10 +150,11 @@ final class Db extends SQLiteOpenHelper {
         Search.forget(tr);
         getWritableDatabase().delete("verse", "tr=?", new String[]{tr});
         getWritableDatabase().delete("book", "tr=?", new String[]{tr});
+        setKv("wbooks_" + tr, "");
         synchronized (this) { bookMemo.remove(tr); }
     }
 
-    /** [code, name] in the Bible's order */
+    /** [code, name] in the Bible's order (4.47: a Bible read from the website, not all kept yet: all its books) */
     synchronized List<String[]> books(String tr) {
         List<String[]> m = bookMemo.get(tr);
         if (m != null) return m;
@@ -161,9 +162,18 @@ final class Db extends SQLiteOpenHelper {
         Cursor c = getReadableDatabase().rawQuery("SELECT code, name FROM book WHERE tr=? ORDER BY ord", new String[]{tr});
         while (c.moveToNext()) m.add(new String[]{c.getString(0), c.getString(1)});
         c.close();
+        List<String[]> w = webBooks(tr);
+        if (w.size() > m.size()) m = w;
         bookMemo.put(tr, m);
         return m;
     }
+    /** 4.47: the books of a Bible as the website lists them (Online.java) */
+    List<String[]> webBooks(String tr) {
+        List<String[]> out = new ArrayList<>();
+        try { String w = kv("wbooks_" + tr); if (w != null && w.length() > 2) { org.json.JSONArray a = new org.json.JSONArray(w); for (int i = 0; i < a.length(); i++) out.add(new String[]{a.getJSONArray(i).getString(0), a.getJSONArray(i).getString(1)}); } } catch (Throwable t) {}
+        return out;
+    }
+    void setWebBooks(String tr, String json) { setKv("wbooks_" + tr, json); synchronized (this) { bookMemo.remove(tr); } }
 
     String bookName(String tr, String code) { for (String[] b : books(tr)) if (b[0].equals(code)) return b[1]; return null; }
 

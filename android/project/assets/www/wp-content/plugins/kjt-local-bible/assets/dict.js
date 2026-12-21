@@ -104,9 +104,9 @@
       (base || []).forEach(function (e) { title[e.id] = e.t; });
       var cnt = {};
       d.p.forEach(function (r) { var t = r[2] || r[1]; cnt[t] = (cnt[t] || 0) + 1; });
-      var name = function (r) { var t = r[2] || r[1]; if (cnt[t] > 1 && r[5]) { var p = r[5].split(' ')[0].split('.'); t += ' (' + (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2] + ')'; } return t; };
+      var name = function (r) { var t = r[2] || r[1]; if (cnt[t] > 1 && r[5]) { var p = r[5].split(' ')[0].split('.'); t += ' (' + (BK[p[0]] || p[0]) + ' ' + p[1] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + p[2] + ')'; } return t; };
       d.p.forEach(function (r) { title[r[0]] = name(r); });
-      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2]; };
+      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + p[2]; };
       var link = function (v) { var p = v.split('.'); return '<a href="/bible-corner/#/p/kjva/' + encodeURIComponent((C.en || {})[p[0]] || p[0]) + '/' + p[1] + '/' + p[2] + '">' + esc(ref(v)) + '</a>'; };
       var who = function (ids) { return ids.filter(function (i) { return title[i]; }).map(function (i) { return '<a href="#kd:' + i + '">' + esc(title[i]) + '</a>'; }).join(', '); };
       d.p.forEach(function (r) {
@@ -157,7 +157,7 @@
       var W = PW[l] || PW.en, id = a[1] || {}, nm = a[2] || {}, out = [], seen = {}, BK = C.books || {};
       var f = function (s, x, y, z) { return String(s).replace('{0}', x).replace('{1}', y).replace('{2}', z); };
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + ':' + p[2]; };
+      var ref = function (v) { var p = v.split('.'); return (BK[p[0]] || p[0]) + ' ' + p[1] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + p[2]; };
       var link = function (v) { var p = v.split('.'); return '<a href="/bible-corner/#/p/kjva/' + encodeURIComponent((C.en || {})[p[0]] || p[0]) + '/' + p[1] + '/' + p[2] + '">' + esc(ref(v)) + '</a>'; };
       var place = function (x) {
         var t = x[0], y = x.length > 3 ? x[2] : '', a1 = x[1];
@@ -304,7 +304,7 @@
   function verses(body) {
     var spots = [].slice.call(body.querySelectorAll('.kd-v[data-v]')); if (!spots.length) return;
     var bible = (C.bibles || {})[lang()] || '';
-    var fallback = function (s) { var p = s.getAttribute('data-v').split('.'); s.textContent = '📖 ' + p[1] + ':' + p[2] + (p[3] !== p[2] ? '–' + p[3] : ''); s.className = 'kd-v kd-v--ref'; };
+    var fallback = function (s) { var p = s.getAttribute('data-v').split('.'); s.textContent = '📖 ' + p[1] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + p[2] + (p[3] !== p[2] ? '–' + p[3] : ''); s.className = 'kd-v kd-v--ref'; };
     if (!C.passages || !bible) { spots.forEach(fallback); return; }
     fetch(C.passages + (C.passages.indexOf('?') < 0 ? '?' : '&') + 'tr=' + encodeURIComponent(bible) + '&q=' + spots.map(function (s) { return s.getAttribute('data-v'); }).join(','))
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

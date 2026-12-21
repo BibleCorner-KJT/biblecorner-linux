@@ -120,7 +120,7 @@ final class StudyPage implements Main.Page {
         for (Object[] x : Db.get().passage(tr, book, ch, v, ch, ve > v ? ve : v)) { if (txt.length() > 0) txt.append(' '); txt.append(K.strip((String) x[2])); }
         return txt.toString();
     }
-    String refOf(JSONObject r) { int v = Math.max(1, r.optInt("verse")), ve = r.optInt("verse_end"); return K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + ":" + v + (ve > v ? "–" + ve : ""); }
+    String refOf(JSONObject r) { int v = Math.max(1, r.optInt("verse")), ve = r.optInt("verse_end"); return K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + v + (ve > v ? "–" + ve : ""); }
 
     void drawRecords(LinearLayout list, List<JSONObject> recs) {
         list.removeAllViews();
@@ -203,7 +203,7 @@ final class StudyPage implements Main.Page {
     }
 
     void remove(final JSONObject r) {
-        new AlertDialog.Builder(m).setTitle("Remove this?").setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + ":" + r.optInt("verse"))
+        new AlertDialog.Builder(m).setTitle("Remove this?").setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + r.optInt("verse"))
             .setPositiveButton("Remove", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.delete(r); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }

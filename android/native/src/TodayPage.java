@@ -92,7 +92,7 @@ final class TodayPage implements Main.Page {
             if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.strip((String) r[2])); }
             if (s.length() == 0 && K.lang().equals("en")) s.append(K.strip(v.optString("text")));
             if (s.length() > 0) { TextView t = line(c, "“" + s + "”", 19, K.fg()); t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC)); }
-            final String ref = K.bookName(book, tr) + " " + c1 + ":" + v1 + (v2 > v1 ? "–" + v2 : ""), words = s.toString();
+            final String ref = K.bookName(book, tr) + " " + c1 + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), words = s.toString();
             refButton(c, ref, book, c1, v1);
             if (words.length() > 0) {   // 4.5: share the verse of the day
                 LinearLayout row = new LinearLayout(m);
@@ -129,14 +129,14 @@ final class TodayPage implements Main.Page {
         if (ref == null) return;
         final String book = ref.optString(0); final int c1 = ref.optInt(1), v1 = ref.optInt(2), c2 = ref.optInt(3), v2 = ref.optInt(4);
         final String tr = bibleFor(book);
-        String label = r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + ":" + v1
-                + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + ":" + v2);
+        String label = r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
+                + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2);
         final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPadding(0, K.dp(12), 0, K.dp(2));
         final TextView body = new TextView(m); body.setTextColor(K.fg()); body.setTextSize(16); body.setTypeface(Typeface.SERIF); body.setLineSpacing(K.dp(2), 1.08f); body.setTextIsSelectable(true);
         SpannableStringBuilder s = new SpannableStringBuilder();
         List<Object[]> rows = tr != null ? Db.get().passage(tr, book, c1, v1, c2, v2) : new java.util.ArrayList<Object[]>();
         for (Object[] x : rows) {
-            int a = s.length(); s.append(c2 != c1 ? x[0] + ":" + x[1] : "" + x[1]).append(" ");
+            int a = s.length(); s.append(c2 != c1 ? x[0] + K.cv() + x[1] : "" + x[1]).append(" ");
             s.setSpan(new SuperscriptSpan(), a, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.62f), a, s.length(), 0); s.setSpan(new ForegroundColorSpan(0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
             s.append(K.strip((String) x[2])).append(" ");
         }

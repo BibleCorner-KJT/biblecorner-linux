@@ -91,7 +91,7 @@
         var li = el('li'); li.dataset.id = x.id;
         var b = el('button', '', 'Bring back'); b.type = 'button'; b.addEventListener('click', function () { bring([x.id], b); });
         var what = (x.note || '').trim(); what = what.length > 90 ? what.slice(0, 90) + '…' : what;
-        li.append(el('span', 'kjtb-trash__ref', API.label ? API.label(x) : x.book + ' ' + x.chapter + ':' + x.verse), el('span', 'kjtb-safe__what', (what ? what + ' · ' : '') + T('Deleted %s').replace('%s', when(x.deleted))), b);
+        li.append(el('span', 'kjtb-trash__ref', API.label ? API.label(x) : x.book + ' ' + x.chapter + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + x.verse), el('span', 'kjtb-safe__what', (what ? what + ' · ' : '') + T('Deleted %s').replace('%s', when(x.deleted))), b);
         trashList.append(li);
       });
       allBack.hidden = list.length < 2;

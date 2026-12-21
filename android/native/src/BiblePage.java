@@ -228,7 +228,7 @@ final class BiblePage implements Main.Page {
         List<String[]> bks = Db.get().books(tr);
         for (int i = 0; i < bks.size(); i++) if (bks.get(i)[0].equals(book)) {
             int j = i + d;
-            if (j >= 0 && j < bks.size()) { List<Integer> c = Db.get().chapters(tr, bks.get(j)[0]); if (!c.isEmpty()) go(bks.get(j)[0], d > 0 ? c.get(0) : c.get(c.size() - 1), 0); }
+            if (j >= 0 && j < bks.size()) { List<Integer> c = Db.get().chapters(tr, bks.get(j)[0]); if (!c.isEmpty()) go(bks.get(j)[0], d > 0 ? c.get(0) : c.get(c.size() - 1), 0); else if (Online.can(tr, bks.get(j)[0])) go(bks.get(j)[0], 1, 0); }
             return;
         }
     }
@@ -243,10 +243,12 @@ final class BiblePage implements Main.Page {
         text.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * size);
         List<Object[]> rows = Db.get().chapter(tr, book, ch);
+        if (rows.isEmpty()) { String fb = Db.get().findBook(tr, book); if (fb != null && !fb.equals(book)) { book = fb; rows = Db.get().chapter(tr, book, ch); } }   // 4.47: this Bible's own code (JOH / JHN)
         Map<Integer, Object> other = new java.util.HashMap<>();
         if (tr2.length() > 0 && !tr2.equals(tr)) {
             String b2 = Db.get().findBook(tr2, book);
             if (b2 != null) for (Object[] r : Db.get().chapter(tr2, b2, ch)) other.put((Integer) r[0], r[1]);
+            if (other.isEmpty() && Online.can(tr2, b2 != null ? b2 : book)) { final String t2 = tr2; Online.ensure(tr2, b2 != null ? b2 : book, new Runnable() { public void run() { if (t2.equals(tr2)) draw(true, 0); } }); }   // 4.47
         }
         Map<Integer, JSONObject> marks = Study.inChapter(tr, book, ch);
         JSONObject red = redLetters();
@@ -256,7 +258,11 @@ final class BiblePage implements Main.Page {
         int a = s.length();
         s.append(name).append(" ").append(String.valueOf(ch)).append("\n");
         s.setSpan(new RelativeSizeSpan(1.45f), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.brand()), a, s.length(), 0);
-        if (rows.isEmpty()) s.append("\nThis chapter is not on this phone yet. Open the menu, then Downloads, to keep this Bible.\n");
+        if (rows.isEmpty()) {   /* 4.47: read from the website, natively, and kept on the phone */
+            if (Online.can(tr, book)) { s.append("\n").append(T.t("Opening this book from the website…")).append("\n"); final String t0 = tr, b0 = book; final int c0 = ch;
+                Online.ensure(tr, book, new Runnable() { public void run() { if (t0.equals(tr) && b0.equals(book) && c0 == ch) draw(false, scrollTo); } }); }
+            else s.append("\n").append(T.t("This chapter is not on this phone yet. With the internet it opens from the website; or open the menu, then Downloads, to keep this Bible.")).append("\n");
+        }
         int pos = -1;
         for (Object[] r : rows) {
             final int v = (Integer) r[0];
@@ -697,7 +703,7 @@ final class BiblePage implements Main.Page {
         if (t == null) for (String x : Db.get().bibles()) if (Db.get().findBook(x, b) != null) { t = x; break; }
         StringBuilder txt = new StringBuilder();
         if (t != null) for (Object[] r : Db.get().passage(t, b, c, v1, c, v2)) { if (txt.length() > 0) txt.append(' '); txt.append(K.strip((String) r[2])); }
-        return new String[]{K.bookName(b, t != null ? t : tr) + " " + c + ":" + v1 + (v2 > v1 ? "–" + v2 : ""), txt.toString(), "#/p/kjva/" + b + "/" + c + "/" + v1};
+        return new String[]{K.bookName(b, t != null ? t : tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), txt.toString(), "#/p/kjva/" + b + "/" + c + "/" + v1};
     }
 
     void xref() {
@@ -802,7 +808,7 @@ final class BiblePage implements Main.Page {
 
     String ref() {
         int a = sel.first(), b = sel.last();
-        return K.bookName(book, tr) + " " + ch + ":" + a + (b > a ? "–" + b : "");
+        return K.bookName(book, tr) + " " + ch + K.cv() + a + (b > a ? "–" + b : "");
     }
 
     void act(String what) {
@@ -880,16 +886,44 @@ final class BiblePage implements Main.Page {
     // ---------- choosing a Bible, a book, a chapter ----------
     void chooseBible(final boolean compare) {
         final List<String> have = Db.get().bibles();
-        List<String> names = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
         if (compare) names.add(T.t("No comparison"));
         for (String t : have) names.add(K.bibleName(t));
+        names.add("🌐 " + T.t("More Bibles…"));   // 4.47: every Bible of the website, read here natively
         new AlertDialog.Builder(m).setTitle(compare ? T.t("Compare with") : T.t("The Bible")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int i) {
+                if (i == names.size() - 1) { moreBibles(compare); return; }
                 if (compare) { tr2 = i == 0 ? "" : have.get(i - 1); K.put("tr2", tr2); draw(true, 0); return; }
                 tr = have.get(i); K.put("tr", tr);
                 String b = Db.get().findBook(tr, book);
                 List<String[]> bk = Db.get().books(tr);
                 go(b != null ? b : (bk.isEmpty() ? book : bk.get(0)[0]), ch, 0);
+            } }).show();
+    }
+
+    /** 4.47: all the Bibles of the website, by language (the reader's language first); one is read from the website
+        book by book, natively, and each book opened stays on the phone. Downloads keeps a whole Bible. */
+    void moreBibles(final boolean compare) {
+        final List<String> trs = new ArrayList<>(); final List<String> names = new ArrayList<>();
+        try {
+            JSONObject v = K.info().optJSONObject("versions"); final String ui = K.lang();
+            List<String> keys = new ArrayList<>(); java.util.Iterator<String> it = v.keys(); while (it.hasNext()) keys.add(it.next());
+            final JSONObject vv = v; final String mine = Db.get().bibleLang(tr);
+            java.util.Collections.sort(keys, new java.util.Comparator<String>() { public int compare(String a, String b) {
+                String la = vv.optJSONArray(a).optString(0), lb = vv.optJSONArray(b).optString(0);
+                int ra = Db.get().bibleLang(a).equals(mine) ? 0 : 1, rb = Db.get().bibleLang(b).equals(mine) ? 0 : 1;
+                if (ra != rb) return ra - rb; int c = la.compareTo(lb); return c != 0 ? c : vv.optJSONArray(a).optString(1).compareTo(vv.optJSONArray(b).optString(1)); } });
+            for (String k : keys) { trs.add(k); names.add(v.optJSONArray(k).optString(1).split(" · ")[0] + " · " + T.t(v.optJSONArray(k).optString(0))); }
+        } catch (Throwable t) {}
+        if (trs.isEmpty()) { K.toast(T.t("The list of Bibles comes with the internet.")); return; }
+        new AlertDialog.Builder(m).setTitle(T.t("More Bibles…")).setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int i) {
+                String t = trs.get(i);
+                if (!Db.get().bibles().contains(t) && !Net.online()) { K.toast(T.t("This Bible opens from the website the first time: please connect to the internet.")); return; }
+                if (compare) { tr2 = t; K.put("tr2", tr2); Online.ensure(t, Db.get().findBook(t, book) != null ? Db.get().findBook(t, book) : book, new Runnable() { public void run() { draw(true, 0); } }); draw(true, 0); return; }
+                tr = t; K.put("tr", tr);
+                String b = Db.get().findBook(tr, book);
+                go(b != null ? b : book, ch, 0);
             } }).show();
     }
 
@@ -949,7 +983,10 @@ final class BiblePage implements Main.Page {
                 list.addView(h); list.addView(g);
             }
         }
-        if (bks.isEmpty()) list.addView(K.text(m, T.t("This Bible is not on this phone yet. Open the menu, then Downloads."), 15, K.fg(), false));
+        if (bks.isEmpty()) {   /* 4.47: its books from the website */
+            if (Online.can(tr, "")) { list.addView(K.text(m, T.t("Opening this Bible from the website…"), 15, K.fg(), false)); Online.ensure(tr, "", new Runnable() { public void run() { if (d.isShowing()) { d.dismiss(); pickBook(); } } }); }
+            else list.addView(K.text(m, T.t("This Bible is not on this phone yet. With the internet it opens from the website; or open the menu, then Downloads."), 15, K.fg(), false));
+        }
         q.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -963,8 +1000,13 @@ final class BiblePage implements Main.Page {
         d.show();
     }
 
-    void chapters(final Dialog d, LinearLayout list, final String b) {
+    void chapters(final Dialog d, final LinearLayout list, final String b) {
         List<Integer> chs = Db.get().chapters(tr, b);
+        if (chs.isEmpty() && Online.can(tr, b)) {   /* 4.47: the book from the website, then its chapters */
+            list.removeAllViews(); list.addView(K.text(m, T.t("Opening this book from the website…"), 15, K.fg(), false));
+            Online.ensure(tr, b, new Runnable() { public void run() { if (d.isShowing()) chapters(d, list, b); } });
+            return;
+        }
         if (chs.size() == 1) { verses(d, list, b, chs.get(0)); return; }
         list.removeAllViews();
         TextView h = K.text(m, K.bookName(b, tr), 20, K.brand(), true); h.setPadding(K.dp(4), K.dp(12), 0, K.dp(8)); list.addView(h);
@@ -1142,7 +1184,7 @@ final class BiblePage implements Main.Page {
             final int c = Integer.parseInt(mm.group(2)), v1 = Integer.parseInt(mm.group(3)), v2 = mm.group(4) != null ? Integer.parseInt(mm.group(4)) : v1;
             StringBuilder tx = new StringBuilder(); for (Object[] x : Db.get().passage(tr, book, c, v1, c, v2)) tx.append(K.strip((String) x[2])).append(' ');
             if (tx.length() == 0) continue; shown++;
-            list.addView(K.row(m, K.bookName(book, tr) + " " + c + ":" + v1 + (v2 > v1 ? "–" + v2 : ""), tx.toString().trim(), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go(book, c, v1); } }));
+            list.addView(K.row(m, K.bookName(book, tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), tx.toString().trim(), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go(book, c, v1); } }));
             list.addView(K.divider(m));
         }
     }
@@ -1265,7 +1307,7 @@ final class BiblePage implements Main.Page {
                     final Object[] x = res.rows.get(i);
                     if (!res.every.get(i) && !most) { most = true; TextView h2 = K.text(m, T.t("Verses with most of the words"), 15, K.brand(), true); h2.setPadding(K.dp(16), K.dp(14), 0, K.dp(4)); list.addView(h2); }
                     CharSequence body = res.marks.contains("\u0000") ? marked((String) x[3], s) : marked((String) x[3], res.marks);
-                    list.addView(K.row(m, K.bookName((String) x[0], tr) + " " + x[1] + ":" + x[2], body, new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go((String) x[0], (Integer) x[1], (Integer) x[2]); } }));
+                    list.addView(K.row(m, K.bookName((String) x[0], tr) + " " + x[1] + K.cv() + x[2], body, new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go((String) x[0], (Integer) x[1], (Integer) x[2]); } }));
                     list.addView(K.divider(m));
                 }
                 addFathers(list, s, gen, d); /* 4.18: what the Church Fathers said (sayings on the phone; their writings online) */

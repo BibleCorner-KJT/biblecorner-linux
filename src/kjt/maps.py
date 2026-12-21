@@ -2,7 +2,7 @@
 import json, math, re
 import cairo
 from gi.repository import Gtk, Adw, Gdk, GdkPixbuf, GLib, Pango, PangoCairo
-from .core import STORE, SET, lang, read_file, file_path, book_name, strip_tags
+from .core import STORE, SET, lang, read_file, file_path, book_name, ref_fix, strip_tags
 from .i18n import _
 
 COL = {'s': '#7a1f6b', 'r': '#8a7a5a', 'm': '#6d4c2f', 'w': '#1f6f9b', 'i': '#2e7d6b', 'v': '#6b7a2e', 'c': '#b5442c', 'o': '#555555'}
@@ -841,7 +841,7 @@ class MapsPage(Gtk.Box):
         rows = STORE.passage(tr, b, c, v1, c, v2) if tr else []
         btn = Gtk.Button(); btn.add_css_class('flat')
         bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        bx.append(Gtk.Label(label='%s %d:%d%s' % (book_name(b, tr=tr), c, v1, '–%d' % v2 if v2 > v1 else ''), xalign=0, css_classes=['heading']))
+        bx.append(Gtk.Label(label=ref_fix('%s %d:%d%s' % (book_name(b, tr=tr), c, v1, '–%d' % v2 if v2 > v1 else ''), tr=tr), xalign=0, css_classes=['heading']))
         if rows:
             bx.append(Gtk.Label(label=' '.join(strip_tags(r[2]).strip() for r in rows), xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=38))
         btn.set_child(bx); btn.connect('clicked', lambda *_: self.win.open_passage(b, c, v1))
@@ -895,7 +895,7 @@ class MapsPage(Gtk.Box):
         m = re.match(r'([1-4A-Z]{3})\.(\d+)\.(\d+)(?:-(\d+))?', r or '')
         if not m:
             return ''
-        return '%s %s:%s%s' % (book_name(m.group(1)), m.group(2), m.group(3), '–' + m.group(4) if m.group(4) else '')
+        return ref_fix('%s %s:%s%s' % (book_name(m.group(1)), m.group(2), m.group(3), '–' + m.group(4) if m.group(4) else ''), lg=None)
 
     def go_step(self, i):
         st = self.mv.story

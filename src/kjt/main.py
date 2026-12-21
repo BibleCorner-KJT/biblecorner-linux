@@ -4,14 +4,14 @@ import gi
 gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1'); gi.require_version('PangoCairo', '1.0')
 from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GObject, Pango
 
-from .core import STORE, SET, NET, SITE, LANGS, LANG_NAMES, info, lang, canon, run_bg, DEFAULT_BIBLES
+from .core import ref_fix, STORE, SET, NET, SITE, LANGS, LANG_NAMES, info, lang, canon, run_bg, DEFAULT_BIBLES
 from .i18n import _
 from .downloads import DL, default_plan, have_data
 from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.46'
+VERSION = '4.47'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -657,7 +657,7 @@ class Window(Adw.ApplicationWindow):
         if p['book'] == b.book and p['ch'] == b.ch and p['tr'] == b.tr:
             b.scroll_to_verse(p.get('v', 1), tries=40, at=30)   # (where it is measured: it stays the same verse each time)
             return False
-        t = Adw.Toast(title=GLib.markup_escape_text(_('Continue reading where you left off') + ': %s %d:%d' % (b.code_name(p['book'], p['tr']), p['ch'], p.get('v', 1))), timeout=10, button_label=_('Continue'))
+        t = Adw.Toast(title=GLib.markup_escape_text(_('Continue reading where you left off') + ref_fix(': %s %d:%d' % (b.code_name(p['book'], p['tr']), p['ch'], p.get('v', 1)), tr=p['tr'])), timeout=10, button_label=_('Continue'))
         def go(*_):
             if p['tr'] != b.tr:
                 b.tr = p['tr']; SET.set('tr', p['tr'])

@@ -215,7 +215,7 @@
       function verseEl(v) {
         var txt = el('span', { class: 'kpj-verse__t', 'data-kjt-notr': '', text: '“' + v[4] + '”' });
         passage(v[0], v[1], v[2], v[3]).then(function (t) { if (t) txt.textContent = '“' + t + '”'; });
-        return el('p', { class: 'kpj-verse' }, [txt, el('span', { class: 'kpj-verse__r', text: v[0] + ' ' + v[1] + ':' + v[2] + (v[3] > v[2] ? '–' + v[3] : '') })]);
+        return el('p', { class: 'kpj-verse' }, [txt, el('span', { class: 'kpj-verse__r', text: v[0] + ' ' + v[1] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + v[2] + (v[3] > v[2] ? '–' + v[3] : '') })]);
       }
       function head() {
         var dots = el('div', { class: 'kpj-dots', 'aria-hidden': 'true' });

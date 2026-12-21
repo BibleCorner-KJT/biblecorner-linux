@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.46";
+    static final String VER = "4.47";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -249,7 +249,7 @@ public class Main extends Activity {
         if (p.optString("book").equals(b.book) && p.optInt("ch") == b.ch && p.optInt("v") <= 2) return;
         final LinearLayout card = new LinearLayout(this); card.setGravity(Gravity.CENTER_VERTICAL);
         card.setBackground(K.round(0xf03e093f, 14)); card.setElevation(K.dp(8)); card.setPadding(K.dp(16), K.dp(6), K.dp(6), K.dp(6));
-        TextView t = K.text(this, "Continue reading where you left off: " + K.bookName(p.optString("book"), p.optString("tr")) + " " + p.optInt("ch") + ":" + p.optInt("v"), 14, 0xffffffff, false);
+        TextView t = K.text(this, "Continue reading where you left off: " + K.bookName(p.optString("book"), p.optString("tr")) + " " + p.optInt("ch") + K.cv() + p.optInt("v"), 14, 0xffffffff, false);
         card.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         android.widget.Button go = new android.widget.Button(this); go.setText(T.t("Continue")); go.setAllCaps(false); go.setTextColor(0xfff3c548); go.setBackgroundResource(android.R.drawable.list_selector_background);
         card.addView(go);

@@ -353,7 +353,7 @@
     var set = {}; dates.forEach(function (d) { set[dn(d)] = 1; });
     var run = 0, k = set[tdy] ? tdy : tdy - 1; while (set[k]) { run++; k--; }
     var lab = function (v) { var m = /^([0-9A-Z]{2,4})\.(\d+)\.(\d+)-(\d+)\.(\d+)$/.exec(v); if (!m) return v; var b = BY[m[1]], n = b ? b.name : m[1];
-      return n + ' ' + m[2] + ':' + m[3] + (m[4] !== m[2] ? '\u2013' + m[4] + ':' + m[5] : (m[5] !== m[3] ? '\u2013' + m[5] : '')); };
+      return n + ' ' + m[2] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + m[3] + (m[4] !== m[2] ? '\u2013' + m[4] + (window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':')) + m[5] : (m[5] !== m[3] ? '\u2013' + m[5] : '')); };
     var box = el('div', { class: 'kr-church' }, [el('p', { class: 'kr-church__title', text: '\u271D Church readings' }),
       el('div', { class: 'kr-stats kr-stats--small' }, [stat(dates.length, dates.length === 1 ? 'day kept' : 'days kept'), stat(run, run === 1 ? 'day in a row' : 'days in a row')])]);
     var ul = el('ul', { class: 'kr-church__list' });

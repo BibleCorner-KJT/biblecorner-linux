@@ -160,8 +160,18 @@ class Store:
     def books(self, tr):
         if tr in self.bookmemo:
             return self.bookmemo[tr]
-        r = self._books(tr); self.bookmemo[tr] = r
+        r = self._books(tr)
+        w = self.web_books(tr)   # 4.47: a Bible read from the website, not all kept yet: all its books
+        if len(w) > len(r):
+            r = w
+        self.bookmemo[tr] = r
         return r
+
+    def web_books(self, tr):
+        return [tuple(x) for x in (self.kv('wbooks_' + tr) or [])]
+
+    def set_web_books(self, tr, books):
+        self.set_kv('wbooks_' + tr, [list(b) for b in books]); self.bookmemo.pop(tr, None)
 
     def _books(self, tr):
         with self.lock:
@@ -260,6 +270,7 @@ class Store:
         with self.tx():
             for t in ('verse', 'book', 'vsearch'):
                 self.db.execute('DELETE FROM %s WHERE tr=?' % t, (tr,))
+        self.set_kv('wbooks_' + tr, [])
         self.bookmemo.pop(tr, None); self.smartmemo.pop(tr, None)
 
     # your study
@@ -499,7 +510,27 @@ def bible_lang(tr):
     return BIBLE_LANGS.get(v[0]) if v else None
 
 
+def ref_fix(s, tr=None, lg=None):
+    """4.47: German writes a reference as "1. Könige 14,25": chapter and verse with a comma"""
+    if not lg and tr:
+        lg = bible_lang(tr)
+    if (lg or lang()) == 'de':
+        import re as _re
+        return _re.sub(r'(\d+):(\d+)', r'\1,\2', s)
+    return s
+
+
 def book_name(code, lg=None, tr=None):
+    n = book_name0(code, lg, tr)
+    if not lg and tr:
+        lg = bible_lang(tr)
+    if (lg or lang()) == 'de' and n:
+        import re as _re
+        n = _re.sub(r'^([1-4]) ', r'\1. ', n)
+    return n
+
+
+def book_name0(code, lg=None, tr=None):
     if not lg and tr:
         lg = bible_lang(tr)
     lg = lg or lang()

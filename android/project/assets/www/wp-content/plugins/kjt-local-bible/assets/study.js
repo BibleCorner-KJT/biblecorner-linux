@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   else if(x.verse_end){c2=+(x.chapter_end||c1);v2=+x.verse_end}
   if(!c2||!v2||c2<c1||(c2===c1&&v2<=v1)||c2-c1>20)return null;return [c2,v2]}
  function label(x){const tr=KJTB.versions[x.translation]?.[1]||x.translation,name=[...book.options].find(o=>o.value===x.book)?.text||x.book,e=rangeEnd(x);
-  const ref=`${x.chapter}${+x.verse?':'+x.verse:''}`+(e?(e[0]===+x.chapter?'\u2013'+e[1]:'\u2013'+e[0]+':'+e[1]):'');return `${name} ${ref} · ${tr}`}
+  const ref=`${x.chapter}${+x.verse?(window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':'))+x.verse:''}`+(e?(e[0]===+x.chapter?'\u2013'+e[1]:'\u2013'+e[0]+(window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':'))+e[1]):'');return `${name} ${ref} · ${tr}`}
  function matching(x){const q=filter.value.trim().toLocaleLowerCase(),tag=tagFilter.value;return (!tag||(x.tags||[]).includes(tag))&&(!q||(label(x)+' '+(x.note||'')+' '+padsOf(x).map(t=>P()&&P().nameOf?P().nameOf(t):t).join(' ')).toLocaleLowerCase().includes(q))}
  function refreshTags(){
   /* 4.32.0: hashtags are gone; Study Pads are the way to gather passages, so the filter lists the Study Pads */
@@ -545,7 +545,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   exportButton.disabled=true;sayB('Preparing verse text and notes…');
   const texts={};for(let i=0;i<records.length;i+=25){try{Object.assign(texts,(await send('texts',{ids:JSON.stringify(records.slice(i,i+25).map(x=>x.id))})).texts||{})}catch(e){}}
   const sorted=records.slice().sort((a,b)=>(a.book||'').localeCompare(b.book||'')||(+a.chapter)-(+b.chapter)||(+a.verse)-(+b.verse));
-  const ref=x=>{const e=rangeEnd(x);return `${x.book} ${x.chapter}${+x.verse?':'+x.verse:''}`+(e?(e[0]===+x.chapter?'-'+e[1]:'-'+e[0]+':'+e[1]):'')};
+  const ref=x=>{const e=rangeEnd(x);return `${x.book} ${x.chapter}${+x.verse?(window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':'))+x.verse:''}`+(e?(e[0]===+x.chapter?'-'+e[1]:'-'+e[0]+(window.KJTB_CV||(/^de\b/i.test(document.documentElement.lang)?',':':'))+e[1]):'')};
   if(format.value==='csv'){
    const esc=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
    const rows=[['Reference','Translation','Verse text','Private note','Study Pads','Source'],...sorted.map(x=>[ref(x),x.translation,texts[x.id]||'',x.note||'',(x.tags||[]).map(t=>window.KJTB_PADS&&KJTB_PADS.isPad&&KJTB_PADS.isPad(t)?KJTB_PADS.nameOf(t):t).join('; '),x.source||'KJT'])];
