@@ -2,7 +2,7 @@
 import datetime, re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, ref_fix, run_bg, strip_tags, file_path
-from .i18n import _, fmt_date
+from .i18n import _, fmt_date, quoted
 from .bible import bible_name
 
 
@@ -194,7 +194,7 @@ class TodayPage(Gtk.Box):
         d = next((x for x in (self.data().get('days') or []) if x['date'] == iso), None)
         if not d:
             box = self.card('Today with God', '☦')
-            box.append(self.text('This day is not on this computer yet. It comes with the internet: the app keeps the next two months each time it can reach the website.', 'dim-label'))
+            box.append(self.text(_('This day is not on this computer yet. It comes with the internet: the app keeps the next two months each time it can reach the website.'), 'dim-label'))
             if NET.online() and getattr(self, 'asked_day', None) != iso:
                 self.asked_day = iso
                 want = self.day
@@ -225,7 +225,7 @@ class TodayPage(Gtk.Box):
             rows = STORE.passage(tr, v['book'], v['c'], v['v1'], v['c'], v['v2']) if tr else []
             txt = ' '.join(strip_tags(r[2]).strip() for r in rows) if rows else (strip_tags(v.get('text', '')) if lang() == 'en' else '')
             if txt.strip():
-                box.append(self.text('“%s”' % txt.strip(), 'kjt-verse', sel=False))
+                box.append(self.text(quoted(txt), 'kjt-verse', sel=False))
             ref = ref_fix('%s %d:%d%s' % (book_name(v['book'], tr=tr), v['c'], v['v1'], '–%d' % v['v2'] if v['v2'] > v['v1'] else ''), tr=tr)
             vtext.update(t=txt.strip(), ref=ref + (' (%s)' % bible_name(tr).split(' · ')[0] if tr else ''))
             b = Gtk.Button(label=ref + '  →', halign=Gtk.Align.START); b.add_css_class('flat'); b.add_css_class('kjt-ref')
@@ -239,9 +239,9 @@ class TodayPage(Gtk.Box):
         if d.get('news'):
             # 2.10: a feast comes as [kind, name], a fast as [kind, name, last day]
             news = [(list(x) + ['', '', ''])[:3] for x in d['news']]
-            box = self.card('Coming soon', '🕯', share=lambda: ('\n'.join(('🍃 ' if k == 'fast' else '✦ ') + n + (' — until ' + e if e else '') for k, n, e in news), 'Coming soon in the Church'))
+            box = self.card(_('Coming soon'), '🕯', share=lambda: ('\n'.join(('🍃 ' if k == 'fast' else '✦ ') + n + (' — ' + _('until') + ' ' + e if e else '') for k, n, e in news), 'Coming soon in the Church'))
             for kind, name, end in news:
-                box.append(self.text(('🍃 ' if kind == 'fast' else '✦ ') + name + (' — until ' + end if end else ''), sel=False))
+                box.append(self.text(('🍃 ' if kind == 'fast' else '✦ ') + name + (' — ' + _('until') + ' ' + end if end else ''), sel=False))
         self.prev.set_sensitive(True); self.next.set_sensitive(True)
 
     def reading(self, box, r, ref):
@@ -262,7 +262,7 @@ class TodayPage(Gtk.Box):
             l = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True); l.set_markup(' '.join(parts)); l.add_css_class('kjt-reading')
             inner.append(l)
         else:
-            inner.append(self.text('This book is not in the Bibles on this computer. Choose Downloads in the sidebar.', 'dim-label'))
+            inner.append(self.text(_('This book is not in the Bibles on this computer. Choose Downloads in the sidebar.'), 'dim-label'))
         b = Gtk.Button(label=_('Read in the Holy Bible  →'), halign=Gtk.Align.START); b.add_css_class('flat'); b.add_css_class('kjt-ref')
         b.connect('clicked', lambda *_: self.win.open_passage(book, c1, v1))
         acts = Gtk.Box(spacing=6); acts.append(b)

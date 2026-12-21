@@ -4,6 +4,7 @@ Tools › App notifications), or copied / saved to send by hand."""
 import base64, io, json, threading, datetime
 from gi.repository import Gtk, Adw, Gdk, GLib, Gio, Pango
 from .core import NET, SET
+from .i18n import _
 from . import picture
 
 LANGS = [('en', 'English', 'eng-kjv', 'VERSE OF THE DAY'), ('ar', 'العربية', 'arb-vd', 'آية اليوم'), ('el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'),
@@ -32,7 +33,7 @@ def open_post(win):
     def got(r):
         box.remove(wait)
         if not r.get('success'):
-            box.append(Gtk.Label(label="This is for the website's administrators. Sign in with your admin account (My Study › Sign in), then open it again.", wrap=True, xalign=0))
+            box.append(Gtk.Label(label=_("This is for the website's administrators. Sign in with your admin account (My Study › Sign in), then open it again."), wrap=True, xalign=0))
             return
         draw(r['data'])
 
@@ -47,7 +48,7 @@ def open_post(win):
         return lambda: [c.i for c in cbs if c.get_active()]
 
     def draw(info):
-        box.append(Gtk.Label(label='The Verse of the day as a picture and words in each language you tick. Look at them, then send with one click.', wrap=True, xalign=0))
+        box.append(Gtk.Label(label=_('The Verse of the day as a picture and words in each language you tick. Look at them, then send with one click.'), wrap=True, xalign=0))
         if not info.get('simplex'):
             box.append(Gtk.Label(label='The SimpleX bot is not set up on the website yet (Tools › App notifications › Daily posts (SimpleX)). Until then: copy the picture and the words, and paste them in SimpleX.', wrap=True, xalign=0, css_classes=['warning']))
         groups = checks('SimpleX', info.get('groups') or [], 'dp_groups') if info.get('simplex') else (lambda: [])
@@ -96,12 +97,12 @@ def open_post(win):
         row = Gtk.Box(spacing=6); inner.append(row)
         sx = Gtk.Button(label='📤 SimpleX', visible=bool(info.get('simplex'))); sx.add_css_class('suggested-action')
         tg = Gtk.Button(label='📤 Telegram', visible=bool(info.get('telegram')))
-        cp = Gtk.Button(label='Copy the picture'); cw = Gtk.Button(label='Copy the words'); sv = Gtk.Button(label='Save the picture…')
+        cp = Gtk.Button(label=_('Copy the picture')); cw = Gtk.Button(label=_('Copy the words')); sv = Gtk.Button(label=_('Save the picture…'))
         for b in (sx, tg, cp, cw, sv):
             row.append(b); b.set_sensitive(False)
         lg = (info.get('log') or {}).get(L[0])
         if lg and lg.get('d') == info.get('today'):
-            st.set_label('✓ Sent today at %s' % lg.get('t'))
+            st.set_label('✓ %s' % lg.get('t'))
         state = {}
         c.ready = False
 
@@ -120,7 +121,7 @@ def open_post(win):
             text = '☦ %s · %s\n\n%s\n— %s\n\nhttps://biblecorner.com/' % (L[3], date, ('«%s»' if rtl else '“%s”') % v['text'], v['ref'])
             cap.get_buffer().set_text(text)
             if v.get('tr') and v['tr'] != L[2]:
-                st.set_label('⚠ %s is not on the website: the verse is in another Bible (%s).' % (L[2], v['tr']))
+                st.set_label('⚠ ' + _('%s is not on the website: the verse is in another Bible (%s).') % (L[2], v['tr']))
             for b in (sx, tg, cp, cw, sv):
                 b.set_sensitive(True)
             c.ready = True
@@ -136,28 +137,28 @@ def open_post(win):
                 return
             ids = groups() if kind == 'sx' else chats()
             if not ids:
-                st.set_label('Tick at least one %s above.' % ('SimpleX group' if kind == 'sx' else 'Telegram chat'))
+                st.set_label(_('Tick at least one %s above.') % ('SimpleX' if kind == 'sx' else 'Telegram'))
                 if then:
                     then()
                 return
             btn = sx if kind == 'sx' else tg; btn.set_sensitive(False)
-            st.set_label('Sending to %s…%s' % ('SimpleX' if kind == 'sx' else 'Telegram', ' (it can take a minute)' if kind == 'sx' else ''))
+            st.set_label(_('Sending to %s…') % ('SimpleX' if kind == 'sx' else 'Telegram'))
             post = {'nonce': info['nonce'], 'img': base64.b64encode(state['png']).decode(), 'caption': words(), 'lang': L[0], ('groups' if kind == 'sx' else 'chats'): ','.join(str(i) for i in ids)}
             def done(r):
                 btn.set_sensitive(True)
                 sent = ((r.get('data') or {}).get('sent') or []) if r.get('success') else []
                 good = [x['l'] for x in sent if x.get('ok')]; bad = ['%s: %s' % (x['l'], x.get('err')) for x in sent if not x.get('ok')]
                 if good and not bad:
-                    st.set_label('✓ Sent at %s · %s' % (datetime.datetime.now().strftime('%H:%M'), ', '.join(good)))
+                    st.set_label('✓ %s · %s' % (datetime.datetime.now().strftime('%H:%M'), ', '.join(good)))
                 else:
-                    st.set_label(('✓ ' + ', '.join(good) + ' · ' if good else '') + '✗ ' + (' · '.join(bad) or 'Not sent (%s)' % ((r.get('data') or {}).get('why') or 'error')))
+                    st.set_label(('✓ ' + ', '.join(good) + ' · ' if good else '') + '✗ ' + (' · '.join(bad) or _('Not sent') + ' (%s)' % ((r.get('data') or {}).get('why') or 'error')))
                 if then:
                     then()
             bg(lambda: NET.ajax('kjtb_dpost_sx' if kind == 'sx' else 'kjtb_dpost_send', post), done)
         c.send = send
         sx.connect('clicked', lambda *_: send('sx')); tg.connect('clicked', lambda *_: send('tg'))
-        cp.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(picture.texture(state['surf'])), st.set_label('Picture copied: paste it in SimpleX or anywhere.')))
-        cw.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(words()), st.set_label('Words copied.')))
+        cp.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(picture.texture(state['surf'])), st.set_label(_('Picture copied: paste it in SimpleX or anywhere.'))))
+        cw.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(words()), st.set_label(_('Words copied.'))))
         def save(*_):
             fd = Gtk.FileDialog(initial_name='verse-of-the-day-%s.png' % L[0])
             def fin(dlg, res):

@@ -1,6 +1,7 @@
 """2.8 · The app's menus in the nine languages of the website: the sidebar, the menu, what to do with chosen verses,
 the tabs and headings of the pages. _('English words') gives them in the language chosen in Downloads (or the computer's).
 Biblical and church words follow each language's own Bible and Church usage."""
+import re
 from .core import lang
 
 # en: ar, el, es, fr, hi, ru, tl, zh
@@ -1034,12 +1035,62 @@ def _(s, l=None):
     l = l or lang()
     if l == 'en' or l not in _ORDER:
         return s
-    t = _T.get(s)
-    return t[_ORDER.index(l)] if t else s
+    t = _T.get(s) or _more().get(s)
+    if t:
+        return t[_ORDER.index(l)]
+    if len(s) < 120 and _NUM.search(s):   # the same phrase with other numbers ("Homily # on Romans")
+        t = _more().get(_NUM.sub('#', s))
+        if t:
+            n = iter(_NUM.findall(s)); return re.sub('#', lambda m: next(n, '#'), t[_ORDER.index(l)])
+    return s
+
+
+_MORE = None
+_NUM = re.compile(r'\d+(?:[.,:]\d+)*')
+
+
+def _more():
+    """4.48: the rest of the app's words (i18n_more.json, the same as in the Android app)"""
+    global _MORE
+    if _MORE is None:
+        import json, os
+        try:
+            with open(os.path.join(os.path.dirname(__file__), 'i18n_more.json'), encoding='utf-8') as f:
+                _MORE = json.load(f)
+        except Exception:
+            _MORE = {}
+    return _MORE
+
+
+def place(en):
+    """4.48: a place of the Bible in the app's language, when the maps' own list has no name for it"""
+    k = 'place:' + (en or ''); t = _(k)
+    return t if t != k else en
+
+
+def _h(s):
+    """4.48: a small web text: the words between its tags"""
+    return re.sub(r'(?<=>)([^<>]*[A-Za-z][^<>]*)(?=<)', lambda m: _(m.group(1)), s)
 
 
 def rtl():
     return lang() == 'ar'
+
+
+_Q = {'ar': '«»', 'el': '«»', 'ru': '«»', 'es': '«»', 'fr': '«»', 'de': '„“'}
+
+
+def quoted(s, l=None):
+    """4.48: a saying in the quotation marks of its language (never two pairs)"""
+    s = (s or '').strip(); a = _Q.get(l or lang(), '“”')
+    if s[:1] in '«“„"' and s[-1:] in '»”“"':
+        s = s[1:-1].strip()
+    return a[0] + s + a[1]
+
+
+def ui():
+    """4.48: larger letters everywhere in Arabic: its joined letters and vowel marks need the room"""
+    return 1.2 if rtl() else 1.0
 
 
 # 2.18: dates in the reader's language (the computer's own date words may be in another language)

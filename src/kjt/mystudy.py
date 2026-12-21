@@ -237,7 +237,7 @@ class StudyPage(Gtk.Box):
         kd.set_selected([k for k, _t in KINDS].index(kind) if kind in dict(KINDS) else 0)
         kd.connect('notify::selected', lambda w, _p: (SET.set('study_kind', KINDS[w.get_selected()][0]), GLib.idle_add(lambda: (self.fill(), False)[1])))
         sbox = Gtk.Box(spacing=4); sbox.append(kd); sbox.append(Gtk.Image(icon_name='kjt-sort-symbolic')); sbox.append(dd)
-        title = ('Study Pad: ' + STUDY.pad_name(self.filter)) if self.filter else _('Bookmarks and notes')
+        title = (_('Study Pad:') + ' ' + STUDY.pad_name(self.filter)) if self.filter else _('Bookmarks and notes')
         lb = self.section('marks', title, len(shown), sbox)
         # 2.58: a pad's own texts (notes, and words of the Church Fathers kept in it), above its verses
         if self.filter:
@@ -306,7 +306,7 @@ class StudyPage(Gtk.Box):
 
     def trow(self, r):
         row = Gtk.ListBoxRow(activatable=True); row.set_child(self.cells(r))
-        row.set_tooltip_text('Open %s' % self.ref(r))
+        row.set_tooltip_text(_('Open %s') % self.ref(r))
         row.go = lambda: self.win.open_passage(r['book'], int(r['chapter']), int(r.get('verse') or 1), tr=r.get('translation'), v2=(int(r.get('verse_end') or 0) if int(r.get('chapter_end') or r['chapter']) == int(r['chapter']) else 999))
         return row
 
@@ -350,7 +350,7 @@ class StudyPage(Gtk.Box):
             a = d['a'][x[2]] if x[2] < len(d['a']) else ''
             src = d['s'][x[3]] if x[3] < len(d['s']) else ''
             if 'Catena Aurea' in src:
-                src = 'from the Catena Aurea'
+                src = _('from the Catena Aurea')
             rows.append(((names.get(a) or [a])[0], src, ' '.join(_re.sub(r'<[^>]+>', ' ', _re.sub(r'^\(in loco\.?\)\s*', '', x[4])).split())))
         dlg = Adw.AlertDialog(heading='☦ ' + _('The Church Fathers on this verse'), body=self.ref(r))
         if d is None or not rows:
@@ -378,7 +378,7 @@ class StudyPage(Gtk.Box):
         card.append(badge)
         txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         nm = Gtk.Label(label=STUDY.pad_name(tag), xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=['heading']); nm.set_tooltip_text(STUDY.pad_name(tag)); txt.append(nm)
-        txt.append(Gtk.Label(label='%d passage%s' % (n, '' if n == 1 else 's'), xalign=0, css_classes=['dim-label', 'caption']))
+        txt.append(Gtk.Label(label=_('Passages: %d') % n, xalign=0, css_classes=['dim-label', 'caption']))
         card.append(txt)
         sh = Gtk.Button(icon_name='kjt-share-symbolic', tooltip_text=_('Share'), valign=Gtk.Align.CENTER); sh.add_css_class('flat'); sh.add_css_class('circular')
         sh.connect('clicked', lambda *_: self.share_pad(tag)); card.append(sh)
@@ -422,7 +422,7 @@ class StudyPage(Gtk.Box):
 
     def remove(self, r):
         dlg = Adw.AlertDialog(heading=_('Remove this?'), body=self.ref(r) + ((' — ' + r['note'][:120]) if r.get('note') else ''))
-        dlg.add_response('cancel', 'Cancel'); dlg.add_response('del', 'Remove'); dlg.set_response_appearance('del', Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.add_response('cancel', 'Cancel'); dlg.add_response('del', _('Remove')); dlg.set_response_appearance('del', Adw.ResponseAppearance.DESTRUCTIVE)
         dlg.connect('response', lambda d, res: STUDY.delete(r) if res == 'del' else None); dlg.present(self.win)
 
     def set_filter(self, t):
@@ -669,14 +669,14 @@ class StudyPage(Gtk.Box):
                 STUDY.sign_in(lg.get_text().strip(), pw.get_text(), done)
         def done(res):
             if res.get('ok'):
-                self.win.toast('Welcome%s. Your study is now kept in step with My KJT.' % ((', ' + res['name']) if res.get('name') else ''))
+                self.win.toast(_('Welcome%s. Your study is now kept in step with My KJT.') % ((', ' + res['name']) if res.get('name') else ''))
                 self.fill()
                 from . import accounts as A
                 self.me = None; self.me_asked = False
                 run_bg(lambda: A.remember(), lambda _x: self.fill())
             else:
                 wrong = 'That study key was not recognised. Check it and try again.' if mode() == 'key' else 'The name or the password is not right.'
-                why = {'wrong': wrong, 'limit': 'Too many tries. Please wait an hour and try again.', 'net': 'The website could not be reached.'}.get(res.get('why'), 'Signing in did not work. Please try again.')
+                why = {'wrong': wrong, 'limit': _('Too many tries. Please wait an hour and try again.'), 'net': _('The website could not be reached.')}.get(res.get('why'), 'Signing in did not work. Please try again.')
                 self.win.toast(why)
                 GLib.timeout_add(400, lambda: (self.sign_in_dialog(mode()), False)[1])
         d.connect('response', lambda _d, res: go() if res == 'go' else None)
@@ -723,7 +723,7 @@ def paint(widget, hexcol):
 def pad_dialog(win, tag=None, done=None):
     """make a Study Pad, or change its name, colour and emoji; or remove it"""
     p = STUDY.pad(tag) if tag else None
-    d = Adw.AlertDialog(heading=_('Study Pad') if tag else 'A new Study Pad')
+    d = Adw.AlertDialog(heading=_('Study Pad') if tag else _('A new Study Pad'))
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     name = Gtk.Entry(text=STUDY.pad_name(tag) if tag else '', placeholder_text=_('Its name'), activates_default=True); box.append(name)
     icon = Gtk.Entry(text=(p or {}).get('icon', ''), placeholder_text=_('An emoji for it, if you like (optional)'), max_length=4); box.append(icon)
@@ -752,8 +752,8 @@ def pad_dialog(win, tag=None, done=None):
     d.set_extra_child(box)
     d.add_response('cancel', 'Cancel')
     if tag:
-        d.add_response('delete', 'Remove'); d.set_response_appearance('delete', Adw.ResponseAppearance.DESTRUCTIVE)
-    d.add_response('save', 'Save' if tag else 'Make it'); d.set_response_appearance('save', Adw.ResponseAppearance.SUGGESTED)
+        d.add_response('delete', _('Remove')); d.set_response_appearance('delete', Adw.ResponseAppearance.DESTRUCTIVE)
+    d.add_response('save', 'Save' if tag else _('Make it')); d.set_response_appearance('save', Adw.ResponseAppearance.SUGGESTED)
     d.set_default_response('save'); d.set_close_response('cancel')
     def resp(_d, res):
         if res == 'save':
@@ -768,8 +768,8 @@ def pad_dialog(win, tag=None, done=None):
         elif res == 'delete':
             n = sum(1 for r in STUDY.records() if tag in (r.get('tags') or []))
             c = Adw.AlertDialog(heading=_('Remove “%s”?') % STUDY.pad_name(tag),
-                                body=_('The Study Pad goes away. Its %d bookmarks stay, without it.') % n if n else 'The Study Pad goes away.')
-            c.add_response('cancel', 'Keep it'); c.add_response('go', 'Remove'); c.set_response_appearance('go', Adw.ResponseAppearance.DESTRUCTIVE)
+                                body=_('The Study Pad goes away. Its %d bookmarks stay, without it.') % n if n else _('The Study Pad goes away.'))
+            c.add_response('cancel', _('Keep it')); c.add_response('go', _('Remove')); c.set_response_appearance('go', Adw.ResponseAppearance.DESTRUCTIVE)
             c.connect('response', lambda _c, r2: (STUDY.delete_pad(tag), done and done()) if r2 == 'go' else None); c.present(win)
     d.connect('response', resp); d.present(win)
     GLib.idle_add(lambda: (name.grab_focus(), False)[1])
@@ -819,7 +819,7 @@ def edit(win, r, focus='note'):
                 STUDY.set_note(cur, note); cur = dict(cur, note=note)
             if sorted(tags) != sorted(cur.get('tags') or []):
                 STUDY.set_tags(cur, tags)
-            win.toast('Saved: ' + ref_of(r))
+            win.toast(_('Saved:') + ' ' + ref_of(r))
         elif res == 'delete':
             keep = dict(r); STUDY.delete(r)
             def undo():
@@ -828,7 +828,7 @@ def edit(win, r, focus='note'):
                     STUDY.set_note(n, keep['note']); n = dict(n, note=keep['note'])
                 if keep.get('tags'):
                     STUDY.set_tags(n, keep['tags'])
-            win.toast('Removed: ' + ref_of(r), undo=undo)
+            win.toast(_('Removed:') + ' ' + ref_of(r), undo=undo)
     d.connect('response', resp); d.present(win)
     GLib.idle_add(lambda: ((new if focus == 'pads' else tvw).grab_focus(), False)[1])
 

@@ -3,7 +3,7 @@ import json, math, re
 import cairo
 from gi.repository import Gtk, Adw, Gdk, GdkPixbuf, GLib, Pango, PangoCairo
 from .core import STORE, SET, lang, read_file, file_path, book_name, ref_fix, strip_tags
-from .i18n import _
+from .i18n import _, place
 
 COL = {'s': '#7a1f6b', 'r': '#8a7a5a', 'm': '#6d4c2f', 'w': '#1f6f9b', 'i': '#2e7d6b', 'v': '#6b7a2e', 'c': '#b5442c', 'o': '#555555'}
 WATERS = [['w_med', 27.6, 33.3, 1.6], ['w_dead', 35.47, 31.1, 0], ['w_gal', 35.6, 32.95, 0], ['w_red', 38.6, 20.5, 1.2], ['w_black', 34.5, 43.4, 1.3],
@@ -149,7 +149,7 @@ class Map:
         return 0 <= x <= self.w and 0 <= y <= self.h
 
     def nm(self, p):
-        return self.names.get(p['id']) or p['en']
+        return self.names.get(p['id']) or place(p['en'])
 
     def U(self, lon, lat):
         return ((lon - self.box[0]) * self.k * self.c, (self.box[3] - lat) * self.k)
@@ -755,7 +755,7 @@ class MapsPage(Gtk.Box):
                 v.append(Gtk.Label(label=m['t'], xalign=0, wrap=True, css_classes=['heading']))
                 v.append(Gtk.Label(label=' · '.join(x for x in (m.get('y'), m.get('by')) if x), xalign=0, wrap=True, css_classes=['caption', 'dim-label']))
                 b.set_child(v); b.connect('clicked', lambda _b, m=m: self.open_atlas(a, m)); self.side.append(b)
-        self.label(M.T('atlas_src') + ' · public domain', 'caption', 'dim-label').set_margin_top(8)
+        self.label(M.T('atlas_src') + ' · ' + _('public domain'), 'caption', 'dim-label').set_margin_top(8)
 
     def open_atlas(self, a, m):
         self.atlas.open(a, m)
@@ -1012,8 +1012,8 @@ class AtlasView(Gtk.Box):
 
     def open(self, a, m):
         self.title.set_label(m['t']); self.title.set_tooltip_text(m['t'])
-        self.sub.set_label(' · '.join(x for x in (m.get('y'), m.get('by'), 'Wikimedia Commons, public domain') if x))
-        self.pix = None; self.status.set_label('Opening the map… (large picture)'); self.vstack.set_visible_child_name('wait')
+        self.sub.set_label(' · '.join(x for x in (m.get('y'), m.get('by'), 'Wikimedia Commons, ' + _('public domain')) if x))
+        self.pix = None; self.status.set_label(_('Opening the map… (large picture)')); self.vstack.set_visible_child_name('wait')
         self.stack.set_visible_child_name('view')
         def show(path):
             try:
@@ -1022,9 +1022,9 @@ class AtlasView(Gtk.Box):
                 c2 = cairo.Context(sf); Gdk.cairo_set_source_pixbuf(c2, pb, 0, 0); c2.paint()
                 self.pix = sf
             except Exception:
-                self.status.set_label('This map could not be opened.'); return
+                self.status.set_label(_('This map could not be opened.')); return
             self.vstack.set_visible_child_name('pic'); GLib.idle_add(lambda: (self.fit(), False)[1])
-        self.fetch(a, m, False, show, lambda: self.status.set_label('This map needs the internet the first time.'))
+        self.fetch(a, m, False, show, lambda: self.status.set_label(_('This map needs the internet the first time.')))
 
     def fit(self):
         if not self.pix:

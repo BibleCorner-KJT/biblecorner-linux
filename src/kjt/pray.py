@@ -6,7 +6,7 @@ import re, time, json
 from urllib.parse import urljoin, urlencode
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
-from .i18n import _
+from .i18n import _, quoted
 from .pageparse import Tree, keep_lines, by_id, page_url
 
 LORDS = re.compile(r"lord.?s prayer|notre p|padre nuestro|vater ?unser|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", re.I)
@@ -280,7 +280,7 @@ class PrayPage(Gtk.Box):
         if (d.get('quote') or {}).get('text'):
             hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); hero.add_css_class('kjt-you-hero')
             inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=16, margin_bottom=16, margin_start=20, margin_end=20); hero.append(inner)
-            inner.append(self.label('“' + d['quote']['text'] + '”', 'kjt-you-quote', sel=True))
+            inner.append(self.label(quoted(d['quote']['text']), 'kjt-you-quote', sel=True))
             if d['quote'].get('ref'):
                 inner.append(self.ref_button(d['quote']['ref'], d['quote'].get('href', '')))
             self.box.append(hero)
@@ -290,7 +290,7 @@ class PrayPage(Gtk.Box):
             e = Gtk.Label(label=p.get('icon') or '📿'); e.add_css_class('kjt-you-emo'); row.append(e)
             col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             col.append(self.label(p['title'], 'kjt-you-ft'))
-            first = re.sub(r'\s+', ' ', p['blocks'][0]['t'] if p['blocks'] else '')
+            first = re.sub(r'\s+', ' ', _(p['blocks'][0]['t']) if p['blocks'] else '')
             s = self.label(first[:88] + '…' if len(first) > 90 else first, 'kjt-you-fs'); s.set_lines(2); s.set_ellipsize(Pango.EllipsizeMode.END); col.append(s)
             row.append(col); b.set_child(row); b.connect('clicked', lambda _b, p=p: self.read(p))
             self.box.append(b)
@@ -304,13 +304,13 @@ class PrayPage(Gtk.Box):
         if p.get('by'):
             inner.append(self.label(p['by'], 'dim-label'))
         for b in p['blocks']:
-            l = self.label(b['t'], 'kjt-pray-q' if b.get('q') else ('kjt-pray-poem' if b.get('poem') else 'kjt-pray-p'), sel=True)
+            l = self.label(_(b['t']), 'kjt-pray-q' if b.get('q') else ('kjt-pray-poem' if b.get('poem') else 'kjt-pray-p'), sel=True)
             if b.get('q'):
                 l.set_margin_start(14)
             inner.append(l)
         if p.get('ref'):
             inner.append(self.ref_button(p['ref'], p.get('href', '')))
-        inner.append(self.copy_button(p['title'] + '\n\n' + '\n\n'.join(b['t'] for b in p['blocks']) + ('\n— ' + p['ref'] if p.get('ref') else '')))
+        inner.append(self.copy_button(p['title'] + '\n\n' + '\n\n'.join(_(b['t']) for b in p['blocks']) + ('\n— ' + p['ref'] if p.get('ref') else '')))
         allb = Gtk.Button(label='← ' + _('All prayers'), halign=Gtk.Align.CENTER); allb.add_css_class('pill'); allb.connect('clicked', lambda *_a: self.draw())
         self.box.append(allb)
 

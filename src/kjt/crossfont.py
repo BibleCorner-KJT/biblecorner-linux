@@ -36,6 +36,11 @@ def install():
         fc.FcConfigParseAndLoadFromMemory.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
         cfg = fc.FcConfigGetCurrent()
         fc.FcConfigAppFontAddFile(cfg, font_path().encode())
+        # 4.48: the Arabic letters of the Bible and of long texts (Scheherazade New by SIL, open font licence, fonts/OFL-kjt-naskh.txt)
+        fd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
+        for n in ('kjt-naskh-regular.ttf', 'kjt-naskh-bold.ttf'):
+            if os.path.exists(os.path.join(fd, n)):
+                fc.FcConfigAppFontAddFile(cfg, os.path.join(fd, n).encode())
         xml = (b'<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
                b'<match target="pattern"><edit name="family" mode="prepend_first" binding="strong"><string>KJT Cross</string></edit></match>'
                b'</fontconfig>')

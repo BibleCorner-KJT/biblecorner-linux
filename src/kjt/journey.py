@@ -10,7 +10,7 @@ merged so that nothing read is ever lost."""
 import datetime, json, os, threading, time
 from gi.repository import Gtk, Adw, GLib, Pango
 from .core import STORE, SET, NET, CONF, lang, book_name, run_bg, canon
-from .i18n import _
+from .i18n import _, quoted
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
@@ -522,7 +522,7 @@ CSS = '''
 .kjj-chip { border-radius: 999px; padding: 2px 12px; border: 1px solid alpha(#6d1530, 0.3); }
 .kjj-chip.done { background: alpha(#2e7d5b, 0.15); color: #2e7d5b; }
 .kjj-father { border-left: 4px solid #c99a1d; padding: 10px 14px; background: alpha(#f3c548, 0.10); border-radius: 0 12px 12px 0; }
-.kjj-father-text { font-family: Serif; font-style: italic; font-size: 1.08em; }
+.kjj-father-text { font-family: Serif; font-style: italic; font-size: 1.25em; }
 .kjj-father-cite { font-family: Serif; font-weight: 700; color: #6d1530; font-size: 0.9em; }
 .kjj-day { min-width: 14px; min-height: 14px; border-radius: 3px; background: alpha(#c99a1d, 0.18); }
 .kjj-day.on { background: #2e7d5b; }
@@ -712,7 +712,7 @@ class JourneyView(Gtk.Box):
         # a word from the Fathers
         q = FATHERS[today() % len(FATHERS)]
         fb2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); fb2.add_css_class('kjj-father')
-        fb2.append(lab('“%s”' % T(q[0]), 'kjj-father-text', sel=True)); fb2.append(lab(T(q[1]), 'kjj-father-cite'))
+        fb2.append(lab(quoted(T(q[0])), 'kjj-father-text', sel=True)); fb2.append(lab(T(q[1]), 'kjj-father-cite'))
         self.box.append(fb2)
         if S['settings'].get('streaks'):
             self.box.append(lab(T('Your reading days, last ten weeks'), 'caption', 'dim-label'))
@@ -793,7 +793,7 @@ class JourneyView(Gtk.Box):
             b.append(lab(T(m[2]), 'heading', x=0.5))
             b.append(lab(T('Reached on') + ' ' + fmt(got) if got else T(m[3]), 'caption', x=0.5))
             if got:
-                b.append(lab('“%s” %s' % (T(m[5]), m[6]), 'caption', 'dim-label', x=0.5))
+                b.append(lab('%s %s' % (quoted(T(m[5])), T(m[6])), 'caption', 'dim-label', x=0.5))
             fb.append(b)
         self.box.append(fb)
 
@@ -922,7 +922,7 @@ class MarkBar(Gtk.Box):
             return
         got = JOURNEY.mark(k, how)
         for m in got:
-            self.page.win.toast('%s %s · “%s” %s' % (m[1], T(m[2]), T(m[5]), m[6]))
+            self.page.win.toast('%s %s · %s %s' % (m[1], T(m[2]), quoted(T(m[5])), T(m[6])))
 
     def scrolled(self, adj):
         """“Mark chapters automatically”: at the end of the chapter, after 40 seconds on it"""

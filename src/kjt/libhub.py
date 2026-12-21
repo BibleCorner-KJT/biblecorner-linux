@@ -661,7 +661,8 @@ class LibHub(Gtk.Box):
     # The Church Fathers (each Father is one file: all his writings)
     def father_sub(self, w, extra=''):
         n = len(w.get('works') or [])
-        return ' · '.join(x for x in (w.get('when') or '', '%d %s' % (n, _('work') if n == 1 else _('works')), extra) if x)
+        from .fathers import when
+        return ' · '.join(x for x in (when(w.get('when') or ''), '%d %s' % (n, _('work') if n == 1 else _('works')), extra) if x)
 
     def here_fathers(self, g, st, flat=False):
         lp = os.path.join(FILES, 'library'); q = self.q(st); n = 0

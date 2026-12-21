@@ -141,7 +141,7 @@ class LibraryPage(Gtk.Box):
         mine = [c for c in S.installed() if self.match(c)]
         if not mine:
             st = Adw.StatusPage(icon_name='kjt-library-symbolic', title=_('Your library is empty'),
-                                description='Choose “Get more” to see the free Bibles, commentaries, dictionaries and books of CrossWire and AndBible. Nothing is added until you choose it.')
+                                description=_('Choose “Get more” to see the free Bibles, commentaries, dictionaries and books of CrossWire and AndBible. Nothing is added until you choose it.'))
             b = Gtk.Button(label=_('Get more'), halign=Gtk.Align.CENTER); b.add_css_class('pill'); b.add_css_class('suggested-action')
             b.connect('clicked', lambda *_: self.t_get.set_active(True)); st.set_child(b)
             self.box.append(st); return
@@ -171,7 +171,7 @@ class LibraryPage(Gtk.Box):
             s = Gtk.Spinner(spinning=True); s.set_size_request(32, 32); sp.append(s)
             sp.append(Gtk.Label(label=_('Fetching the lists of CrossWire and AndBible…'), css_classes=['dim-label'])); self.box.append(sp); return
         if not self.cat:
-            st = Adw.StatusPage(icon_name='kjt-library-symbolic', title=_('The lists could not be fetched'), description='The library lists come with the internet. Try again when you are online.')
+            st = Adw.StatusPage(icon_name='kjt-library-symbolic', title=_('The lists could not be fetched'), description=_('The library lists come with the internet. Try again when you are online.'))
             b = Gtk.Button(label=_('Try again'), halign=Gtk.Align.CENTER); b.add_css_class('pill'); b.connect('clicked', lambda *_: (self.load(True), self.fill())); st.set_child(b)
             self.box.append(st); return
         have = {c['_name'].lower() for c in S.installed()}
@@ -219,7 +219,7 @@ class LibraryPage(Gtk.Box):
         row = Adw.ActionRow(title=GLib.markup_escape_text(c.get('Description') or c['_name']), subtitle=GLib.markup_escape_text(sub))
         ib = Gtk.MenuButton(icon_name='dialog-information-symbolic', tooltip_text=_('About this'), valign=Gtk.Align.CENTER); ib.add_css_class('flat')
         pop = Gtk.Popover(); lab = Gtk.Label(wrap=True, max_width_chars=60, xalign=0, selectable=True, margin_top=8, margin_bottom=8, margin_start=8, margin_end=8)
-        lab.set_text((S.about(c) or c.get('Description') or '')[:2500] + '\n\nLicence: ' + (c.get('DistributionLicense') or 'not stated') + ('\nVersion: ' + c['Version'] if c.get('Version') else ''))
+        lab.set_text((S.about(c) or c.get('Description') or '')[:2500] + '\n\n' + _('Licence:') + ' ' + (c.get('DistributionLicense') or _('not stated')) + ('\n' + _('Version:') + ' ' + c['Version'] if c.get('Version') else ''))
         ps = Gtk.ScrolledWindow(propagate_natural_height=True, max_content_height=380, propagate_natural_width=True, hscrollbar_policy=Gtk.PolicyType.NEVER); ps.set_child(lab)
         pop.set_child(ps); ib.set_popover(pop); row.add_suffix(ib)
         if have:
@@ -233,12 +233,12 @@ class LibraryPage(Gtk.Box):
         from .downloads import DL
         DL.start({'sword': [c]})
         if btn:
-            btn.set_sensitive(False); btn.set_tooltip_text('Downloading: see Downloads')
-        self.win.toast('Downloading “%s”. You can keep reading.' % (c.get('Description') or c['_name']))
+            btn.set_sensitive(False); btn.set_tooltip_text(_('Downloading: see Downloads'))
+        self.win.toast(_('Downloading “%s”. You can keep reading.') % (c.get('Description') or c['_name']))
 
     def ask_remove(self, c):
         d = Adw.AlertDialog(heading=_('Remove “%s”?') % (c.get('Description') or c['_name']), body=_('It can be downloaded again at any time. Your bookmarks and notes are not touched.'))
-        d.add_response('cancel', 'Keep it'); d.add_response('go', 'Remove'); d.set_response_appearance('go', Adw.ResponseAppearance.DESTRUCTIVE)
+        d.add_response('cancel', _('Keep it')); d.add_response('go', _('Remove')); d.set_response_appearance('go', Adw.ResponseAppearance.DESTRUCTIVE)
         d.connect('response', lambda _d, r: (S.remove(c), self.fill(), self.win.toast('Removed')) if r == 'go' else None); d.present(self.win)
 
     # ---------- reading ----------
@@ -249,7 +249,7 @@ class LibraryPage(Gtk.Box):
             if tr in STORE.bibles():
                 self.win.show('bible'); self.win.bible.set_tr(tr)
             else:
-                self.win.toast('This Bible is still being prepared')
+                self.win.toast(_('This Bible is still being prepared'))
             return
         if k == 'commentary':
             self.open_commentary(c, book, ch, v)
@@ -271,7 +271,7 @@ class LibraryPage(Gtk.Box):
     def open_commentary(self, c, book=None, ch=None, v=None):
         m = S.open_module(c)
         if not m:
-            self.win.toast('This could not be opened'); return
+            self.win.toast(_('This could not be opened')); return
         books = [b for b in m.books()]
         if not books:
             return
@@ -297,7 +297,7 @@ class LibraryPage(Gtk.Box):
             code = S.OSIS2CODE.get(osis, osis)
             h = S.chapter_html(c, code, chn, None)
             if not h.strip():
-                h = '<p>Nothing on this chapter.</p>'
+                h = '<p>' + _('Nothing on this chapter.') + '</p>'
             html_into(view, '<h2>%s %d</h2>' % (GLib.markup_escape_text(names[i]), chn) + h, self.on_link)
             SET.set('lib_pos_' + c['_name'], [osis, chn])
         def move(d):
@@ -321,7 +321,7 @@ class LibraryPage(Gtk.Box):
         try:
             g = S.GenBook(c)
         except Exception:
-            self.win.toast('This book could not be opened'); return
+            self.win.toast(_('This book could not be opened')); return
         self.push_node(c, g, node, title or c.get('Description') or c['_name'])
 
     def push_node(self, c, g, n, title):
@@ -374,7 +374,7 @@ class LibraryPage(Gtk.Box):
     def open_dict(self, c):
         m = S.open_module(c)
         if not m:
-            self.win.toast('This could not be opened'); return
+            self.win.toast(_('This could not be opened')); return
         tv = Adw.ToolbarView(); hb = Adw.HeaderBar(); tv.add_top_bar(hb)
         q = Gtk.SearchEntry(placeholder_text=_('Find a word'), width_chars=20); hb.set_title_widget(q)
         names = m.names()
@@ -400,7 +400,7 @@ class LibraryPage(Gtk.Box):
             html_into(view, '<h2>%s</h2>%s' % (GLib.markup_escape_text(word), S.to_html(m.get(i), m.src)), self.on_link)
         sel.connect('notify::selected', show)
         q.connect('search-changed', lambda e: flt.set_search(e.get_text().strip()))
-        html_into(view, '<h2>%s</h2><p>Choose a word on the left, or type it above.</p>' % GLib.markup_escape_text(c.get('Description') or c['_name']), self.on_link)
+        html_into(view, '<h2>%s</h2><p>%s</p>' % (GLib.markup_escape_text(c.get('Description') or c['_name']), _('Choose a word on the left, or type it above.')), self.on_link)
         self.nav.push(Adw.NavigationPage(title=c.get('Description') or c['_name'], child=tv))
 
     # ---------- 2.8: searching the whole of a commentary, a book or a dictionary ----------
@@ -445,18 +445,18 @@ class LibraryPage(Gtk.Box):
             def add():
                 row = Adw.ActionRow(title=GLib.markup_escape_text(label), subtitle=snippet, activatable=True); row.set_subtitle_lines(3)
                 row.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); row.connect('activated', lambda *_: go()); lb.append(row)
-                status.set_label('Searching… %d found' % st['n']); return False
+                status.set_label(_('Searching…') + ' ' + _('Found: %s') % st['n']); return False
             GLib.idle_add(add)
             return st['n'] < MAX
         def alive(where=None):
             if where:
-                GLib.idle_add(lambda: (st['alive'] and status.set_label('Searching… %s · %d found' % (where, st['n'])), False)[1])
+                GLib.idle_add(lambda: (st['alive'] and status.set_label(_('Searching…') + ' %s · ' % where + _('Found: %s') % st['n']), False)[1])
             return st['alive']
         def work():
             try:
                 run(q, emit, alive)
             finally:
-                GLib.idle_add(lambda: (status.set_label(('%d%s found' % (st['n'], '+' if st['n'] >= MAX else '')) if st['n'] else 'Nothing found.'), False)[1])
+                GLib.idle_add(lambda: (status.set_label(_('Found: %s') % ('%d%s' % (st['n'], '+' if st['n'] >= MAX else '')) if st['n'] else _('Nothing found.')), False)[1])
         self.nav.push(page)
         threading.Thread(target=work, daemon=True).start()
 
@@ -538,7 +538,7 @@ def commentaries_html(book, ch, verses):
             continue
         osis = S.CODE2OSIS.get(canon(book), book)
         title = GLib.markup_escape_text(c.get('Description') or c['_name'])
-        link = '<a href="library:%s|%s|%d|%s">%s</a>' % (c['_name'], canon(book), ch, (min(verses) if verses else ''), 'Read in the Library →')
+        link = '<a href="library:%s|%s|%d|%s">%s</a>' % (c['_name'], canon(book), ch, (min(verses) if verses else ''), _('Read in the Library →'))
         if verses:
             h, last = [], None
             for v in sorted(verses):
@@ -558,4 +558,4 @@ def commentaries_html(book, ch, verses):
                 out.append('<p>📖 <b>%s</b> · %s</p>' % (title, link))
     if not out:
         return ''
-    return '<h2>In your library</h2>' + ('<p><small>Choose a verse to read what they say on it.</small></p>' if not verses else '') + ''.join(out)
+    return '<h2>' + _('In your library') + '</h2>' + ('<p><small>' + _('Choose a verse to read what they say on it.') + '</small></p>' if not verses else '') + ''.join(out)

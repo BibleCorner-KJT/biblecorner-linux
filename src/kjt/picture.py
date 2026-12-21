@@ -113,11 +113,11 @@ def share(win, text, ref):
             if not (k == 'theme' and v == 'photo'):
                 SET.set('pic_' + k, v)
     def choice(title, table, key):
-        side.append(Gtk.Label(label=title, xalign=0, css_classes=['heading']))
+        side.append(Gtk.Label(label=_(title), xalign=0, css_classes=['heading']))
         fb = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3, min_children_per_line=2, column_spacing=4, row_spacing=4)
         group = None
         for k, row in table.items():
-            b = Gtk.ToggleButton(label=row[0]); b.set_active(o[key] == k)
+            b = Gtk.ToggleButton(label=_(row[0])); b.set_active(o[key] == k)
             if group:
                 b.set_group(group)
             group = group or b
@@ -137,14 +137,14 @@ def share(win, text, ref):
                 f = dlg.open_finish(res)
                 photo['surf'] = photo_surface(f.get_path())
             except Exception:
-                win.toast('That picture could not be opened')
+                win.toast(_('That picture could not be opened'))
                 return
             o['theme'] = 'photo'; draw()
         fd.open(win, None, done)
     choice('Look', THEMES, 'theme'); choice('Shape', SHAPES, 'shape'); choice('Letters', FONTS, 'font')
     side.append(Gtk.Separator(margin_top=6, margin_bottom=6))
     def copy_pic(*_):
-        Gdk.Display.get_default().get_clipboard().set(texture(state['surf'])); win.toast('Picture copied: paste it in a message or a post')
+        Gdk.Display.get_default().get_clipboard().set(texture(state['surf'])); win.toast(_('Picture copied: paste it in a message or a post'))
     def save_pic(*_):
         fd = Gtk.FileDialog(initial_name=re.sub(r'[^\w\- ]', '', ref).strip().replace(' ', '-') + '.png')
         pics = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
@@ -155,12 +155,12 @@ def share(win, text, ref):
                 f = dlg.save_finish(res)
             except GLib.Error:
                 return
-            state['surf'].write_to_png(f.get_path()); win.toast('Picture saved: ' + os.path.basename(f.get_path()))
+            state['surf'].write_to_png(f.get_path()); win.toast(_('Picture saved:') + ' ' + os.path.basename(f.get_path()))
         fd.save(win, None, done)
     def copy_text(*_):
-        Gdk.Display.get_default().get_clipboard().set('“%s”\n— %s' % (text, ref)); win.toast('Text copied')
+        Gdk.Display.get_default().get_clipboard().set('“%s”\n— %s' % (text, ref)); win.toast(_('Text copied'))
     for label, fn, main in (('Copy picture', copy_pic, True), ('Save picture…', save_pic, False), ('Copy as text', copy_text, False)):
-        b = Gtk.Button(label=label); b.connect('clicked', fn)
+        b = Gtk.Button(label=_(label)); b.connect('clicked', fn)
         if main:
             b.add_css_class('suggested-action')
         side.append(b)

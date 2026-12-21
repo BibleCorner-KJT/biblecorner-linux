@@ -161,6 +161,7 @@ class SettingsPage(Gtk.Box):
         g = Adw.PreferencesGroup(title=_('Reading'))
         rd = lambda: self.win.page('bible').show(keep=True) if 'bible' in getattr(self.win, 'pages', {}) else None
         self.switch(g, 'Colour verses by their Study Pads', '', 'pad_colours', True, rd)
+        self.switch(g, 'Vowel marks in Arabic', 'Show the vowel marks (tashkeel) in the Arabic Bible. Without them the text is lighter.', 'ar_marks', True, rd)   # 4.48
         self.switch(g, 'The words of Christ in red', 'In the King James Version', 'red', True, rd)
         self.switch(g, 'Continuous reading', 'The next chapter follows as you scroll', 'cont', False, rd)
         self.switch(g, 'Pictures beside the text', 'A small map of the places and the icons of the people of each chapter', 'pics', True, rd)
@@ -173,6 +174,8 @@ class SettingsPage(Gtk.Box):
         g = Adw.PreferencesGroup(title=_('Listening'))
         au = lambda: (self.win.audio.follow_sw.set_active(SET.get('audio_follow') is not False), self.win.audio.keep_sw.set_active(SET.get('audio_keep') is not False)) if getattr(self.win, 'audio', None) else None
         self.switch(g, 'Follow along', 'The verse being read glows, and the chapter scrolls with it', 'audio_follow', True, au)
+        r = Adw.ActionRow(title=_('Download audio Bibles'), subtitle=_('Listen without the internet'), activatable=True); r.add_prefix(Gtk.Image(icon_name='kjt-download-symbolic')); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
+        r.connect('activated', lambda *_a: (self.win.show('library'), self.win.library.open_cat('audio', 'get'))); g.add(r)   # 4.48
         self.switch(g, 'Keep listening', 'Go on to the next chapter by itself', 'audio_keep', True, au)
         self.add(g)
         # 2.22: closing the window

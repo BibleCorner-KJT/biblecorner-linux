@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.47'
+VERSION = '4.48'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -32,10 +32,10 @@ button.kjt-you-comfort { background: alpha(#1f6f78, 0.14); }
 .kjt-you-ft { font-family: Serif; font-weight: 700; font-size: 1.12em; }
 .kjt-you-fs { font-size: 0.86em; opacity: 0.72; }
 .kjt-you-big2 { font-family: Serif; font-weight: 700; font-size: 1.6em; }
-.kjt-you-verse { font-family: Serif; font-size: 1.12em; line-height: 1.5; }
-.kjt-pray-p { font-family: Serif; font-size: 1.12em; }
-.kjt-pray-q { font-family: Serif; font-size: 1.12em; font-style: italic; border-left: 3px solid alpha(#c9a227, 0.7); padding-left: 10px; }
-.kjt-pray-poem { font-family: Serif; font-size: 1.1em; font-style: italic; }
+.kjt-you-verse { font-family: Serif; font-size: 1.3em; line-height: 1.5; }
+.kjt-pray-p { font-family: Serif; font-size: 1.3em; }
+.kjt-pray-q { font-family: Serif; font-size: 1.25em; font-style: italic; border-left: 3px solid alpha(#c9a227, 0.7); padding-left: 10px; }
+.kjt-pray-poem { font-family: Serif; font-size: 1.28em; font-style: italic; }
 .kjt-pray-lab { font-weight: 800; font-size: 0.8em; letter-spacing: 1.5px; color: #7a1f78; }
 .kjt-ch-ic { font-size: 1.5em; }
 .kjt-mcal-day { min-width: 36px; min-height: 32px; padding: 0; } .kjt-mcal-feast { color: #b3261e; font-weight: 800; } .kjt-mcal-today { background: alpha(#7a1f78, 0.18); }
@@ -72,8 +72,8 @@ button.kjt-tap-bad { background: alpha(#c62828, 0.3); }
 .kjt-map-att { background: alpha(white, 0.85); color: #333; font-size: 0.75em; padding: 1px 5px; border-radius: 4px; }
 .kjt-pray-reply { border-left: 3px solid alpha(#1f6f78, 0.5); padding: 4px 0 4px 10px; }
 .kjt-card-title { font-family: Serif; font-weight: 700; font-size: 1.2em; color: #3e093f; }
-.kjt-verse { font-family: Serif; font-size: 1.22em; font-style: italic; }
-.kjt-reading { font-family: Serif; font-size: 1.08em; }
+.kjt-verse { font-family: Serif; font-size: 1.35em; font-style: italic; }
+.kjt-reading { font-family: Serif; font-size: 1.28em; }
 .kjt-feast { font-weight: 700; color: #8a1f2b; }
 .kjt-fast { color: #4f6b2a; }
 .kjt-ref { color: #2b6a8e; font-weight: 600; }
@@ -147,6 +147,33 @@ def icon_button(icon, tip, fn=None, flat=True, toggle=False):
     if fn:
         b.connect('toggled' if toggle else 'clicked', lambda *_: fn())
     return b
+
+
+# 4.48: in Arabic, the texts to read in the app's own open letters, never slanted
+AR_CSS = '''
+.kjt-you-quote, .kjt-you-verse, .kjt-pray-p, .kjt-pray-q, .kjt-pray-poem, .kjt-verse, .kjt-reading, .kjj-father-text { font-family: "KJT Naskh"; font-style: normal; font-size: 1.45em; line-height: 1; }
+.kjt-you-big, .kjt-you-ft, .kjt-you-big2, .kjt-card-title, .kjj-hero-title { font-family: "KJT Naskh"; letter-spacing: 0; }
+.kjt-you-kick, .kjt-pray-lab { letter-spacing: 0; }
+'''
+_AR_P = None
+
+
+def arabic_look():
+    """the size of the letters (a fifth larger in Arabic) and the Arabic letters; again when the language changes"""
+    global _AR_P
+    from .i18n import rtl
+    try:
+        disp = Gdk.Display.get_default(); st = Gtk.Settings.get_default()
+        if _AR_P is None:
+            _AR_P = Gtk.CssProvider(); _AR_P.load_from_data(AR_CSS.encode(), -1); _AR_P.dpi = st.get_property('gtk-xft-dpi')
+            if _AR_P.dpi <= 0:
+                _AR_P.dpi = 96 * 1024
+        Gtk.StyleContext.remove_provider_for_display(disp, _AR_P)
+        if rtl():
+            Gtk.StyleContext.add_provider_for_display(disp, _AR_P, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+        st.set_property('gtk-xft-dpi', int(_AR_P.dpi * (1.2 if rtl() else 1)))
+    except Exception as e:
+        print('letters:', e)
 
 
 class Window(Adw.ApplicationWindow):
@@ -604,7 +631,7 @@ class Window(Adw.ApplicationWindow):
             r = r.get_next_sibling()
         # 2.18: right to left for Arabic, at once; and every page in the new language with one press
         from .i18n import rtl
-        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR)
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
         try:
             t = Adw.Toast(title=GLib.markup_escape_text(_('Restart the app to show every page in the new language.')), timeout=0, button_label=_('Restart now'))
             t.connect('button-clicked', lambda *_: self.restart())
@@ -704,7 +731,7 @@ class Window(Adw.ApplicationWindow):
             langs = [l for l, cb in checks.items() if cb.get_active()] or ['en']
             # the app's language stays the computer's own; the other languages are only downloaded
             if not NET.online():
-                self.toast('Downloading needs the internet. Choose Downloads when you are online.'); return
+                self.toast(_('Downloading needs the internet. Choose Downloads when you are online.')); return
             DL.start(default_plan(langs, allr.get_active())); self.welcome_dl = True
             self.show('downloads')
         d.connect('response', resp); d.present(self)
@@ -725,7 +752,7 @@ class Window(Adw.ApplicationWindow):
         if cur and cur != 'library':
             self.show(cur)
         if not dl.stop:
-            self.toast('Everything is kept on this computer' if not dl.errors else 'Downloaded, with %d problems: try again later' % dl.errors)
+            self.toast(_('Everything is kept on this computer') if not dl.errors else _('Downloaded, with %d problems: try again later') % dl.errors)
         if cur == 'library' and have_data() and getattr(self, 'welcome_dl', False) and not SET.get('welcomed'):
             SET.set('welcomed', 1); self.show('today')
 
@@ -905,7 +932,7 @@ class App(Adw.Application):
             pass
         # 2.18: Arabic reads from right to left: the whole app is laid out that way
         from .i18n import rtl
-        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR)
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
         disp = Gdk.Display.get_default()
         Gtk.IconTheme.get_for_display(disp).add_search_path(os.path.join(os.path.dirname(__file__), 'icons'))
         from .journey import CSS as JCSS, CSS_DARK as JDARK   # 2.11: Bible Study Journey
@@ -1019,7 +1046,7 @@ class App(Adw.Application):
 
     def about(self, *_):
         d = Adw.AboutDialog(application_name='Bible Corner - KJT', application_icon=APP_ID, version=VERSION, website='https://knowingjesus.today',
-                            comments='The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps, kept on your computer: the Orthodox faith, to know Jesus today.',
+                            comments=_('The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps, kept on your computer: the Orthodox faith, to know Jesus today.'),
                             license_type=Gtk.License.GPL_2_0)
         d.set_developer_name('Knowing Jesus Today')
         d.add_credit_section('Places', ['OpenBible.info Bible Geocoding Data (CC BY 4.0)'])
@@ -1034,7 +1061,7 @@ class App(Adw.Application):
 
     def keys(self, *_):
         d = Adw.AlertDialog(heading='Keyboard shortcuts',
-                            body='Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit')
+                            body=_('Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit'))
         d.add_response('ok', 'OK'); d.present(self.props.active_window)
 
 

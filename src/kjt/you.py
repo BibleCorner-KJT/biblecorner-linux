@@ -4,7 +4,7 @@ so editing that page updates the app; a copy is kept on this computer, so it wor
 import re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
-from .i18n import _
+from .i18n import _, quoted
 from .pageparse import Tree, page_url
 
 EMO = {'thankful': '🙏', 'angry': '😠', 'anxious': '😟', 'betrayed': '💔', 'dealing-with-loss': '🕊️', 'discouraged': '😞', 'financial-issues': '🪙', 'hatred': '🔥', 'in-danger': '🛡️', 'jealous': '😒', 'lacking-faith': '🕯️', 'lazy': '💤', 'leaving-on-a-trip': '🧳', 'lonely': '🫂', 'need-courage': '🦁', 'need-direction': '🧭', 'prayerful': '📿', 'sad': '😢', 'scared': '😨', 'seeking-peace': '🌿', 'sinful': '🤲', 'tempted': '⚠️', 'weak': '🌱', 'comfort': '🤍'}
@@ -122,7 +122,7 @@ class YouPage(Gtk.Box):
         inner.append(self.label(_('How are you today?'), 'kjt-you-big'))
         inner.append(self.label(_('Choose how you feel. God speaks to you in the Scriptures.'), 'kjt-you-sub'))
         if d and (d.get('quote') or {}).get('text'):
-            inner.append(self.label('“' + d['quote']['text'] + '”', 'kjt-you-quote', sel=True))
+            inner.append(self.label(quoted(d['quote']['text']), 'kjt-you-quote', sel=True))
             if d['quote'].get('ref'):
                 inner.append(self.ref_button(d['quote']['ref'], d['quote'].get('href', '')))
         self.box.append(hero)

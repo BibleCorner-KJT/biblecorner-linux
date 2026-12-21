@@ -9,6 +9,18 @@ from .richtext import html_into, make_view
 META = json.load(open(os.path.join(os.path.dirname(__file__), 'fathers_meta.json'), encoding='utf-8'))
 
 
+def writings(n):
+    return ('%d writing%s' % (n, '' if n == 1 else 's')) if lang() == 'en' else _('Writings: %d') % n
+
+
+def when(s):
+    """'† c. 407' and '2nd century' in the reader's language"""
+    if not s or lang() == 'en':
+        return s
+    t = _(s)
+    return t if t != s else re.sub(r'\bc\. ', _('c.') + ' ', s)
+
+
 class FathersPage(Gtk.Box):
     def repaint(self):
         """2.18: the reading page's colours changed"""
@@ -50,7 +62,7 @@ class FathersPage(Gtk.Box):
 
     def refresh(self):
         idx = read_file('library/index.json') or []
-        self.idx = {x['id']: x for x in idx}
+        self.idx = {x['id']: dict(x, name=_(x.get('name') or x['id']), when=when(x.get('when') or '')) for x in idx}   # 4.48: names and dates in the reader's language
         T = self.topics()
         page = Adw.NavigationPage(title=_('The Church Fathers'), tag='home')
         tv = Adw.ToolbarView(); hb = Adw.HeaderBar(); tv.add_top_bar(hb); self.win.sidebar_button(hb)
@@ -93,11 +105,11 @@ class FathersPage(Gtk.Box):
                 v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=6, margin_bottom=6)
                 v.append(Gtk.Label(label=t[1], xalign=0, css_classes=['kjt-tile-icon']))
                 v.append(Gtk.Label(label=t[2], xalign=0, wrap=True, css_classes=['heading']))
-                v.append(Gtk.Label(label='%d writing%s' % (n, '' if n == 1 else 's'), xalign=0, css_classes=['caption']))
+                v.append(Gtk.Label(label=writings(n), xalign=0, css_classes=['caption']))
                 b.set_child(v); b.connect('clicked', lambda _b, t=t: self.open_topic(t[0])); fb.append(b)
             box.append(fb)
             if len(tiles) > 8:
-                tb = Gtk.Button(label=('▴ Fewer topics' if more else '▾ All topics (%d)' % len(tiles)), halign=Gtk.Align.CENTER); tb.add_css_class('flat')
+                tb = Gtk.Button(label=('▴ ' + _('Fewer topics') if more else '▾ ' + _('All topics (%d)') % len(tiles)), halign=Gtk.Align.CENTER); tb.add_css_class('flat')
                 tb.connect('clicked', lambda *_: (SET.set('hf_all_topics', 0 if more else 1), self.fill_home())); box.append(tb)
         # the Fathers in their eras, or every Father by name (A to Z), as on the website
         how = 'az' if SET.get('hf_how') == 'az' else 'era'
@@ -129,9 +141,9 @@ class FathersPage(Gtk.Box):
                 b = Gtk.Button(); b.add_css_class('card'); b.add_css_class('kjt-fcard'); b.add_css_class('kjt-era-' + h)
                 v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=8, margin_bottom=8, margin_start=10, margin_end=8)
                 v.append(Gtk.Label(label=x['name'], xalign=0, wrap=True, max_width_chars=24, css_classes=['heading']))
-                life = x.get('when') or META['life'].get(a, '')
+                life = x.get('when') or when(META['life'].get(a, ''))
                 n = len(x['works'])
-                v.append(Gtk.Label(label='%s%s%d writing%s' % (life, ' · ' if life else '', n, '' if n == 1 else 's'), xalign=0, wrap=True, css_classes=['dim-label', 'caption']))
+                v.append(Gtk.Label(label=life + (' · ' if life else '') + writings(n), xalign=0, wrap=True, css_classes=['dim-label', 'caption']))
                 tops = self.top_topics(a)
                 if tops:
                     v.append(Gtk.Label(label='  '.join(self.TOPIC[t][1] + ' ' + self.TOPIC[t][2] for t in tops[:3]), xalign=0, wrap=True, lines=2, max_width_chars=30, ellipsize=Pango.EllipsizeMode.END, css_classes=['caption']))
@@ -160,14 +172,14 @@ class FathersPage(Gtk.Box):
                 lt = Gtk.Label(xalign=0, margin_top=6); lt.set_markup('<span foreground="#8a6a2a"><b><big><big>%s</big></big></b></span>' % GLib.markup_escape_text(L)); box.append(lt)
                 grp = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); grp.add_css_class('boxed-list'); box.append(grp)
             col = ERA_COLORS[era_of.get(a, 0) % len(ERA_COLORS)]
-            life = x.get('when') or META['life'].get(a, '')
+            life = x.get('when') or when(META['life'].get(a, ''))
             n = len(x['works'])
-            row = Adw.ExpanderRow(title=GLib.markup_escape_text(x['name']), subtitle=GLib.markup_escape_text('%s%s%d writing%s' % (life, ' · ' if life else '', n, '' if n == 1 else 's')))
+            row = Adw.ExpanderRow(title=GLib.markup_escape_text(x['name']), subtitle=GLib.markup_escape_text(life + (' · ' if life else '') + writings(n)))
             dot = Gtk.Label(); dot.set_markup('<span foreground="%s" size="x-large">●</span>' % col); row.add_prefix(dot)
             op = Gtk.Button(icon_name='go-next-symbolic', tooltip_text=_('Open'), valign=Gtk.Align.CENTER); op.add_css_class('flat')
             op.connect('clicked', lambda _b, a=a: self.open_author(a)); row.add_suffix(op)
             for w in x['works']:
-                r = Adw.ActionRow(title=GLib.markup_escape_text(w['t']), subtitle=GLib.markup_escape_text('%d parts' % w['n']) if w.get('n', 1) > 1 else '', activatable=True)
+                r = Adw.ActionRow(title=GLib.markup_escape_text(_(w['t'])), subtitle=GLib.markup_escape_text(_('%d parts') % w['n']) if w.get('n', 1) > 1 else '', activatable=True)
                 r.connect('activated', lambda _r, a=a, w=w: self.open_work(a, w['id'])); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); row.add_row(r)
             grp.append(row)
 
@@ -198,14 +210,14 @@ class FathersPage(Gtk.Box):
                 parts = [x for x in self.T.get('parts', {}).get(tid, []) if x[0] == a]
                 if not ws and not parts:
                     continue
-                grp = Adw.PreferencesGroup(title=GLib.markup_escape_text(self.idx[a]['name']), description=GLib.markup_escape_text(self.idx[a].get('when') or META['life'].get(a, '')))
+                grp = Adw.PreferencesGroup(title=GLib.markup_escape_text(self.idx[a]['name']), description=GLib.markup_escape_text(self.idx[a].get('when') or when(META['life'].get(a, ''))))
                 for x in parts:
                     row = Adw.ActionRow(title=GLib.markup_escape_text(x[3]), subtitle=_('One part of the writing'), activatable=True)
                     row.connect('activated', lambda _r, a=a, x=x: self.open_part(a, x[1], x[2])); row.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); grp.add(row)
                 for w in ws:
                     others = [self.TOPIC[o][1] + ' ' + self.TOPIC[o][2] for o in self.tags_of(a, w['id']) if o != tid and o in self.TOPIC]
-                    sub = ('%d parts' % w['n'] if w.get('n', 1) > 1 else '') + (' · ' if w.get('n', 1) > 1 and others else '') + ' · '.join(others)
-                    row = Adw.ActionRow(title=GLib.markup_escape_text(w['t']), subtitle=GLib.markup_escape_text(sub), activatable=True)
+                    sub = (_('%d parts') % w['n'] if w.get('n', 1) > 1 else '') + (' · ' if w.get('n', 1) > 1 and others else '') + ' · '.join(others)
+                    row = Adw.ActionRow(title=GLib.markup_escape_text(_(w['t'])), subtitle=GLib.markup_escape_text(sub), activatable=True)
                     row.connect('activated', lambda _r, a=a, w=w: self.open_work(a, w['id'])); row.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); grp.add(row)
                 box.append(grp)
         c = Adw.Clamp(maximum_size=820); c.set_child(box)
@@ -228,11 +240,13 @@ class FathersPage(Gtk.Box):
         tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar())
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=18, margin_bottom=30, margin_start=16, margin_end=16)
         t = Gtk.Label(label=x['name'], xalign=0, wrap=True); t.add_css_class('title-1'); box.append(t)
-        sub = META['life'].get(a) or x.get('when') or ''
+        sub = when(META['life'].get(a) or '') or x.get('when') or ''
         if sub:
             box.append(Gtk.Label(label=sub, xalign=0, css_classes=['dim-label']))
         if META['about'].get(a):
-            l = Gtk.Label(label=META['about'][a], xalign=0, wrap=True); l.add_css_class('kjt-about'); box.append(l)
+            l = Gtk.Label(label=_(META['about'][a]), xalign=0, wrap=True); l.add_css_class('kjt-about'); box.append(l)
+        if lang() not in ('en', 'ru') or (lang() == 'ru' and x.get('lang') != 'ru'):   # 4.48: said plainly
+            box.append(Gtk.Label(label=_('These writings are in English, in translations free for everyone. In your language only their names, dates and introductions are given: the good translations belong to their publishers.'), xalign=0, wrap=True, css_classes=['dim-label', 'caption']))
         if x.get('source'):   # 2.10: where the text comes from (the Russian books)
             box.append(Gtk.Label(label=x['source'], xalign=0, wrap=True, css_classes=['dim-label', 'caption']))
         if data is None:
@@ -243,14 +257,14 @@ class FathersPage(Gtk.Box):
                 work = data.get(w['id']) or {}
                 parts = work.get('p') or []
                 tops = [self.TOPIC[o][1] + ' ' + self.TOPIC[o][2] for o in self.tags_of(a, w['id']) if o in getattr(self, 'TOPIC', {})]
-                grp = Adw.PreferencesGroup(title=GLib.markup_escape_text(w['t']), description=GLib.markup_escape_text(' · '.join(tops)) if tops else None)
+                grp = Adw.PreferencesGroup(title=GLib.markup_escape_text(_(w['t'])), description=GLib.markup_escape_text(' · '.join(tops)) if tops else None)
                 if len(parts) == 1:
                     row = Adw.ActionRow(title=_('Read'), activatable=True); row.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
                     row.connect('activated', lambda _r, w=w: self.open_part(a, w['id'], 0)); grp.add(row)
                 else:
                     ex = Adw.ExpanderRow(title=_('%d parts') % len(parts))
                     for n, p in enumerate(parts):
-                        row = Adw.ActionRow(title=GLib.markup_escape_text(p.get('t') or 'Part %d' % (n + 1)), activatable=True)
+                        row = Adw.ActionRow(title=GLib.markup_escape_text(_(p.get('t') or '') or _('Part %s') % (n + 1)), activatable=True)
                         row.connect('activated', lambda _r, w=w, n=n: self.open_part(a, w['id'], n)); ex.add_row(row)
                     grp.add(ex)
                 box.append(grp)
@@ -275,7 +289,7 @@ class FathersPage(Gtk.Box):
             ex = Adw.ExpanderRow(title=GLib.markup_escape_text('%s  %s' % (t.get('i', '☦'), _(t['t']))), subtitle=str(len(t['s'])), expanded=(i == 0))
             for x in t['s']:
                 inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=10, margin_bottom=10, margin_start=14, margin_end=14)
-                q = Gtk.Label(label=x['q'], xalign=0, wrap=True, selectable=True); q.add_css_class('kjt-about'); inner.append(q)
+                q = Gtk.Label(label=_(x['q']), xalign=0, wrap=True, selectable=True); q.add_css_class('kjt-about'); inner.append(q)
                 ab = Gtk.Button(label='＋ ' + _('Study Pad'), halign=Gtk.Align.END, tooltip_text=_('Add to a Study Pad')); ab.add_css_class('flat')
                 def to_pad(_b, x=x):
                     from .study import fathers_html, pick_pad
@@ -283,10 +297,10 @@ class FathersPage(Gtk.Box):
                     pick_pad(self.win, fathers_html(x['q'], self.idx.get(a, {}).get('name', a), x['c'], url), lambda nm: self.win.toast('✓ %s %s' % (_('Added to'), nm)))
                 ab.connect('clicked', to_pad); inner.append(ab)
                 if x.get('w') and x['w'] in data:
-                    b = Gtk.Button(label='📖 ' + x['c'], halign=Gtk.Align.END, tooltip_text=_('Read it where it comes from')); b.add_css_class('flat')
+                    b = Gtk.Button(label='📖 ' + _(x['c']), halign=Gtk.Align.END, tooltip_text=_('Read it where it comes from')); b.add_css_class('flat')
                     b.connect('clicked', lambda _b, x=x: self.open_part(a, x['w'], int(x.get('n') or 0))); inner.append(b)
                 else:
-                    inner.append(Gtk.Label(label='— ' + x['c'], xalign=1, css_classes=['dim-label', 'caption']))
+                    inner.append(Gtk.Label(label='— ' + _(x['c']), xalign=1, css_classes=['dim-label', 'caption']))
                 row = Gtk.ListBoxRow(activatable=False); row.set_child(inner); ex.add_row(row)
             grp.add(ex)
         box.append(grp)
@@ -331,11 +345,11 @@ class FathersPage(Gtk.Box):
         if len(parts) > 1:
             bar = Gtk.ActionBar()
             if n > 0:
-                b = Gtk.Button(label='← ' + (parts[n - 1].get('t') or 'Before')); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+                b = Gtk.Button(label='← ' + (parts[n - 1].get('t') or _('Before'))); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
                 b.connect('clicked', lambda *_: (self.nav.pop(), self.open_part(a, wid, n - 1))); bar.pack_start(b)
             bar.set_center_widget(Gtk.Label(label='%d / %d' % (n + 1, len(parts)), css_classes=['dim-label']))
             if n < len(parts) - 1:
-                b = Gtk.Button(label=(parts[n + 1].get('t') or 'Next') + ' →'); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+                b = Gtk.Button(label=(parts[n + 1].get('t') or _('Next')) + ' →'); b.get_child().set_ellipsize(Pango.EllipsizeMode.END)
                 b.connect('clicked', lambda *_: (self.nav.pop(), self.open_part(a, wid, n + 1))); bar.pack_end(b)
             tv.add_bottom_bar(bar)
         page.set_child(tv); self.nav.push(page)

@@ -70,6 +70,7 @@ class Audio(Gtk.Revealer):
         self.sleep = 'off'; self.sleep_at = 0
         self.want_t = 0              # where to start (Continue, Listen from here)
         self.rate = float(SET.get('audio_rate') or 1)
+        self.mpris = None
         self.player = None
         if Gst:
             self.player = Gst.ElementFactory.make('playbin', 'kjt-player')
@@ -104,6 +105,8 @@ class Audio(Gtk.Revealer):
         self.back_btn.connect('clicked', lambda *_: self.back_to_verse()); row.append(self.back_btn)
         self.more = Gtk.ToggleButton(icon_name='kjt-more-symbolic', tooltip_text=_('More'), valign=Gtk.Align.CENTER, active=bool(SET.get('audio_more')))
         self.more.add_css_class('flat'); row.append(self.more)
+        from . import audiodl
+        self.dl_btn = icon_btn('kjt-download-symbolic', 'Download audio', lambda: self.cur and audiodl.pick(self.win, *self.cur, track=self.track)); row.append(self.dl_btn)   # 4.48: easy to find
         row.append(icon_btn('kjt-close-symbolic', 'Stop', self.stop))
         outer.append(row)
         # row 2: recording, speed, sleep timer, switches, mark as read, keep
@@ -206,6 +209,17 @@ class Audio(Gtk.Revealer):
             self.play_chapter(tr, book, ch, keep_time=True)
 
     # ---------- playing
+    def which(self):
+        """4.48: whose words are heard: "SVD", with the recording's name when there are several"""
+        if not self.cur:
+            return ''
+        from .bible import bible_name
+        n = bible_name(self.cur[0]).split(' · ')[0]; ts = self.tracks.get(self.cur[0]) or []
+        if len(ts) > 1:
+            t = next((x for x in ts if x.get('id') == self.track), None)
+            n += ' · ' + _(t.get('label') or '') if t and t.get('label') else ''
+        return n
+
     def play_chapter(self, tr, book, ch, verse=0, keep_time=False):
         if not self.player:
             self.win.toast(_('Sound is not available on this computer')); return
@@ -213,7 +227,7 @@ class Audio(Gtk.Revealer):
         if not keep_time:
             self.want_t = 0
         self.want_v = int(verse or 0)
-        self.title.set_label('%s %d' % (book_name(book, tr=tr), int(ch))); self.vlabel.set_label('')
+        self.title.set_label('%s %d' % (book_name(book, tr=tr), int(ch))); self.vlabel.set_label(self.which())
         self.draw_mark()
 
         def find():
@@ -483,7 +497,7 @@ class Audio(Gtk.Revealer):
                 else:
                     break
             if v != self.verse:
-                self.verse = v; self.vlabel.set_label(_('verse') + ' %d' % v)
+                self.verse = v; self.vlabel.set_label(_('verse') + ' %d · ' % v + self.which())
                 self.show_verse(v)
             elif time.time() > self.away_until and self.back_btn.get_visible():
                 self.back_btn.set_visible(False); self.show_verse(v)

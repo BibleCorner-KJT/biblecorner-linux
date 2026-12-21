@@ -6,7 +6,35 @@ from gi.repository import Gtk, Pango, Gdk
 BLOCK = {'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'li', 'blockquote', 'tr', 'ul', 'ol', 'section', 'article', 'figure'}
 
 
-def setup_tags(buf, size=1.0, paper=False):
+NASKH = 'KJT Naskh'
+_AR = re.compile('[\u0620-\u06ff]'); _LET = re.compile(r'[^\W\d_]')
+_MARKS = re.compile('[\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06ed]')
+
+
+def arabic(s):
+    """is this text mostly in Arabic letters?"""
+    s = (s or '')[:600]; a = len(_AR.findall(s))
+    return a > 0 and a * 2 > len(_LET.findall(s))
+
+
+def marks_on():
+    from .core import SET
+    return SET.get('ar_marks') is not False
+
+
+def bare(s):
+    """Arabic without its vowel marks, when chosen in Settings › Reading"""
+    return s if marks_on() or not s else _MARKS.sub('', s).replace('\u0671', '\u0627')
+
+
+def bare_at(s, at):
+    return at if marks_on() else at - len(_MARKS.findall(s[:at]))
+
+
+def setup_tags(buf, size=1.0, paper=False, ar=False):
+    from .i18n import ui
+    size = size * (1.3 if paper else 1.15) * (1.2 if ar else 1.0) / ui()   # 4.48: larger letters to read
+    serif = NASKH if ar else 'Serif'; slant = Pango.Style.NORMAL if ar else Pango.Style.ITALIC   # Arabic is never slanted
     t = buf.get_tag_table()
     def tag(name, **props):
         old = t.lookup(name)
@@ -14,22 +42,22 @@ def setup_tags(buf, size=1.0, paper=False):
             t.remove(old)
         buf.create_tag(name, **props)
     tag('b', weight=Pango.Weight.BOLD)
-    tag('i', style=Pango.Style.ITALIC)
+    tag('i', style=slant)
     tag('u', underline=Pango.Underline.SINGLE)
-    tag('h1', weight=Pango.Weight.BOLD, scale=1.6 * size, pixels_above_lines=14, pixels_below_lines=6, family='Serif')
-    tag('h2', weight=Pango.Weight.BOLD, scale=1.35 * size, pixels_above_lines=14, pixels_below_lines=6, family='Serif')
+    tag('h1', weight=Pango.Weight.BOLD, scale=1.6 * size, pixels_above_lines=14, pixels_below_lines=6, family=serif)
+    tag('h2', weight=Pango.Weight.BOLD, scale=1.35 * size, pixels_above_lines=14, pixels_below_lines=6, family=serif)
     tag('h3', weight=Pango.Weight.BOLD, scale=1.15 * size, pixels_above_lines=10, pixels_below_lines=4)
-    tag('p', pixels_below_lines=10, scale=size)
+    tag('p', pixels_below_lines=10, scale=size, **({'family': NASKH} if ar else {}))
     tag('sup', rise=6 * Pango.SCALE, scale=0.7)
     tag('small', scale=0.85)
-    tag('quote', left_margin=24, style=Pango.Style.ITALIC, pixels_below_lines=8, scale=size, paragraph_background='rgba(243,197,72,0.12)')
+    tag('quote', left_margin=24, style=slant, pixels_below_lines=8, scale=size, paragraph_background='rgba(243,197,72,0.12)')
     tag('li', left_margin=22, pixels_below_lines=4, scale=size)
     from .paper import is_dark, theme
     from gi.repository import Adw
     th = theme() if paper else None; dk = is_dark() if paper else Adw.StyleManager.get_default().get_dark()
     tag('a', foreground=(th[3] if th else ('#9db8ff' if dk else '#3d5aa8')), underline=Pango.Underline.SINGLE)
     tag('dim', foreground='#b5a790' if dk else '#6e5f52')
-    tag('verse', scale=size, family='Serif', pixels_below_lines=6)
+    tag('verse', scale=size, family=serif, pixels_below_lines=6)
 
 
 class Render(HTMLParser):
@@ -132,7 +160,7 @@ def html_into(view, s, on_link=None, size=1.0, clear=True):
     buf = view.get_buffer()
     if clear:
         buf.set_text('')
-    setup_tags(buf, size, view.has_css_class('kjt-book') or view.has_css_class('kjt-bible'))
+    setup_tags(buf, size, view.has_css_class('kjt-book') or view.has_css_class('kjt-bible'), arabic(re.sub(r'<[^>]+>', ' ', (s or '')[:3000])))
     r = Render(view, on_link, size)
     r.feed(s or '')
     r.close()

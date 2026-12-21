@@ -223,7 +223,7 @@ class DictPage(Gtk.Box):
             if E:
                 self.open(E[0], select=False)
             else:
-                html_into(self.view, '<p>The Bible Dictionary is not on this computer yet. Choose Downloads in the sidebar.</p>')
+                html_into(self.view, '<p>' + _('The Bible Dictionary is not on this computer yet. Choose Downloads in the sidebar.') + '</p>')
 
     def later(self):
         """wait for a pause in the typing"""
@@ -246,7 +246,7 @@ class DictPage(Gtk.Box):
             if e.get('x'):
                 b.append(Gtk.Label(label=strip_tags(e['x']), xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=['dim-label', 'caption']))
             row.set_child(b); self.list.append(row)
-        self.count.set_label('%d found%s' % (len(found), ' (the first 400 shown)' if len(found) > 400 else ''))
+        self.count.set_label(_('Found: %s') % len(found) + (' ' + _('(the first 400 shown)') if len(found) > 400 else ''))
 
     def open(self, e, select=True):
         self.cur = e
@@ -254,7 +254,7 @@ class DictPage(Gtk.Box):
         src = ''.join('<li><a href="%s">%s</a></li>' % (html.escape(c[2]), html.escape(c[0].title())) for c in (e.get('c') or []) if len(c) > 2 and c[2])
         if 'h' not in e and e.get('make'):
             e['h'] = e['make']()
-        spots = html_into(self.view, '<h1>%s</h1>%s%s%s' % (html.escape(e['t']), name_html(e['id']), e.get('h', ''), ('<h3>Sources</h3><ul>%s</ul>' % src) if src else ''), self.on_link)
+        spots = html_into(self.view, '<h1>%s</h1>%s%s%s' % (html.escape(e['t']), name_html(e['id']), e.get('h', ''), ('<h3>%s</h3><ul>%s</ul>' % (_('Sources'), src)) if src else ''), self.on_link)
         self.fill_verses(spots)
         self.map_btn.set_visible(bool(e.get('map')) or (e['g'] == 'place' and bool(self.place_for(e))))
         if e.get('map') is None and e['g'] == 'place':

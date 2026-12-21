@@ -2,7 +2,7 @@
 import bisect, json, math, os, re, time, unicodedata
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, ref_fix, lang, read_file, version, NET, run_bg
-from .i18n import _
+from .i18n import _, _h, place
 from .study import STUDY, COLORS
 from .richtext import html_into, make_view, setup_tags
 from . import smartsearch
@@ -583,21 +583,29 @@ class BiblePage(Gtk.Box):
             if o:
                 t.remove(o)
             return buf.create_tag(name, **p)
-        fs = 1.15 * self.size
+        # 4.48: larger letters to read; Arabic in its own open letters, larger still, never slanted
+        from .i18n import ui
+        from .richtext import NASKH, arabic, bare, bare_at
+        from .core import bible_lang as _bl0
+        ar = (_bl0(self.tr) or '') == 'ar' or self.tr.startswith(('arb', 'sw-ar', 'sw-Ar'))
+        serif = NASKH if ar else 'Serif'
+        fs = 1.36 * self.size * (1.2 if ar else 1.0) / ui()
+        self.view.set_pixels_inside_wrap(2 if ar else 7)
         from . import paper
         dark = paper.is_dark()
-        tag('title', family='Serif', weight=Pango.Weight.BOLD, scale=1.7 * self.size, pixels_below_lines=16, foreground=paper.colour('title', '#e9c8f0', '#3e093f'))
+        tag('title', family=serif, weight=Pango.Weight.BOLD, scale=1.45 * fs, pixels_below_lines=16, foreground=paper.colour('title', '#e9c8f0', '#3e093f'))
         tag('vn', rise=5 * Pango.SCALE, scale=0.62 * fs, foreground=paper.colour('vn', '#5fc4b5', '#2b8a7e'), weight=Pango.Weight.BOLD)
-        tag('vt', family='Serif', scale=fs)
-        tag('cmp', family='Serif', scale=0.95 * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), style=Pango.Style.ITALIC)
+        tag('vt', family=serif, scale=fs)
+        tag('cmpar', family=NASKH, scale=(1.0 if ar else 1.2) * fs, style=Pango.Style.NORMAL, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'))
+        tag('cmp', family='Serif', scale=(0.8 if ar else 0.95) * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), style=Pango.Style.ITALIC)
         tag('note', scale=0.8 * fs, foreground='#e0b040' if dark else '#9c6b00')
         for c, hx in COLORS.items():
             tag('hl-' + c, background=hx, background_full_height=False, **({'foreground': '#1d1a1f'} if dark else {}))
         tag('sel', background='#6b4d78' if dark else '#e9d8f3')
         tag('red', foreground=paper.colour('red', '#ff8a80', '#b3261e'))
         tag('ms', underline=Pango.Underline.SINGLE, underline_rgba=Gdk.RGBA(red=0.88 if dark else 0.48, green=0.66 if dark else 0.12, blue=0.85 if dark else 0.42, alpha=0.5))   # 4.43: a measure in the text
-        tag('notetext', scale=0.82 * fs, style=Pango.Style.ITALIC, foreground='#e0b040' if dark else '#8a5a00', left_margin=36, pixels_above_lines=2, pixels_below_lines=6)
-        tag('names', scale=0.85 * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), pixels_above_lines=18)
+        tag('notetext', scale=0.78 * fs, style=Pango.Style.NORMAL if ar else Pango.Style.ITALIC, foreground='#e0b040' if dark else '#8a5a00', left_margin=36, pixels_above_lines=2, pixels_below_lines=6)
+        tag('names', scale=0.75 * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), pixels_above_lines=18)
         red = self.red_letters()
         rtl = bible_dir(self.tr)
         self.view.set_direction(Gtk.TextDirection.RTL if rtl else Gtk.TextDirection.LTR)
@@ -608,12 +616,12 @@ class BiblePage(Gtk.Box):
                 self.book = fb; rows = STORE.chapter(self.tr, self.book, self.ch)
         name = book_name(self.book, tr=self.tr)
         self.where_label()
-        full = bible_name(self.tr); self.trlabel.set_label(full.split(' · ')[0]); self.trbtn.set_tooltip_text('Choose the Bible · ' + full)
+        full = bible_name(self.tr); self.trlabel.set_label(full.split(' · ')[0]); self.trbtn.set_tooltip_text(_('Choose the Bible') + ' · ' + full)
         end = buf.get_end_iter
         buf.insert_with_tags_by_name(end(), '%s %d\n' % (name, self.ch), 'title')
         if not rows:
             if STORE.books(self.tr) and not STORE.find_book(self.tr, self.book):
-                buf.insert_with_tags_by_name(end(), '%s does not have this book. Choose another Bible at the top left.\n' % bible_name(self.tr).split(' · ')[0], 'vt')
+                buf.insert_with_tags_by_name(end(), _('%s does not have this book. Choose another Bible at the top left.') % bible_name(self.tr).split(' · ')[0] + '\n', 'vt')
             else:   # 4.47: read from the website, natively, and kept on this computer
                 from . import online
                 if online.can(self.tr, self.book):
@@ -641,16 +649,16 @@ class BiblePage(Gtk.Box):
             start = buf.get_char_count()
             buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
             s2 = buf.get_char_count()
-            plain = re.sub(r'<[^>]+>', '', text).strip()
+            whole = re.sub(r'<[^>]+>', '', text).strip(); plain = bare(whole) if ar else whole
             buf.insert_with_tags_by_name(end(), plain, 'vt')
             # 4.43: measures, weights and coins open a small card
             for ma, mb, mu in measures_find(plain, ms_lang, ms_book, self.ch, v):
                 mt = t.lookup('ms:' + mu) or buf.create_tag('ms:' + mu)
                 buf.apply_tag(mt, buf.get_iter_at_offset(s2 + ma), buf.get_iter_at_offset(s2 + mb)); buf.apply_tag_by_name('ms', buf.get_iter_at_offset(s2 + ma), buf.get_iter_at_offset(s2 + mb))
             rr = red.get(str(v))
-            if rr and rr[0].strip() == plain:
+            if rr and rr[0].strip() == whole:
                 for a, z in rr[1]:
-                    buf.apply_tag_by_name('red', buf.get_iter_at_offset(s2 + a), buf.get_iter_at_offset(min(s2 + z, s2 + len(plain))))
+                    buf.apply_tag_by_name('red', buf.get_iter_at_offset(s2 + (bare_at(whole, a) if ar else a)), buf.get_iter_at_offset(min(s2 + (bare_at(whole, z) if ar else z), s2 + len(plain))))
             r = marks.get(v)
             if r:
                 # 2.15: the colour of a bookmark is the colour of its Study Pads (several pads: the verse in several colours)
@@ -678,7 +686,8 @@ class BiblePage(Gtk.Box):
                 if v in o2:
                     buf.insert(end(), '\n')
                     buf.insert_with_tags_by_name(end(), nm2 + '  ', 'cmp', 'cmpname')
-                    buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', o2[v]).strip(), 'cmp')
+                    ot = re.sub(r'<[^>]+>', '', o2[v]).strip(); oa = arabic(ot)
+                    buf.insert_with_tags_by_name(end(), bare(ot) if oa else ot, 'cmpar' if oa else 'cmp')
             self.vpos.append(start); self.vnum.append(v); self.vend.append(buf.get_char_count())
             buf.insert(end(), '\n' if other else ' ')
         buf.place_cursor(buf.get_start_iter())
@@ -749,7 +758,7 @@ class BiblePage(Gtk.Box):
         b, c = nx
         tv = Gtk.TextView(editable=False, cursor_visible=False, can_focus=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
                           left_margin=self.view.get_left_margin(), right_margin=self.view.get_right_margin(),
-                          top_margin=24, bottom_margin=10, pixels_below_lines=6, pixels_inside_wrap=5)
+                          top_margin=24, bottom_margin=10, pixels_below_lines=6, pixels_inside_wrap=self.view.get_pixels_inside_wrap())
         tv.add_css_class('kjt-bible')
         tv.set_direction(Gtk.TextDirection.RTL if bible_dir(self.tr) else Gtk.TextDirection.LTR)
         buf = tv.get_buffer(); vt = self.view.get_buffer().get_tag_table()
@@ -772,7 +781,9 @@ class BiblePage(Gtk.Box):
             starts.append((end().get_offset(), v))
             buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
             t0 = end().get_offset()
-            buf.insert_with_tags_by_name(end(), re.sub(r'<[^>]+>', '', txt).strip() + ' ', 'vt')
+            from .richtext import bare as _bare, NASKH as _NK
+            pt = re.sub(r'<[^>]+>', '', txt).strip()
+            buf.insert_with_tags_by_name(end(), (_bare(pt) if vt.lookup('vt') is not None and vt.lookup('vt').get_property('family') == _NK else pt) + ' ', 'vt')
             rec = marks.get(v)   # 4.29: its bookmarks in their Study Pads' colour, as in the chapter above
             if rec:
                 from . import paper
@@ -1073,7 +1084,7 @@ class BiblePage(Gtk.Box):
             self.win.toast(('Highlighted: ' if color else 'Bookmarked: ') + self.sel_label.get_label(), undo=lambda: STUDY.delete(r))
         elif color and color != old.get('color'):
             prev = old.get('color')
-            self.win.toast('Colour changed', undo=lambda: STUDY.set_color(r, prev))
+            self.win.toast(_('Colour changed'), undo=lambda: STUDY.set_color(r, prev))
         GLib.idle_add(lambda: (self.update_bar(), False)[1])
         return r
 
@@ -1110,7 +1121,7 @@ class BiblePage(Gtk.Box):
         r = self.current()
         if r and r.get('color'):
             prev = r['color']; STUDY.set_color(r, None)
-            self.win.toast('Colour removed (the bookmark stays)', undo=lambda: STUDY.set_color(r, prev))
+            self.win.toast(_('Colour removed (the bookmark stays)'), undo=lambda: STUDY.set_color(r, prev))
 
     def remove(self):
         """remove the bookmark (and its colour, note and Study Pads), with Undo"""
@@ -1125,7 +1136,7 @@ class BiblePage(Gtk.Box):
                 STUDY.set_note(n, keep['note'])
             if keep.get('tags'):
                 STUDY.set_tags(dict(n, note=keep.get('note', '')), keep['tags'])
-        self.win.toast('Bookmark removed: ' + self.sel_label.get_label(), undo=undo)
+        self.win.toast(_('Bookmark removed:') + ' ' + self.sel_label.get_label(), undo=undo)
 
     def record(self):
         return STUDY.in_chapter(self.tr, self.book, self.ch).get(min(self.sel)) or self.bookmark()
@@ -1139,14 +1150,14 @@ class BiblePage(Gtk.Box):
         d.set_extra_child(sc)
         d.add_response('cancel', 'Cancel')
         if r.get('note'):
-            d.add_response('delete', 'Delete note'); d.set_response_appearance('delete', Adw.ResponseAppearance.DESTRUCTIVE)
+            d.add_response('delete', _('Delete note')); d.set_response_appearance('delete', Adw.ResponseAppearance.DESTRUCTIVE)
         d.add_response('save', 'Save'); d.set_response_appearance('save', Adw.ResponseAppearance.SUGGESTED)
         def resp(dlg, res):
             if res == 'save':
                 b = tvw.get_buffer(); STUDY.set_note(r, b.get_text(b.get_start_iter(), b.get_end_iter(), False).strip()[:5000])
             elif res == 'delete':
                 old = r.get('note', ''); STUDY.set_note(r, '')
-                self.win.toast('Note deleted', undo=lambda: STUDY.set_note(r, old))
+                self.win.toast(_('Note deleted'), undo=lambda: STUDY.set_note(r, old))
         d.connect('response', resp); d.present(self.win)
         GLib.idle_add(lambda: (tvw.grab_focus(), False)[1])
 
@@ -1273,7 +1284,7 @@ class BiblePage(Gtk.Box):
                     tint(b, pc)
                 b.connect('clicked', lambda _b, v=v, ve=ve: self.choose_range(v, ve))
                 rc = Gtk.GestureClick(button=3); rc.connect('pressed', lambda *_a, v=v, ve=ve: (self.choose_range(v, ve), self.edit())); b.add_controller(rc)
-                b.set_tooltip_text(((r.get('note') or '').strip()[:300] + '\n' if r.get('note') else '') + 'Click to choose it · right-click to edit')
+                b.set_tooltip_text(((r.get('note') or '').strip()[:300] + '\n' if r.get('note') else '') + _('Click to choose it · right-click to edit'))
                 fb.append(b)
             self.info.append(fb)
         names = self.chapter_names()
@@ -1322,7 +1333,7 @@ class BiblePage(Gtk.Box):
         from .chapter_people import PEOPLE
         key = '%s.%d' % (canon(self.book), self.ch)
         sdir = os.path.join(os.path.dirname(__file__), 'saints')
-        people = [(r[0], r[1]) for r in PEOPLE if (' ' + r[2] + ' ').find(' ' + key + ' ') >= 0 and os.path.exists(os.path.join(sdir, r[0] + '.jpg'))]
+        people = [(r[0], _(r[1])) for r in PEOPLE if (' ' + r[2] + ' ').find(' ' + key + ' ') >= 0 and os.path.exists(os.path.join(sdir, r[0] + '.jpg'))]
         from .maps import M
         if not M.ok:
             try:
@@ -1478,7 +1489,7 @@ class BiblePage(Gtk.Box):
         found = []
         for r in PEOPLE:
             if (' ' + r[2] + ' ').find(' ' + key[:-1] + ' ') >= 0:
-                found.append((r[0], r[1], 'person'))
+                found.append((r[0], _(r[1]), 'person'))
         pe = read_file('dictionary/people.json') or {}
         for r in pe.get('p', []):
             if (' ' + r[5]).find(' ' + key) >= 0:
@@ -1487,7 +1498,7 @@ class BiblePage(Gtk.Box):
         nm = (read_file('maps/names-%s.json' % lang()) or {}) if lang() != 'en' else {}
         for r in pl.get('p', []):
             if (' ' + r[6]).find(' ' + key) >= 0:
-                found.append((r[7] or 'p-' + r[0], nm.get(r[0]) or r[1], 'place'))
+                found.append((r[7] or 'p-' + r[0], nm.get(r[0]) or place(r[1]), 'place'))
         seen, items = set(), []
         for i, n, kind in found:
             if i not in seen:
@@ -1517,16 +1528,16 @@ class BiblePage(Gtk.Box):
         d = read_file('xref/%s.json' % canon(self.book))
         h = ['<h2>%s %d</h2>' % (esc(book_name(self.book, tr=self.tr)), self.ch)]
         if d is None:
-            h.append('<p>The cross-references are not on this computer yet. Open Downloads and bring everything up to date.</p>')
+            h.append(_h('<p>The cross-references are not on this computer yet. Open Downloads and bring everything up to date.</p>'))
         else:
             verses = sorted(self.sel) if self.sel else [v for v in self.vnum if '%d:%d' % (self.ch, v) in d]
             if not self.sel:
-                h.append('<p><small>The whole chapter. Choose a verse to see only its own.</small></p>')
+                h.append(_h('<p><small>The whole chapter. Choose a verse to see only its own.</small></p>'))
             for v in verses:
                 refs = d.get('%d:%d' % (self.ch, v)) or []
                 h.append('<h3>v. %d</h3>' % v)
                 if not refs:
-                    h.append('<p><small>None.</small></p>')
+                    h.append(_h('<p><small>None.</small></p>'))
                 for ref in refs:
                     label, text, href = self.ref_text(ref)
                     h.append('<p><a href="%s">%s</a> <small>%s</small></p>' % (esc(href or ''), esc(label), esc(text[:240] + ('…' if len(text) > 240 else ''))))
@@ -1537,21 +1548,21 @@ class BiblePage(Gtk.Box):
         d = read_file('words/%s.json.gz' % canon(self.book))
         h = []
         if d is None:
-            h.append('<p>The words of the original are not on this computer yet. Open Downloads and bring everything up to date.</p>')
+            h.append(_h('<p>The words of the original are not on this computer yet. Open Downloads and bring everything up to date.</p>'))
         elif not self.sel:
-            h.append('<p>Choose a verse (click it) to see its words in the original language.</p>')
+            h.append(_h('<p>Choose a verse (click it) to see its words in the original language.</p>'))
         else:
             for v in sorted(self.sel)[:6]:
                 ws = (d.get(str(self.ch)) or {}).get(str(v)) or []
                 h.append(ref_fix('<h3>%s %d:%d</h3>' % (esc(book_name(self.book, tr=self.tr)), self.ch, v), tr=self.tr))
                 if not ws:
-                    h.append('<p><small>Not available for this verse.</small></p>')
+                    h.append(_h('<p><small>Not available for this verse.</small></p>'))
                 gram = read_file('words/morph.json.gz') or {}   # 2.10: the grammar of each word (STEPBible)
                 for w in ws:
                     orig, tl, gloss, num, mo = (list(w) + ['', '', '', '', ''])[:5]
                     g = gram.get(mo) if mo else ''
                     h.append('<p><b>%s</b>  <i>%s</i> — %s  <a href="strong:%s"><small>%s</small></a>%s</p>' % (esc(orig), esc(tl), esc(gloss), esc(num), esc(num), ('<br><small>📐 %s</small>' % esc(g)) if g else ''))
-            h.append('<p><small>The Greek (Byzantine text) and Hebrew words, with their meanings and Strong\'s numbers: STEPBible.org (CC BY 4.0).</small></p>')
+            h.append(_h('<p><small>The Greek (Byzantine text) and Hebrew words, with their meanings and Strong\'s numbers: STEPBible.org (CC BY 4.0).</small></p>'))
         html_into(self.words_view, ''.join(h), self.on_link, 0.95)
 
     # ---------- the side: the Church Fathers, or what was found ----------
@@ -1595,7 +1606,7 @@ class BiblePage(Gtk.Box):
         names = (STORE.kv('info') or {}).get('fathers', {})
         h = ['<h2>%s %d</h2>' % (book_name(self.book, tr=self.tr), self.ch)]
         if d is None:
-            h.append('<p>The Church Fathers\' commentary is not on this computer yet. Open Downloads to keep it.</p>')
+            h.append(_h('<p>The Church Fathers\' commentary is not on this computer yet. Open Downloads to keep it.</p>'))
         else:
             want = set(self.sel)
             rows = []
@@ -1607,16 +1618,16 @@ class BiblePage(Gtk.Box):
                 rows.append((v1, v2, (names.get(a) or [a, '', 9999])[2], a, d['s'][r[3]] if r[3] < len(d['s']) else '', r[4]))
             rows.sort(key=lambda x: (x[0], x[1], x[2]))
             if not rows:
-                h.append('<p>Nothing on %s.</p>' % ('these verses' if want else 'this chapter'))
+                h.append(_h('<p>The Fathers say nothing on this verse in the writings we have.</p>' if want else '<p>Nothing from the Fathers on this chapter in the writings we have.</p>'))
             elif want:
-                h.append('<p><small>On the verses you chose. Clear the choice to see the whole chapter.</small></p>')
-            for v1, v2, _, a, src, q in rows:
+                h.append(_h('<p><small>On the verses you chose. Clear the choice to see the whole chapter.</small></p>'))
+            for v1, v2, _o, a, src, q in rows:
                 nm, yrs, _y = names.get(a) or [a, '', 9999]
-                vv = ('v. %d' % v1 + ('–%d' % v2 if v2 > v1 else '')) if v1 else 'the chapter'
+                vv = ('v. %d' % v1 + ('–%d' % v2 if v2 > v1 else '')) if v1 else _('the chapter')
                 if 'Catena Aurea' in src:
-                    src = 'from the Catena Aurea'
+                    src = _('from the Catena Aurea')
                 q = re.sub(r'^\(in loco\.?\)\s*', '', q)
-                h.append('<h3>%s</h3><p><small>%s%s</small></p><blockquote>%s</blockquote><p><small>%s</small></p>' % (esc(nm), (esc(yrs) + ' · ') if yrs else '', vv, esc(q), esc(src)))
+                h.append('<h3>%s</h3><p><small>%s%s</small></p><blockquote>%s</blockquote><p><small>%s</small></p>' % (esc(_(nm)), (esc(yrs) + ' · ') if yrs else '', vv, esc(q), esc(src)))
         try:
             from .library import commentaries_html
             h.append(commentaries_html(self.book, self.ch, sorted(set(self.sel))))
@@ -1826,11 +1837,11 @@ class BiblePage(Gtk.Box):
         e = lex.get(num) or lex.get(num[0] + num[1:].zfill(4))
         h = ['<p><a href="words:back">← Back to the verse</a></p>']
         if not e:
-            h.append('<p>%s is not in the lexicon on this computer.</p>' % esc(num))
+            h.append(_h('<p>%s is not in the lexicon on this computer.</p>') % esc(num))
         else:
             lemma, tl, gloss, defin = (list(e) + ['', '', '', ''])[:4]
             h.append('<h2>%s</h2><p><i>%s</i> — <b>%s</b>  <small>%s</small></p><p>%s</p>' % (esc(lemma), esc(tl), esc(gloss), esc(num), esc(defin).replace('; ', '<br>')))
-            h.append('<p><small>STEPBible.org brief lexicons (CC BY 4.0).</small></p>')
+            h.append(_h('<p><small>STEPBible.org brief lexicons (CC BY 4.0).</small></p>'))
         html_into(self.words_view, ''.join(h), lambda href: self.show_words() if href == 'words:back' else self.on_link(href), 0.95)
 
     compact = False
