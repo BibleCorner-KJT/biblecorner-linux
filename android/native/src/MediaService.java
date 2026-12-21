@@ -27,7 +27,7 @@ public class MediaService extends Service {
     boolean playing = false;
     long pos = -1, dur = 0; float speed = 1f;
 
-    String str(String name, String dflt) { try { int id = getResources().getIdentifier(name, "string", getPackageName()); return id != 0 ? getString(id) : dflt; } catch (Throwable t) { return dflt; } }
+    String str(String name, String dflt) { if (!name.equals("app_name")) { K.init(this); return T.t(dflt); }   /* 4.48: in the app's own language */ try { int id = getResources().getIdentifier(name, "string", getPackageName()); return id != 0 ? getString(id) : dflt; } catch (Throwable t) { return dflt; } }
 
     @Override
     public void onCreate() {

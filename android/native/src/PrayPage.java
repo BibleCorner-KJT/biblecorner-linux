@@ -173,7 +173,7 @@ final class PrayPage implements Main.Page {
     }
 
     void send(final TextView msg, final String ok, final String bad) {
-        if (!Net.online()) { if (msg != null) msg.setText("✓ Kept on the phone. It will be sent by itself when you are back online."); return; }
+        if (!Net.online()) { if (msg != null) msg.setText(T.t("✓ Kept on the phone. It will be sent by itself when you are back online.")); return; }
         if (msg != null) msg.setText(T.t("Sending…"));
         K.bg(new K.Work<Boolean>() { public Boolean run() throws Exception { return sendAll(); } }, new K.Done<Boolean>() { public void done(Boolean r, Throwable e) {
             if (msg == null) return;
@@ -214,7 +214,7 @@ final class PrayPage implements Main.Page {
         if (q != null && q.optString("text").length() > 0) {
             LinearLayout hero = new LinearLayout(m); hero.setOrientation(LinearLayout.VERTICAL); hero.setPadding(K.dp(18), K.dp(14), K.dp(18), K.dp(14));
             hero.setBackground(K.round(K.dark() ? 0xff2d1f35 : 0xfff4e9f8, 16));
-            TextView qt = K.para(m, "“" + q.optString("text") + "”", 16, K.fg()); qt.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC); hero.addView(qt);
+            TextView qt = K.para(m, T.q(q.optString("text")), 18, K.fg()); K.reading(qt, q.optString("text"), 18, true); hero.addView(qt);
             if (q.optString("ref").length() > 0) hero.addView(ref(q.optString("ref"), q.optString("href")));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, K.dp(6), 0, K.dp(6)); box.addView(hero, lp);
         }
@@ -225,7 +225,7 @@ final class PrayPage implements Main.Page {
             c.addView(K.text(m, p.optString("icon", "📿"), 28, K.fg(), false));
             LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(12), 0, 0, 0);
             col.addView(K.text(m, p.optString("title"), 16, K.fg(), true));
-            JSONArray b = p.optJSONArray("blocks"); String first = b != null && b.length() > 0 ? b.optJSONObject(0).optString("t").replaceAll("\\s+", " ") : "";
+            JSONArray b = p.optJSONArray("blocks"); String first = b != null && b.length() > 0 ? T.t(b.optJSONObject(0).optString("t")).replaceAll("\\s+", " ") : "";
             TextView s = K.text(m, first, 13, K.dim(), false); s.setMaxLines(2); s.setEllipsize(android.text.TextUtils.TruncateAt.END); col.addView(s);
             c.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
             c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
@@ -245,9 +245,9 @@ final class PrayPage implements Main.Page {
         JSONArray b = p.optJSONArray("blocks");
         for (int i = 0; b != null && i < b.length(); i++) {
             JSONObject x = b.optJSONObject(i);
-            TextView t = K.para(m, x.optString("t"), 17.5f, K.fg()); t.setTypeface(android.graphics.Typeface.SERIF, x.optBoolean("poem") ? android.graphics.Typeface.ITALIC : android.graphics.Typeface.NORMAL);
+            TextView t = K.para(m, x.optString("t"), 19, K.fg()); K.reading(t, t.getText(), 19, x.optBoolean("poem"));
             t.setPadding(x.optBoolean("q") ? K.dp(14) : 0, K.dp(6), 0, K.dp(6));
-            c.addView(t); all.append(x.optString("t")).append("\n\n");
+            c.addView(t); all.append(T.t(x.optString("t"))).append("\n\n");
         }
         if (p.optString("ref").length() > 0) { c.addView(ref(p.optString("ref"), p.optString("href"))); all.append("— ").append(p.optString("ref")); }
         final String txt = all.toString().trim();
@@ -317,7 +317,7 @@ final class PrayPage implements Main.Page {
             final Button pb = K.pill(m, (prayed.has(key) ? "✓ " : "🙏 ") + "I prayed", prayed.has(key), null);
             pb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 try { if (prayed.has(key)) prayed.remove(key); else prayed.put(key, System.currentTimeMillis() / 1000); Db.get().setKv("prayed", prayed.toString()); } catch (Throwable t) {}
-                pb.setText((prayed.has(key) ? "✓ " : "🙏 ") + "I prayed");
+                pb.setText((prayed.has(key) ? "✓ " : "🙏 ") + T.t("I prayed"));
             } });
             row.addView(pb);
             if (it.optJSONObject("form") != null) row.addView(K.pill(m, "💬 Reply", false, new View.OnClickListener() { public void onClick(View v) { reply(c, it); v.setEnabled(false); } }));

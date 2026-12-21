@@ -124,7 +124,7 @@ final class ChurchPage implements Main.Page {
     }
 
     static JSONObject json(String s) { try { return new JSONObject(s); } catch (Throwable t) { return new JSONObject(); } }
-    void say(String t) { status.setText(t); }
+    void say(String t) { status.setText(T.t(t)); }
 
     // ---------- a church: [id,name,kind,jur,addr,city,region,postcode,country,lat,lon,web,phone,times,name_en,email,contact,names,pic] ----------
     static JSONObject rowOf(JSONArray r) {
@@ -233,7 +233,7 @@ final class ChurchPage implements Main.Page {
         K.bg(new K.Work<JSONObject>() { public JSONObject run() { return index(); } }, new K.Done<JSONObject>() { public void done(JSONObject ix, Throwable e) {
             if (ix == null) ix = new JSONObject();
             cells = ix.optJSONArray("cells") != null ? ix.optJSONArray("cells") : new JSONArray();
-            if (cells.length() > 0) { if (found.isEmpty()) { int n = ix.optInt("n"); say(String.format(java.util.Locale.US, "%,d", n) + " Orthodox churches and monasteries in " + ix.optString("countries") + " countries. Search, press Near me, or zoom in on the map."); } }
+            if (cells.length() > 0) { if (found.isEmpty()) { int n = ix.optInt("n"); say(T.f("%s Orthodox churches and monasteries in %s countries. Search, press Near me, or zoom in on the map.", String.format(java.util.Locale.US, "%,d", n), ix.optString("countries"))); } }
             else say(T.t("The church directory could not be reached. Check the internet, then try again."));
             bubbles();
         } });
@@ -374,7 +374,7 @@ final class ChurchPage implements Main.Page {
         if (lab != null) label = lab;
         List<JSONObject> rows = found.size() > MAXLIST ? found.subList(0, MAXLIST) : found;
         int n = rows.size();
-        say(n > 0 ? "Churches found: " + n + (label.length() > 0 ? " · " + label : "") : T.t("No churches found here yet. Try a larger town nearby."));
+        say(n > 0 ? T.t("Churches found") + ": " + n + (label.length() > 0 ? " · " + label : "") : T.t("No churches found here yet. Try a larger town nearby."));
         if (n > 0) {
             boolean mode = T.t("In this part of the map").equals(label);
             list.addView(head((mode ? "🗺 In this area" : center != null ? "📍 Nearest churches" : "🔎 Search results") + " (" + n + ")"));
@@ -403,7 +403,7 @@ final class ChurchPage implements Main.Page {
         top.addView(K.text(m, KIND_ICON[kindIndex(r.optString("kind"))], 22, K.fg(), false));
         LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(K.dp(10), 0, 0, 0);
         col.addView(K.text(m, name(r), 16, K.fg(), true));
-        String sub = KIND_NAMES[kindIndex(r.optString("kind"))] + " · " + (JURS.containsKey(r.optString("jur")) ? JURS.get(r.optString("jur")) : JURS.get("other"));
+        String sub = T.t(KIND_NAMES[kindIndex(r.optString("kind"))]) + " · " + T.t(JURS.containsKey(r.optString("jur")) ? JURS.get(r.optString("jur")) : JURS.get("other"));
         double d = r.has("d") ? r.optDouble("d") : -1; if (d >= 0) sub += " · " + dist(d);
         TextView st = K.text(m, sub, 13, K.dim(), false); st.setMaxLines(2); col.addView(st);
         top.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
@@ -509,7 +509,7 @@ final class ChurchPage implements Main.Page {
         final String u = url + String.format(java.util.Locale.US, "%f,%f;%f,%f?overview=full&geometries=geojson&steps=true", start[1], start[0], r.optDouble("lon"), r.optDouble("lat"));
         K.bg(new K.Work<JSONObject>() { public JSONObject run() throws Exception { return new JSONObject(new String(Net.get(u, null, 40000, true), "UTF-8")); } }, new K.Done<JSONObject>() { public void done(JSONObject j, Throwable e) {
             JSONArray rts = j == null ? null : j.optJSONArray("routes");
-            if (j == null || !"Ok".equals(j.optString("code")) || rts == null || rts.length() == 0) { msg.setText("No way was found. Try another way of travelling."); return; }
+            if (j == null || !"Ok".equals(j.optString("code")) || rts == null || rts.length() == 0) { msg.setText(T.t("No way was found. Try another way of travelling.")); return; }
             JSONObject rt = rts.optJSONObject(0);
             map.route.clear(); JSONArray co = rt.optJSONObject("geometry") != null ? rt.optJSONObject("geometry").optJSONArray("coordinates") : null;
             List<double[]> pts = new ArrayList<>();
@@ -537,16 +537,16 @@ final class ChurchPage implements Main.Page {
 
     static String stepText(JSONObject st) {
         JSONObject mv = st.optJSONObject("maneuver"); if (mv == null) mv = new JSONObject();
-        String t = mv.optString("type"), mod = mv.optString("modifier"), nm = st.optString("name"), on = nm.length() > 0 ? " onto " + nm : "";
-        if (t.equals("depart")) return "Head out" + on;
-        if (t.equals("arrive")) return "⛪ You have arrived";
-        if (t.startsWith("roundabout") || t.startsWith("rotary") || t.startsWith("exit r")) { int n = mv.optInt("exit"); return (n > 0 ? "At the roundabout, take exit " + n : "At the roundabout") + on; }
-        if ((t.equals("fork") || t.endsWith("ramp")) && mod.contains("left")) return "Keep left" + on;
-        if ((t.equals("fork") || t.endsWith("ramp")) && mod.contains("right")) return "Keep right" + on;
-        if (t.equals("new name") || (t.equals("continue") && (mod.equals("straight") || mod.isEmpty()))) return nm.length() > 0 ? "Go straight on" + on : "";
+        String t = mv.optString("type"), mod = mv.optString("modifier"), nm = st.optString("name"), on = nm.length() > 0 ? " · " + nm : "";
+        if (t.equals("depart")) return T.t("Head out") + on;
+        if (t.equals("arrive")) return T.t("⛪ You have arrived");
+        if (t.startsWith("roundabout") || t.startsWith("rotary") || t.startsWith("exit r")) { int n = mv.optInt("exit"); return (n > 0 ? T.f("At the roundabout, take exit %s", n) : T.t("At the roundabout")) + on; }
+        if ((t.equals("fork") || t.endsWith("ramp")) && mod.contains("left")) return T.t("Keep left") + on;
+        if ((t.equals("fork") || t.endsWith("ramp")) && mod.contains("right")) return T.t("Keep right") + on;
+        if (t.equals("new name") || (t.equals("continue") && (mod.equals("straight") || mod.isEmpty()))) return nm.length() > 0 ? T.t("Go straight on") + on : "";
         switch (mod) {
-            case "left": return "Turn left" + on; case "right": return "Turn right" + on; case "slight left": return "Turn slightly left" + on; case "slight right": return "Turn slightly right" + on;
-            case "sharp left": return "Turn sharp left" + on; case "sharp right": return "Turn sharp right" + on; case "straight": return "Go straight on" + on; case "uturn": return "Make a U-turn" + on;
+            case "left": return T.t("Turn left") + on; case "right": return T.t("Turn right") + on; case "slight left": return T.t("Turn slightly left") + on; case "slight right": return T.t("Turn slightly right") + on;
+            case "sharp left": return T.t("Turn sharp left") + on; case "sharp right": return T.t("Turn sharp right") + on; case "straight": return T.t("Go straight on") + on; case "uturn": return T.t("Make a U-turn") + on;
         }
         return nm.length() > 0 ? T.t("Go straight on") + on : "";
     }

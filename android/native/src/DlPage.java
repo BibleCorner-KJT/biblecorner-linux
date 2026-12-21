@@ -45,7 +45,7 @@ final class DlPage implements Main.Page {
     boolean wasBusy;
     void tick() {
         progress.setVisibility(Dl.busy ? View.VISIBLE : View.GONE);
-        if (Dl.busy) { wasBusy = true; bar.setProgress((int) (1000L * Dl.done.get() / Math.max(1, Dl.total.get()))); what.setText(Dl.what.isEmpty() ? "Getting ready…" : Dl.what); }
+        if (Dl.busy) { wasBusy = true; bar.setProgress((int) (1000L * Dl.done.get() / Math.max(1, Dl.total.get()))); what.setText(Dl.what.isEmpty() ? T.t("Getting ready…") : Dl.what); }
         else if (wasBusy && root.isAttachedToWindow()) {   // 4.3: only when a download has just ended (it called itself for ever before)
             wasBusy = false;
             show();
@@ -86,10 +86,10 @@ final class DlPage implements Main.Page {
         String name = v != null ? v.optString(1, tr) : K.bibleName(tr);
         int dot = name.lastIndexOf(" · "); if (dot > 0) name = name.substring(0, dot);
         boolean nt = name.contains("(New Testament)"); name = name.replace(" (New Testament)", "");
-        StringBuilder sub = new StringBuilder(lang != null ? lang : (v != null ? v.optString(0) : ""));
+        StringBuilder sub = new StringBuilder(T.t(lang != null ? lang : (v != null ? v.optString(0) : "")));
         if (nt) sub.append(" · New Testament only");
         if (tr.equals(K.defaultBible(K.lang())) || tr.equals("eng-kjv")) sub.append(" · ☦ recommended");
-        if (here) { int n = Db.get().books(tr).size(); sub.append(" · ").append(n).append(n == 1 ? " book" : " books"); }
+        if (here) { int n = Db.get().books(tr).size(); sub.append(" · ").append(T.f("%s books", n)); }
         LinearLayout r = new LinearLayout(m); r.setGravity(android.view.Gravity.CENTER_VERTICAL); r.setPadding(K.dp(18), K.dp(10), K.dp(12), K.dp(10));
         r.addView(K.text(m, here ? "✓" : "–", 18, here ? 0xff2e7d32 : K.dim(), true), new LinearLayout.LayoutParams(K.dp(26), -2));
         LinearLayout col = new LinearLayout(m); col.setOrientation(LinearLayout.VERTICAL);
@@ -102,6 +102,14 @@ final class DlPage implements Main.Page {
         } else r.addView(K.pill(m, T.t("Keep"), true, new View.OnClickListener() { public void onClick(View x) { Dl.start(one(tr), null, false, false); K.toast(T.t("Downloading ") + K.shortBible(tr) + "…"); } }));
         r.setBackgroundResource(android.R.drawable.list_selector_background);
         return r;
+    }
+
+    int audioHead = -1;
+    /** opens Downloads at the Audio Bibles */
+    static void audio(final Main m) {
+        K.put("dl_open_audio", "1"); m.show("downloads", true);
+        final DlPage p = (DlPage) m.pages.get("downloads"); if (p == null) return;
+        p.box.post(new Runnable() { public void run() { View v = p.audioHead >= 0 ? p.box.getChildAt(p.audioHead) : null; View o = (View) p.box.getParent(); if (v != null && o instanceof android.widget.ScrollView) ((android.widget.ScrollView) o).scrollTo(0, v.getTop()); } });
     }
 
     String filter = "";
@@ -118,13 +126,22 @@ final class DlPage implements Main.Page {
         } });
         // the Bibles here
         final List<String> have = Db.get().bibles();
-        section("have", "📖", T.t("Bibles on this phone"), have.size() + (have.size() == 1 ? T.t(" Bible") : T.t(" Bibles")), true, new Fill() { public void fill(LinearLayout in) {
+        section("have", "📖", T.t("Bibles on this phone"), T.f("%s Bibles", have.size()), true, new Fill() { public void fill(LinearLayout in) {
             for (String tr : have) { in.addView(bibleRow(tr, true, null)); in.addView(K.divider(m)); }
+        } });
+        // 4.48: the recordings, right after the Bibles
+        final File audio = Db.get().file("audio");
+        audioHead = box.getChildCount();
+        section("audio", "🎧", T.t("Audio Bibles"), audio.exists() && size(audio) > 0 ? T.t("On this phone") + ": " + Audio.mb(size(audio)) : T.t("Listen without the internet"), true, new Fill() { public void fill(LinearLayout in) {
+            Audio.list(m, in, new Runnable() { public void run() { if (root.isAttachedToWindow()) show(); } });
+            if (audio.exists() && size(audio) > 0) in.addView(K.row(m, "Remove the recordings kept here", Audio.mb(size(audio)), new View.OnClickListener() { public void onClick(View v) {
+                new AlertDialog.Builder(m).setTitle(T.t("Remove the recordings?")).setMessage(T.t("They can be kept again at any time.")).setPositiveButton(T.t("Remove"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { delete(Db.get().file("audio")); show(); } }).setNegativeButton(T.t("Cancel"), null).show();
+            } }));
         } });
         // more Bibles, by language
         final JSONObject vers = K.info().optJSONObject("versions");
         int more = 0; if (vers != null) { Iterator<String> it = vers.keys(); while (it.hasNext()) if (!have.contains(it.next())) more++; }
-        section("more", "➕", T.t("More Bibles"), vers == null ? T.t("The list comes with the internet") : more + T.t(" Bibles in many languages"), false, new Fill() { public void fill(LinearLayout in) {
+        section("more", "➕", T.t("More Bibles"), vers == null ? T.t("The list comes with the internet") : T.f("%s Bibles in many languages", more), false, new Fill() { public void fill(LinearLayout in) {
             if (vers == null) { in.addView(K.para(m, "   Open this page once with the internet to see the Bibles you can keep.", 14, K.dim())); return; }
             final android.widget.EditText q = new android.widget.EditText(m); q.setHint(T.t("🔎 Search a language or a Bible")); q.setSingleLine(true); q.setText(filter); q.setTextColor(K.fg());
             LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2); ql.setMargins(K.dp(12), K.dp(6), K.dp(12), K.dp(4)); in.addView(q, ql);
@@ -142,7 +159,7 @@ final class DlPage implements Main.Page {
                 for (final Map.Entry<String, List<String>> e : byLang.entrySet()) {
                     final String key = "lang_" + e.getKey(); final boolean open = f.length() > 0 || isOpen(key, false);
                     LinearLayout h = new LinearLayout(m); h.setGravity(android.view.Gravity.CENTER_VERTICAL); h.setPadding(K.dp(18), K.dp(12), K.dp(16), K.dp(12));
-                    h.addView(K.text(m, (open ? "▾  " : "▸  ") + e.getKey(), 15.5f, K.fg(), true), new LinearLayout.LayoutParams(0, -2, 1));
+                    h.addView(K.text(m, (open ? "▾  " : "▸  ") + T.t(e.getKey()), 15.5f, K.fg(), true), new LinearLayout.LayoutParams(0, -2, 1));
                     h.addView(K.text(m, "" + e.getValue().size(), 13, K.dim(), false));
                     h.setBackgroundResource(android.R.drawable.list_selector_background);
                     h.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { K.put("dl_open_" + key, open ? "0" : "1"); show(); } });
@@ -173,13 +190,6 @@ final class DlPage implements Main.Page {
         section("games", "🎲", T.t("Good Fun games"), T.t("Kept when opened once with the internet"), false, new Fill() { public void fill(LinearLayout in) {
             in.addView(K.row(m, "Open Good Fun", "Open the games once with the internet: they are then kept and play without it.", new View.OnClickListener() { public void onClick(View v) { m.show("fun", true); } }));
         } });
-        final File audio = Db.get().file("audio");
-        section("audio", "🎧", T.t("Recordings"), audio.exists() ? mb(size(audio)) + " kept" : T.t("None kept yet"), false, new Fill() { public void fill(LinearLayout in) {
-            in.addView(K.para(m, "   To keep a chapter's recording: Listen, then ⋮ › Keep this chapter on the phone.", 13.5f, K.dim()));
-            if (audio.exists()) in.addView(K.row(m, "Remove the recordings kept here", mb(size(audio)), new View.OnClickListener() { public void onClick(View v) {
-                new AlertDialog.Builder(m).setTitle("Remove the recordings?").setMessage("They can be kept again at any time.").setPositiveButton("Remove", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { delete(Db.get().file("audio")); show(); } }).setNegativeButton("Cancel", null).show();
-            } }));
-        } });
         android.widget.Button all = K.button(m, T.t("Bring everything up to date"), true);
         all.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Dl.start(have.isEmpty() ? one(K.defaultBible(K.lang())) : have, langs(), true, true); } });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(K.dp(16), K.dp(20), K.dp(16), 0); box.addView(all, lp);
@@ -202,20 +212,19 @@ final class DlPage implements Main.Page {
             List<String> b = new ArrayList<>(); String def = K.defaultBible(l);
             if (!Db.get().bibles().contains(def)) b.add(def);
             if (Net.online()) Dl.start(b, one(l), false, false); else K.toast("The new language's files come with the internet");
-            m.pages.remove("dict"); m.pages.remove("today");
-            show();
+            Main.reopen = "downloads"; m.recreate();   // 4.48: every screen is made again in the new language, with its direction and its size of letters
         } }).show();
     }
 
     void pickBible(final List<String> trs) {
         String[] names = new String[trs.size()]; for (int i = 0; i < trs.size(); i++) names[i] = K.bibleName(trs.get(i));
-        new AlertDialog.Builder(m).setTitle("Keep on this phone").setItems(names, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { Dl.start(one(trs.get(i)), null, false, false); } }).show();
+        new AlertDialog.Builder(m).setTitle(T.t("Keep on this phone")).setItems(names, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { Dl.start(one(trs.get(i)), null, false, false); } }).show();
     }
 
     void remove(final String tr) {
         if (Db.get().bibles().size() <= 1) { K.toast("Keep at least one Bible"); return; }
         new AlertDialog.Builder(m).setTitle(T.t("Remove ") + K.shortBible(tr) + "?").setMessage(T.t("It can be downloaded again at any time."))
-            .setPositiveButton("Remove", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Db.get().deleteBible(tr); show(); } })
+            .setPositiveButton(T.t("Remove"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Db.get().deleteBible(tr); show(); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }
 }

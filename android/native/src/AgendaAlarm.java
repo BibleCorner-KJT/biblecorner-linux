@@ -52,7 +52,7 @@ public class AgendaAlarm extends BroadcastReceiver {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null)
-                nm.createNotificationChannel(new NotificationChannel(CH, "My Agenda", NotificationManager.IMPORTANCE_DEFAULT));
+                nm.createNotificationChannel(new NotificationChannel(CH, T.t("My Agenda"), NotificationManager.IMPORTANCE_DEFAULT));
             Intent open = new Intent(c, GameActivity.class).setData(Uri.parse(Net.site() + GameActivity.TOOLS + "tools.html?only=agenda")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent tap = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);

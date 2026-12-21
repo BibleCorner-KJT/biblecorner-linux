@@ -40,7 +40,7 @@ public class Updater extends BroadcastReceiver {
     static void note(Context c, int pct, long got, long len, String text) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", "Updates", NotificationManager.IMPORTANCE_LOW); ch.setShowBadge(false); nm.createNotificationChannel(ch); }
+            if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", T.t("Updates"), NotificationManager.IMPORTANCE_LOW); ch.setShowBadge(false); nm.createNotificationChannel(ch); }
             if (text == null && pct > 100) { nm.cancel(NID); return; }
             Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "update") : new Notification.Builder(c);
             n.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(T.t("Downloading the new version…")).setOnlyAlertOnce(true).setShowWhen(false);
@@ -207,7 +207,7 @@ public class Updater extends BroadcastReceiver {
                 else {   // 4.34: the app was left (the first time Android still asks): a notification to tap
                     try {
                         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-                        if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", "Updates", NotificationManager.IMPORTANCE_DEFAULT); nm.createNotificationChannel(ch); }
+                        if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", T.t("Updates"), NotificationManager.IMPORTANCE_DEFAULT); nm.createNotificationChannel(ch); }
                         Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "update") : new Notification.Builder(c);
                         n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("Bible Corner " + waitingVerShown()).setContentText(T.t("Install now")).setAutoCancel(true)
                          .setContentIntent(PendingIntent.getActivity(c, 65, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

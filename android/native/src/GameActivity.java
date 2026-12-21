@@ -66,6 +66,8 @@ public class GameActivity extends Activity {
 
     static String game(String id) { return Net.site() + "/fun-and-games/" + (id == null || id.isEmpty() ? "" : "#play-" + id); }
 
+    @Override protected void attachBaseContext(android.content.Context c) { super.attachBaseContext(c); T.screen(this, c); }   // 4.48
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle s) {
         K.init(this);

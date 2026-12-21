@@ -64,6 +64,40 @@ final class Dl {
         } }.start();
     }
 
+    /** 4.48: a recording: its chapters (book -> chapters), two at a time; what is here already is not fetched again */
+    static void audio(final String tr, final String track, final java.util.Map<String, List<Integer>> want) {
+        if (busy) return;
+        busy = true; stop = false; done.set(0); total.set(0); errors.set(0); what = "";
+        tell(true);
+        new Thread() { public void run() {
+            try {
+                ExecutorService ex = Executors.newFixedThreadPool(2);
+                for (final java.util.Map.Entry<String, List<Integer>> e : want.entrySet()) for (final int c : e.getValue()) {
+                    total.incrementAndGet();
+                    ex.execute(new Runnable() { public void run() {
+                        if (stop) return;
+                        String b = e.getKey();
+                        try {
+                            java.io.File f = Audio.file(tr, track, b, c);
+                            if (!f.exists()) {
+                                JSONObject d = Net.ajax("kjtb_audio", Net.map("tr", Player.atr(tr), "book", b, "ch", "" + c, "track", track), null).optJSONObject("data");
+                                if (d == null || d.optString("url").length() == 0) throw new Exception("none");
+                                String rel = f.getPath().substring(Db.get().files.getPath().length() + 1);
+                                byte[] mp3 = Net.get(d.optString("url"), null, 180000, true); good("x.mp3", mp3);
+                                JSONArray v = d.optJSONArray("v"); Db.get().writeFile(rel.replace(".mp3", ".json"), new JSONObject().put("v", v == null ? new JSONArray() : v).toString().getBytes("UTF-8"));
+                                Db.get().writeFile(rel, mp3);
+                            }
+                        } catch (Throwable t) { errors.incrementAndGet(); }
+                        step("🎧 " + K.bookName(b, tr) + " " + c + "  ·  " + (done.get() + 1) + " / " + total.get());
+                    } });
+                }
+                ex.shutdown(); ex.awaitTermination(12, TimeUnit.HOURS);
+            } catch (Throwable t) { errors.incrementAndGet(); }
+            busy = false; what = "";
+            tell(true);
+        } }.start();
+    }
+
     private static void pool(List<Runnable> jobs) throws InterruptedException {
         ExecutorService ex = Executors.newFixedThreadPool(4);
         for (Runnable r : jobs) ex.execute(r);
@@ -74,7 +108,7 @@ final class Dl {
         boolean built = Db.builtIn(tr);
         if (built) Db.get().importBuiltIn(tr, null);   // 4.0: inside the app already (the 66 books)
         if (built && !Net.online()) return;
-        what = "The Holy Bible · " + tr; tell(true);
+        what = T.t("The Holy Bible") + " · " + K.shortBible(tr); tell(true);
         JSONObject r = Net.ajax("kjtb_data", Net.map("op", "books", "tr", tr), null);
         JSONArray books = r.optBoolean("success") ? r.optJSONArray("data") : null;
         if (books == null) { if (!built) errors.incrementAndGet(); return; }
@@ -97,7 +131,7 @@ final class Dl {
                     JSONObject rr = Net.ajax("kjtb_data", Net.map("op", "offline_book", "tr", tr, "book", code), null);
                     if (rr.optBoolean("success") && rr.optJSONArray("data") != null && rr.getJSONArray("data").length() > 0) Db.get().putBook(tr, code, name, n, rr.getJSONArray("data")); else errors.incrementAndGet();
                 } catch (Throwable t) { errors.incrementAndGet(); }
-                step("The Holy Bible · " + name);
+                step(T.t("The Holy Bible") + " · " + name);
             } });
         }
         pool(jobs);

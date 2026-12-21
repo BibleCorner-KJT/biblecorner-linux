@@ -338,7 +338,7 @@ final class Study {
                 if (i < ps.size()) { String tag = ps.get(i).optString("tag"); addText(tag, html); K.toast("✓ " + T.t("Added to") + " " + padName(tag)); return; }
                 final android.widget.EditText in = new android.widget.EditText(a); in.setHint(T.t("New Study Pad")); in.setSingleLine(true);
                 new android.app.AlertDialog.Builder(a).setTitle(T.t("New Study Pad")).setView(in)
-                    .setPositiveButton("OK", new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
+                    .setPositiveButton(T.t("OK"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d2, int w) {
                         String nm = in.getText().toString().trim(); if (nm.isEmpty()) return;
                         String tag = newPad(nm); addText(tag, html); K.toast("✓ " + T.t("Added to") + " " + padName(tag));
                     } }).setNegativeButton(T.t("Cancel"), null).show();
@@ -356,7 +356,7 @@ final class Study {
                 JSONArray r = e.getJSONArray(i); int a1 = r.optInt(0), b1 = Math.max(a1, r.optInt(1));
                 if (v > 0 && a1 > 0 && !(a1 <= ve && b1 >= v)) continue;
                 String id = au.optString(r.optInt(2)); JSONArray nma = names != null ? names.optJSONArray(id) : null; String nm = nma != null && nma.optString(0).length() > 0 ? nma.optString(0) : id;
-                String s0 = src.optString(r.optInt(3)); if (s0.contains("Catena Aurea")) s0 = "from the Catena Aurea";
+                String s0 = src.optString(r.optInt(3)); if (s0.contains("Catena Aurea")) s0 = T.t("from the Catena Aurea");
                 rows.add(new String[]{nm, s0, r.optString(4).replaceAll("^\\(in loco\\.?\\)\\s*", "").replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim()});
             }
         } catch (Throwable t) {}

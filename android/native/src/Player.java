@@ -63,6 +63,7 @@ final class Player {
         names.addView(title); names.addView(verseLabel);
         names.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { backToVerse(); } });
         row.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(btn("ic_download", T.t("Download audio"), new View.OnClickListener() { public void onClick(View v) { Audio.pick(Player.this.m, tr, book, ch, track); } }), new LinearLayout.LayoutParams(K.dp(40), K.dp(44)));   // 4.48: easy to find
         row.addView(btn("ic_more", T.t("More"), new View.OnClickListener() { public void onClick(View v) { more(); } }), new LinearLayout.LayoutParams(K.dp(40), K.dp(44)));
         row.addView(btn("ic_close", T.t("Stop"), new View.OnClickListener() { public void onClick(View v) { stop(); } }), new LinearLayout.LayoutParams(K.dp(40), K.dp(44)));
         view.addView(row);
@@ -308,6 +309,13 @@ final class Player {
 
     void backToVerse() { BiblePage bp = m.bible(); if (bp == null || verse == 0) return; bp.awayUntil = 0; if (!bp.book.equals(book) || bp.ch != ch) bp.go(book, ch, 0); bp.reading(verse); }
 
+    /** 4.48: whose words are heard: "Smith & Van Dyck · With music" */
+    String which() {
+        String n = K.shortBible(tr); List<JSONObject> ts = tracksOf(tr, book, ch);
+        if (ts.size() > 1) for (JSONObject t : ts) if (t.optString("id").equals(track)) n += " · " + T.t(t.optString("label"));
+        return n;
+    }
+
     String fmt(int ms) { int s = ms / 1000; return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
 
     void tick() {
@@ -320,11 +328,11 @@ final class Player {
                         int v = times.get(0)[0];
                         for (int[] t : times) { if (t[1] <= pos + 150) v = t[0]; else break; }
                         if (v != verse) {
-                            verse = v; verseLabel.setText("verse " + v + (sleepAt > 0 ? " · ☾ " + Math.max(1, (sleepAt - System.currentTimeMillis()) / 60000) + " min" : sleepChapter ? " · ☾" : ""));
+                            verse = v; verseLabel.setText(T.f("verse %s", v) + " · " + which() + (sleepAt > 0 ? " · ☾ " + Math.max(1, (sleepAt - System.currentTimeMillis()) / 60000) + "′" : sleepChapter ? " · ☾" : ""));
                             BiblePage bp = m.bible(); if (bp != null && bp.book.equals(book) && bp.ch == ch && bp.tr.equals(tr)) bp.reading(v);
                             if (MediaService.running) state(mp.isPlaying());   // 4.14: the verse and the bar on the lock screen keep up
                         }
-                    } else verseLabel.setText(K.bibleName(tr));
+                    } else verseLabel.setText(which());
                     if (sleepAt > 0 && System.currentTimeMillis() >= sleepAt) { sleepAt = 0; stop(); }
                     if (mp != null && mp.isPlaying() && (System.currentTimeMillis() / 1000) % 5 == 0) keepPlace(true);
                 }
@@ -338,50 +346,32 @@ final class Player {
         final List<String> items = new ArrayList<>(); final List<Runnable> acts = new ArrayList<>();
         final List<JSONObject> ts = tracksOf(tr, book, ch);
         if (ts.size() > 1) for (final JSONObject t : ts) {
-            items.add((t.optString("id").equals(track) ? "✓ " : "    ") + "Recording: " + t.optString("label"));
+            items.add((t.optString("id").equals(track) ? "✓ " : "    ") + T.t("Recording") + ": " + T.t(t.optString("label")));
             acts.add(new Runnable() { public void run() { K.put("audio_track", t.optString("id")); chapter(tr, book, ch, verse); } });
         }
-        items.add("Speed: " + K.getf("audio_rate", 1f) + "×"); acts.add(new Runnable() { public void run() { speedMenu(); } });
-        items.add(T.t("Sleep timer") + (sleepAt > 0 || sleepChapter ? " (on)" : "")); acts.add(new Runnable() { public void run() { sleepMenu(); } });
+        items.add(T.t("Speed") + ": " + K.getf("audio_rate", 1f) + "×"); acts.add(new Runnable() { public void run() { speedMenu(); } });
+        items.add(T.t("Sleep timer") + (sleepAt > 0 || sleepChapter ? " ✓" : "")); acts.add(new Runnable() { public void run() { sleepMenu(); } });
         final boolean keep = K.get("audio_keep", "1").equals("1");
-        items.add((keep ? "✓ " : "    ") + "Keep listening (the next chapter follows)"); acts.add(new Runnable() { public void run() { K.put("audio_keep", keep ? "0" : "1"); } });
+        items.add((keep ? "✓ " : "    ") + T.t("Keep listening (the next chapter follows)")); acts.add(new Runnable() { public void run() { K.put("audio_keep", keep ? "0" : "1"); } });
         final boolean follow = K.get("audio_follow", "1").equals("1");
-        items.add((follow ? "✓ " : "    ") + "Follow along in the Bible"); acts.add(new Runnable() { public void run() { K.put("audio_follow", follow ? "0" : "1"); } });
-        if (url != null) { items.add("Keep this chapter on the phone"); acts.add(new Runnable() { public void run() { keepChapter(); } }); }
-        new AlertDialog.Builder(m).setTitle(title.getText()).setItems(items.toArray(new String[0]), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { acts.get(i).run(); } }).show();
+        items.add((follow ? "✓ " : "    ") + T.t("Follow along in the Bible")); acts.add(new Runnable() { public void run() { K.put("audio_follow", follow ? "0" : "1"); } });
+        items.add("⬇ " + T.t("Download audio")); acts.add(new Runnable() { public void run() { Audio.pick(m, tr, book, ch, track); } });   // 4.48
+        new AlertDialog.Builder(m).setTitle(title.getText()).setItems(T.all(items.toArray(new String[0])), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { acts.get(i).run(); } }).show();
     }
 
     void speedMenu() {
         String[] l = new String[SPEEDS.length]; for (int i = 0; i < l.length; i++) l[i] = SPEEDS[i] + "×";
-        new AlertDialog.Builder(m).setTitle(T.t("Speed")).setItems(l, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new AlertDialog.Builder(m).setTitle(T.t("Speed")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             K.putf("audio_rate", Float.parseFloat(SPEEDS[i])); if (mp != null && prepared) { speed(mp); state(mp.isPlaying()); }
         } }).show();
     }
 
     void sleepMenu() {
         final String[] l = {T.t("Off"), "At the end of this chapter", "15 minutes", "30 minutes", "60 minutes"};
-        new AlertDialog.Builder(m).setTitle(T.t("Sleep timer")).setItems(l, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new AlertDialog.Builder(m).setTitle(T.t("Sleep timer")).setItems(T.all(l), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             sleepAt = 0; sleepChapter = false;
             if (i == 1) sleepChapter = true; else if (i > 1) sleepAt = System.currentTimeMillis() + (i == 2 ? 15 : i == 3 ? 30 : 60) * 60000L;
             verse = -1;   // the label is written again
         } }).show();
-    }
-
-    void keepChapter() {
-        if (url == null || tr == null) return;
-        final String u = url, t = tr, b = book, tk = track; final int c = ch; final List<int[]> tm = new ArrayList<>(times);
-        K.toast(T.t("Keeping the recording…"));
-        K.bg(new K.Work<Boolean>() { public Boolean run() throws Exception {
-            String rel = local(t, tk, b, c).getPath().substring(Db.get().files.getPath().length() + 1);
-            // 4.26: the recording and its timing are kept together, or neither (the timing first: the recording is what is looked for)
-            byte[] mp3 = Net.get(u, null, 180000, true);
-            Dl.good("x.mp3", mp3);
-            JSONArray v = new JSONArray(); for (int[] x : tm) v.put(new JSONArray().put(x[0]).put(x[1] / 1000.0));
-            Db.get().writeFile(rel.replace(".mp3", ".json"), new JSONObject().put("v", v).toString().getBytes("UTF-8"));
-            Db.get().writeFile(rel, mp3);
-            return true;
-        } }, new K.Done<Boolean>() { public void done(Boolean r, Throwable e) {
-            K.toast(e == null ? T.t("Kept on the phone: ") + K.bookName(b, t) + " " + c : T.t("Could not keep the recording"));
-        } });
     }
 }

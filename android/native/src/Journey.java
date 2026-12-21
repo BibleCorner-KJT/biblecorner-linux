@@ -92,7 +92,8 @@ final class Journey {
     }
     static Calendar dateOf(int d) { Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC")); u.setTimeInMillis(d * 86400000L); return u; }
     static final String[] MON = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-    static String fmt(int d) { Calendar x = dateOf(d); return x.get(Calendar.DAY_OF_MONTH) + " " + MON[x.get(Calendar.MONTH)] + " " + x.get(Calendar.YEAR); }
+    static String fmt(int d) { Calendar x = dateOf(d); if (T.at() >= 0) { java.text.DateFormat f = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, T.locale()); f.setTimeZone(TimeZone.getTimeZone("UTC")); return f.format(x.getTime()); }   // 4.48
+        return x.get(Calendar.DAY_OF_MONTH) + " " + MON[x.get(Calendar.MONTH)] + " " + x.get(Calendar.YEAR); }
 
     static JSONObject blank() {
         try {

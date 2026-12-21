@@ -96,14 +96,14 @@ final class MapPage implements Main.Page {
     public void show() { if (!ok || !lang.equals(K.lang())) load(); }
 
     String T(String key, Object... a) { String s = W.optString(key, key); for (int i = 0; i < a.length; i++) s = s.replace("{" + i + "}", String.valueOf(a[i])); return s; }
-    String nm(JSONObject p) { return names.optString(p.optString("id"), p.optString("en")); }
+    String nm(JSONObject p) { String n = names.optString(p.optString("id")); return n.length() > 0 ? n : T.place(p.optString("en")); }
 
     // ---------- the data ----------
     void load() {
         lang = K.lang();
         try {
             Object b = Db.get().readJson("maps/base.json"), pl = Db.get().readJson("maps/places.json");
-            if (!(b instanceof JSONObject) || !(pl instanceof JSONObject)) { ok = false; message("The Bible Maps are not on this phone yet. Open the menu, then Downloads, and keep the Bible Maps."); return; }
+            if (!(b instanceof JSONObject) || !(pl instanceof JSONObject)) { ok = false; message(T.t("The Bible Maps are not on this phone yet. Open the menu, then Downloads, and keep the Bible Maps.")); return; }
             JSONObject B = (JSONObject) b;
             w = (float) B.getDouble("w"); h = (float) B.getDouble("h"); k = (float) B.getDouble("k"); c = (float) B.getDouble("c");
             JSONArray bx = B.getJSONArray("box"); box = new double[]{bx.getDouble(0), bx.getDouble(1), bx.getDouble(2), bx.getDouble(3)};
@@ -124,7 +124,7 @@ final class MapPage implements Main.Page {
             Object nn = lang.equals("en") ? null : Db.get().readJson("maps/names-" + lang + ".json"); names = nn instanceof JSONObject ? (JSONObject) nn : new JSONObject();
             ok = true; mv.loaded = false; mv.invalidate();
             panelScroll.setVisibility(View.GONE);
-        } catch (Throwable t) { ok = false; message("The Bible Maps could not be opened."); }
+        } catch (Throwable t) { ok = false; message(T.t("The Bible Maps could not be opened.")); }
     }
 
     static void copy(JSONObject a, JSONObject b) { if (a == null) return; java.util.Iterator<String> it = a.keys(); while (it.hasNext()) { String x = it.next(); try { b.put(x, a.get(x)); } catch (Throwable t) {} } }
@@ -214,7 +214,7 @@ final class MapPage implements Main.Page {
             if (hits.size() == 1) { choose(hits.get(0), true); return; }
             String[] items = new String[Math.min(60, hits.size())];
             for (int i = 0; i < items.length; i++) items[i] = nm(hits.get(i)) + " · " + T("verses", hits.get(i).optInt("n"));
-            new AlertDialog.Builder(m).setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int i) { choose(hits.get(i), true); } }).show();
+            new AlertDialog.Builder(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int i) { choose(hits.get(i), true); } }).show();
         } }).setNegativeButton(T.t("Cancel"), null).show();
     }
 
@@ -243,7 +243,7 @@ final class MapPage implements Main.Page {
         if (!ok || stories == null) return;
         String[] items = new String[stories.length()];
         for (int i = 0; i < items.length; i++) items[i] = T("s_" + stories.optJSONObject(i).optString("id"));
-        new AlertDialog.Builder(m).setTitle(T("stories")).setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { story(stories.optJSONObject(i)); } }).show();
+        new AlertDialog.Builder(m).setTitle(T("stories")).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { story(stories.optJSONObject(i)); } }).show();
     }
 
     void story(JSONObject st) {

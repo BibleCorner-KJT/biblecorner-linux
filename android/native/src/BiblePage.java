@@ -99,8 +99,7 @@ final class BiblePage implements Main.Page {
         scroll = new ScrollView(m);
         text = new TextView(m);
         text.setPadding(K.dp(18), K.dp(14), K.dp(18), K.dp(8));
-        text.setTextColor(K.fg()); text.setLineSpacing(K.dp(3), 1.12f);
-        text.setTypeface(Typeface.SERIF);
+        text.setTextColor(K.fg());
         text.setMovementMethod(LinkMovementMethod.getInstance());
         text.setHighlightColor(0x00000000);
         // 4.2: "Mark as read" under the chapter (Bible Study Journey)
@@ -234,6 +233,12 @@ final class BiblePage implements Main.Page {
     }
 
     // ---------- the chapter ----------
+    /** 4.48: larger letters to read (20; 24 in Arabic, in its own open letters, with room for the vowel marks) */
+    void letters(TextView t) {
+        boolean ar = tr.startsWith("arb") || tr.startsWith("sw-ar") || tr.startsWith("sw-Ar") || tr.startsWith("urd") || tr.startsWith("pes") || "ar".equals(Db.get().bibleLang(tr));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, K.readSp(ar) * size); t.setTypeface(K.read(ar, false));
+        t.setLineSpacing(ar ? 0 : K.dp(4), ar ? 0.98f : 1.14f);
+    }
     void draw(boolean keep, final int scrollTo) {
         final int y = scroll.getScrollY();
         String name = K.bookName(book, tr);
@@ -241,7 +246,7 @@ final class BiblePage implements Main.Page {
         trBtn.setText(K.shortBible(tr) + " ▾");
         boolean rtl = K.rtl(tr);
         text.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * size);
+        letters(text);
         List<Object[]> rows = Db.get().chapter(tr, book, ch);
         if (rows.isEmpty()) { String fb = Db.get().findBook(tr, book); if (fb != null && !fb.equals(book)) { book = fb; rows = Db.get().chapter(tr, book, ch); } }   // 4.47: this Bible's own code (JOH / JHN)
         Map<Integer, Object> other = new java.util.HashMap<>();
@@ -273,12 +278,13 @@ final class BiblePage implements Main.Page {
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), start, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), start, s.length(), 0);
             int t0 = s.length();
             String plain = K.strip((String) r[1]);
-            s.append(plain);
-            Measures.mark(m, s, t0, plain, mLang, mBook, ch, v);   // 4.43: measures, weights and coins open a card
+            String shown = K.bare(plain);   // 4.48: without the vowel marks, when chosen in Settings
+            s.append(shown);
+            Measures.mark(m, s, t0, shown, mLang, mBook, ch, v);   // 4.43: measures, weights and coins open a card
             JSONArray rl = red != null ? red.optJSONArray("" + v) : null;
             if (rl != null && plain.equals(rl.optString(0).trim())) {
                 JSONArray rs = rl.optJSONArray(1);
-                if (rs != null) for (int i = 0; i < rs.length(); i++) { JSONArray ra = rs.optJSONArray(i); int rx = Math.min(plain.length(), ra.optInt(0)), ry = Math.min(plain.length(), ra.optInt(1)); if (ry > rx) s.setSpan(new ForegroundColorSpan(K.dark() ? 0xffff8a80 : 0xffb3261e), t0 + rx, t0 + ry, 0); }
+                if (rs != null) for (int i = 0; i < rs.length(); i++) { JSONArray ra = rs.optJSONArray(i); int rx = K.bareAt(plain, Math.min(plain.length(), ra.optInt(0))), ry = K.bareAt(plain, Math.min(plain.length(), ra.optInt(1))); if (ry > rx) s.setSpan(new ForegroundColorSpan(K.dark() ? 0xffff8a80 : 0xffb3261e), t0 + rx, t0 + ry, 0); }
             }
             JSONObject rec = marks.get(v);
             if (rec != null) {
@@ -297,13 +303,14 @@ final class BiblePage implements Main.Page {
                 } else s.setSpan(new android.text.style.UnderlineSpan(), t0, s.length(), 0);
                 if (rec.optString("note").length() > 0 && rec.optInt("verse") == v) {
                     int n0 = s.length(); s.append(" ✎\n").append(rec.optString("note").trim()).append("\n");
-                    s.setSpan(new ForegroundColorSpan(0xffc08a00), n0, s.length(), 0); s.setSpan(new StyleSpan(Typeface.ITALIC), n0, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.82f), n0, s.length(), 0);
+                    s.setSpan(new ForegroundColorSpan(0xffc08a00), n0, s.length(), 0); if (!K.arabic(rec.optString("note"))) s.setSpan(new StyleSpan(Typeface.ITALIC), n0, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.82f), n0, s.length(), 0);
                 }
             }
             if (sel.contains(v)) s.setSpan(new BackgroundColorSpan(K.sel()), start, s.length(), 0);
             if (other.containsKey(v)) {
-                int o0 = s.length(); s.append("\n").append(K.strip((String) other.get(v)));
-                s.setSpan(new StyleSpan(Typeface.ITALIC), o0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.dim()), o0, s.length(), 0);
+                int o0 = s.length(); s.append("\n").append(K.bare(K.strip((String) other.get(v))));
+                boolean ar2 = K.arabic(s.subSequence(o0, s.length())); if (!ar2) s.setSpan(new StyleSpan(Typeface.ITALIC), o0, s.length(), 0);
+                if (ar2 != K.arabic(shown)) s.setSpan(new RelativeSizeSpan(ar2 ? 1.2f : 0.84f), o0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.dim()), o0, s.length(), 0);
             }
             s.setSpan(new ClickableSpan() {
                 public void onClick(View w) { choose(v); }
@@ -331,7 +338,7 @@ final class BiblePage implements Main.Page {
     void contReset(boolean empty) {
         boolean on = contOn() && !empty && !(tr2.length() > 0 && !tr2.equals(tr));
         // the same chapter drawn again (a verse chosen, a note synced…): the chapters added below stay as they are
-        String key = on ? tr + "|" + book + "|" + ch + "|" + size + "|" + K.dark() : "";
+        String key = on ? tr + "|" + book + "|" + ch + "|" + size + "|" + K.dark() + K.marks() : "";
         if (key.equals(contKey) && !contItems.isEmpty()) return;
         contKey = key;
         contBox.removeAllViews(); contItems.clear(); contCurB = null;
@@ -355,9 +362,9 @@ final class BiblePage implements Main.Page {
         LinearLayout block = new LinearLayout(m); block.setOrientation(LinearLayout.VERTICAL);
         TextView tv = new TextView(m);
         tv.setPadding(K.dp(18), K.dp(22), K.dp(18), K.dp(6));
-        tv.setTextColor(K.fg()); tv.setLineSpacing(K.dp(3), 1.12f); tv.setTypeface(Typeface.SERIF);
+        tv.setTextColor(K.fg());
         tv.setTextDirection(K.rtl(tr) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18 * size);
+        letters(tv);
         SpannableStringBuilder s = new SpannableStringBuilder();
         s.append(K.bookName(nb, tr)).append(" ").append(String.valueOf(nc)).append("\n");
         s.setSpan(new RelativeSizeSpan(1.45f), 0, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.brand()), 0, s.length(), 0);
@@ -368,7 +375,7 @@ final class BiblePage implements Main.Page {
             s.setSpan(new SuperscriptSpan(), a, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.6f), a, s.length(), 0);
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
             int t0 = s.length();
-            s.append(K.strip((String) r[1]));
+            s.append(K.bare(K.strip((String) r[1])));
             // 4.29: its bookmarks in their colours, as in the chapter above
             JSONObject rec = marks.get(v);
             if (rec != null) {
@@ -487,9 +494,9 @@ final class BiblePage implements Main.Page {
         java.util.HashSet<String> seen = new java.util.HashSet<>();
         try {
             ppLoad();
-            for (int i = 0; i < ppBest.length(); i++) { JSONArray r = ppBest.getJSONArray(i); if ((" " + r.optString(2) + " ").contains(ckey) && seen.add(r.optString(0))) found.add(new String[]{r.optString(0), r.optString(1), "👤"}); }
+            for (int i = 0; i < ppBest.length(); i++) { JSONArray r = ppBest.getJSONArray(i); if ((" " + r.optString(2) + " ").contains(ckey) && seen.add(r.optString(0))) found.add(new String[]{r.optString(0), T.t(r.optString(1)), "👤"}); }
             if (ppPeople != null) { JSONArray P = ppPeople.optJSONArray("p"); for (int i = 0; i < P.length(); i++) { JSONArray r = P.getJSONArray(i); if ((" " + r.optString(5)).contains(key) && seen.add(r.optString(0))) found.add(new String[]{r.optString(0), r.optString(2).length() > 0 ? r.optString(2) : r.optString(1), "👤"}); } }
-            if (ppPlaces != null) { JSONArray P = ppPlaces.optJSONArray("p"); for (int i = 0; i < P.length(); i++) { JSONArray r = P.getJSONArray(i); if ((" " + r.optString(6)).contains(key)) { String id = r.optString(7).length() > 0 ? r.optString(7) : "p-" + r.optString(0); if (seen.add(id)) found.add(new String[]{id, ppNames != null && ppNames.optString(r.optString(0)).length() > 0 ? ppNames.optString(r.optString(0)) : r.optString(1), "📍"}); } } }
+            if (ppPlaces != null) { JSONArray P = ppPlaces.optJSONArray("p"); for (int i = 0; i < P.length(); i++) { JSONArray r = P.getJSONArray(i); if ((" " + r.optString(6)).contains(key)) { String id = r.optString(7).length() > 0 ? r.optString(7) : "p-" + r.optString(0); if (seen.add(id)) found.add(new String[]{id, ppNames != null && ppNames.optString(r.optString(0)).length() > 0 ? ppNames.optString(r.optString(0)) : T.place(r.optString(1)), "📍"}); } } }
         } catch (Throwable t) {}
         return found;
     }
@@ -656,13 +663,13 @@ final class BiblePage implements Main.Page {
     /** a long press on a verse: everything you can do with it */
     void menu() {
         final String[] items = {T.t("Copy"), T.t("Share"), T.t("Share as a picture"), T.t("Bookmark"), T.t("Highlight…"), T.t("Write a note"), T.t("Put in a Study Pad"), T.t("The Church Fathers on it"), T.t("Cross-references"), T.t("Greek and Hebrew words"), T.t("Compare with another Bible"), T.t("Listen from this verse"), T.t("Places on the map")};
-        new AlertDialog.Builder(m).setTitle(ref()).setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new AlertDialog.Builder(m).setTitle(ref()).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             switch (i) {
                 case 0: copy(); break;
                 case 1: Share.text(m, chosenText() + "\nbiblecorner.com"); break;   // 4.5
                 case 2: Share.picture(m, plainText(), ref()); break;   // 4.5
                 case 3: mark(null); break;
-                case 4: new AlertDialog.Builder(m).setTitle("Highlight").setItems(K.COLORS, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int c) { mark(K.COLORS[c]); } }).show(); break;
+                case 4: new AlertDialog.Builder(m).setTitle(T.t("Highlight")).setItems(T.all(K.COLORS), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int c) { mark(K.COLORS[c]); } }).show(); break;
                 case 5: note(); break;
                 case 6: pads(); break;
                 case 7: fathers(); break;
@@ -679,9 +686,9 @@ final class BiblePage implements Main.Page {
     void linkSheet(String title, String html) {
         final Dialog d = new Dialog(m, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
-        box.addView(m.bar(m.barTitle(title), m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } })));
+        html = T.t(html); box.addView(m.bar(m.barTitle(title), m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } })));
         ScrollView sv = new ScrollView(m);
-        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); t.setTextSize(16 * size); t.setLineSpacing(K.dp(2), 1.1f);
+        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
         SpannableStringBuilder sp = new SpannableStringBuilder(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT));
         for (android.text.style.URLSpan u : sp.getSpans(0, sp.length(), android.text.style.URLSpan.class)) {
             final String href = u.getURL(); int a = sp.getSpanStart(u), z = sp.getSpanEnd(u); sp.removeSpan(u);
@@ -709,11 +716,11 @@ final class BiblePage implements Main.Page {
     void xref() {
         Object o = Db.get().readJson("xref/" + Db.canon(book) + ".json");
         StringBuilder h = new StringBuilder();
-        if (!(o instanceof JSONObject)) h.append("<p>The cross-references are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>");
+        if (!(o instanceof JSONObject)) h.append(T.t("<p>The cross-references are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>"));
         else {
             JSONObject d = (JSONObject) o;
             List<Integer> vs = new ArrayList<>(sel);
-            if (vs.isEmpty()) { for (int[] p : vpos) if (d.has(ch + ":" + p[0])) vs.add(p[0]); h.append("<p><small>The whole chapter. Choose a verse to see only its own.</small></p>"); }
+            if (vs.isEmpty()) { for (int[] p : vpos) if (d.has(ch + ":" + p[0])) vs.add(p[0]); h.append(T.t("<p><small>The whole chapter. Choose a verse to see only its own.</small></p>")); }
             for (int v : vs) {
                 JSONArray refs = d.optJSONArray(ch + ":" + v);
                 h.append("<p><b>v. ").append(v).append("</b></p>");
@@ -723,27 +730,27 @@ final class BiblePage implements Main.Page {
                 }
             }
         }
-        linkSheet("Cross-references · " + K.bookName(book, tr) + " " + ch, h.toString());
+        linkSheet(T.t("Cross-references") + " · " + K.bookName(book, tr) + " " + ch, h.toString());
     }
 
     void words() {
         Object o = Db.get().readJson("words/" + Db.canon(book) + ".json.gz");
         StringBuilder h = new StringBuilder();
-        if (!(o instanceof JSONObject)) h.append("<p>The words of the original are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>");
-        else if (sel.isEmpty()) h.append("<p>Choose a verse (tap it) to see its words in the original language.</p>");
+        if (!(o instanceof JSONObject)) h.append(T.t("<p>The words of the original are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>"));
+        else if (sel.isEmpty()) h.append(T.t("<p>Choose a verse (tap it) to see its words in the original language.</p>"));
         else {
             JSONObject c = ((JSONObject) o).optJSONObject("" + ch);
             for (int v : sel) {
                 h.append("<p><b>").append(K.esc(K.bookName(book, tr))).append(" ").append(ch).append(":").append(v).append("</b></p>");
                 JSONArray ws = c != null ? c.optJSONArray("" + v) : null;
-                if (ws == null) { h.append("<p><small>Not available for this verse.</small></p>"); continue; }
+                if (ws == null) { h.append(T.t("<p><small>Not available for this verse.</small></p>")); continue; }
                 for (int i = 0; i < ws.length(); i++) {
                     JSONArray w = ws.optJSONArray(i);
                     h.append("<p><b>").append(K.esc(w.optString(0))).append("</b> <i>").append(K.esc(w.optString(1))).append("</i> — ").append(K.esc(w.optString(2)))
                      .append(" <a href=\"strong:").append(K.esc(w.optString(3))).append("\"><small>").append(K.esc(w.optString(3))).append("</small></a></p>");
                 }
             }
-            h.append("<p><small>The Greek (Byzantine text) and Hebrew words, with their meanings and Strong's numbers: STEPBible.org (CC BY 4.0). Tap a number for its meaning.</small></p>");
+            h.append(T.t("<p><small>The Greek (Byzantine text) and Hebrew words, with their meanings and Strong's numbers: STEPBible.org (CC BY 4.0). Tap a number for its meaning.</small></p>"));
         }
         linkSheet(T.t("Greek and Hebrew words"), h.toString());
     }
@@ -751,8 +758,8 @@ final class BiblePage implements Main.Page {
     void lexicon(String num) {
         Object o = Db.get().readJson("words/lexicon.json.gz");
         JSONArray e = o instanceof JSONObject ? ((JSONObject) o).optJSONArray(num) : null;
-        String h = e == null ? "<p>" + K.esc(num) + " is not in the lexicon on this phone.</p>"
-            : "<h2>" + K.esc(e.optString(0)) + "</h2><p><i>" + K.esc(e.optString(1)) + "</i> — <b>" + K.esc(e.optString(2)) + "</b> <small>" + K.esc(num) + "</small></p><p>" + K.esc(e.optString(3)).replace("; ", "<br>") + "</p><p><small>STEPBible.org brief lexicons (CC BY 4.0).</small></p>";
+        String h = e == null ? "<p>" + T.f("%s is not in the lexicon on this phone.", K.esc(num)) + "</p>"
+            : "<h2>" + K.esc(e.optString(0)) + "</h2><p><i>" + K.esc(e.optString(1)) + "</i> — <b>" + K.esc(e.optString(2)) + "</b> <small>" + K.esc(num) + "</small></p><p>" + K.esc(e.optString(3)).replace("; ", "<br>") + "</p>" + T.t("<p><small>STEPBible.org brief lexicons (CC BY 4.0).</small></p>");
         linkSheet(num, h);
     }
 
@@ -855,7 +862,7 @@ final class BiblePage implements Main.Page {
         final JSONObject r = record();
         final EditText e = new EditText(m); e.setText(r.optString("note")); e.setMinLines(4); e.setGravity(Gravity.TOP);
         FrameLayout f = new FrameLayout(m); f.setPadding(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(e);
-        new AlertDialog.Builder(m).setTitle("Note · " + ref()).setView(f)
+        new AlertDialog.Builder(m).setTitle(T.t("Note") + " · " + ref()).setView(f)
             .setPositiveButton(T.t("Save"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.setNote(r, e.getText().toString().trim()); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }
@@ -1059,7 +1066,7 @@ final class BiblePage implements Main.Page {
     void more() {
         String[] items = {T.t("Compare with another Bible…"), T.t("Map of this chapter"), T.t("Larger text"), T.t("Smaller text"), T.t("Usual text size"),
             (contOn() ? "☑ " : "☐ ") + T.t("Continuous reading"), ("1".equals(K.get("pics", "1")) ? "☑ " : "☐ ") + T.t("Pictures beside the text")};
-        new AlertDialog.Builder(m).setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
+        new AlertDialog.Builder(m).setItems(T.all(items), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             if (i == 5) { K.put("cont", contOn() ? "0" : "1"); draw(true, 0); return; }
             if (i == 6) { K.put("pics", "1".equals(K.get("pics", "1")) ? "0" : "1"); ppBar(); return; }
             if (i == 0) chooseBible(true);
@@ -1073,7 +1080,7 @@ final class BiblePage implements Main.Page {
         StringBuilder h = new StringBuilder();
         Object o = Db.get().readJson("fathers/" + Db.canon(book) + ".json.gz");
         JSONObject names = K.info().optJSONObject("fathers");
-        if (!(o instanceof JSONObject)) h.append("<p>The Church Fathers' commentary is not on this phone yet. Open the menu, then Downloads.</p>");
+        if (!(o instanceof JSONObject)) h.append(T.t("<p>The Church Fathers' commentary is not on this phone yet. Open the menu, then Downloads.</p>"));
         else try {
             JSONObject d = (JSONObject) o;
             JSONArray items = d.getJSONObject("e").optJSONArray("" + ch), au = d.getJSONArray("a"), src = d.getJSONArray("s");
@@ -1084,29 +1091,29 @@ final class BiblePage implements Main.Page {
                 for (int w : sel) if (w >= v1 && w <= v2) ok = true;
                 if (ok) rows.add(r);
             }
-            if (rows.isEmpty()) h.append("<p>Nothing on ").append(sel.isEmpty() ? "this chapter" : "these verses").append(".</p>");
-            else if (!sel.isEmpty()) h.append("<p><small>On the verses you chose.</small></p>");
+            if (rows.isEmpty()) h.append("<p>").append(T.t(sel.isEmpty() ? "Nothing from the Fathers on this chapter in the writings we have." : "The Fathers say nothing on this verse in the writings we have.")).append("</p>");
+            else if (!sel.isEmpty()) h.append(T.t("<p><small>On the verses you chose.</small></p>"));
             for (JSONArray r : rows) {
                 String a = au.optString(r.getInt(2)); JSONArray nm = names != null ? names.optJSONArray(a) : null;
                 int v1 = r.getInt(0), v2 = Math.max(r.getInt(1), v1);
-                String s = src.optString(r.getInt(3)); if (s.contains("Catena Aurea")) s = "from the Catena Aurea";
-                h.append("<h3>").append(K.esc(nm != null ? nm.optString(0) : a)).append("</h3><p><small>")
+                String s = src.optString(r.getInt(3)); if (s.contains("Catena Aurea")) s = T.t("from the Catena Aurea");
+                h.append("<h3>").append(K.esc(T.t(nm != null ? nm.optString(0) : a))).append("</h3><p><small>")
                  .append(nm != null && nm.optString(1).length() > 0 ? K.esc(nm.optString(1)) + " · " : "")
-                 .append(v1 > 0 ? "v. " + v1 + (v2 > v1 ? "–" + v2 : "") : "the chapter").append("</small></p><blockquote><i>")
+                 .append(v1 > 0 ? "v. " + v1 + (v2 > v1 ? "–" + v2 : "") : T.t("the chapter")).append("</small></p><blockquote><i>")
                  .append(K.esc(r.getString(4).replaceFirst("^\\(in loco\\.?\\)\\s*", ""))).append("</i></blockquote><p><small>").append(K.esc(s)).append("</small></p>");
             }
-        } catch (Throwable t) { h.append("<p>Could not read the commentary.</p>"); }
-        sheet("The Church Fathers · " + K.bookName(book, tr) + " " + ch, h.toString());
+        } catch (Throwable t) { h.append(T.t("<p>Could not read the commentary.</p>")); }
+        sheet(T.t("The Church Fathers") + " · " + K.bookName(book, tr) + " " + ch, h.toString());
     }
 
     /** a panel that slides up with a text */
     void sheet(String title, String html) {
         final Dialog d = new Dialog(m, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setBackgroundColor(K.bg());
-        ImageButton close = m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
+        html = T.t(html); ImageButton close = m.barButton("ic_close", T.t("Close"), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); } });
         box.addView(m.bar(m.barTitle(title), close));
         ScrollView sv = new ScrollView(m);
-        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); t.setTextSize(16 * size); t.setLineSpacing(K.dp(2), 1.1f);
+        TextView t = new TextView(m); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(40)); t.setTextColor(K.fg()); K.reading(t, K.strip(html), 18 * size, false);
         t.setText(K.cx(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT))); t.setTextIsSelectable(true);
         sv.addView(t); box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         d.setContentView(box); d.show();
@@ -1402,7 +1409,7 @@ final class BiblePage implements Main.Page {
     }
 
     void mark(String k, String how) {
-        for (Object[] mi : Journey.mark(k, how)) K.toast(mi[1] + " " + mi[2] + " · “" + mi[4] + "” " + mi[5]);
+        for (Object[] mi : Journey.mark(k, how)) K.toast(mi[1] + " " + T.t((String) mi[2]) + " · “" + T.t((String) mi[4]) + "” " + T.t((String) mi[5]));
     }
 
     /** "Mark chapters automatically": at the end of the chapter, after 40 seconds on it */

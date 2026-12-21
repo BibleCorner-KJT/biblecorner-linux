@@ -169,7 +169,7 @@ final class DictPage implements Main.Page {
             s.setSpan(new ClickableSpan() { public void onClick(View w) { m.link(href); } }, a, z, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL);
-        TextView t = new TextView(m); t.setText(s); t.setTextColor(K.fg()); t.setTextSize(16.5f); t.setLineSpacing(K.dp(2), 1.1f);
+        TextView t = new TextView(m); t.setText(s); t.setTextColor(K.fg()); t.setTextSize(18); t.setLineSpacing(K.dp(3), T.rtl() ? 1.25f : 1.14f);
         t.setLinkTextColor(K.accent()); t.setMovementMethod(LinkMovementMethod.getInstance()); t.setPadding(K.dp(18), K.dp(10), K.dp(18), K.dp(30));
         box.addView(t);
         String mapId = e.optString("map", "");

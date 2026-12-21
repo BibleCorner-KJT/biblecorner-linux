@@ -110,7 +110,7 @@ final class ChurchForm {
         if (r != null) {
             box.addView(K.text(m, T.t("What is wrong?"), 17, K.fg(), true));
             box.addView(K.para(m, T.t("Correct it in the boxes below, then press Send."), 13.5f, K.dim()));
-            for (String[] w : WRONG) { CheckBox c = new CheckBox(m); c.setText(w[1]); c.setTextColor(K.fg()); box.addView(c); checks.add(new Object[]{w[0], c}); }
+            for (String[] w : WRONG) { CheckBox c = new CheckBox(m); c.setText(T.t(w[1])); c.setTextColor(K.fg()); box.addView(c); checks.add(new Object[]{w[0], c}); }
         }
         box.addView(K.text(m, T.t("\nThe church"), 17, K.fg(), true));
         final EditText name = field(m, box, "Name of the church or monastery", r != null ? r.optString("name") : "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -147,9 +147,9 @@ final class ChurchForm {
                 regionC.setAdapter(new ArrayAdapter<>(m, android.R.layout.simple_spinner_dropdown_item, names));
                 int at = 0; for (int k = 0; k < rkeys.size(); k++) if (rkeys.get(k).equalsIgnoreCase(keep) || names.get(k + 1).equalsIgnoreCase(keep)) at = k + 1;
                 regionC.setSelection(at);
-                regionC.setVisibility(View.VISIBLE); regionE.setVisibility(View.GONE); regionLab.setText(c.equals("US") ? "State" : "Province or territory");
+                regionC.setVisibility(View.VISIBLE); regionE.setVisibility(View.GONE); regionLab.setText(T.t(c.equals("US") ? "State" : "Province or territory"));
             } else { regionC.setVisibility(View.GONE); regionE.setVisibility(View.VISIBLE); regionLab.setText(T.t("State, province or region")); }
-            postLab.setText(c.equals("US") ? "ZIP code" : c.equals("CA") ? "Postal code" : "Postcode");
+            postLab.setText(T.t(c.equals("US") ? "ZIP code" : c.equals("CA") ? "Postal code" : "Postcode"));
         } };
         ctry.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             public void onItemSelected(android.widget.AdapterView<?> p, View v, int i, long id) { cc[0].run(); }
@@ -181,7 +181,7 @@ final class ChurchForm {
             public void afterTextChanged(android.text.Editable s) {
                 double[] v = parse(s.toString());
                 if (v != null) { pos[0] = v[0]; pos[1] = v[1]; pm.pin = v; pm.center(v[0], v[1], 17); showPos.run(); }
-                else if (s.length() > 0) posText.setText("⚠ This position could not be read. Copy it again from the map, or touch the place on the map.");
+                else if (s.length() > 0) posText.setText(T.t("⚠ This position could not be read. Copy it again from the map, or touch the place on the map."));
             }
         });
         if (r != null && r.optDouble("lat", 0) != 0) { pos[0] = r.optDouble("lat"); pos[1] = r.optDouble("lon"); pm.pin = new double[]{pos[0], pos[1]}; pm.post(new Runnable() { public void run() { pm.center(pos[0], pos[1], 17); } }); }
@@ -207,14 +207,14 @@ final class ChurchForm {
         go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             int ci = ctry.getSelectedItemPosition(); String c = ci > 0 ? cl.get(ci - 1)[0] : "";
             String pc = postcode(c, post.getText().toString());
-            perr.setText(pc == null ? (c.equals("US") ? "A ZIP code has 5 numbers, like 10001 (or 10001-1234)." : "A Canadian postal code is like K1A 0B1.") : "");
+            perr.setText(T.t(pc == null ? (c.equals("US") ? "A ZIP code has 5 numbers, like 10001 (or 10001-1234)." : "A Canadian postal code is like K1A 0B1.") : ""));
             String w = name.getText().toString().trim();
-            if (w.matches("(?i).*(https?://|www\\.|@).*")) { say.setText("⚠ The name cannot be a web address or an email."); scrollTop(box); return; }
+            if (w.matches("(?i).*(https?://|www\\.|@).*")) { say.setText(T.t("⚠ The name cannot be a web address or an email.")); scrollTop(box); return; }
             if (w.isEmpty() && r == null) { say.setText(T.t("⚠ Please write the name of the church.")); scrollTop(box); return; }
             if (pc == null) { say.setText(T.t("⚠ Please check the postcode.")); return; }
             if (r == null && Double.isNaN(pos[0])) { say.setText(T.t("⚠ Please choose the place on the map.")); scrollTop(box); return; }
-            if (web.getText().toString().trim().length() > 0 && !web.getText().toString().trim().matches("(?i)^(https?://)?[^\\s.]+\\.\\S{2,}$")) { say.setText("⚠ The website does not look right."); return; }
-            if (you.getText().toString().trim().length() > 0 && !you.getText().toString().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) { say.setText("⚠ Your email does not look right."); return; }
+            if (web.getText().toString().trim().length() > 0 && !web.getText().toString().trim().matches("(?i)^(https?://)?[^\\s.]+\\.\\S{2,}$")) { say.setText(T.t("⚠ The website does not look right.")); return; }
+            if (you.getText().toString().trim().length() > 0 && !you.getText().toString().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) { say.setText(T.t("⚠ Your email does not look right.")); return; }
             final Map<String, String> data = new java.util.LinkedHashMap<>();
             data.put("church", r != null ? ChurchPage.cid(r) : ""); data.put("name", w); data.put("name_en", nameEn.getText().toString().trim());
             data.put("kind", ChurchPage.KINDS[kind.getSelectedItemPosition()]); data.put("jur", jk.get(jur.getSelectedItemPosition()));
@@ -232,7 +232,7 @@ final class ChurchForm {
                 go.setEnabled(true); say.setTextColor(0xffb3261e);
                 if (j == null) { say.setText(T.t("⚠ It could not be sent. Please check your connection and try again.")); return; }
                 if (j.optBoolean("ok")) { K.toast("✓ " + j.optString("message", "Thank you! We will check it and add it to the directory.")); d.dismiss(); }
-                else say.setText("⚠ " + j.optString("message", "It could not be sent. Please try again."));
+                else say.setText("⚠ " + T.t(j.optString("message", "It could not be sent. Please try again.")));
             } });
         } });
         d.setContentView(outer);

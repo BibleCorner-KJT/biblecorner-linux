@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.47";
+    static final String VER = "4.48";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -42,6 +42,9 @@ public class Main extends Activity {
     static boolean kjvaTried, helpsTried;   // once each time the app starts, until the books are here
     LinearLayout nav, upd;
     String current;
+    static String reopen;
+
+    @Override protected void attachBaseContext(android.content.Context c) { super.attachBaseContext(c); T.screen(this, c); }   // 4.48
 
     @Override protected void onCreate(Bundle b) {
         Updater.watchApp(getApplication());   // 4.34: a new version is installed when the app is left
@@ -64,6 +67,7 @@ public class Main extends Activity {
         setContentView(root);
         T.direction(getWindow().getDecorView());   // 4.8: Arabic reads from right to left
         show("bible", false);   // the app always opens on the Holy Bible
+        if (reopen != null) { String r = reopen; reopen = null; show(r, true); return; }   // 4.48: the language was changed
         handle(getIntent());   // 4.3: also the website's addresses (links, notifications, the widget)
         K.ui.postDelayed(new Runnable() { public void run() { firstRun(); } }, 300);
     }
@@ -165,7 +169,7 @@ public class Main extends Activity {
         String[] names = {T.t("First button"), T.t("Second button"), T.t("Fourth button"), T.t("Fifth button")};
         for (int i = 0; i < 4; i++) rows[i] = names[i] + ": " + T.t(navChoice(o[i])[1]);
         rows[4] = T.t("As at first");
-        new android.app.AlertDialog.Builder(this).setTitle(T.t("Bottom bar")).setItems(rows, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, final int slot) {
+        new android.app.AlertDialog.Builder(this).setTitle(T.t("Bottom bar")).setItems(T.all(rows), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, final int slot) {
             if (slot == 4) { K.put("nav", NAV_DEFAULT); rebuildNav(); return; }
             String[] labels = new String[NAV_CHOICES.length]; int cur = 0;
             for (int i = 0; i < NAV_CHOICES.length; i++) { labels[i] = T.t(NAV_CHOICES[i][1]); if (NAV_CHOICES[i][0].equals(o[slot])) cur = i; }
@@ -360,12 +364,12 @@ public class Main extends Activity {
                 for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
                 if (langs.isEmpty()) langs.add("en");
                 String first = "en"; for (String l : langs) if (!l.equals("en")) { first = l; break; }
-                K.put("lang", first);
+                final boolean again = !first.equals(K.lang()); K.put("lang", first);
                 if (!Net.online()) { K.toast("Downloading needs the internet. Open Downloads in the menu when you are online."); return; }
                 final List<String> bibles = new ArrayList<>();
                 final List<String> ls = langs; final boolean fathers = all.isChecked();
                 K.bg(new K.Work<Boolean>() { public Boolean run() { Net.info(true); for (String l : ls) bibles.add(K.defaultBible(l)); return true; } },
-                     new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { Dl.start(bibles, ls, true, fathers); show("downloads", true); } });
+                     new K.Done<Boolean>() { public void done(Boolean r, Throwable e) { Dl.start(bibles, ls, true, fathers); if (again) { reopen = "downloads"; recreate(); } else show("downloads", true); } });
             } })
             .setNegativeButton(T.t("Later"), null).show();
     }

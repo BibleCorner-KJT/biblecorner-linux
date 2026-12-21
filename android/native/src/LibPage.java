@@ -35,9 +35,9 @@ final class LibPage implements Main.Page {
             m.barButton("ic_plus", T.t("Larger text"), new View.OnClickListener() { public void onClick(View v) { zoom(1.12f); } })));
         sv = new ScrollView(m); root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         try {
-            InputStream in = m.getResources().openRawResource(m.getResources().getIdentifier("fathers_meta", "raw", m.getPackageName()));
-            byte[] b = new byte[in.available()]; int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } in.close();
-            meta = new JSONObject(new String(b, "UTF-8"));
+            InputStream in = m.getAssets().open("fathers_meta.json");   // 4.48: it was looked for in a place where it is not, so the list of the Fathers stayed empty
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close();
+            meta = new JSONObject(o.toString("UTF-8"));
         } catch (Throwable t) { meta = new JSONObject(); }
     }
 
@@ -80,7 +80,7 @@ final class LibPage implements Main.Page {
         try {
             final JSONObject last = new JSONObject(K.get("lib_last", "{}"));
             if (last.has("a") && idx.has(last.optString("a"))) {
-                Button b = K.button(m, "Continue: " + last.optString("title"), true);
+                Button b = K.button(m, T.f("Continue: %s", last.optString("title")), true);
                 b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { open(last.optString("a"), last.optString("w"), last.optInt("p")); } });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(K.dp(14), K.dp(12), K.dp(14), K.dp(4)); box.addView(b, lp);
             }
@@ -92,10 +92,11 @@ final class LibPage implements Main.Page {
             boolean any = false;
             for (int k = 0; k < ids.length(); k++) if (idx.has(ids.optString(k))) any = true;
             if (!any) continue;
-            head(box, era.optString(0).toUpperCase());
+            head(box, T.t(era.optString(0)));
+            if (era.optString(1).length() > 0) { TextView el = K.text(m, era.optString(1), 13, K.dim(), false); el.setPadding(K.dp(16), 0, K.dp(16), K.dp(6)); box.addView(el); }
             for (int k = 0; k < ids.length(); k++) {
                 final String a = ids.optString(k); JSONObject x = idx.optJSONObject(a); if (x == null) continue;
-                box.addView(K.row(m, x.optString("name"), life != null ? life.optString(a, x.optString("when")) : x.optString("when"), new View.OnClickListener() { public void onClick(View v) {
+                box.addView(K.row(m, T.t(x.optString("name")), life != null ? when(life.optString(a, x.optString("when"))) : when(x.optString("when")), new View.OnClickListener() { public void onClick(View v) {
                     push(new Runnable() { public void run() { author(a); } });
                 } }));
                 box.addView(K.divider(m));
@@ -103,14 +104,25 @@ final class LibPage implements Main.Page {
         }
     }
 
+    /** "c. 347 – 407", "† 304", "2nd century" in the reader's language */
+    static String when(String s) {
+        if (T.at() < 0) return s;
+        String r = T.t(s); if (!r.equals(s)) return r;
+        return s.replaceAll("\\bc\\. ", java.util.regex.Matcher.quoteReplacement(T.t("c.")) + " ");
+    }
+
     void author(final String a) {
         JSONObject x = index().optJSONObject(a);
         if (x == null) return;
-        title.setText(x.optString("name"));
+        title.setText(T.t(x.optString("name")));
         LinearLayout box = list();
         TextView about = K.text(m, meta.optJSONObject("about") != null ? meta.optJSONObject("about").optString(a) : "", 15, K.fg(), false);
         about.setPadding(K.dp(16), K.dp(12), K.dp(16), K.dp(4)); about.setLineSpacing(K.dp(2), 1.08f);
         if (about.getText().length() > 0) box.addView(about);
+        if (T.at() >= 0 && !(K.lang().equals("ru") && "ru".equals(x.optString("lang")))) {   // 4.48: said plainly
+            TextView en = K.text(m, "These writings are in English, in translations free for everyone. In your language only their names, dates and introductions are given: the good translations belong to their publishers.", 12.5f, K.dim(), false);
+            en.setPadding(K.dp(16), K.dp(4), K.dp(16), K.dp(6)); box.addView(en);
+        }
         Object o = Db.get().readJson("library/" + a + ".json.gz");
         if (!(o instanceof JSONObject)) { box.addView(K.text(m, T.t("Not on this phone yet. Open the menu, then Downloads."), 15, K.dim(), false)); return; }
         JSONObject data = (JSONObject) o;
@@ -121,7 +133,7 @@ final class LibPage implements Main.Page {
             JSONObject work = data.optJSONObject(w.optString("id"));
             final JSONArray parts = work != null ? work.optJSONArray("p") : null;
             int n = parts != null ? parts.length() : 0;
-            box.addView(K.row(m, w.optString("t"), n > 1 ? n + " parts" : "", new View.OnClickListener() { public void onClick(View v) {
+            box.addView(K.row(m, w.optString("t"), n > 1 ? T.f("%s parts", n) : "", new View.OnClickListener() { public void onClick(View v) {
                 if (parts != null && parts.length() > 1) push(new Runnable() { public void run() { parts(a, w.optString("id")); } });
                 else open(a, w.optString("id"), 0);
             } }));
@@ -148,7 +160,7 @@ final class LibPage implements Main.Page {
             JSONArray ss = t.optJSONArray("s");
             for (int j = 0; j < ss.length(); j++) {
                 final JSONObject x = ss.optJSONObject(j);
-                TextView q = K.text(m, x.optString("q"), 16 * size, K.fg(), false); q.setTypeface(android.graphics.Typeface.SERIF); q.setLineSpacing(K.dp(3), 1.08f);
+                TextView q = K.text(m, x.optString("q"), 18 * size, K.fg(), false); K.reading(q, x.optString("q"), 19 * size, false);
                 q.setPadding(K.dp(28), K.dp(6), K.dp(16), K.dp(2)); body.addView(q);
                 final String fname = index().optJSONObject(a) != null ? index().optJSONObject(a).optString("name") : a;
                 final String surl = x.optString("w").length() > 0 ? Net.site() + "/know-the-faith/church-fathers/#/" + a + "/" + x.optString("w") + "/" + x.optInt("n") : null;
@@ -176,7 +188,7 @@ final class LibPage implements Main.Page {
         JSONArray parts = work.optJSONArray("p");
         for (int i = 0; i < parts.length(); i++) {
             final int n = i;
-            box.addView(K.row(m, parts.optJSONObject(i).optString("t", "Part " + (i + 1)), null, new View.OnClickListener() { public void onClick(View v) { open(a, wid, n); } }));
+            box.addView(K.row(m, parts.optJSONObject(i).optString("t", T.f("Part %s", i + 1)), null, new View.OnClickListener() { public void onClick(View v) { open(a, wid, n); } }));
             box.addView(K.divider(m));
         }
     }
@@ -198,7 +210,7 @@ final class LibPage implements Main.Page {
         try { K.put("lib_last", new JSONObject().put("a", a).put("w", wid).put("p", k).put("title", t).toString()); } catch (Throwable x) {}
         LinearLayout box = list();
         TextView body = new TextView(m); body.setPadding(K.dp(18), K.dp(14), K.dp(18), K.dp(20));
-        body.setTextColor(K.fg()); body.setTextSize(17 * size); body.setLineSpacing(K.dp(3), 1.1f); body.setTypeface(android.graphics.Typeface.SERIF);
+        body.setTextColor(K.fg()); K.reading(body, p.optString("h"), 20 * size, false);
         body.setText(Html.fromHtml("<h2>" + K.esc(t) + "</h2>" + p.optString("h"), Html.FROM_HTML_MODE_COMPACT)); body.setTextIsSelectable(true);
         /* 4.17: choose words, then "Study Pad": they go into one of your Study Pads, with where they come from */
         final String who = index().optJSONObject(a) != null ? index().optJSONObject(a).optString("name") : a, cite = t, url = Net.site() + "/know-the-faith/church-fathers/#/" + a + "/" + wid + "/" + k;

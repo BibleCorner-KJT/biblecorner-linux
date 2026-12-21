@@ -40,7 +40,7 @@ final class JourneyPage implements Main.Page {
 
     void go(String t) { tab = t; K.put("journey_tab", t); fill(); View p = (View) box.getParent(); if (p instanceof android.widget.ScrollView) ((android.widget.ScrollView) p).scrollTo(0, 0); }
 
-    TextView lab(CharSequence s, float sp, int color, boolean bold) { TextView t = K.text(m, "", sp, color, bold); t.setText(K.cx(s)); return t; }
+    TextView lab(CharSequence s, float sp, int color, boolean bold) { TextView t = K.text(m, "", sp, color, bold); t.setText(K.cx(T.t(s))); return t; }
 
     LinearLayout card() { LinearLayout c = K.cardIn(m, box); return c; }
 
@@ -60,7 +60,7 @@ final class JourneyPage implements Main.Page {
         TextView cross = lab("☦", 30, 0xfff3c548, true); cross.setGravity(Gravity.CENTER); cross.setBackground(K.round(0x2effffff, 26));
         hero.addView(cross, new LinearLayout.LayoutParams(K.dp(52), K.dp(52)));
         LinearLayout tx = new LinearLayout(m); tx.setOrientation(LinearLayout.VERTICAL); tx.setPadding(K.dp(14), 0, 0, 0);
-        TextView h = lab(T.t("Bible Study Journey"), 20, 0xffffffff, true); h.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD)); tx.addView(h);
+        TextView h = lab(T.t("Bible Study Journey"), 20, 0xffffffff, true); h.setTypeface(K.read(T.rtl(), true)); tx.addView(h);
         String line = Journey.pct(st.read, st.total) + "% of the Holy Bible · " + st.read + " / " + st.total;
         if (Journey.settings().optBoolean("streaks", true) && st.streak > 0) line += " · 🔥 " + st.streak + " days in a row";
         tx.addView(lab(line, 14, 0xffffffff, false));
@@ -98,7 +98,7 @@ final class JourneyPage implements Main.Page {
         if (sn != null) {
             LinearLayout c = card(); c.addView(lab(sn[0], 17, K.brand(), true)); c.addView(K.para(m, sn[1], 15, K.fg()));
             JSONObject p = S.optJSONObject("plan");
-            if (p == null || !p.optString("id").equals(sn[2])) c.addView(btn("Begin: " + Journey.plan(sn[2])[2], true, new View.OnClickListener() { public void onClick(View v) { begin(sn[2]); } }));
+            if (p == null || !p.optString("id").equals(sn[2])) c.addView(btn(T.t("Begin") + ": " + T.t(Journey.plan(sn[2])[2]), true, new View.OnClickListener() { public void onClick(View v) { begin(sn[2]); } }));
         }
         GridLayout g = new GridLayout(m); g.setColumnCount(3);
         g.addView(stat(Journey.pct(st.read, st.total) + "%", "of the Holy Bible"), cell());
@@ -113,7 +113,7 @@ final class JourneyPage implements Main.Page {
         LinearLayout c = card();
         if (ps != null) {
             String[] P = Journey.plan(ps.id);
-            c.addView(lab(P[1] + " " + P[2] + " · day " + (ps.day + 1) + " / " + P[3], 16, K.dark() ? 0xffffb3c4 : WINE, true));
+            c.addView(lab(P[1] + " " + T.t(P[2]) + " · day " + (ps.day + 1) + " / " + P[3], 16, K.dark() ? 0xffffb3c4 : WINE, true));
             ProgressBar pb = new ProgressBar(m, null, android.R.attr.progressBarStyleHorizontal); pb.setMax(Math.max(1, ps.total)); pb.setProgress(ps.done); c.addView(pb);
             c.addView(lab(ps.complete ? "Plan complete. Glory to God!" : "Today's reading:", 13, K.dim(), false));
             if (!ps.complete) {
@@ -129,22 +129,22 @@ final class JourneyPage implements Main.Page {
             if (ps.behind > 0) c.addView(K.para(m, ps.behind + " earlier chapters still to read. No worries: take them at your own pace. God is patient with us.", 13, K.dim()));
             List<String> all = new java.util.ArrayList<>(); for (List<String> x : ps.parts) all.addAll(x);
             final String nx = Journey.nextUnread(all);
-            if (nx != null) c.addView(btn("Continue with " + Journey.label(nx) + " →", true, new View.OnClickListener() { public void onClick(View v) { openChapter(nx); } }));
+            if (nx != null) c.addView(btn(T.f("Continue with %s", Journey.label(nx)) + " →", true, new View.OnClickListener() { public void onClick(View v) { openChapter(nx); } }));
         } else {
             c.addView(lab("Read the whole Bible, one chapter at a time", 16, K.dark() ? 0xffffb3c4 : WINE, true));
             c.addView(K.para(m, "Choose a reading plan, or simply continue from where you are. Tap “Mark as read” under each chapter.", 14, K.dim()));
             final String nu = Journey.nextUnread(null);
-            if (nu != null) c.addView(btn("Continue with " + Journey.label(nu) + " →", true, new View.OnClickListener() { public void onClick(View v) { openChapter(nu); } }));
+            if (nu != null) c.addView(btn(T.f("Continue with %s", Journey.label(nu)) + " →", true, new View.OnClickListener() { public void onClick(View v) { openChapter(nu); } }));
             c.addView(btn("Choose a reading plan", false, new View.OnClickListener() { public void onClick(View v) { go("plans"); } }));
         }
         final LinearLayout pc = card();
         final boolean open = Journey.settings().optBoolean("prayer", false);
         final TextView ph = lab((open ? "▾ " : "▸ ") + T.t("🕯️ Prayer before reading"), 15.5f, K.brand(), true);
-        final TextView pt = K.para(m, Journey.PRAYER + "\n\nFrom the Divine Liturgy, before the reading of the Holy Gospel.", 15, K.fg()); pt.setVisibility(open ? View.VISIBLE : View.GONE);
+        final TextView pt = K.para(m, T.t(Journey.PRAYER) + "\n\n" + T.t("From the Divine Liturgy, before the reading of the Holy Gospel."), 15, K.fg()); pt.setVisibility(open ? View.VISIBLE : View.GONE);
         ph.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { boolean o = pt.getVisibility() != View.VISIBLE; pt.setVisibility(o ? View.VISIBLE : View.GONE); ph.setText((o ? "▾ " : "▸ ") + T.t("🕯️ Prayer before reading")); } });
         pc.addView(ph); pc.addView(pt);
         String[] q = Journey.FATHERS[Journey.today() % Journey.FATHERS.length];
-        LinearLayout fc = card(); TextView qt = K.para(m, "“" + q[0] + "”", 16, K.fg()); qt.setTypeface(Typeface.SERIF, Typeface.ITALIC); fc.addView(qt); fc.addView(lab("— " + q[1], 13, K.dim(), false));
+        LinearLayout fc = card(); TextView qt = K.para(m, T.q(T.t(q[0])), 18, K.fg()); K.reading(qt, qt.getText(), 18, true); fc.addView(qt); fc.addView(lab("— " + T.t(q[1]), 13, K.dim(), false));
         if (Journey.settings().optBoolean("streaks", true)) {
             box.addView(lab("Your reading days, last ten weeks", 13, K.dim(), false));
             GridLayout cal = new GridLayout(m); cal.setRowCount(7); cal.setOrientation(GridLayout.VERTICAL);
@@ -166,7 +166,7 @@ final class JourneyPage implements Main.Page {
         JSONObject p = Journey.S.optJSONObject("plan");
         if (p != null && !p.optString("id").equals(pid)) {
             new AlertDialog.Builder(m).setTitle(T.t("Begin this plan instead of your current one?")).setMessage(T.t("Chapters you have read stay read."))
-                .setPositiveButton("Begin", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { tab = "today"; K.put("journey_tab", "today"); Journey.startPlan(pid); } })
+                .setPositiveButton(T.t("Begin"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { tab = "today"; K.put("journey_tab", "today"); Journey.startPlan(pid); } })
                 .setNegativeButton(T.t("Cancel"), null).show();
         } else { tab = "today"; K.put("journey_tab", "today"); Journey.startPlan(pid); }
     }
@@ -178,7 +178,7 @@ final class JourneyPage implements Main.Page {
             if (bs.isEmpty()) continue;
             if (gr[0].equals("anag") && !Journey.settings().optBoolean("anag", true)) { box.addView(K.para(m, "The Anagignoskomena are hidden. Turn them on in Settings to count and track them.", 13, K.dim())); continue; }
             int[] x = st.groups.containsKey(gr[0]) ? st.groups.get(gr[0]) : new int[2];
-            TextView h = lab(gr[1] + " · " + Journey.pct(x[0], x[1]) + "%", 15.5f, K.brand(), true); h.setPadding(0, K.dp(14), 0, K.dp(4)); box.addView(h);
+            TextView h = lab(T.t(gr[1]) + " · " + Journey.pct(x[0], x[1]) + "%", 15.5f, K.brand(), true); h.setPadding(0, K.dp(14), 0, K.dp(4)); box.addView(h);
             GridLayout g = new GridLayout(m); g.setColumnCount(m.getResources().getDisplayMetrics().widthPixels > K.dp(560) ? 4 : 2);
             for (final String[] b : bs) {
                 int n = st.books.containsKey(b[0]) ? st.books.get(b[0]) : 0, nc = Integer.parseInt(b[1]); boolean done = n >= nc;
@@ -188,7 +188,7 @@ final class JourneyPage implements Main.Page {
                 TextView nm = lab((done ? "✓ " : "") + Journey.bname(b[0]), 14, K.fg(), true); nm.setSingleLine(true); nm.setEllipsize(android.text.TextUtils.TruncateAt.END); c.addView(nm);
                 ProgressBar pb = new ProgressBar(m, null, android.R.attr.progressBarStyleHorizontal); pb.setMax(nc); pb.setProgress(n); c.addView(pb);
                 int part = st.partN.containsKey(b[0]) ? st.partN.get(b[0]) : 0;
-                c.addView(lab(n + " / " + nc + (part > 0 ? "  +" + part + " in part" : ""), 12, K.dim(), false));
+                c.addView(lab(n + " / " + nc + (part > 0 ? "  +" + T.f("%s in part", part) : ""), 12, K.dim(), false));
                 c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { String k = Journey.nextUnread(Journey.chapters(b[0])); openChapter(k != null ? k : b[0] + ".1"); } });
                 g.addView(c, cell());
             }
@@ -206,8 +206,8 @@ final class JourneyPage implements Main.Page {
             c.setBackground(K.round(got ? (K.dark() ? 0xff33291a : 0xfffff4d6) : K.card(), 14));
             TextView ic = lab(got ? mi[1] : "🔒", 30, K.fg(), false); ic.setGravity(Gravity.CENTER); c.addView(ic);
             TextView t = lab(mi[2], 14.5f, K.fg(), true); t.setGravity(Gravity.CENTER); c.addView(t);
-            TextView s = lab(got ? "Reached on " + Journey.fmt(earned.optInt(mi[0])) : mi[3], 12, K.dim(), false); s.setGravity(Gravity.CENTER); c.addView(s);
-            if (got) { TextView v = lab("“" + mi[4] + "” " + mi[5], 12, K.dim(), false); v.setGravity(Gravity.CENTER); v.setTypeface(Typeface.SERIF, Typeface.ITALIC); c.addView(v); }
+            TextView s = lab(got ? T.f("Reached on %s", Journey.fmt(earned.optInt(mi[0]))) : mi[3], 12, K.dim(), false); s.setGravity(Gravity.CENTER); c.addView(s);
+            if (got) { TextView v = lab(T.q(T.t(mi[4])) + " " + T.t(mi[5]), 12, K.dim(), false); v.setGravity(Gravity.CENTER); K.reading(v, T.t(mi[4]), 15, true); c.addView(v); }
             g.addView(c, cell());
         }
         box.addView(g);
@@ -221,7 +221,7 @@ final class JourneyPage implements Main.Page {
             int all = 0, done = 0; for (List<String> d : Journey.portions(p[0])) for (String k : d) { all++; if (Journey.isRead(k)) done++; }
             LinearLayout c = card();
             if (on) c.setBackground(K.round(K.dark() ? 0xff33262f : 0xfffbeef2, 14));
-            c.addView(lab(p[1] + "  " + p[2], 16, K.dark() ? 0xffffb3c4 : WINE, true));
+            c.addView(lab(p[1] + "  " + T.t(p[2]), 16, K.dark() ? 0xffffb3c4 : WINE, true));
             c.addView(K.para(m, p[4], 14.5f, K.fg()));
             c.addView(lab(p[3] + " days · " + all + " chapters" + (done > 0 ? " · " + done + " already read" : ""), 12.5f, K.dim(), false));
             LinearLayout row = new LinearLayout(m); row.setPadding(0, K.dp(6), 0, 0);
@@ -240,7 +240,7 @@ final class JourneyPage implements Main.Page {
             {"prayer", "Show the prayer before reading open", ""}};
         LinearLayout c = card();
         for (final String[] it : items) {
-            CheckBox cb = new CheckBox(m); cb.setText(it[1]); cb.setTextColor(K.fg()); cb.setTextSize(15.5f);
+            CheckBox cb = new CheckBox(m); cb.setText(T.t(it[1])); cb.setTextColor(K.fg()); cb.setTextSize(15.5f);
             cb.setChecked(Journey.settings().optBoolean(it[0], it[0].equals("anag") || it[0].equals("streaks")));
             cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { Journey.setSetting(it[0], v); } });
             c.addView(cb);

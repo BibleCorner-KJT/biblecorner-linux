@@ -55,21 +55,21 @@ final class TodayPage implements Main.Page {
         if (head != null) {
             LinearLayout h = new LinearLayout(m); h.setGravity(Gravity.CENTER_VERTICAL);
             if (icon != null) { android.widget.ImageView im = new android.widget.ImageView(m); im.setImageResource(m.icon(icon)); im.setImageTintList(android.content.res.ColorStateList.valueOf(0xff7a1f6b)); LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(K.dp(20), K.dp(20)); ip.setMargins(0, 0, K.dp(10), 0); h.addView(im, ip); }
-            TextView t = K.text(m, head, 18, K.brand(), true); t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD)); h.addView(t);
+            TextView t = K.text(m, head, 18, K.brand(), true); t.setTypeface(K.read(T.rtl(), true)); h.addView(t);
             c.addView(h);
         }
         return c;
     }
 
     TextView line(LinearLayout c, CharSequence s, float sp, int color) {
-        TextView t = new TextView(m); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setPadding(0, K.dp(6), 0, 0); t.setTextIsSelectable(true);
+        TextView t = new TextView(m); t.setText(s instanceof String ? T.t((String) s) : s); t.setTextSize(sp); t.setTextColor(color); t.setPadding(0, K.dp(6), 0, 0); t.setTextIsSelectable(true);
         c.addView(t); return t;
     }
 
     public void show() {
         box.removeAllViews();
         String iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(day.getTime());
-        title.setText(new SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()).format(day.getTime()));
+        title.setText(new SimpleDateFormat("EEE d MMM yyyy", T.locale()).format(day.getTime()));
         JSONObject d = dayData(iso);
         if (d == null && Net.online() && !iso.equals(asked)) { asked = iso; fetchFrom(day, new Runnable() { public void run() { if (root.isAttachedToWindow()) show(); } }); }
         if (d == null) {
@@ -89,9 +89,9 @@ final class TodayPage implements Main.Page {
             String book = v.optString("book"); String tr = bibleFor(book);
             int c1 = v.optInt("c"), v1 = v.optInt("v1"), v2 = Math.max(v.optInt("v2"), v1);
             StringBuilder s = new StringBuilder();
-            if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.strip((String) r[2])); }
+            if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.bare(K.strip((String) r[2]))); }
             if (s.length() == 0 && K.lang().equals("en")) s.append(K.strip(v.optString("text")));
-            if (s.length() > 0) { TextView t = line(c, "“" + s + "”", 19, K.fg()); t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC)); }
+            if (s.length() > 0) { TextView t = line(c, T.q(s.toString()), 19, K.fg()); K.reading(t, s, 21, true); }
             final String ref = K.bookName(book, tr) + " " + c1 + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), words = s.toString();
             refButton(c, ref, book, c1, v1);
             if (words.length() > 0) {   // 4.5: share the verse of the day
@@ -112,7 +112,7 @@ final class TodayPage implements Main.Page {
         JSONArray news = d.optJSONArray("news");
         if (news != null && news.length() > 0) {
             LinearLayout c = card("Coming soon", "ic_today");
-            for (int i = 0; i < news.length(); i++) { JSONArray n = news.optJSONArray(i); line(c, ("fast".equals(n.optString(0)) ? "🍃 " : "✦ ") + n.optString(1) + (n.optString(2).length() > 0 ? " — until " + n.optString(2) : ""), 15, K.fg()); }
+            for (int i = 0; i < news.length(); i++) { JSONArray n = news.optJSONArray(i); line(c, ("fast".equals(n.optString(0)) ? "🍃 " : "✦ ") + n.optString(1) + (n.optString(2).length() > 0 ? " — " + T.t("until") + " " + n.optString(2) : ""), 15, K.fg()); }
         }
     }
 
@@ -132,16 +132,16 @@ final class TodayPage implements Main.Page {
         String label = r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
                 + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2);
         final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPadding(0, K.dp(12), 0, K.dp(2));
-        final TextView body = new TextView(m); body.setTextColor(K.fg()); body.setTextSize(16); body.setTypeface(Typeface.SERIF); body.setLineSpacing(K.dp(2), 1.08f); body.setTextIsSelectable(true);
+        final TextView body = new TextView(m); body.setTextColor(K.fg()); body.setTextIsSelectable(true);
         SpannableStringBuilder s = new SpannableStringBuilder();
         List<Object[]> rows = tr != null ? Db.get().passage(tr, book, c1, v1, c2, v2) : new java.util.ArrayList<Object[]>();
         for (Object[] x : rows) {
             int a = s.length(); s.append(c2 != c1 ? x[0] + K.cv() + x[1] : "" + x[1]).append(" ");
             s.setSpan(new SuperscriptSpan(), a, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.62f), a, s.length(), 0); s.setSpan(new ForegroundColorSpan(0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
-            s.append(K.strip((String) x[2])).append(" ");
+            s.append(K.bare(K.strip((String) x[2]))).append(" ");
         }
-        if (rows.isEmpty()) s.append("This book is not in the Bibles on this phone. Open the menu, then Downloads.");
-        body.setText(s);
+        if (rows.isEmpty()) s.append(T.t("This book is not in the Bibles on this phone. Open the menu, then Downloads."));
+        body.setText(s); K.reading(body, s, 19, false);
         final boolean open = r.optBoolean("main") || r.optInt("main") == 1;
         body.setVisibility(open ? View.VISIBLE : View.GONE);
         head.setText((open ? "▾ " : "▸ ") + label);

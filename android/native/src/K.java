@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
 final class K {
     static final String SITE = "https://biblecorner.com";
     static final String[] LANGS = {"en", "ar", "el", "ru", "es", "fr", "de", "hi", "tl", "zh"};
-    static final String[] LANG_NAMES = {T.t("English"), "العربية", "Ελληνικά", "Русский", "Español", "Français", "Deutsch", "हिन्दी", T.t("Tagalog"), "中文"};
+    static final String[] LANG_NAMES = {"English", "العربية", "Ελληνικά", "Русский", "Español", "Français", "Deutsch", "हिन्दी", "Tagalog", "中文"};
     static final String[][] DEFAULT_BIBLES = {{"en", "eng-kjv"}, {"ar", "arb-vd"}, {"el", "grcorth"}, {"ru", "russyn"}, {"es", "spaRV1909"}, {"fr", "fraLSG"}, {"hi", "hin2017"}, {"tl", "tglulb"}, {"zh", "cmn-cu89s"}, {"de", "deu1912"}};
     static final String[] NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 
@@ -166,13 +166,49 @@ final class K {
 
     static TextView text(Context c, String s, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
-        t.setText(cx(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color);
+        t.setText(cx(T.t(s))); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }
 
+    // ---------- 4.48: letters to read ----------
+    static Typeface naskh, naskhBold;
+    /** the letters of the Bible and of long texts: for Arabic script the app's own Naskh (Scheherazade New by SIL, open
+        font licence, assets/fonts), whose joins and vowel marks stay open and clear; else the phone's serif letters */
+    static Typeface read(boolean arabic, boolean bold) {
+        if (arabic) try {
+            if (naskh == null) { naskh = Typeface.createFromAsset(app.getAssets(), "fonts/kjt-naskh-regular.ttf"); naskhBold = Typeface.createFromAsset(app.getAssets(), "fonts/kjt-naskh-bold.ttf"); }
+            return bold ? naskhBold : naskh;
+        } catch (Throwable t) {}
+        return bold ? Typeface.create(Typeface.SERIF, Typeface.BOLD) : Typeface.SERIF;
+    }
+    static boolean arabic(CharSequence s) {
+        if (s == null) return false; int ar = 0, other = 0;
+        for (int i = 0; i < s.length() && i < 400; i++) { char c = s.charAt(i); if (c >= 0x620 && c <= 0x6ff) ar++; else if (Character.isLetter(c)) other++; }
+        return ar > other;
+    }
+    /** the size of the Bible text, before the reader's own A- and A+: 20, and 24 in Arabic letters */
+    static float readSp(boolean arabic) { return (arabic ? 24f : 20f) / T.ui(); }
+    /** a text to read: letters, size and room between the lines. Arabic is never slanted. */
+    static void reading(TextView t, CharSequence sample, float sp, boolean italic) {
+        boolean ar = arabic(sample);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, ar ? sp * 1.2f / T.ui() : sp / T.ui());
+        if (ar) t.setTypeface(read(true, false)); else t.setTypeface(Typeface.SERIF, italic ? Typeface.ITALIC : Typeface.NORMAL);
+        t.setLineSpacing(ar ? 0 : dp(3), ar ? 0.98f : 1.14f);
+    }
+    /** Settings › Reading: Arabic with or without its vowel marks */
+    static boolean marks() { return get("ar_marks", "1").equals("1"); }
+    private static boolean mark(char c) { return (c >= 0x64b && c <= 0x65f) || c == 0x670 || (c >= 0x6d6 && c <= 0x6ed && c != 0x6dd && c != 0x6de); }
+    static String bare(String s) {
+        if (marks() || s == null) return s;
+        StringBuilder b = null; for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); if (mark(c) || c == 0x671) { if (b == null) b = new StringBuilder(s.substring(0, i)); if (c == 0x671) b.append((char) 0x627); } else if (b != null) b.append(c); }
+        return b == null ? s : b.toString();
+    }
+    /** the same place in the text without its vowel marks */
+    static int bareAt(String s, int at) { if (marks()) return at; int n = 0; for (int i = 0; i < at && i < s.length(); i++) if (!mark(s.charAt(i))) n++; return n; }
+
     static TextView title(Context c, String s) {
-        TextView t = text(c, s, 22, brand(), true); t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD)); return t;
+        TextView t = text(c, s, 22, brand(), true); t.setTypeface(read(T.rtl(), true)); return t;
     }
 
     static GradientDrawable round(int color, float radiusDp) {
@@ -181,7 +217,7 @@ final class K {
 
     static Button button(Context c, String s, boolean main) {
         Button b = new Button(c);
-        b.setText(s); b.setAllCaps(false); b.setTextSize(15);
+        b.setText(T.t(s)); b.setAllCaps(false); b.setTextSize(15);
         b.setTextColor(main ? 0xffffffff : brand());
         b.setBackground(round(main ? 0xff3e093f : (dark() ? 0xff33283a : 0xfff1e8f4), 22));
         b.setPadding(dp(18), dp(8), dp(18), dp(8));
@@ -193,8 +229,8 @@ final class K {
     static LinearLayout row(Context c, CharSequence title, CharSequence sub, View.OnClickListener click) {
         LinearLayout r = new LinearLayout(c); r.setOrientation(LinearLayout.VERTICAL);
         r.setPadding(dp(16), dp(11), dp(16), dp(11));
-        TextView a = text(c, "", 16, fg(), false); a.setText(title); r.addView(a);
-        if (sub != null && sub.length() > 0) { TextView b = text(c, "", 13, dim(), false); b.setText(sub); b.setMaxLines(3); b.setEllipsize(TextUtils.TruncateAt.END); r.addView(b); }
+        TextView a = text(c, "", 16, fg(), false); a.setText(T.t(title)); r.addView(a);
+        if (sub != null && sub.length() > 0) { TextView b = text(c, "", 13, dim(), false); b.setText(T.t(sub)); b.setMaxLines(3); b.setEllipsize(TextUtils.TruncateAt.END); r.addView(b); }
         if (click != null) { r.setOnClickListener(click); r.setBackgroundResource(android.R.drawable.list_selector_background); }
         return r;
     }
@@ -205,7 +241,7 @@ final class K {
         return v;
     }
 
-    static void toast(final String s) { ui.post(new Runnable() { public void run() { Toast.makeText(app, s, Toast.LENGTH_SHORT).show(); } }); }
+    static void toast(final String s) { ui.post(new Runnable() { public void run() { Toast.makeText(act != null ? act : app, T.t(s), Toast.LENGTH_SHORT).show(); } }); }
 
     interface Work<T> { T run() throws Exception; }
     interface Done<T> { void done(T result, Throwable error); }
@@ -236,7 +272,7 @@ final class K {
         parent.addView(f, lp); return f;
     }
     static TextView para(Context c, CharSequence s, float sp, int color) {
-        TextView t = text(c, "", sp, color, false); t.setText(s); t.setTextIsSelectable(true); t.setLineSpacing(dp(2), 1.08f); t.setPadding(0, dp(3), 0, dp(3)); return t;
+        TextView t = text(c, "", sp, color, false); t.setText(T.t(s)); t.setTextIsSelectable(true); t.setLineSpacing(dp(2), T.rtl() ? 1.2f : 1.12f); t.setPadding(0, dp(3), 0, dp(3)); return t;
     }
     static void copy(String s) {
         try { ((android.content.ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Bible Corner", s)); toast(T.t("Copied")); } catch (Throwable t) {}

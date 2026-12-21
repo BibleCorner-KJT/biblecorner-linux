@@ -81,7 +81,7 @@ final class SettingsPage implements Main.Page {
     void head(String s) { TextView t = K.text(m, s, 15, K.brand(), true); t.setPadding(K.dp(2), K.dp(18), 0, K.dp(4)); box.addView(t); }
 
     CheckBox check(LinearLayout into, String text, String note, boolean on, CompoundButton.OnCheckedChangeListener l) {
-        CheckBox c = new CheckBox(m); c.setText(text); c.setTextColor(K.fg()); c.setTextSize(15.5f); c.setChecked(on); c.setOnCheckedChangeListener(l); into.addView(c);
+        CheckBox c = new CheckBox(m); c.setText(T.t(text)); c.setTextColor(K.fg()); c.setTextSize(15.5f); c.setChecked(on); c.setOnCheckedChangeListener(l); into.addView(c);
         if (note != null) { TextView n = K.para(m, note, 13, K.dim()); n.setPadding(K.dp(32), 0, 0, K.dp(6)); into.addView(n); }
         return c;
     }
@@ -104,7 +104,7 @@ final class SettingsPage implements Main.Page {
         case "account": {
         c = K.cardIn(m, box);
         JSONObject u = Study.user();
-        c.addView(K.text(m, u != null ? "☁ Signed in as " + u.optString("name", "you") : "Not signed in. Your study and reading journey are kept on this phone.", 15, K.fg(), u != null));
+        c.addView(K.text(m, u != null ? "☁ " + T.f("Signed in as %s", u.optString("name", "")) : "Not signed in. Your study and reading journey are kept on this phone.", 15, K.fg(), u != null));
         c.addView(K.pill(m, u != null ? T.t("My study and account") : T.t("Sign in"), u == null, new View.OnClickListener() { public void onClick(View v) { m.show("study", true); } }));
         break; }
         case "language": {
@@ -126,6 +126,7 @@ final class SettingsPage implements Main.Page {
             BiblePage bp = m.bible(); if (bp != null) { bp.size = s; bp.drawn = false; }
         } }));
         c.addView(sz);
+        check(c, "Vowel marks in Arabic", "Show the vowel marks (tashkeel) in the Arabic Bible. Without them the text is lighter.", K.marks(), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("ar_marks", v ? "1" : "0"); BiblePage bp = m.bible(); if (bp != null) bp.drawn = false; m.pages.remove("today"); } });   // 4.48
         check(c, "Study Pads colour their verses", "The verses in a Study Pad take its colour in the Bible.", K.get("pad_colours", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("pad_colours", v ? "1" : "0"); Study.changed(); } });
         c.addView(K.pill(m, T.t("Bottom bar") + ": " + T.t("Choose its four buttons"), false, new View.OnClickListener() { public void onClick(View v) { m.arrangeNav(); } }));   // 4.28
         c.addView(K.pill(m, "Bible Study Journey settings", false, new View.OnClickListener() { public void onClick(View v) { K.put("journey_tab", "settings"); m.show("plan", true); } }));
@@ -134,6 +135,7 @@ final class SettingsPage implements Main.Page {
         c = K.cardIn(m, box);
         check(c, "Keep listening", "When a chapter ends, the next one follows.", K.get("audio_keep", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("audio_keep", v ? "1" : "0"); } });
         check(c, "Follow along in the Bible", "The verse being read glows, and the page follows it.", K.get("audio_follow", "1").equals("1"), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { K.put("audio_follow", v ? "1" : "0"); } });
+        c.addView(K.pill(m, "⬇ " + T.t("Download audio Bibles"), true, new View.OnClickListener() { public void onClick(View v) { DlPage.audio(m); } }));   // 4.48
         break; }
         case "notifications": {
         c = K.cardIn(m, box);
@@ -148,7 +150,7 @@ final class SettingsPage implements Main.Page {
         check(c, "The verse of the day", null, p.getBoolean("n_verse", true), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { p.edit().putBoolean("n_verse", v).apply(); schedule(); } });
         timeRow(c, "At", "v_h", "v_m", 7, 0);
         check(c, "A daily reminder to read the Bible", null, p.getBoolean("r_on", false), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) {
-            p.edit().putBoolean("r_on", v).putString("r_t", "Time to read the Holy Bible").putString("r_x", "Thy word is a lamp unto my feet, and a light unto my path.").apply(); schedule();
+            p.edit().putBoolean("r_on", v).putString("r_t", T.t("Time to read the Holy Bible")).putString("r_x", T.t("Thy word is a lamp unto my feet, and a light unto my path.")).apply(); schedule();
         } });
         timeRow(c, "At", "r_h", "r_m", 7, 30);
         break; }

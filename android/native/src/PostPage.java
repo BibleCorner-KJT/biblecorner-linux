@@ -135,7 +135,7 @@ final class PostPage implements Main.Page {
             sh = K.pill(m, T.t("Share the picture and words"), false, new View.OnClickListener() { public void onClick(View v) { if (bmp != null) VersePic.share(m, bmp, "verse-of-the-day-" + Card.this.L[0] + ".png", cap.getText().toString()); } }); row.addView(sh);
             row.addView(K.pill(m, T.t("Copy the words"), false, new View.OnClickListener() { public void onClick(View v) { K.copy(cap.getText().toString()); } }));
             JSONObject lg = info.optJSONObject("log") != null ? info.optJSONObject("log").optJSONObject(L[0]) : null;
-            if (lg != null && lg.optString("d").equals(info.optString("today"))) st.setText("✓ Sent today at " + lg.optString("t"));
+            if (lg != null && lg.optString("d").equals(info.optString("today"))) st.setText(T.t("✓ Sent at ") + lg.optString("t"));
             load();
         }
 
@@ -144,23 +144,23 @@ final class PostPage implements Main.Page {
             K.bg(new K.Work<JSONObject>() { public JSONObject run() throws Exception { return Net.ajax("kjtb_app_notices", Net.map("since", "0", "votd", "1", "lang", L[0], "tr", L[2]), null); } },
                 new K.Done<JSONObject>() { public void done(JSONObject r, Throwable e) {
                     JSONObject v = r != null && r.optBoolean("success") && r.optJSONObject("data") != null ? r.optJSONObject("data").optJSONObject("votd") : null;
-                    if (v == null || v.optString("text").isEmpty()) { st.setText("The Verse of the day could not be loaded (internet?)."); return; }
-                    if (st.getText().toString().equals("Loading…")) st.setText("");
+                    if (v == null || v.optString("text").isEmpty()) { st.setText(T.t("The Verse of the day could not be loaded (internet?).")); return; }
+                    if (st.getText().toString().equals(T.t("Loading…"))) st.setText("");
                     bmp = VersePic.render(v.optString("text"), v.optString("ref")); pic.setImageBitmap(bmp);
                     ByteArrayOutputStream o = new ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, o); png = o.toByteArray();
                     boolean rtl = v.optString("text").matches("(?s).*[\\u0590-\\u08ff].*");
                     String date = new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(new Date());
                     cap.setText(K.cx("☦ " + L[3] + " · " + date + "\n\n" + (rtl ? "«" + v.optString("text") + "»" : "“" + v.optString("text") + "”") + "\n— " + v.optString("ref") + "\n\nhttps://biblecorner.com/"));
-                    if (v.optString("tr").length() > 0 && !v.optString("tr").equals(L[2])) st.setText("⚠ " + L[2] + " is not on the website: the verse is in another Bible (" + v.optString("tr") + ").");
+                    if (v.optString("tr").length() > 0 && !v.optString("tr").equals(L[2])) st.setText("⚠ " + T.f("%s is not on the website: the verse is in another Bible (%s).", L[2], v.optString("tr")));
                 } });
         }
 
         void send(final String kind, final Runnable then) {
             if (png == null) { if (then != null) then.run(); return; }
             String id = ids(kind.equals("sx") ? groups : chats);
-            if (id.isEmpty()) { st.setText("Tick at least one " + (kind.equals("sx") ? "SimpleX group" : "Telegram chat") + " above."); if (then != null) then.run(); return; }
+            if (id.isEmpty()) { st.setText(T.f("Tick at least one %s above.", kind.equals("sx") ? "SimpleX" : "Telegram")); if (then != null) then.run(); return; }
             final Button b = kind.equals("sx") ? sx : tg; b.setEnabled(false);
-            st.setText("Sending to " + (kind.equals("sx") ? "SimpleX… (it can take a minute)" : "Telegram…"));
+            st.setText(T.f("Sending to %s…", kind.equals("sx") ? "SimpleX" : "Telegram"));
             final java.util.Map<String, String> post = Net.map("nonce", info.optString("nonce"), "img", Base64.encodeToString(png, Base64.NO_WRAP), "caption", cap.getText().toString(), "lang", L[0], kind.equals("sx") ? "groups" : "chats", id);
             K.bg(new K.Work<JSONObject>() { public JSONObject run() throws Exception { return Net.ajax(kind.equals("sx") ? "kjtb_dpost_sx" : "kjtb_dpost_send", null, post); } },
                 new K.Done<JSONObject>() { public void done(JSONObject r, Throwable e) {

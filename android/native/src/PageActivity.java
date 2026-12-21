@@ -50,6 +50,8 @@ public class PageActivity extends Activity {
 
     static boolean ours(Uri u) { String h = u.getHost() == null ? "" : u.getHost(); return h.endsWith("biblecorner.com") || h.endsWith("knowingjesus.today"); }
 
+    @Override protected void attachBaseContext(android.content.Context c) { super.attachBaseContext(c); T.screen(this, c); }   // 4.48
+
     @Override protected void onCreate(Bundle s) {
         K.init(this);
         setTheme(K.dark() ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
@@ -101,9 +103,9 @@ public class PageActivity extends Activity {
         title.setText(head);
         body.removeAllViews();
         ScrollView sv = new ScrollView(this); LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(18), K.dp(16), K.dp(18), K.dp(50));
-        TextView h = K.text(this, head, 24, K.brand(), true); h.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD)); box.addView(h);
+        TextView h = K.text(this, head, 24, K.brand(), true); h.setTypeface(K.read(K.arabic(head), true)); box.addView(h);
         if (date.length() >= 10) box.addView(K.text(this, date.substring(0, 10), 13, K.dim(), false));
-        final TextView t = new TextView(this); t.setTextColor(K.fg()); t.setTextSize(17); t.setLineSpacing(K.dp(3), 1.1f); t.setTextIsSelectable(true); t.setPadding(0, K.dp(12), 0, 0);
+        final TextView t = new TextView(this); t.setTextColor(K.fg()); t.setTextSize(18); t.setLineSpacing(K.dp(3), K.arabic(head) ? 1.3f : 1.14f); t.setTextIsSelectable(true); t.setPadding(0, K.dp(12), 0, 0);
         t.setLinkTextColor(K.accent());
         Html.ImageGetter ig = new Html.ImageGetter() { public Drawable getDrawable(final String src) {
             final LevelListDrawable d = new LevelListDrawable(); d.setBounds(0, 0, 1, 1);

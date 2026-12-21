@@ -129,7 +129,7 @@ final class StudyPage implements Main.Page {
             JSONObject pad = Study.pad(filter); JSONArray its = pad != null ? pad.optJSONArray("items") : null;
             if (its != null) for (int i = 0; i < its.length(); i++) {
                 JSONObject it = its.optJSONObject(i); if (it == null || !"text".equals(it.optString("t"))) continue;
-                TextView tv = new TextView(m); tv.setTextColor(K.fg()); tv.setTextSize(15.5f); tv.setLineSpacing(K.dp(2), 1.08f);
+                TextView tv = new TextView(m); tv.setTextColor(K.fg()); tv.setTextSize(17); tv.setLineSpacing(K.dp(3), T.rtl() ? 1.2f : 1.12f);
                 tv.setPadding(K.dp(16 + 14 * Math.min(4, it.optInt("indent"))), K.dp(10), K.dp(16), K.dp(10));
                 tv.setText(K.cx(android.text.Html.fromHtml(it.optString("html"), android.text.Html.FROM_HTML_MODE_COMPACT))); tv.setTextIsSelectable(true);
                 tv.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
@@ -203,8 +203,8 @@ final class StudyPage implements Main.Page {
     }
 
     void remove(final JSONObject r) {
-        new AlertDialog.Builder(m).setTitle("Remove this?").setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + r.optInt("verse"))
-            .setPositiveButton("Remove", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.delete(r); } })
+        new AlertDialog.Builder(m).setTitle(T.t("Remove this?")).setMessage(K.bookName(r.optString("book"), r.optString("translation")) + " " + r.optInt("chapter") + K.cv() + r.optInt("verse"))
+            .setPositiveButton(T.t("Remove"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Study.delete(r); } })
             .setNegativeButton(T.t("Cancel"), null).show();
     }
 

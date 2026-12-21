@@ -42,7 +42,7 @@ final class VersePic {
         String words = text.length() <= 900 ? text : text.substring(0, 880).replaceAll("\\s+\\S*$", "") + " …";
         boolean rtl = words.matches("(?s).*[\\u0590-\\u08ff].*");
         String quoted = rtl ? "«" + words + "»" : "“" + words + "”";
-        TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG); tp.setColor(col(T[4])); tp.setTypeface(Typeface.SERIF);
+        TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG); tp.setColor(col(T[4])); tp.setTypeface(K.read(K.arabic(words), false));
         TextPaint rp = new TextPaint(Paint.ANTI_ALIAS_FLAG); rp.setColor(col(T[5])); rp.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         StaticLayout lay, rl; int size = 78;
         while (true) {
@@ -73,7 +73,7 @@ final class VersePic {
             i.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://today.knowingjesus.biblecorner.files/" + name));
             if (words != null) i.putExtra(Intent.EXTRA_TEXT, words);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            a.startActivity(Intent.createChooser(i, "Send the picture"));
+            a.startActivity(Intent.createChooser(i, T.t("Send the picture")));
         } catch (Throwable t) { K.toast("The picture could not be shared"); }
     }
 }

@@ -124,7 +124,7 @@ final class YouPage implements Main.Page {
         hero.addView(K.text(m, T.t("Choose how you feel. God speaks to you in the Scriptures."), 14, K.dim(), false));
         JSONObject q = d == null ? null : d.optJSONObject("quote");
         if (q != null && q.optString("text").length() > 0) {
-            TextView qt = K.para(m, "“" + q.optString("text") + "”", 16, K.fg()); qt.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC); qt.setPadding(0, K.dp(10), 0, 0); hero.addView(qt);
+            TextView qt = K.para(m, T.q(q.optString("text")), 18, K.fg()); K.reading(qt, q.optString("text"), 18, true); qt.setPadding(0, K.dp(10), 0, 0); hero.addView(qt);
             if (q.optString("ref").length() > 0) hero.addView(ref(q.optString("ref"), q.optString("href")));
         }
         box.addView(hero);
@@ -183,7 +183,7 @@ final class YouPage implements Main.Page {
             TextView share = K.text(m, "↗", 20, K.dim(), false); share.setPadding(K.dp(10), 0, K.dp(4), 0); share.setContentDescription(T.t("Share"));   // 4.5
             share.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Share.text(m, cp + "\n\nbiblecorner.com"); } });
             top.addView(share); c.addView(top);
-            TextView vt = K.para(m, sb, 17, K.fg()); vt.setTypeface(android.graphics.Typeface.SERIF); c.addView(vt);
+            TextView vt = K.para(m, sb, 19, K.fg()); K.reading(vt, sb, 19, false); c.addView(vt);
         }
         LinearLayout end = new LinearLayout(m); end.setGravity(Gravity.CENTER); end.setPadding(0, K.dp(10), 0, 0);
         end.addView(K.pill(m, T.t("🙏 Pray about it"), true, new View.OnClickListener() { public void onClick(View v) { m.show("pray", true); } }));

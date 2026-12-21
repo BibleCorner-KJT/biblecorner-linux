@@ -78,6 +78,7 @@ final class MorePage implements Main.Page {
         });
         section(T.t("This app"));
         grid(new Object[][]{
+            {"ic_listen", T.t("Download audio Bibles"), "Listen without the internet", "audio()"},
             {"ic_download", T.t("Downloads and language"), "What the phone keeps", "m.show(\"downloads\", true)"},
             {"ic_more", T.t("Settings"), "Notifications, reading, account", "m.show(\"settings\", true)"},
             {"ic_more", T.t("Bottom bar"), "Choose its four buttons", "nav()"},
@@ -89,7 +90,7 @@ final class MorePage implements Main.Page {
     }
 
     void toggle(LinearLayout c, String label, boolean on, android.widget.CompoundButton.OnCheckedChangeListener l) {
-        android.widget.Switch s = new android.widget.Switch(m); s.setText(label); s.setTextSize(15); s.setTextColor(K.fg()); s.setChecked(on);
+        android.widget.Switch s = new android.widget.Switch(m); s.setText(T.t(label)); s.setTextSize(15); s.setTextColor(K.fg()); s.setChecked(on);
         s.setPadding(0, K.dp(8), 0, K.dp(8)); s.setOnCheckedChangeListener(l); c.addView(s);
     }
 
@@ -134,6 +135,7 @@ final class MorePage implements Main.Page {
         else if (a.startsWith("m.openWeb(")) m.openWeb(a.replaceAll("^m.openWeb\\(\"|\"\\)$", ""));
         else if (a.startsWith("update")) update();
         else if (a.equals("agenda()")) GameActivity.tools(m, "agenda");
+        else if (a.equals("audio()")) DlPage.audio(m);   // 4.48
         else if (a.equals("atlas()")) PageActivity.open(m, PageActivity.ATLAS);
         else if (a.equals("alphabet()")) PageActivity.open(m, PageActivity.ALPHABET);
         else if (a.equals("measures()")) PageActivity.open(m, PageActivity.MEASURES);

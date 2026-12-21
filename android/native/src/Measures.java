@@ -147,7 +147,7 @@ final class Measures {
         if (u == null) return;
         LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(K.dp(22), K.dp(8), K.dp(22), 0); T.direction(box);
         TextView k = K.text(m, "📏 " + d.optJSONObject("t").optString("title"), 12, K.brand(), true); box.addView(k);
-        TextView t = K.text(m, u.optString(0), 20, K.fg(), true); t.setTypeface(Typeface.SERIF, Typeface.BOLD); t.setPadding(0, K.dp(4), 0, K.dp(4)); box.addView(t);
+        TextView t = K.text(m, u.optString(0), 20, K.fg(), true); t.setTypeface(K.read(T.rtl(), true)); t.setPadding(0, K.dp(4), 0, K.dp(4)); box.addView(t);
         if (val != null) {
             TextView v = K.text(m, val.optString(0) + (val.optString(1).length() > 0 ? "  ·  " + val.optString(1) : ""), 16, K.dark() ? 0xffe0a8d8 : 0xff7a1f6b, true); box.addView(v);
         }
