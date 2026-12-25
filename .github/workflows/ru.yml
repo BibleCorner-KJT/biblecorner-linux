@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - run: pip install beautifulsoup4
       - name: The books made before
         run: git clone -q --depth 1 -b ru-books "https://github.com/${{ github.repository }}.git" out/library || mkdir -p out/library

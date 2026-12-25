@@ -14,14 +14,14 @@ jobs:
   post:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: SimpleX Chat (the program)
         run: |
           mkdir -p ~/sxbin
           curl -fsSL -o ~/sxbin/simplex-chat https://github.com/simplex-chat/simplex-chat/releases/latest/download/simplex-chat-ubuntu-22_04-x86_64
           chmod +x ~/sxbin/simplex-chat
       - name: The bot's keys (kept from the last run)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: ~/sxdata
           key: sxdata-${{ github.run_id }}
@@ -30,7 +30,7 @@ jobs:
         run: bash sx-bot/run.sh
       - name: Keep the bot's keys
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: ~/sxdata
           key: sxdata-${{ github.run_id }}

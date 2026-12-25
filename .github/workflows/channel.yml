@@ -24,7 +24,7 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: Build for ARM
         run: |
           set -e
@@ -32,7 +32,7 @@ jobs:
           flatpak-builder --disable-rofiles-fuse --force-clean --default-branch=stable --arch=aarch64 \
             --install-deps-from=flathub --repo=repo-arm build today.knowingjesus.KJT.yml
           tar -cf repo-arm.tar repo-arm
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         with:
           name: repo-arm
           path: repo-arm.tar
@@ -45,8 +45,8 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         continue-on-error: true
         with:
           name: repo-arm
@@ -130,7 +130,7 @@ jobs:
           rm -rf bundle-tmp
           touch site/.nojekyll
           du -sh site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3
         with:
           path: site
   publish:
@@ -141,4 +141,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
