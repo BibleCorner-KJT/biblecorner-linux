@@ -38,8 +38,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/BibleCorner-KJT/biblecorner-linux.git
-        commit: 9820a540c55618d73012b90c502842154600557c   # 4.61
+        commit: 9d6a760d315b26dd6db3d91df8e7c264c95a258e   # 4.63
       - type: archive   # 2.48: the offline pack (Bibles, dictionary, maps, Church Fathers, Today…), made from the website
-        url: https://github.com/BibleCorner-KJT/biblecorner-linux/archive/805f428c882f5731d5348a221dc1c2b68c6cd67b.tar.gz   # kept by the branch pack-4.61
-        sha256: f0504bccb2ee55a01a2d2f78b1ebd79b4d387c2947d0e96c58df2837d4fe25a0
+        url: https://github.com/BibleCorner-KJT/biblecorner-linux/archive/3b5a46a643e69e4473f4c150aaecbae5c74f0b9d.tar.gz   # kept by the branch pack-4.62
+        sha256: 151325410625e215388f672ca4d3a3814cbe269eaca9341c6d4ad48d4e7a825d
         dest: src/kjt/pack
