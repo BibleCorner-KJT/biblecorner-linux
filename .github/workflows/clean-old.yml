@@ -1,0 +1,34 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
+# Once, by hand: removes the old copies of the offline pack that held requests from the website's prayer board
+# (three old branches, the Android files 4.14 to 4.60, and the build leftovers from before 4.61). Nothing else.
+name: Delete the old copies
+on:
+  workflow_dispatch:
+    inputs:
+      sure:
+        description: Type DELETE. This cannot be undone.
+        required: true
+permissions:
+  contents: write
+  actions: write
+jobs:
+  clean:
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.ref == 'refs/heads/main' && inputs.sure == 'DELETE' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - run: |
+          set -u
+          gh api "repos/$R/releases/tags/android-4.61" -q .tag_name   # the newest must be there first, or stop
+          for v in $(seq 14 50) 60; do
+            t="android-4.$v"
+            if gh api "repos/$R/releases/tags/$t" >/dev/null 2>&1; then gh release delete "$t" -R "$R" --yes --cleanup-tag && echo "deleted $t"; fi
+          done
+          for b in pack-2026-11-24 pack-2026-11-24b pack-2026-11-24c; do
+            gh api -X DELETE "repos/$R/git/refs/heads/$b" >/dev/null 2>&1 && echo "deleted $b" || echo "not there: $b"
+          done
+          gh api --paginate "repos/$R/actions/artifacts?per_page=100" -q '.artifacts[]|select(.created_at < "2026-12-25T15:00:00Z")|.id' | while read -r i; do
+            gh api -X DELETE "repos/$R/actions/artifacts/$i" && echo "deleted leftover $i"; done
+          echo "What is left:"; gh release list -R "$R"; gh api "repos/$R/branches" -q '.[].name'
