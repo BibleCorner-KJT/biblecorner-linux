@@ -8,13 +8,22 @@ The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
 - **The Holy Bible**: many Bibles, the app in eleven languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
 - **The Church Fathers** beside every chapter, and their writings to read like books.
 - **Bible Dictionary**: names, places, the Apostles, the Fathers, and every place of the maps.
+- **Living Atlas**: the peoples and kingdoms of the Bible lands on a map that moves through time, from 3000 BC to today.
 - **Bible Maps**: the land in its real colours, every place of Scripture, and story maps (Abraham, the Exodus, the Twelve Tribes, St Paul ...).
 - **Today with God**: the verse of the day, the feast, the fast, the saints and the day's readings.
+- **Prayer**: the daily prayers, the hymns of Christmas and Pascha, and a prayer board.
+- **And more**: You Today, the alphabet, measures and money, games, churches near you.
 - **My KJT**: sign in to keep your study in step with the website and KJT Bible Corner on your phone.
 
 The Android app's source is here too, in [android/](android/) (same licence).
 
 Made with Python, GTK 4 and libadwaita. Fits screens from 340 pixels wide.
+
+| | |
+|---|---|
+| ![The Holy Bible with the Church Fathers](screenshots/reader.png) | ![Today with God](screenshots/today.png) |
+| ![The Living Atlas](screenshots/atlas.png) | ![The Bible Maps](screenshots/maps.png) |
+| ![The Church Fathers](screenshots/fathers.png) | ![The Bible Study Journey](screenshots/study.png) |
 
 ## Install
 

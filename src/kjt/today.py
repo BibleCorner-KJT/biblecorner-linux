@@ -3,6 +3,7 @@
 import datetime, re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, ref_fix, run_bg, strip_tags, file_path
+from .hymns import of_day as hymn_of, say as hymn_say
 from .i18n import _, fmt_date, quoted, back as i18n_back, on as i18n_on
 from .bible import bible_name
 
@@ -192,6 +193,12 @@ class TodayPage(Gtk.Box):
         self.clear()
         iso = self.day.isoformat()
         self.label.set_label(fmt_date(self.day, short=self.compact))
+        hy = hymn_of(self.day)   # 4.62: the hymn of Christmas or Pascha, in its season
+        if hy:
+            ht, hn = hymn_say(hy, 'text'), hymn_say(hy, 'title')
+            box = self.card(hn, '☦', share=lambda: (ht, hn))
+            box.append(self.text(hymn_say(hy, 'by'), 'dim-label'))
+            box.append(self.text(ht, 'kjt-verse'))
         d = next((x for x in (self.data().get('days') or []) if x['date'] == iso), None)
         if not d:
             box = self.card('Today with God', '☦')

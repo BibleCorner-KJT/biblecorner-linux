@@ -12,7 +12,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.61'
+VERSION = '4.63'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -985,6 +985,10 @@ class App(Adw.Application):
         from .i18n import rtl, rtlcss
         Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
         disp = Gdk.Display.get_default()
+        # 4.62: GTK crashes right to left (Arabic) when the phone or computer asks for no window buttons with an empty text; ':' means the same
+        gs = Gtk.Settings.get_for_display(disp)
+        if gs.get_property('gtk-decoration-layout') == '':
+            gs.set_property('gtk-decoration-layout', ':')
         Gtk.IconTheme.get_for_display(disp).add_search_path(os.path.join(os.path.dirname(__file__), 'icons'))
         from .journey import CSS as JCSS, CSS_DARK as JDARK   # 2.11: Bible Study Journey
         p = Gtk.CssProvider(); p.load_from_data(rtlcss(CSS + JCSS).encode(), -1)

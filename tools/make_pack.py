@@ -110,7 +110,8 @@ def main():
                 put('bibles/%s/%s.json.gz' % (tr, b['book_code']), gz(rows))
                 return {'code': b['book_code'], 'name': b.get('book') or b['book_code']}
         out = [x for x in many(one, books, 6) if x]
-        if not out and os.path.isfile(os.path.join(OLD, 'bibles', tr, 'books.json')):   # 4.60: not installed on the website: the one we have stays
+        old_grc = tr == 'grcorth' and not any(x['code'] == 'NEH' for x in out)   # 4.62: the website still has the Greek Bible without Nehemiah: the corrected one stays
+        if (not out or old_grc) and os.path.isfile(os.path.join(OLD, 'bibles', tr, 'books.json')):   # 4.60: not installed on the website: the one we have stays
             shutil.copytree(os.path.join(OLD, 'bibles', tr), os.path.join(OUT, 'bibles', tr), dirs_exist_ok=True); log('Bible', tr, 'kept from the last pack'); continue
         put('bibles/%s/books.json' % tr, json.dumps(out, ensure_ascii=False))
         log('Bible', tr, len(out), 'books')
@@ -227,7 +228,7 @@ def main():
             if tr not in (info.get('installed') or []) and os.path.isdir(os.path.join(OUT, 'bibles', tr)):
                 info.setdefault('installed', []).append(tr)
         put('info.json', json.dumps(info, ensure_ascii=False))
-    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/'], 'bibles': trs, 'langs': LANGS}))
+    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/'], 'newer': {'grcorth': '2026-12-25'}, 'bibles': trs, 'langs': LANGS}))
     tot = sum(os.path.getsize(os.path.join(a, f)) for a, _d, fs in os.walk(OUT) for f in fs)
     log('done in %d s, %.1f MB' % (time.time() - t0, tot / 1e6))
 

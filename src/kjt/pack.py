@@ -45,15 +45,20 @@ def bibles():
 def put_bible(tr, only=None):
     """a Bible of the pack into the app (only: one book, to show it at once); the books already here stay"""
     books = js('bibles/%s/books.json' % tr) or []
+    # 4.62: a Bible whose text was corrected (the manifest's "newer") takes the place of the one kept here
+    stamp = (manifest().get('newer') or {}).get(tr)
+    fresh = bool(stamp and not only and STORE.kv('text_' + tr) != stamp)
     for n, b in enumerate(books):
         code = b['code']
         if only and code != only:
             continue
-        if STORE.chapters(tr, code):
+        if STORE.chapters(tr, code) and not fresh:
             continue
         rows = js('bibles/%s/%s.json.gz' % (tr, code)) or []
         if rows:
             STORE.put_book(tr, code, b.get('name') or code, n, [{'chapter': r[0], 'verse': r[1], 'text': r[2]} for r in rows])
+    if fresh:
+        STORE.set_kv('text_' + tr, stamp)
 
 
 def day(lang, iso):

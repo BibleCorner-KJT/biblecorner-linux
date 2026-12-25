@@ -77,6 +77,8 @@ final class K {
     /** 4.19: always the full name of a book. Some Bibles keep only codes for some books (SOL, EZE, JOE, MAR, NAH,
         TOB…): the names are looked up by the book's usual code, and a code or an abbreviation is never shown. */
     /** 4.47: German writes a reference as "1. Könige 14,25": the book's number with a full stop, chapter and verse with a comma */
+    /** 4.63: right to left, "20:19–31" stays in its order */
+    static String ltr(String s) { return T.rtl() && s.indexOf('\u2066') < 0 ? s.replaceAll("\\d+:\\d+(?:–\\d+(?::\\d+)?)?", "\u2066$0\u2069") : s; }
     static String cv() { return "de".equals(lang()) ? "," : ":"; }
     static String bookName(String code, String tr) { String n = bookName0(code, tr); return "de".equals(lang()) ? n.replaceFirst("^([1-4]) ", "$1. ") : n; }
     static String bookName0(String code, String tr) {

@@ -1193,7 +1193,7 @@ final class BiblePage implements Main.Page {
             final int c = Integer.parseInt(mm.group(2)), v1 = Integer.parseInt(mm.group(3)), v2 = mm.group(4) != null ? Integer.parseInt(mm.group(4)) : v1;
             StringBuilder tx = new StringBuilder(); for (Object[] x : Db.get().passage(tr, book, c, v1, c, v2)) tx.append(K.strip((String) x[2])).append(' ');
             if (tx.length() == 0) continue; shown++;
-            list.addView(K.row(m, K.bookName(book, tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), tx.toString().trim(), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go(book, c, v1); } }));
+            list.addView(K.row(m, K.ltr(K.bookName(book, tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : "")), tx.toString().trim(), new View.OnClickListener() { public void onClick(View v) { d.dismiss(); BiblePage.this.go(book, c, v1); } }));
             list.addView(K.divider(m));
         }
     }

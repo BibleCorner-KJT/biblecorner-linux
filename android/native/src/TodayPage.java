@@ -71,6 +71,14 @@ final class TodayPage implements Main.Page {
         box.removeAllViews();
         String iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(day.getTime());
         title.setText(new SimpleDateFormat("EEE d MMM yyyy", T.locale()).format(day.getTime()));
+        final JSONObject hy = Hymns.of(day);   // 4.62: the hymn of Christmas or Pascha, in its season
+        if (hy != null) {
+            LinearLayout c = card(Hymns.say(hy, "title"), "ic_cross");
+            final String ht = Hymns.say(hy, "text"), hn = Hymns.say(hy, "title");
+            TextView by = new TextView(m); by.setText(Hymns.say(hy, "by")); by.setTextSize(13); by.setTextColor(K.dim()); by.setPaddingRelative(0, K.dp(4), 0, K.dp(4)); c.addView(by);
+            TextView t = new TextView(m); t.setText(ht); t.setTextColor(K.fg()); t.setTextIsSelectable(true); K.reading(t, ht, 19, true); c.addView(t);
+            c.addView(K.pill(m, T.t("↗ Share"), false, new View.OnClickListener() { public void onClick(View x) { Share.text(m, hn + "\n\n" + ht + "\n\nbiblecorner.com"); } }), new LinearLayout.LayoutParams(-2, -2));
+        }
         JSONObject d = dayData(iso);
         if (d == null && Net.online() && !iso.equals(asked)) { asked = iso; fetchFrom(day, new Runnable() { public void run() { if (root.isAttachedToWindow()) show(); } }); }
         if (d == null) {
@@ -93,7 +101,7 @@ final class TodayPage implements Main.Page {
             if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.bare(K.strip((String) r[2]))); }
             if (s.length() == 0 && K.lang().equals("en")) s.append(K.strip(v.optString("text")));
             if (s.length() > 0) { TextView t = line(c, T.q(s.toString()), 19, K.fg()); K.reading(t, s, 21, true); }
-            final String ref = K.bookName(book, tr) + " " + c1 + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), words = s.toString();
+            final String ref = K.ltr(K.bookName(book, tr) + " " + c1 + K.cv() + v1 + (v2 > v1 ? "–" + v2 : "")), words = s.toString();
             refButton(c, ref, book, c1, v1);
             if (words.length() > 0) {   // 4.5: share the verse of the day
                 LinearLayout row = new LinearLayout(m);
@@ -130,8 +138,8 @@ final class TodayPage implements Main.Page {
         if (ref == null) return;
         final String book = ref.optString(0); final int c1 = ref.optInt(1), v1 = ref.optInt(2), c2 = ref.optInt(3), v2 = ref.optInt(4);
         final String tr = bibleFor(book);
-        String label = r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
-                + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2);
+        String label = K.ltr(r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
+                + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2));
         final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPaddingRelative(0, K.dp(12), 0, K.dp(2));
         final TextView body = new TextView(m); body.setTextColor(K.fg()); body.setTextIsSelectable(true);
         SpannableStringBuilder s = new SpannableStringBuilder();

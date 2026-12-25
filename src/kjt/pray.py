@@ -7,6 +7,7 @@ import re, time, json
 from urllib.parse import urljoin, urlencode
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, NET, SITE, lang, run_bg
+from .hymns import with_hymns
 from .i18n import _, quoted, back as i18n_back, on as i18n_on
 from .pageparse import Tree, keep_lines, by_id, page_url
 
@@ -285,7 +286,7 @@ class PrayPage(Gtk.Box):
             if d['quote'].get('ref'):
                 inner.append(self.ref_button(d['quote']['ref'], d['quote'].get('href', '')))
             self.box.append(hero)
-        for p in d.get('prayers') or []:
+        for p in with_hymns(d.get('prayers')):
             b = Gtk.Button(); b.add_css_class('kjt-you-feel')
             row = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=6, margin_end=6)
             e = Gtk.Label(label=p.get('icon') or '📿'); e.add_css_class('kjt-you-emo'); row.append(e)

@@ -219,7 +219,7 @@ final class PrayPage implements Main.Page {
             if (q.optString("ref").length() > 0) hero.addView(ref(q.optString("ref"), q.optString("href")));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, 0, K.dp(6), 0, K.dp(6)); box.addView(hero, lp);
         }
-        JSONArray ps = d.optJSONArray("prayers");
+        JSONArray ps = Hymns.with(d.optJSONArray("prayers"));   // 4.62: the hymns of Christmas and Pascha
         for (int i = 0; ps != null && i < ps.length(); i++) {
             final JSONObject p = ps.optJSONObject(i);
             LinearLayout c = K.cardIn(m, box); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);

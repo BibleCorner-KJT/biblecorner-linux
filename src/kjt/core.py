@@ -518,6 +518,9 @@ def ref_fix(s, tr=None, lg=None):
     if (lg or lang()) == 'de':
         import re as _re
         return _re.sub(r'(\d+):(\d+)', r'\1,\2', s)
+    if lang() == 'ar' and '\u2066' not in s:   # 4.63: right to left, "20:19–31" stays in its order
+        import re as _re
+        return _re.sub(r'\d+:\d+(?:–\d+(?::\d+)?)?', lambda m: '\u2066' + m[0] + '\u2069', s)
     return s
 
 

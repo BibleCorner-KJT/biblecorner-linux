@@ -1,0 +1,84 @@
+{
+ "christmas": {
+  "title": {
+   "en": "Hymn for Christmas Day",
+   "ar": "ترتيلة عيد الميلاد المجيد",
+   "el": "Ύμνος των Χριστουγέννων",
+   "ru": "Песнь на Рождество Христово",
+   "fr": "Hymne du jour de Noël",
+   "de": "Hymnus zum Weihnachtstag",
+   "es": "Himno del día de Navidad",
+   "pt": "Hino do dia de Natal",
+   "zh": "圣诞日圣歌",
+   "hi": "क्रिसमस के दिन का भजन",
+   "tl": "Himno sa Araw ng Pasko"
+  },
+  "by": {
+   "en": "Sung in the Orthodox Church at the Nativity of Christ",
+   "ar": "تُرتَّل في الكنيسة الأرثوذكسية في عيد ميلاد المسيح",
+   "el": "Ψάλλεται στην Ορθόδοξη Εκκλησία στη Γέννηση του Χριστού",
+   "ru": "Поётся в Православной Церкви на Рождество Христово",
+   "fr": "Chantée dans l’Église orthodoxe à la Nativité du Christ",
+   "de": "Gesungen in der orthodoxen Kirche zur Geburt Christi",
+   "es": "Se canta en la Iglesia ortodoxa en la Natividad de Cristo",
+   "pt": "Cantado na Igreja Ortodoxa na Natividade de Cristo",
+   "zh": "正教会在基督降生节所唱",
+   "hi": "ऑर्थोडॉक्स कलीसिया में मसीह के जन्मोत्सव पर गाया जाता है",
+   "tl": "Inaawit sa Simbahang Ortodokso sa Kapanganakan ni Kristo"
+  },
+  "text": {
+   "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
+   "ar": "المسيحُ وُلِدَ فمجِّدوه،\nالمسيحُ أتى من السماواتِ فاستقبِلوه،\nالمسيحُ على الأرضِ فارتفِعوا.\nرتِّلي للربِّ أيَّتُها الأرضُ كلُّها،\nويا شعوبُ سبِّحوه بابتهاجٍ،\nلأنَّه قد تمجَّد.",
+   "el": "Χριστὸς γεννᾶται, δοξάσατε·\nΧριστὸς ἐξ οὐρανῶν, ἀπαντήσατε·\nΧριστὸς ἐπὶ γῆς, ὑψώθητε.\nᾌσατε τῷ Κυρίῳ, πᾶσα ἡ γῆ,\nκαὶ ἐν εὐφροσύνῃ ἀνυμνήσατε, λαοί,\nὅτι δεδόξασται.",
+   "ru": "Христос раждается, славите!\nХристос с небес, срящите!\nХристос на земли, возноситеся!\nПойте Господеви, вся земля,\nи веселием воспойте, людие,\nяко прославися.",
+   "fr": "Le Christ naît, glorifiez-le !\nLe Christ vient des cieux, allez à sa rencontre !\nLe Christ est sur la terre, élevez-vous !\nChantez au Seigneur, toute la terre,\net vous, peuples, louez-le avec joie,\ncar il s’est couvert de gloire !",
+   "de": "Christus wird geboren, verherrlicht ihn!\nChristus kommt vom Himmel, geht ihm entgegen!\nChristus ist auf Erden, erhebt euch!\nSingt dem Herrn, alle Lande,\nund preist ihn mit Freude, ihr Völker,\ndenn er ist verherrlicht!",
+   "es": "¡Cristo nace, glorificadle!\n¡Cristo viene del cielo, salid a su encuentro!\n¡Cristo está en la tierra, elevaos!\nCantad al Señor, toda la tierra,\ny alabadle con alegría, oh pueblos,\nporque ha sido glorificado.",
+   "pt": "Cristo nasce, glorificai-o!\nCristo vem dos céus, ide ao seu encontro!\nCristo está na terra, elevai-vos!\nCantai ao Senhor, toda a terra,\ne louvai-o com alegria, ó povos,\nporque ele foi glorificado!",
+   "zh": "基督降生了，你们要荣耀祂！\n基督从天而来，你们要迎接祂！\n基督在地上，你们要被高举！\n全地都要向主歌唱，\n万民啊，要欢欢喜喜地赞美祂，\n因为祂已得了荣耀！",
+   "hi": "मसीह का जन्म हुआ है, उसकी महिमा करो!\nमसीह स्वर्ग से आता है, उससे मिलने जाओ!\nमसीह पृथ्वी पर है, ऊँचे उठो!\nहे सारी पृथ्वी, प्रभु के लिये गाओ,\nऔर हे सब लोगो, आनन्द से उसकी स्तुति करो,\nक्योंकि उसकी महिमा हुई है!",
+   "tl": "Si Kristo ay isinilang, luwalhatiin Siya!\nSi Kristo ay nagmula sa langit, salubungin Siya!\nSi Kristo ay nasa lupa, itaas ang inyong sarili!\nUmawit sa Panginoon, buong lupa,\nat purihin Siya nang may galak, O mga bayan,\nsapagkat Siya ay niluwalhati!"
+  }
+ },
+ "pascha": {
+  "title": {
+   "en": "Hymn of Pascha",
+   "ar": "ترتيلة الفصح المجيد",
+   "el": "Ύμνος του Πάσχα",
+   "ru": "Песнь на Пасху",
+   "fr": "Hymne de Pâques",
+   "de": "Hymnus zu Pascha",
+   "es": "Himno de Pascua",
+   "pt": "Hino da Páscoa",
+   "zh": "复活节圣歌",
+   "hi": "पास्का का भजन",
+   "tl": "Himno ng Pascha"
+  },
+  "by": {
+   "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
+   "ar": "تُرتَّل في الكنيسة الأرثوذكسية من الفصح حتى عشية عيد الصعود",
+   "el": "Ψάλλεται στην Ορθόδοξη Εκκλησία από το Πάσχα έως την παραμονή της Αναλήψεως",
+   "ru": "Поётся в Православной Церкви от Пасхи до кануна Вознесения",
+   "fr": "Chantée dans l’Église orthodoxe de Pâques à la veille de l’Ascension",
+   "de": "Gesungen in der orthodoxen Kirche von Pascha bis zum Vorabend der Himmelfahrt",
+   "es": "Se canta en la Iglesia ortodoxa desde la Pascua hasta la víspera de la Ascensión",
+   "pt": "Cantado na Igreja Ortodoxa da Páscoa até a véspera da Ascensão",
+   "zh": "正教会从复活节唱到升天节前夕",
+   "hi": "ऑर्थोडॉक्स कलीसिया में पास्का से स्वर्गारोहण की पूर्वसंध्या तक गाया जाता है",
+   "tl": "Inaawit sa Simbahang Ortodokso mula Pascha hanggang sa bisperas ng Pag-akyat sa Langit"
+  },
+  "text": {
+   "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
+   "ar": "المسيحُ قامَ من بينِ الأموات،\nووطئَ الموتَ بالموت،\nووهبَ الحياةَ\nللذينَ في القبور.",
+   "el": "Χριστὸς ἀνέστη ἐκ νεκρῶν,\nθανάτῳ θάνατον πατήσας,\nκαὶ τοῖς ἐν τοῖς μνήμασι\nζωὴν χαρισάμενος.",
+   "ru": "Христос воскресе из мертвых,\nсмертию смерть поправ,\nи сущим во гробех\nживот даровав.",
+   "fr": "Le Christ est ressuscité des morts,\npar la mort il a vaincu la mort,\net à ceux qui sont dans les tombeaux\nil a donné la vie !",
+   "de": "Christus ist auferstanden von den Toten,\nhat den Tod durch den Tod zertreten\nund denen in den Gräbern\ndas Leben geschenkt!",
+   "es": "¡Cristo ha resucitado de entre los muertos,\npisoteando la muerte con la muerte,\ny a los que están en los sepulcros\nles ha dado la vida!",
+   "pt": "Cristo ressuscitou dos mortos,\npisoteando a morte com a morte,\ne aos que estão nos sepulcros\ndeu a vida!",
+   "zh": "基督从死者中复活了，\n以死亡践灭死亡，\n并将生命\n赐给坟墓中的人！",
+   "hi": "मसीह मरे हुओं में से जी उठा है,\nउसने मृत्यु से मृत्यु को रौंद डाला,\nऔर जो क़ब्रों में हैं\nउन्हें जीवन दिया है!",
+   "tl": "Si Kristo ay nabuhay mula sa mga patay,\nniyurakan ang kamatayan sa pamamagitan ng kamatayan,\nat sa mga nasa libingan\nay nagkaloob ng buhay!"
+  }
+ }
+}

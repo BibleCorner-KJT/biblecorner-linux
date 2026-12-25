@@ -128,13 +128,17 @@ final class Db extends SQLiteOpenHelper {
         if (!builtIn(tr) || (only == null && complete(tr))) return;
         synchronized (importing) { try {
             JSONArray books = Pack.books(tr); if (books == null) return;
+            // 4.62: a Bible whose text was corrected (the manifest's "newer") takes the place of the one kept on the phone
+            JSONObject nw = Pack.manifest().optJSONObject("newer"); String stamp = nw == null ? "" : nw.optString(tr);
+            boolean fresh = only == null && stamp.length() > 0 && !stamp.equals(kv("text_" + tr));
             for (int i = 0; i < books.length(); i++) {
                 JSONObject b = books.getJSONObject(i); String code = b.optString("code");
                 if (only != null && !canon(code).equals(canon(only))) continue;
-                if (hasBook(tr, code)) { setOrd(tr, code, i); continue; }
+                if (hasBook(tr, code) && !fresh) { setOrd(tr, code, i); continue; }
                 JSONArray rows = Pack.book(tr, code); if (rows == null) continue;
                 putBook(tr, code, b.optString("name", code), i, rows);
             }
+            if (fresh) setKv("text_" + tr, stamp);
             if (only == null) setKv("built_" + tr, Pack.manifest().optString("made", "1"));
         } catch (Throwable t) {} }
     }
