@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.16: a street map of the world, drawn here from OpenStreetMap's map pictures (tiles), with places marked on it.
 Drag to move, scroll (or + and −) to zoom, click a mark to choose it. The pictures are kept on this computer for
 a week. Map © OpenStreetMap contributors (shown on the map)."""

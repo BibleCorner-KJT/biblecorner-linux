@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Small things shared by the pages."""
 from .i18n import _
 from gi.repository import Gtk, Gdk

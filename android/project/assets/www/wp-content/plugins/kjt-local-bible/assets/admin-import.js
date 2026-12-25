@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - the translations table on the admin page (4.6.1)
    - Install: your browser fetches the translation from the GitHub copy of eBible
      and sends it to the site in small batches, so nothing depends on the hosting

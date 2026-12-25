@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.Manifest;
@@ -142,11 +143,11 @@ final class SettingsPage implements Main.Page {
         boolean allowed = true;
         if (Build.VERSION.SDK_INT >= 33 && m.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) allowed = false;
         if (!allowed) {
-            c.addView(K.para(m, "Notifications are switched off for Bible Corner on this phone.", 14, 0xffb3261e));
+            c.addView(K.para(m, "Notifications are switched off for KJT Bible Corner on this phone.", 14, 0xffb3261e));
             c.addView(K.pill(m, T.t("Allow notifications"), true, new View.OnClickListener() { public void onClick(View v) { if (Build.VERSION.SDK_INT >= 33) m.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTE_ASK); } }));
         }
         final SharedPreferences p = app();
-        check(c, "Prayer requests and news", "🙏 When someone asks for prayer, and now and then news from Bible Corner.", p.getBoolean("n_news", true), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { p.edit().putBoolean("n_news", v).apply(); schedule(); } });
+        check(c, "Prayer requests and news", "🙏 When someone asks for prayer, and now and then news from KJT Bible Corner.", p.getBoolean("n_news", true), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { p.edit().putBoolean("n_news", v).apply(); schedule(); } });
         check(c, "The verse of the day", null, p.getBoolean("n_verse", true), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) { p.edit().putBoolean("n_verse", v).apply(); schedule(); } });
         timeRow(c, "At", "v_h", "v_m", 7, 0);
         check(c, "A daily reminder to read the Bible", null, p.getBoolean("r_on", false), new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean v) {
@@ -165,12 +166,39 @@ final class SettingsPage implements Main.Page {
         break; }
         case "about": {
         c = K.cardIn(m, box);
-        c.addView(K.text(m, "Bible Corner – KJT " + Main.VER, 16, K.fg(), true));
-        c.addView(K.para(m, "Knowing Jesus Today", 14, K.dim()));
-        c.addView(K.pill(m, T.t("Website") + ": knowingjesus.today", false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://knowingjesus.today/")); } }));
-        c.addView(K.pill(m, T.t("Free and open source"), false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://github.com/BibleCorner-KJT/biblecorner-linux")); } }));
+        // 4.61: the icon with a small ™ beside it (never inside the icon), the name, and whether this copy is signed by us
+        LinearLayout top = new LinearLayout(m); top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView ic = new android.widget.ImageView(m); ic.setImageResource(m.getResources().getIdentifier("ic_purple", "mipmap", m.getPackageName()));
+        ic.setContentDescription(K.NAME); top.addView(ic, new LinearLayout.LayoutParams(K.dp(64), K.dp(64)));
+        TextView mark = K.text(m, "\u2122", 12, K.dim(), false); LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, K.dp(64)); ml.setMarginStart(K.dp(3)); ml.setMarginEnd(K.dp(12)); top.addView(mark, ml);
+        LinearLayout nm = new LinearLayout(m); nm.setOrientation(LinearLayout.VERTICAL);
+        nm.addView(K.text(m, K.NAME_TM, 18, K.fg(), true)); nm.addView(K.text(m, "\u2066" + Main.VER + "\u2069", 14, K.dim(), false)); nm.addView(K.text(m, T.t("by Knowing Jesus Today"), 14, K.dim(), false));
+        top.addView(nm, new LinearLayout.LayoutParams(0, -2, 1)); c.addView(top);
+        int g = Genuine.check(m);
+        TextView gt = K.text(m, g == Genuine.YES ? "✓ " + T.t("Genuine: signed by the KJT team") : g == Genuine.NO ? "⚠ " + T.t("Warning: this copy is not signed by the KJT team. Get the real app from knowingjesus.today.")
+            : T.t("The signature could not be read on this phone. This does not mean that the app is false."), 15, g == Genuine.YES ? (K.dark() ? 0xff7fd19b : 0xff1b7a3d) : g == Genuine.NO ? (K.dark() ? 0xffff9d94 : 0xffb3261e) : K.dim(), g != Genuine.UNKNOWN);
+        gt.setPaddingRelative(0, K.dp(12), 0, K.dp(4)); c.addView(gt);
+        c.addView(K.para(m, T.t("The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT."), 14, K.fg()));
+        c.addView(K.para(m, T.t("The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon."), 14, K.dim()));
+        c.addView(K.pill(m, T.t("Website") + ": knowingjesus.today", false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://knowingjesus.today/")); } }), gap());
+        c.addView(K.pill(m, T.t("Free and open source"), false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://github.com/BibleCorner-KJT/biblecorner-linux")); } }), gap());
+        c.addView(K.pill(m, T.t("Licence and credits"), false, new View.OnClickListener() { public void onClick(View v) { notice(); } }), gap());
         break; }
         }
+    }
+
+    static LinearLayout.LayoutParams gap() { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = K.dp(10); return l; }
+
+    /** 4.61: the copyright notice, everyone whose work is in the app, and the licence itself (assets/legal) */
+    void notice() {
+        StringBuilder s = new StringBuilder();
+        for (String f : new String[]{"NOTICE", "TRADEMARK.md", "LICENSE"}) try {
+            java.io.InputStream i = m.getAssets().open("legal/" + f); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
+            while ((n = i.read(b)) > 0) o.write(b, 0, n); i.close(); s.append(o.toString("UTF-8")).append("\n\n\n");
+        } catch (Throwable t) {}
+        TextView t = new TextView(m); t.setText(s); t.setTextSize(13); t.setTextColor(K.fg()); t.setTextIsSelectable(true); t.setTextDirection(View.TEXT_DIRECTION_LTR); t.setPadding(K.dp(18), K.dp(12), K.dp(18), K.dp(12));
+        android.widget.ScrollView sv = new android.widget.ScrollView(m); sv.addView(t);
+        new Ask(m).setTitle(T.t("Licence and credits")).setView(sv).setPositiveButton(T.t("Close"), null).show();
     }
 
     /** 4.40: asks the website for the newest version; with "Update the app by itself" it is downloaded quietly */
@@ -182,7 +210,7 @@ final class SettingsPage implements Main.Page {
             if (a != null && Main.newer(a.optString("ver"), Main.VER)) {
                 Updater.offer(a.optString("ver"), a.optString("url"), a.optString("sha256"));
                 if (K.get("auto_update", "1").equals("1")) Updater.start(m, Updater.availUrl, true, Updater.availVer);
-            } else if (say) K.toast(T.t("This is the newest Bible Corner") + " (" + Main.VER + ")");
+            } else if (say) K.toast(T.t("This is the newest KJT Bible Corner") + " (" + Main.VER + ")");
             show();
         } });
     }

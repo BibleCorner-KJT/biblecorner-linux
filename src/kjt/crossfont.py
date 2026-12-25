@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.29: the Orthodox cross (☦) always right: its slanted bar raised on the viewer's left (Christ's right,
 toward the penitent thief), as in the app icon - whatever fonts this computer has.
 Our own one-letter font is given to the whole app (GTK) and to every web page shown inside it."""

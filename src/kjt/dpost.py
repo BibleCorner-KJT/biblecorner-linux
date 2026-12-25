@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.8 · The daily Verse of the day post, for the website's administrators (as in the Android app): the picture in each
 chosen language and its words, sent with one click to the SimpleX groups first, then Telegram (both set on the website:
 Tools › App notifications), or copied / saved to send by hand."""
@@ -157,8 +158,8 @@ def open_post(win):
             bg(lambda: NET.ajax('kjtb_dpost_sx' if kind == 'sx' else 'kjtb_dpost_send', post), done)
         c.send = send
         sx.connect('clicked', lambda *_: send('sx')); tg.connect('clicked', lambda *_: send('tg'))
-        cp.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(picture.texture(state['surf'])), st.set_label(_('Picture copied: paste it in SimpleX or anywhere.'))))
-        cw.connect('clicked', lambda *_: (Gdk.Display.get_default().get_clipboard().set(words()), st.set_label(_('Words copied.'))))
+        cp.connect('clicked', lambda *_a: (Gdk.Display.get_default().get_clipboard().set(picture.texture(state['surf'])), st.set_label(_('Picture copied: paste it in SimpleX or anywhere.'))))
+        cw.connect('clicked', lambda *_a: (Gdk.Display.get_default().get_clipboard().set(words()), st.set_label(_('Words copied.'))))
         def save(*_):
             fd = Gtk.FileDialog(initial_name='verse-of-the-day-%s.png' % L[0])
             def fin(dlg, res):

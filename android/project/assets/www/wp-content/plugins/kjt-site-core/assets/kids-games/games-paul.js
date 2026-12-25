@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Paul's Journeys (Site Core 7.9.9)
    Follow Saint Paul across a real map of the Great Sea (coastlines from Natural Earth,
    public domain), the way the Book of Acts tells it:

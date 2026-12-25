@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.16: a very small reader of the website's pages (ids, classes, links, text), for the pages the app makes
 from them (You Today, Prayer), as the Android app does."""
 import re

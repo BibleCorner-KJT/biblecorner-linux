@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* 3.7.0: shell cache renewed; DATA keeps its 3.6.0 name so earlier offline downloads are kept. */
 const SHELL='kjtb-shell-4.151.0',DATA='kjtb-public-verses-3.6.0',AUDIO='kjtb-audio-1';
 const page=new URL('./',self.location.href).href;

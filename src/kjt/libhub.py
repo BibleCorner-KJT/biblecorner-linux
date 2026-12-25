@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.27: the Library, in one place.
 2.35: its first page is two columns, "On This Device" and "More Online" (two tabs on a phone): what is downloaded
 moves from More Online to On This Device, what is deleted goes back. The pages of each library stay for links.

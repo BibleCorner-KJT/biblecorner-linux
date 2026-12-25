@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(e){document.querySelectorAll('.bfp-mobile-toggle[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open');});});
   // Exported category links used index.html#id. They are normalized in the build; this also protects future imported fragments.

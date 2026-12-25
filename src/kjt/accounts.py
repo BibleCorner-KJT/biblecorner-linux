@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.24: several accounts on this computer, switched with one click, and an avatar for each (as in the Android app).
 
 For each person who signed in here, the website gives a "switch pass" (never a password). The passes are kept in the

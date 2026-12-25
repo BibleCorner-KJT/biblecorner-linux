@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core - Break Free icons from the Media Library (7.8.0).
  * Fills each software card's icon tile with the Media Library picture whose
  * name matches the card heading (exactly, or as the start of the name, e.g.

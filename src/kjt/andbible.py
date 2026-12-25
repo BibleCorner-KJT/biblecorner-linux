@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.17: your study (bookmarks, notes and Study Pads) as a file for AndBible, made on this computer, the same as
 the website and the Android app make it (so the same bookmark is never added twice). It is a "Study Pad
 export" as AndBible makes them: opened in AndBible, it is added to what AndBible already has, and nothing there

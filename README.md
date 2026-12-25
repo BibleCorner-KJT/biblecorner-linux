@@ -1,14 +1,16 @@
-# Bible Corner for Linux (Knowing Jesus Today)
+# KJT Bible Corner™
+
+*by Knowing Jesus Today*
 
 The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
-[knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet.
+[knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet. For Android, Linux computers and Linux phones.
 
 - **The Holy Bible**: many Bibles, the app in eleven languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
 - **The Church Fathers** beside every chapter, and their writings to read like books.
 - **Bible Dictionary**: names, places, the Apostles, the Fathers, and every place of the maps.
 - **Bible Maps**: the land in its real colours, every place of Scripture, and story maps (Abraham, the Exodus, the Twelve Tribes, St Paul ...).
 - **Today with God**: the verse of the day, the feast, the fast, the saints and the day's readings.
-- **My KJT**: sign in to keep your study in step with the website and the Bible Corner app on your phone.
+- **My KJT**: sign in to keep your study in step with the website and KJT Bible Corner on your phone.
 
 The Android app's source is here too, in [android/](android/) (same licence).
 
@@ -23,7 +25,22 @@ Made with Python, GTK 4 and libadwaita. Fits screens from 340 pixels wide.
 **Try it without installing** (Fedora: `sudo dnf install python3-gobject gtk4 libadwaita`):
 `KJT_LIB=src python3 src/kjt-app`
 
+## The real app, and copies
+
+The real KJT Bible Corner™ comes only from [knowingjesus.today](https://knowingjesus.today) (and our Bible website
+[biblecorner.com](https://biblecorner.com)) and from [github.com/BibleCorner-KJT](https://github.com/BibleCorner-KJT).
+
+Every Android file is signed with the same certificate. Its public SHA-256 fingerprint is
+
+`98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E`
+
+The Android app looks at its own signature: **Settings › About** says "Genuine: signed by the KJT team", or warns you.
+
+The code is free for everybody under the GPL. The names KJT, Knowing Jesus Today and KJT Bible Corner, and the icon,
+are not: a changed version needs its own name and icon. See [TRADEMARK.md](TRADEMARK.md). Found a weakness?
+See [SECURITY.md](SECURITY.md).
+
 ## Licence
 
-The app: GPL-2.0-or-later. The texts it downloads keep the licences shown on knowingjesus.today.
-Places: OpenBible.info Bible Geocoding Data (CC BY 4.0). Maps: Natural Earth (public domain).
+Copyright (C) 2026 The KJT team, Knowing Jesus Today. Licence: GPL-2.0-or-later (see [LICENSE](LICENSE)).
+Bibles, data, pictures, typefaces and code by others keep their own licences: see [NOTICE](NOTICE).

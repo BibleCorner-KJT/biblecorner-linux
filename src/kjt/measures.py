@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.43 · Measures and money in the Bible: the website's section (History & Meaning) with its converter, and the
 children's "How big? How long? How heavy?", kept inside this app (kjt/measures), so they work with no internet, in
 the reader's language. And in the Bible text: the words that name a measure, a weight or a coin ("cubits",

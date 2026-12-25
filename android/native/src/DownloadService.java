@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.app.Notification;
@@ -55,7 +56,7 @@ public class DownloadService extends Service {
         int p = Dl.busy ? Dl.percent() : Updater.pct;
         Intent open = new Intent(this, Main.class); open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         n.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(T.t("Downloading") + (p >= 0 ? " \u00b7 " + p + "%" : ""))
-         .setContentText(Dl.busy ? Dl.now() : "Bible Corner").setProgress(100, Math.max(0, p), p < 0).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+         .setContentText(Dl.busy ? Dl.now() : "KJT Bible Corner").setProgress(100, Math.max(0, p), p < 0).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
          .setContentIntent(PendingIntent.getActivity(this, 81, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         if (Dl.busy) {
             Intent st = new Intent(this, DownloadService.class); st.setAction(STOP);

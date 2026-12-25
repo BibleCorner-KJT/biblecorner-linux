@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Listening: the recorded chapters, played here (from this computer when saved, else from the website).
 
 2.13 · the same player as on the website and in the Android app:

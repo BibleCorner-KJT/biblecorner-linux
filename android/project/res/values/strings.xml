@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bible Corner - KJT</string>
+    <string name="app_name">KJT Bible Corner</string>
+    <string name="app_short">Bible Corner</string>
     <string name="ch_games">Games: your turn</string>
-    <string name="ch_news">News from Bible Corner</string>
+    <string name="ch_news">News from KJT Bible Corner</string>
     <string name="ch_remind">Daily reading reminder</string>
     <string name="ch_verse">Verse of the day</string>
     <string name="dl_ch">Downloads</string>
@@ -11,11 +12,11 @@
     <string name="downloading">Downloading</string>
     <string name="g_turn">It is your turn. Tap to play.</string>
     <string name="need_andbible">Please install AndBible first (free), then tap Open in AndBible again.</string>
-    <string name="net_help">If this phone is connected, Bible Corner may not be allowed to use the network. Open the app settings and allow Network or Internet access.</string>
+    <string name="net_help">If this phone is connected, KJT Bible Corner may not be allowed to use the network. Open the app settings and allow Network or Internet access.</string>
     <string name="next">Next chapter</string>
     <string name="no_app">No app on this phone can open this link.</string>
     <string name="not_saved">The file could not be saved.</string>
-    <string name="offline_p">Connect to the internet once so Bible Corner can get ready. After that, the Bibles and recordings you save work without internet.</string>
+    <string name="offline_p">Connect to the internet once so KJT Bible Corner can get ready. After that, the Bibles and recordings you save work without internet.</string>
     <string name="offline_t">No internet connection</string>
     <string name="open_settings">Open app settings</string>
     <string name="pause">Pause</string>
@@ -32,5 +33,5 @@
     <string name="sc_read">Read</string>
     <string name="sc_study">Study</string>
     <string name="sc_today">Today</string>
-    <string name="w_wait">Open Bible Corner once to see the Verse of the day here.</string>
+    <string name="w_wait">Open KJT Bible Corner once to see the Verse of the day here.</string>
 </resources>

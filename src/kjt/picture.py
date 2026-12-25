@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Share a verse as a picture (the same designer as on the website): a look, a shape and letters; then copy or save it."""
 import math, os, re
 import cairo
@@ -143,9 +144,9 @@ def share(win, text, ref):
         fd.open(win, None, done)
     choice('Look', THEMES, 'theme'); choice('Shape', SHAPES, 'shape'); choice('Letters', FONTS, 'font')
     side.append(Gtk.Separator(margin_top=6, margin_bottom=6))
-    def copy_pic(*_):
+    def copy_pic(*_a):
         Gdk.Display.get_default().get_clipboard().set(texture(state['surf'])); win.toast(_('Picture copied: paste it in a message or a post'))
-    def save_pic(*_):
+    def save_pic(*_a):
         fd = Gtk.FileDialog(initial_name=re.sub(r'[^\w\- ]', '', ref).strip().replace(' ', '-') + '.png')
         pics = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
         if pics and os.path.isdir(pics):
@@ -157,7 +158,7 @@ def share(win, text, ref):
                 return
             state['surf'].write_to_png(f.get_path()); win.toast(_('Picture saved:') + ' ' + os.path.basename(f.get_path()))
         fd.save(win, None, done)
-    def copy_text(*_):
+    def copy_text(*_a):
         Gdk.Display.get_default().get_clipboard().set('“%s”\n— %s' % (text, ref)); win.toast(_('Text copied'))
     for label, fn, main in (('Copy picture', copy_pic, True), ('Save picture…', save_pic, False), ('Copy as text', copy_text, False)):
         b = Gtk.Button(label=_(label)); b.connect('clicked', fn)

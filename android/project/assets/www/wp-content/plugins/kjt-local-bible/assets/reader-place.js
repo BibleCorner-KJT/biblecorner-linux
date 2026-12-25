@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - stay on the same verse when you sign in or out (4.9.11)
    Signing in (email link, 6-digit code or Study Key), creating a Study Key or
    signing out reloads the page. The reader used to open again at Genesis 1.

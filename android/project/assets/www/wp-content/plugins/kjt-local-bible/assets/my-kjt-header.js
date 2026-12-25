@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - "My KJT" in the site header, on every page (4.9.12)
    Signed out: 👤 My KJT · Sign in (opens the My KJT page).
    Signed in: 👤 your name, with a small menu (My KJT, My Bible Study Journey (4.14.4: was My Bible study and Reading journey; My prayers is in My KJT),

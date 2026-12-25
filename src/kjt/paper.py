@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.18: reading pages that are easy on the eyes: the page behind the Bible, the Church Fathers and the books.
 
 Chosen from what is known about reading comfort:

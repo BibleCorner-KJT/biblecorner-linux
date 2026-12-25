@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - safety copies and recently deleted (4.19.0)
    For a signed-in study (study-safety.php keeps them in the reader's own account):
    - Backup & restore gets "Safety copies": the copies kept before every big change

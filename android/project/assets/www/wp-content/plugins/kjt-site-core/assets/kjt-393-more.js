@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT - Reflect with Fr Spyridon: latest videos (7.5.0)
    On the Videos page the reel shows the channel's latest videos, newest
    first, read by this site from YouTube's public feed (refreshed every 15

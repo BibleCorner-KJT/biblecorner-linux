@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Settings (language, appearance, app icon, reading, listening).
 2.27: what was the Offline library here is in the Library: "On This Device" (libhub.py)."""
 import json, os, shutil
@@ -54,7 +55,8 @@ class SettingsPage(Gtk.Box):
               ('listening', 'audio-headphones-symbolic', 'Listening', 'Keep listening, follow along'),
               ('notifications', 'preferences-system-notifications-symbolic', 'Notifications', 'Prayer requests, running in the background'),
               ('updates', 'software-update-available-symbolic', 'Updates', 'Version and updates'),
-              ('help', 'help-browser-symbolic', 'Help', 'Report a problem, the connection, On This Device')]
+              ('help', 'help-browser-symbolic', 'Help', 'Report a problem, the connection, On This Device'),
+              ('about', 'help-about-symbolic', 'About', 'About the app')]
 
     def open(self, sec):
         self.sec = sec
@@ -102,6 +104,26 @@ class SettingsPage(Gtk.Box):
         self.title.set_title(_('Settings') if self.sec is None else _(next((x[2] for x in self.GROUPS if x[0] == self.sec), 'Settings')))
         if self.sec is None:
             return self.menu_list()
+        # 4.61: about: the icon with a small ™ beside it (never inside the icon), the name, and where the real app comes from
+        self._sec = 'about'
+        if self.sec == 'about':
+            from .main import VERSION, NAME, NAME_TM
+            g = Adw.PreferencesGroup()
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=16, margin_bottom=16, margin_start=16, margin_end=16)
+            top = Gtk.Box(spacing=3)
+            pic = Gtk.Picture.new_for_filename(os.path.join(os.path.dirname(__file__), 'appicons', 'purple.png')); pic.set_size_request(64, 64); pic.set_can_shrink(True); pic.set_valign(Gtk.Align.START); pic.set_halign(Gtk.Align.START); top.append(pic)
+            top.append(Gtk.Label(label='\u2122', valign=Gtk.Align.START, margin_end=10, css_classes=['caption', 'dim-label']))
+            nm = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+            nm.append(Gtk.Label(label=NAME_TM, xalign=0, wrap=True, css_classes=['title-3'])); nm.append(Gtk.Label(label='\u2066' + VERSION + '\u2069', xalign=0, css_classes=['dim-label']))
+            nm.append(Gtk.Label(label=_('by Knowing Jesus Today'), xalign=0, css_classes=['dim-label'])); top.append(nm); card.append(top)
+            card.append(Gtk.Label(label=_('The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT.'), xalign=0, wrap=True, selectable=True, can_focus=False))
+            card.append(Gtk.Label(label=_('The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon.'), xalign=0, wrap=True, css_classes=['dim-label']))
+            row = Adw.PreferencesRow(activatable=False); row.set_child(card); g.add(row)
+            for lab, fn in ((_('Website') + ': knowingjesus.today', lambda *_a: Gtk.Application.get_default().open_uri('https://knowingjesus.today/')),
+                            (_('Free and open source'), lambda *_a: Gtk.Application.get_default().open_uri('https://github.com/BibleCorner-KJT/biblecorner-linux')),
+                            (_('Licence and credits'), lambda *_a: Gtk.Application.get_default().about())):
+                r = Adw.ActionRow(title=lab, activatable=True); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); r.connect('activated', fn); g.add(r)
+            self.add(g)
         # language
         self._sec = 'language'
         g = Adw.PreferencesGroup(title=_('Language'), description=_('The language of the Bible Dictionary, the Bible Maps and Today with God. Your Bibles can be in any language.'))
@@ -189,10 +211,10 @@ class SettingsPage(Gtk.Box):
                 def said(ok):
                     if not ok:
                         SET.set('bg_keep', False); self.win.menu_btn.set_menu_model(self.win.make_menu())
-                        self.win.toast(_('Your computer did not allow Bible Corner to run in the background.'))
+                        self.win.toast(_('Your computer did not allow KJT Bible Corner to run in the background.'))
                         self.refresh()
                 app.ask_background(said)
-        self.switch(g, 'Notifications', 'When someone asks for prayer (🙏 New Prayer Request), and now and then news from Bible Corner. Checked about every half hour while the app runs.', 'n_news', True)
+        self.switch(g, 'Notifications', 'When someone asks for prayer (🙏 New Prayer Request), and now and then news from KJT Bible Corner. Checked about every half hour while the app runs.', 'n_news', True)
         self.switch(g, 'Keep running in the background', 'Closing the window hides it: the app keeps running, so notifications still come. Your computer asks you once to allow it. Open the app again from your list of apps; on GNOME it is also under Background Apps in the top-right menu. Quit closes it fully (Ctrl+Q).', 'bg_keep', False, bg)
         self.add(g)
         # 4.34: updates, from inside the app; 4.40: quietly, as KJT Finance: the new version opens next time
@@ -238,7 +260,7 @@ def status(win):
     if up is not None and getattr(up, 'ready', False):
         from .update import installed_version
         v = installed_version()
-        return _('Bible Corner %s is installed: it opens the next time you start the app') % (v or '')
+        return _('KJT Bible Corner %s is installed: it opens the next time you start the app') % (v or '')
     if up is not None and getattr(up, 'busy', False):
         return _('Looking for an update…')
     return _('Up to date')
@@ -285,7 +307,7 @@ def set_icon(name):
     try:
         text = open(base, encoding='utf-8').read()
     except OSError:
-        text = '[Desktop Entry]\nType=Application\nName=Bible Corner - KJT\nExec=kjt\nIcon=x\nCategories=Education;Literature;\nStartupNotify=true\n'
+        text = '[Desktop Entry]\nType=Application\nName=KJT Bible Corner\nExec=kjt\nIcon=x\nCategories=Education;Literature;\nStartupNotify=true\n'
     out = []
     for line in text.splitlines():
         if line.startswith('Exec='):

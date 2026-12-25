@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT name filter for the browser (Site Core 7.8.5): the same check as kjt-name-filter.php,
    for names that never leave the device (Kids Corner Pilgrim Card names, the progress report).
    The word lists come from the server (window.KJT_NAME_FILTER), so there is one list to keep. */

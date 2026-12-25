@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.26: a month calendar in the app's language (Gtk.Calendar takes the computer's own month and day names)."""
 import calendar, datetime
 from gi.repository import Gtk

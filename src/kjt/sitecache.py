@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.26: the website's own pages (the games) inside the app, exactly as on the website, and kept for use without the
 internet. They are shown from kjt-site://app/…, which this app answers itself: with the internet it fetches the page
 from the website (with this app's own sign-in) and keeps a copy; without it, it gives the copy kept here. Playing

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Bible Dictionary: places, names, the Apostles, the Fathers, peoples and words of the faith; and every place on the Bible Maps."""
 import json, os, re, html, unicodedata
 from gi.repository import Gtk, Adw, GLib, Pango

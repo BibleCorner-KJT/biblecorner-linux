@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner \u00b7 Colouring Studio (Site Core 5.3.1)
    Adds "Colour it here" and "Print to colour" to every colouring card.
    Tools: Fill (tap an area, it fills up to the lines), Pencil (3 sizes,

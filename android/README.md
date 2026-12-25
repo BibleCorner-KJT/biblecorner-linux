@@ -1,6 +1,6 @@
-# Bible Corner - KJT for Android
+# KJT Bible Corner for Android
 
-The Android app of Bible Corner - KJT, free and open source (GPL-2.0, like the Linux app in this repository).
+The Android app of KJT Bible Corner, free and open source (GPL-2.0, like the Linux app in this repository).
 The finished app: [Releases](https://github.com/BibleCorner-KJT/biblecorner-linux/releases) (tags `android-<version>`),
 or [knowingjesus.today/apps](https://knowingjesus.today/apps/). Installed apps update themselves from `latest.json`
 (branch `android-release`).
@@ -11,7 +11,7 @@ or [knowingjesus.today/apps](https://knowingjesus.today/apps/). Installed apps u
   audio, today, prayer, maps, games, settings, updates…
 - `native/stubs/` — small stand-ins used only to compile `native/src` without the whole project.
 - `project/` — the app as an apktool project: the manifest, resources, the small Java/smali shell, and `assets/`
-  (the app's words in nine languages, Church Fathers sayings, topics, the offline web pages in `assets/www`).
+  (the app's words in eleven languages, Church Fathers sayings, topics, the offline web pages in `assets/www`).
 
 Not here: `project/assets/pack/` (the offline Bibles and data, about 120 MB). It is the same offline pack as the
 Linux app's (branch `pack` of this repository).

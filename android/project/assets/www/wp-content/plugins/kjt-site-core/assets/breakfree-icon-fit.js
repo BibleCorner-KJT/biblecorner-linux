@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Break Free · make every software icon look about the same size (Site Core 7.42.0)
    Many logos arrive with wide empty margins, or as thin wordmarks, so they
    look tiny next to the others in the same 52px frame. For each icon this

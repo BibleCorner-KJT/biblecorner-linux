@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - the reader plays our own audio Bible (4.20.0)
    When the chapter on the screen has audio (made in KJT > Audio Bible), the player
    under "Listen" plays it. While it plays, the verse being read is highlighted and

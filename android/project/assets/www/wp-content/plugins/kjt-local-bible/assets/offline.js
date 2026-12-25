@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 (()=>{
  const config=window.KJTB_OFFLINE_CONFIG;if(!config)return;
  const uid=Number(config.userId||0),dbName='kjtb-private-study-'+uid;

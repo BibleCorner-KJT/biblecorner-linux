@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Bible Maps, drawn here: the land in its real colours, every place of Scripture, and the story maps."""
 import json, math, re
 import cairo

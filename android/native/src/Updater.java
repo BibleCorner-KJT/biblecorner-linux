@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.app.Notification;
@@ -202,7 +203,7 @@ public class Updater extends BroadcastReceiver {
         int flags = Build.VERSION.SDK_INT >= 28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES;
         android.content.pm.PackageInfo nw = pm.getPackageArchiveInfo(f.getPath(), flags);
         android.content.pm.PackageInfo me = pm.getPackageInfo(c.getPackageName(), flags);
-        if (nw == null || !c.getPackageName().equals(nw.packageName)) throw new Exception("not Bible Corner");
+        if (nw == null || !c.getPackageName().equals(nw.packageName)) throw new Exception("not KJT Bible Corner");
         long nv = Build.VERSION.SDK_INT >= 28 ? nw.getLongVersionCode() : nw.versionCode, mv = Build.VERSION.SDK_INT >= 28 ? me.getLongVersionCode() : me.versionCode;
         if (nv <= mv) throw new Exception("not newer");
         java.util.Set<String> a = sigs(nw), b = sigs(me);
@@ -231,7 +232,7 @@ public class Updater extends BroadcastReceiver {
                         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
                         if (Build.VERSION.SDK_INT >= 26) { NotificationChannel ch = new NotificationChannel("update", T.t("Updates"), NotificationManager.IMPORTANCE_DEFAULT); nm.createNotificationChannel(ch); }
                         Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "update") : new Notification.Builder(c);
-                        n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("Bible Corner " + waitingVerShown()).setContentText(T.t("Install now")).setAutoCancel(true)
+                        n.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("KJT Bible Corner " + waitingVerShown()).setContentText(T.t("Install now")).setAutoCancel(true)
                          .setContentIntent(PendingIntent.getActivity(c, 65, confirm, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
                         nm.notify(NID, n.build());
                     } catch (Throwable t) {}

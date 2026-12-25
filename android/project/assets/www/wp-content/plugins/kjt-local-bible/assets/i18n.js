@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - Arabic interface for the Holy Bible page (3.9.0)
    - A \u0639\u0631\u0628\u064a / English switch in the banner (remembered on this device; ?lang=ar or
      ?lang=en in the address also works).

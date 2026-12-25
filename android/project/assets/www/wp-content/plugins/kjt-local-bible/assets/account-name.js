@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - a name for the study, and saving the key in the browser (4.9.1)
    - Your name (optional, private) can be added or changed any time under
      Sign in & backup > Study key. It is shown only to you.

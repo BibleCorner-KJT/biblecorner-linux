@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Holy Bible: reading, comparing, searching, listening, the Church Fathers beside each chapter, and your study."""
 import bisect, json, math, os, re, time, unicodedata
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango

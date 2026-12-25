@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.48: Download audio: this chapter, this book, a Testament or the whole Bible, each with its size before you choose.
 From the player (the button with the arrow), Settings › Listening, and the Bible page's menu."""
 import os

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Thinking & Puzzles (Site Core 5.5.0)
    Bible Crossword, Verse Builder, Bible Timeline, Books of the Bible Race,
    Memory Match Master. */

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core 7.14.0 - Find a Church: add churches from a list (KJT > Churches > Add a list).
    The rows are read here, in the browser; a row without a map position is looked up on OpenStreetMap's
    Nominatim (one a second, as its rules ask); then the rows go to the website, which leaves out the ones

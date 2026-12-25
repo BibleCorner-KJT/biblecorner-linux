@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - Today's readings (4.7.0)
    The Epistle and Gospel of the day from the Orthodox lectionary (the calendar
    is chosen in KJT > Church Readings). Each reading opens in the reader, in the

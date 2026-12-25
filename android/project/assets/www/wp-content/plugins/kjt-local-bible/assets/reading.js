@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - My Reading Journey (3.8.0)
    Helps readers read the whole Bible in the spirit of the Orthodox Church:
    "Mark as read" under every chapter, progress for every book (grouped the

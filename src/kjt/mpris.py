@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.54: the player on the lock screen and in the system's media controls (MPRIS), on a computer and on a Linux
 phone (Phosh, Plasma Mobile): the chapter's name and verse, play/pause, previous/next chapter, and a bar that shows
 how far the chapter has played and can be dragged to go back or forward a little."""
@@ -64,7 +65,7 @@ class Mpris:
 
     def title(self):
         if not self.a.cur:
-            return 'Bible Corner'
+            return 'KJT Bible Corner'
         tr, book, ch = self.a.cur
         try:
             name = book_name(book)
@@ -76,8 +77,8 @@ class Mpris:
         _p, dur = self.us()
         m = {'mpris:trackid': GLib.Variant('o', '/today/knowingjesus/KJT/track/%d' % self.track),
              'xesam:title': GLib.Variant('s', self.title()),
-             'xesam:artist': GLib.Variant('as', ['Bible Corner - KJT']),
-             'xesam:album': GLib.Variant('s', 'Bible Corner')}
+             'xesam:artist': GLib.Variant('as', ['KJT Bible Corner']),
+             'xesam:album': GLib.Variant('s', 'KJT Bible Corner')}
         if dur:
             m['mpris:length'] = GLib.Variant('x', dur)
         return m
@@ -90,7 +91,7 @@ class Mpris:
     def props(self, iface):
         if iface == 'org.mpris.MediaPlayer2':
             return {'CanQuit': GLib.Variant('b', False), 'CanRaise': GLib.Variant('b', True), 'HasTrackList': GLib.Variant('b', False),
-                    'Identity': GLib.Variant('s', 'Bible Corner - KJT'), 'DesktopEntry': GLib.Variant('s', 'today.knowingjesus.KJT'),
+                    'Identity': GLib.Variant('s', 'KJT Bible Corner'), 'DesktopEntry': GLib.Variant('s', 'today.knowingjesus.KJT'),
                     'SupportedUriSchemes': GLib.Variant('as', []), 'SupportedMimeTypes': GLib.Variant('as', [])}
         on = bool(self.a.cur)
         return {'PlaybackStatus': GLib.Variant('s', self.status()), 'Rate': GLib.Variant('d', float(self.a.rate)),

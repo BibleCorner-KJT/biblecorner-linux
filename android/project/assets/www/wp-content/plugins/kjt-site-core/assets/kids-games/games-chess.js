@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Holy War (Site Core 7.9.10)
    Chess, the side of good against the side of evil, on a painted board.
    Good: the Archangel Michael (king), the Archangel Gabriel (queen), holy bishops, Saint George

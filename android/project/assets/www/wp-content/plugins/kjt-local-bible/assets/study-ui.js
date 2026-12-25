@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - Sign in & backup controls (3.8.2, moved in 4.1.5)
    Opens and closes the panels under the Sign in & backup bar (Sign in, Backup &
    restore, Kids Corner reading, Email, Study key, Delete), one at a time.

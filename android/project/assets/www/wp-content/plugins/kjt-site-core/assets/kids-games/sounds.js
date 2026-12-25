@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner \u00b7 soft sounds (Site Core 5.3.2)
    Tiny sounds made by the browser itself (Web Audio): no files, nothing
    downloaded, works offline. Short (under half a second), quiet, gentle.

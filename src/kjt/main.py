@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Knowing Jesus Today for Linux: a whole app of its own, that works without the internet."""
 import os, sys, re
 import gi
@@ -11,10 +12,13 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.60'
+VERSION = '4.61'
+# 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
+NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
 CSS = '''
-.kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
+.kjt-by { font-size: 0.72em; opacity: 0.75; }
+.kjt-brand { font-family: Serif; font-weight: 800; color: #c99a1d; }
 textview.kjt-bible, textview.kjt-text, textview.kjt-book { background: transparent; }
 .kjt-card { background: alpha(#f3c548, 0.07); border-radius: 14px; }
 .kjt-you-hero { border-radius: 22px; background: linear-gradient(135deg, #3e093f 0%, #5b1a5c 55%, #1f6f78 140%); color: white; }
@@ -178,7 +182,7 @@ def arabic_look():
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title='Bible Corner - KJT')
+        super().__init__(application=app, title='KJT Bible Corner')
         self.set_size_request(340, 420)  # fits the smallest screens
         self.set_default_size(SET.get('w', 1200), SET.get('h', 820))
         if SET.get('max'):
@@ -194,9 +198,9 @@ class Window(Adw.ApplicationWindow):
 
         # the sidebar
         st = Adw.ToolbarView(); sh = Adw.HeaderBar(); st.add_top_bar(sh); st.add_css_class('kjt-side')   # 2.57: an opaque menu
-        brand = Gtk.Box(spacing=4, tooltip_text='Bible Corner - KJT')
-        bl = Gtk.Label(label='KJT'); bl.add_css_class('kjt-brand'); brand.append(bl)
-        bi = Gtk.Image(icon_name='kjt-cross-symbolic', pixel_size=18); bi.add_css_class('kjt-brand'); brand.append(bi)
+        brand = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, tooltip_text=NAME_TM)   # 4.61: the full name, and whose it is
+        bl = Gtk.Label(label=NAME_TM); bl.add_css_class('kjt-brand'); brand.append(bl)
+        by = Gtk.Label(label=_('by Knowing Jesus Today'), ellipsize=Pango.EllipsizeMode.END); by.add_css_class('kjt-by'); brand.append(by)
         sh.set_title_widget(brand)
         self.menu_btn = Gtk.MenuButton(icon_name='kjt-more-symbolic', menu_model=self.make_menu(), tooltip_text=_('Menu'))
         sh.pack_end(self.menu_btn)
@@ -608,7 +612,7 @@ class Window(Adw.ApplicationWindow):
     def make_menu():
         # 2.8: SimpleX first to talk to us; the Android app beside this one; the daily post for the website's administrators
         menu = Gio.Menu()
-        talk = Gio.Menu(); talk.append(_('Talk to us on SimpleX'), 'app.simplex'); talk.append(_('The Android app (Bible Corner)'), 'app.android'); menu.append_section(None, talk)
+        talk = Gio.Menu(); talk.append(_('Talk to us on SimpleX'), 'app.simplex'); talk.append(_('The Android app (KJT Bible Corner)'), 'app.android'); menu.append_section(None, talk)
         look = Gio.Menu(); look.append(_('Follow the computer'), 'app.style::auto'); look.append(_('Light'), 'app.style::light'); look.append(_('Dark'), 'app.style::dark')
         menu.append_section(_('Appearance'), look)
         # 2.13: the pages of the site that the Android app has in its menu (opened on the website, in your browser)
@@ -616,7 +620,7 @@ class Window(Adw.ApplicationWindow):
         for key, title in (('kjt', 'KJT Website'),):
             site.append(_(title) + ' ↗', 'app.page::' + key)
         menu.append_section(_('On the website'), site)
-        more = Gio.Menu(); (more.append(_('Close to the background'), 'app.hide') if SET.get('bg_keep') else None); more.append(_('Look for an update'), 'app.update'); more.append(_('Report a problem'), 'app.report'); more.append(_('Daily verse post (administrators)'), 'app.dpost'); more.append(_('Keyboard shortcuts'), 'app.keys'); more.append(_('About Bible Corner - KJT'), 'app.about'); menu.append_section(None, more)
+        more = Gio.Menu(); (more.append(_('Close to the background'), 'app.hide') if SET.get('bg_keep') else None); more.append(_('Look for an update'), 'app.update'); more.append(_('Report a problem'), 'app.report'); more.append(_('Daily verse post (administrators)'), 'app.dpost'); more.append(_('Keyboard shortcuts'), 'app.keys'); more.append(_('About KJT Bible Corner'), 'app.about'); menu.append_section(None, more)
         return menu
 
     def language_changed(self):
@@ -726,7 +730,7 @@ class Window(Adw.ApplicationWindow):
         if have_data():
             self.background()
             return False
-        d = Adw.AlertDialog(heading=_('Welcome to Bible Corner - KJT'),
+        d = Adw.AlertDialog(heading=_('Welcome to KJT Bible Corner').replace(NAME, NAME_TM),
                             body=_('The app keeps the Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps on this computer, so you can read them without the internet. Choose your languages:'))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3, min_children_per_line=2, column_spacing=6)
@@ -774,7 +778,7 @@ class Window(Adw.ApplicationWindow):
         if app and getattr(app, 'dl_hidden', False):   # the window was closed meanwhile: it ends quietly
             app.dl_hidden = False
             if not self.get_visible():
-                n = Gio.Notification.new('Bible Corner - KJT')
+                n = Gio.Notification.new('KJT Bible Corner')
                 n.set_body(_('Everything is kept on this computer') if not dl.errors else _('Downloaded, with %d problems: try again later') % dl.errors)
                 try:
                     app.send_notification('dl', n)
@@ -833,7 +837,7 @@ class Window(Adw.ApplicationWindow):
             DL.start(plan)
 
     def notices(self):
-        """2.40: as on Android: New Prayer Request and news from Bible Corner, as notifications (about every half hour
+        """2.40: as on Android: New Prayer Request and news from KJT Bible Corner, as notifications (about every half hour
         while the app runs, also in the background; Settings > Notifications turns them off). Nothing about you is sent."""
         import time
         if SET.get('n_news') is False or time.time() - float(SET.get('n_at') or 0) < 1500:
@@ -850,7 +854,7 @@ class Window(Adw.ApplicationWindow):
                 for o in (d.get('notices') or [])[:5]:
                     url = o.get('url') or ''
                     target = 'pray' if 'kjt_go=pray' in url else (url or 'today')
-                    n = Gio.Notification.new(o.get('title') or 'Bible Corner - KJT')
+                    n = Gio.Notification.new(o.get('title') or 'KJT Bible Corner')
                     n.set_body(o.get('text') or '')
                     n.set_default_action_and_target('app.notice', GLib.Variant('s', target))
                     if target == 'pray':
@@ -862,7 +866,7 @@ class Window(Adw.ApplicationWindow):
             SET.set('n_since', max(int(d.get('last') or 0), 0))
         run_bg(lambda: NET.ajax('kjtb_app_notices', since=-1 if first else int(since), lang=lang()), done)
 
-    def on_close(self, *_):
+    def on_close(self, *_a):
         if not self.is_maximized():
             w, h = self.get_default_size(); SET.set('w', w); SET.set('h', h)
         SET.set('max', self.is_maximized())
@@ -878,7 +882,7 @@ class Window(Adw.ApplicationWindow):
             app.dl_hidden = True; self.set_visible(False)
             if not getattr(app, 'held', False):
                 app.hold(); app.held = True
-            n = Gio.Notification.new('Bible Corner - KJT'); n.set_body(_('The downloads go on in the background'))
+            n = Gio.Notification.new('KJT Bible Corner'); n.set_body(_('The downloads go on in the background'))
             try:
                 app.send_notification('dl', n)
             except Exception:
@@ -893,7 +897,7 @@ SIMPLEX = 'https://smp17.simplex.im/g#AiHuYaIlklw4qpYJXYIUbpX4_foaHUezMaHI4vNyAl
 class App(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_OPEN)
-        GLib.set_application_name('Bible Corner - KJT')
+        GLib.set_application_name('KJT Bible Corner')
         for name, fn, keys in (('about', self.about, None), ('keys', self.keys, ['<Ctrl>question']), ('quit', lambda *_: self.really_quit(), ['<Ctrl>q']), ('hide', lambda *_: self.to_background(), None),
                                ('simplex', lambda *_: self.open_uri(SIMPLEX), None), ('android', lambda *_: self.open_uri('https://biblecorner.com/app'), None),
                                ('dpost', lambda *_: __import__('kjt.dpost', fromlist=['open_post']).open_post(self.props.active_window), None)):
@@ -1063,7 +1067,7 @@ class App(Adw.Application):
             self.hold(); self.held = True
         if not SET.get('bg_told'):
             SET.set('bg_told', 1)
-            n = Gio.Notification.new(_('Bible Corner is still running'))
+            n = Gio.Notification.new(_('KJT Bible Corner is still running'))
             n.set_body(_('Open it again from your list of apps. To close it fully, choose Quit (Ctrl+Q).'))
             try:
                 self.send_notification('bg', n)
@@ -1091,22 +1095,33 @@ class App(Adw.Application):
     def do_open(self, files, n, hint):
         self.do_activate()
 
-    def about(self, *_):
-        d = Adw.AboutDialog(application_name='Bible Corner - KJT', application_icon=APP_ID, version=VERSION, website='https://knowingjesus.today',
-                            comments=_('The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps, kept on your computer: the Orthodox faith, to know Jesus today.'),
-                            license_type=Gtk.License.GPL_2_0)
-        d.set_developer_name('Knowing Jesus Today')
+    def about(self, *_a):
+        d = Adw.AboutDialog(application_name=NAME_TM, application_icon=APP_ID, version=VERSION, website='https://knowingjesus.today',
+                            comments=_('The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps, kept on your computer: the Orthodox faith, to know Jesus today.')
+                            + '\n\n' + _('The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT.')
+                            + '\n\n' + _('The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon.'),
+                            copyright='© 2026 The KJT team, Knowing Jesus Today', license_type=Gtk.License.GPL_2_0)
+        d.set_developer_name(_('by Knowing Jesus Today'))
         d.add_credit_section('Places', ['OpenBible.info Bible Geocoding Data (CC BY 4.0)'])
         d.add_credit_section('Maps', ['Natural Earth (public domain)'])
         d.add_link('Talk to us on SimpleX', SIMPLEX)
-        d.add_link('The Android app (Bible Corner)', 'https://biblecorner.com/app')
+        d.add_link('The Android app (KJT Bible Corner)', 'https://biblecorner.com/app')
+        try:   # 4.61: everyone whose work is in the app (NOTICE)
+            for p in ('/app/share/licenses/today.knowingjesus.KJT/NOTICE', os.path.join(os.path.dirname(__file__), '..', '..', 'NOTICE')):
+                if os.path.exists(p):
+                    with open(p, encoding='utf-8') as f:
+                        d.add_legal_section(_('Licence and credits'), None, Gtk.License.CUSTOM, GLib.markup_escape_text(f.read()))
+                    break
+        except Exception:
+            pass
+        d.add_link('Source code', 'https://github.com/BibleCorner-KJT/biblecorner-linux')
         d.add_credit_section('Library', ['CrossWire Bible Society https://crosswire.org', 'AndBible https://andbible.org', 'PySword versification tables (MIT)'])
         d.present(self.props.active_window)
 
     def open_uri(self, uri):
         Gtk.UriLauncher.new(uri).launch(self.props.active_window, None, None, None)
 
-    def keys(self, *_):
+    def keys(self, *_a):
         d = Adw.AlertDialog(heading=_('Keyboard shortcuts'),
                             body=_('Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit'))
         d.add_response('ok', 'OK'); d.present(self.props.active_window)

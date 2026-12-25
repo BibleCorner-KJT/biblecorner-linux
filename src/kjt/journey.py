@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.11 · Bible Study Journey: My Reading Journey, as in the Android app and on the website.
 
 "Mark as read" under every chapter (or automatically), progress for every book (grouped the Orthodox way, with the

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.content.Intent;
@@ -19,7 +20,7 @@ final class MorePage implements Main.Page {
     MorePage(Main m) {
         this.m = m;
         box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(30));
-        TextView brand = m.barTitle("KJT ☦  Bible Corner"); brand.setTextColor(0xfff3c548); brand.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        TextView brand = m.barTitle("\u2066☦  KJT Bible Corner\u2122\u2069"); brand.setTextColor(0xfff3c548); brand.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
         root = m.scrollPage(m.bar(brand), box);
     }
 
@@ -81,10 +82,10 @@ final class MorePage implements Main.Page {
             {"ic_download", T.t("Downloads and language"), "What the phone keeps", "m.show(\"downloads\", true)"},
             {"ic_more", T.t("Settings"), "Notifications, reading, account", "m.show(\"settings\", true)"},
             {"ic_more", T.t("Bottom bar"), "Choose its four buttons", "nav()"},
-            {"ic_refresh", T.t("Look for an update"), "Bible Corner " + Main.VER, "update()"},
+            {"ic_refresh", T.t("Look for an update"), "KJT Bible Corner " + Main.VER, "update()"},
             {"ic_heart", T.t("Daily verse post"), "For the website's administrators", "m.show(\"post\", true)"},
         });
-        TextView t = K.text(m, "Bible Corner – KJT " + Main.VER + " · biblecorner.com\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
+        TextView t = K.text(m, "\u2066KJT Bible Corner\u2122 " + Main.VER + "\u2069\n" + T.t("by Knowing Jesus Today") + "\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
         t.setGravity(Gravity.CENTER); t.setPaddingRelative(0, K.dp(18), 0, 0); box.addView(t);
     }
 

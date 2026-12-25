@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.app.Activity;
@@ -30,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.60";
+    static final String VER = "4.61";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -358,7 +359,7 @@ public class Main extends Activity {
         }
         final CheckBox all = new CheckBox(this); all.setText(T.t("Also the Church Fathers' writings and commentary (about 60 MB)")); all.setChecked(true); box.addView(all);
         ScrollView sv = new ScrollView(this); sv.addView(box);
-        new Ask(this).setTitle(T.t("Welcome to Bible Corner")).setView(sv)
+        new Ask(this).setTitle(K.tm(T.t("Welcome to KJT Bible Corner"))).setView(sv)
             .setPositiveButton(T.t("Download"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 List<String> langs = new ArrayList<>();
                 for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
@@ -420,9 +421,9 @@ public class Main extends Activity {
         boolean there = Updater.waiting >= 0 || (Updater.availVer.length() > 0 && newer(Updater.availVer, VER));
         if (!there) { upd.setVisibility(View.GONE); return; }
         String v = Updater.waiting >= 0 ? Updater.waitingVer : Updater.availVer, msg, btn = null;
-        if (Updater.waiting >= 0) { msg = String.format(T.t("Bible Corner %s is ready. It installs by itself when you leave the app."), v); btn = T.t("Install now"); }
-        else if (Updater.busy) msg = String.format(T.t("Downloading Bible Corner %s…"), v);
-        else { msg = String.format(T.t("Bible Corner %s is ready"), v); btn = T.t("Update"); }
+        if (Updater.waiting >= 0) { msg = String.format(T.t("KJT Bible Corner %s is ready. It installs by itself when you leave the app."), v); btn = T.t("Install now"); }
+        else if (Updater.busy) msg = String.format(T.t("Downloading KJT Bible Corner %s…"), v);
+        else { msg = String.format(T.t("KJT Bible Corner %s is ready"), v); btn = T.t("Update"); }
         TextView t = K.text(this, msg, 13.5f, K.fg(), false); upd.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         if (btn != null) {
             TextView b = K.pill(this, btn, true, new View.OnClickListener() { public void onClick(View x) {
@@ -445,7 +446,7 @@ public class Main extends Activity {
     }
 
     void offerUpdate(final String ver, final String url) {
-        new Ask(this).setTitle("Bible Corner " + ver).setMessage(T.t("A new version of the app is ready. Install it now?"))
+        new Ask(this).setTitle("KJT Bible Corner " + ver).setMessage(T.t("A new version of the app is ready. Install it now?"))
             .setPositiveButton(T.t("Install"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 download(ver, url);
             } })

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Daily Helps · 4.118.0
    One small program for the website, the Android app and the Linux app (the apps keep a copy, so it works with no
    internet): My Agenda (for children: my day, routines, homework, the week with the Church's feasts and fasts, stars),
@@ -238,7 +239,7 @@
     if (!inApp() && window.Notification && Notification.permission === 'default') {
       body.appendChild(el('div', { cls: 'kt-line kt-center' }, [btn('🔔 ' + t('Allow reminders'), function (ev) { Notification.requestPermission(); ev.target.remove(); }, 'is-small')]));
     }
-    if (!inApp()) body.appendChild(el('p', { cls: 'kt-sub kt-center', text: t('On the website, reminders come while this page is open. In the Bible Corner app they come even when it is closed.') }));
+    if (!inApp()) body.appendChild(el('p', { cls: 'kt-sub kt-center', text: t('On the website, reminders come while this page is open. In the KJT Bible Corner app they come even when it is closed.') }));
     var g = body.appendChild(el('details', { cls: 'kt-grown' }, [el('summary', { text: '🔒 ' + t('For grown-ups') })]));
     g.addEventListener('toggle', function () { if (g.open && !g.getAttribute('data-done')) { g.setAttribute('data-done', '1'); grownups(g, a, function () { go(); }); } });
   }

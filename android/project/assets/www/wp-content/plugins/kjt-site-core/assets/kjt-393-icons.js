@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core - Break Free software icons chosen in KJT > Media & Icons.
  * 7.8.1: every software card gets its icon, whether or not the card is a link
  * (cards such as "Video Downloader" have no link and used to be skipped);

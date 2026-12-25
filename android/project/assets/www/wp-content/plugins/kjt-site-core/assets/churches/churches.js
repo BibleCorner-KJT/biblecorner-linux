@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core 7.13.0 - Find a Church (includes/churches.php).
    Search, "Near me", filters and the list all work in the browser. Only a typed town goes to this site's
    server (to find where it is).

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - Study Pads (3.9.4)
    As in AndBible, a Study Pad belongs to a tag: one page that mixes your own
    text entries with the passages that have that tag, in your order, each with

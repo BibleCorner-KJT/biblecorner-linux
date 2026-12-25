@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core - a gentle zoom on pictures under the mouse (7.9.1)
    The same soft effect as the picture in "God's Armoury": a picture grows a little inside its frame
    when the mouse is over it. Only pictures that sit in a frame that hides what overflows are zoomed,

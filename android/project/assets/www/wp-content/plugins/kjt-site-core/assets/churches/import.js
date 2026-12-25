@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core 7.14.0 - Find a Church: the import, done by the administrator's browser.
    7.14.0, a new way of reading:
    - QLever (University of Freiburg) keeps a copy of the whole of OpenStreetMap and answers a question about a

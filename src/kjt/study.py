@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Your study: bookmarks (with colours and notes) and Study Pads, kept here and in step with My KJT."""
 import hashlib, json, re, threading, time, uuid
 from gi.repository import GLib

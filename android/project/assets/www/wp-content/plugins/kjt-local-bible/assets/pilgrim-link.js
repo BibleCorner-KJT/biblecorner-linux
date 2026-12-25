@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - Pilgrim Keys on the Holy Bible page (4.0.0)
    - Signed out: "Sign in" offers the Pilgrim Key from Kids Corner (one tap if
      this device already has it; or words + number; or four pictures + number).

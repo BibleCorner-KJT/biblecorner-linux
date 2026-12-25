@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Library: the free Bibles, commentaries, dictionaries and books of CrossWire and AndBible.
 Nothing is added without your choice: you see the list first, then keep what you want on this computer."""
 import re
@@ -288,7 +289,7 @@ class LibraryPage(Gtk.Box):
         view, sc = self.text_view()
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); body.append(bar); body.append(sc); tv.set_content(body)
         st = {'busy': False}
-        def show(*_):
+        def show(*_a):
             if st['busy']:
                 return
             i = bdd.get_selected(); osis, _n, nch = books[i]

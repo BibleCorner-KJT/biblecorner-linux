@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner extras \u2014 Site Core 5.0.7
    Memory Verse Garden, Who Am I?, Prayer Garden. Nothing is sent anywhere;
    the garden reads the Adventure Trail progress saved on this device. */

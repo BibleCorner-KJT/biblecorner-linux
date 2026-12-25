@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Fetching what the app keeps on this computer: a queue of downloads, two at a time, each with its own progress."""
 import json, os, threading, time
 from concurrent.futures import ThreadPoolExecutor

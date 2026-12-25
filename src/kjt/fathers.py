@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Church Fathers: their writings, kept on this computer, to read like books."""
 import re
 import json, os

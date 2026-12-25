@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Prayer (2.16), made by the app as in the Android app: the daily prayers, the Creed and a poem to pray;
 "Ask for prayer" (a request, shown on the prayer board after review); and the prayer board, to pray for one
 another and reply. The words come from the website's own Prayer page in the reader's language, kept on this

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.50 · the reminders of My Agenda (Daily Helps): the page gives the coming ones ({id, at, title, body}); they come as
 notifications while the app runs (also in the background, when "keep running" is on in Settings)."""
 import json, time

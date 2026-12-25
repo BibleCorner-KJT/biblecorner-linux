@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Good Fun (2.16): the Bible games, made by the app (not the website in a frame). The words, clues, verses and
 riddles come from the website's games (kept on this computer), so they are the same on the phone and here.
 Easy wins a bronze trophy, Medium silver, Hard gold; your best scores are kept on this computer.

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.app.Notification;
@@ -61,7 +62,7 @@ public class MediaService extends Service {
     Notification build() {
         MediaMetadata.Builder mb = new MediaMetadata.Builder();
         mb.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-        mb.putString(MediaMetadata.METADATA_KEY_ARTIST, "Bible Corner");
+        mb.putString(MediaMetadata.METADATA_KEY_ARTIST, "KJT Bible Corner");
         if (dur > 0) mb.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);   // 4.14: the length of the chapter: the bar
         session.setMetadata(mb.build());
         PlaybackState.Builder pb = new PlaybackState.Builder();
@@ -73,8 +74,8 @@ public class MediaService extends Service {
         Notification.Builder n = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "player") : new Notification.Builder(this);
         int icon = getResources().getIdentifier("ic_stat", "drawable", getPackageName());
         n.setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_media_play);
-        n.setContentTitle(title.length() > 0 ? title : "Bible Corner");
-        n.setContentText(str("app_name", "Bible Corner - KJT"));
+        n.setContentTitle(title.length() > 0 ? title : "KJT Bible Corner");
+        n.setContentText(str("app_name", "KJT Bible Corner"));
         n.setContentIntent(PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         n.setDeleteIntent(act("close", 9));
         n.setVisibility(Notification.VISIBILITY_PUBLIC);

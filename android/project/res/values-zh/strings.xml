@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ch_games">游戏：轮到你了</string>
-    <string name="ch_news">Bible Corner 消息</string>
+    <string name="ch_news">KJT Bible Corner 消息</string>
     <string name="ch_remind">每日读经提醒</string>
     <string name="ch_verse">每日经文</string>
     <string name="dl_ch">下载</string>
@@ -10,11 +10,11 @@
     <string name="downloading">正在下载</string>
     <string name="g_turn">轮到你了。点按开始。</string>
     <string name="need_andbible">请先安装 AndBible（免费），然后再次点按“在 AndBible 中打开”。</string>
-    <string name="net_help">如果这部手机已联网，可能是 Bible Corner 没有使用网络的权限。请打开应用设置，允许访问网络或互联网。</string>
+    <string name="net_help">如果这部手机已联网，可能是 KJT Bible Corner 没有使用网络的权限。请打开应用设置，允许访问网络或互联网。</string>
     <string name="next">下一章</string>
     <string name="no_app">这部手机上没有可以打开此链接的应用。</string>
     <string name="not_saved">无法保存文件。</string>
-    <string name="offline_p">请先联网一次，让 Bible Corner 准备就绪。之后，你保存的圣经和录音无需联网即可使用。</string>
+    <string name="offline_p">请先联网一次，让 KJT Bible Corner 准备就绪。之后，你保存的圣经和录音无需联网即可使用。</string>
     <string name="offline_t">没有网络连接</string>
     <string name="open_settings">打开应用设置</string>
     <string name="pause">暂停</string>
@@ -31,5 +31,5 @@
     <string name="sc_read">阅读</string>
     <string name="sc_study">学习</string>
     <string name="sc_today">今天</string>
-    <string name="w_wait">打开一次 Bible Corner，即可在这里看到每日经文。</string>
+    <string name="w_wait">打开一次 KJT Bible Corner，即可在这里看到每日经文。</string>
 </resources>

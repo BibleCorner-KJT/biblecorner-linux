@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Simple HTML (the dictionary, the Church Fathers' writings, Study Pads) shown in a Gtk.TextView."""
 import re, html
 from html.parser import HTMLParser

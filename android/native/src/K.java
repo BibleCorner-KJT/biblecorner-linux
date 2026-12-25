@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
 import android.app.Activity;
@@ -277,8 +278,11 @@ final class K {
     static TextView para(Context c, CharSequence s, float sp, int color) {
         TextView t = text(c, "", sp, color, false); t.setText(T.t(s)); t.setTextIsSelectable(true); t.setLineSpacing(dp(2), T.rtl() ? 1.2f : 1.12f); t.setPaddingRelative(0, dp(3), 0, dp(3)); return t;
     }
+    /** 4.61: the full name with its trademark sign. The isolate marks keep "™" at the end of the name (its right side) in Arabic too */
+    static final String NAME = "KJT Bible Corner", NAME_TM = "\u2066KJT Bible Corner\u2122\u2069";
+    static String tm(String s) { return s == null ? null : s.replace(NAME, NAME_TM); }
     static void copy(String s) {
-        try { ((android.content.ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Bible Corner", s)); toast(T.t("Copied")); } catch (Throwable t) {}
+        try { ((android.content.ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("KJT Bible Corner", s)); toast(T.t("Copied")); } catch (Throwable t) {}
     }
     static Button pill(Context c, String s, boolean main, View.OnClickListener l) {
         Button b = button(c, s, main); b.setOnClickListener(l); return b;

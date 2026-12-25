@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT read-aloud voice \u2014 Site Core 5.1.0
    Used by the Adventure Trail, Memory Verse Garden and Prayer Garden.
 

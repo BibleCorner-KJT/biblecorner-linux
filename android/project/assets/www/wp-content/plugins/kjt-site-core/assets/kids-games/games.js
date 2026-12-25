@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games (Site Core 5.5.0)
    A menu of games in four groups (Action, Thinking & Puzzles, Family, Explore),
    with a Daily Challenge, personal bests and a trophy shelf (bronze = Easy,

@@ -1,9 +1,10 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.34 · The app updates itself from inside, as KJT Finance does.
 
 The app installed from its channel (https://biblecorner-kjt.github.io/biblecorner-linux/, what build.sh and the
 .flatpak files set up) asks Flatpak's own update portal for the new version: a short while after it opens, and then
 every few hours while it stays open. When there is one, it is installed quietly (no password, no extra permission:
-only this app, only from its own signed channel), and a bar says "Bible Corner X is installed" with a Restart button.
+only this app, only from its own signed channel), and a bar says "KJT Bible Corner X is installed" with a Restart button.
 Your Bibles, notes, bookmarks and reading stay: they belong to the app, not to the version.
 A copy built from the files (build.sh --local) or not in Flatpak cannot update itself: it is left alone.
 """
@@ -106,7 +107,7 @@ class Updater:
         if self.ready:
             if not quiet:
                 v = installed_version()
-                self.say((_('Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of Bible Corner is installed'))
+                self.say((_('KJT Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of KJT Bible Corner is installed'))
             return
         if self.busy:
             return
@@ -131,10 +132,10 @@ class Updater:
             # (Settings › Updates says so, with "Restart now"). Asked for by hand, a short note says it.
             if not quiet:
                 v = installed_version()
-                self.say((_('Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of Bible Corner is installed'))
+                self.say((_('KJT Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of KJT Bible Corner is installed'))
             self.refresh_settings(); self.show_bar()
         elif not quiet:
-            self.say(_('This is the newest Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
+            self.say(_('This is the newest KJT Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
         if how != 'installed':
             self.refresh_settings()
         return False
@@ -146,7 +147,7 @@ class Updater:
             if b is None:
                 continue
             v = installed_version()
-            b.set_title(GLib.markup_escape_text((_('Bible Corner %s is installed. Restart to use it.') % v) if v else _('A new version of Bible Corner is installed')))
+            b.set_title(GLib.markup_escape_text((_('KJT Bible Corner %s is installed. Restart to use it.') % v) if v else _('A new version of KJT Bible Corner is installed')))
             b.set_button_label(_('Restart')); b.set_revealed(self.ready)
 
     def refresh_settings(self):
@@ -164,7 +165,7 @@ class Updater:
         if not w or not hasattr(w, 'toasts'):
             return
         v = installed_version()
-        t = Adw.Toast(title=GLib.markup_escape_text((_('Bible Corner %s is installed') % v) if v else _('A new version of Bible Corner is installed')),
+        t = Adw.Toast(title=GLib.markup_escape_text((_('KJT Bible Corner %s is installed') % v) if v else _('A new version of KJT Bible Corner is installed')),
                       timeout=0, button_label=_('Restart'))
         t.connect('button-clicked', lambda *_a: self.restart())
         w.toasts.add_toast(t)

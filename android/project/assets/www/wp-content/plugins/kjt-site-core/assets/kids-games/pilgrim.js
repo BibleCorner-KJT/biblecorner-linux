@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Pilgrim Keys (Site Core 5.7.0)
    Save all Kids Corner progress under a Pilgrim Key (three Bible words and a
    number, or four pictures and a number) and bring it back on any device.

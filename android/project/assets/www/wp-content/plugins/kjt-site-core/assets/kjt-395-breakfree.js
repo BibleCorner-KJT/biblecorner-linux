@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 (function(){
  'use strict';
  const urls=window.KJT395MUSIC||[],thumbs=window.KJT395MUSIC_THUMBS||[];

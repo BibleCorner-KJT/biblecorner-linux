@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - verse highlighting in the reader (3.9.3; 4.6.0: also in Compare translations)
    - Tap a verse to select it; tap another to select the range between them.
    - A small bar offers five highlight colours, "Bookmark", "Remove highlight"

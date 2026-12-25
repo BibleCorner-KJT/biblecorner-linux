@@ -1,0 +1,46 @@
+KJT Bible Corner
+Copyright (C) 2026 The KJT team, Knowing Jesus Today (knowingjesus.today)
+
+This program is free software; you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation; either version 2 of the
+License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY. See LICENSE.
+
+If you share this program or a changed version, keep this notice, say what you changed and when,
+and give everybody who receives it the complete source code under the same licence.
+
+The names and the icon are not covered by that licence. See TRADEMARK.md.
+
+WORK BY OTHERS
+Texts, data, pictures, typefaces and code by others keep their own licences:
+
+Bibles kept in the app
+- Hindi: Indian Revised Version (IRV), 2017, CC BY-SA 4.0
+- Filipino: Tagalog Unlocked Literal Bible, Door43 World Missions Community, CC BY-SA 4.0
+- Greek: Septuagint and Byzantine New Testament, public domain; the verse numbers of the Psalms and
+  of Daniel follow Swete's edition (CC BY-SA 4.0)
+- King James Version with the deuterocanonical books, Van Dyck, Louis Segond 1910, Luther 1912,
+  Reina-Valera 1909, Chinese Union Version, Russian Synodal, World Portuguese Bible: public domain
+Every other Bible shows its own licence before or after you download it.
+
+Bible study
+- Greek and Hebrew words and short lexicons: STEPBible.org, Tyndale House, Cambridge, CC BY 4.0
+- Places of the Bible and cross-references: OpenBible.info, CC BY 4.0
+- People of the Bible: Theographic Bible Metadata, Robert Rouse, CC BY-SA 4.0, with Orthodox corrections
+- Verse tables: PySword (MIT; the full notice is in src/kjt/sword.py)
+- Church readings: calculated with the rules and data of Orthocal, Brian Glass (MIT)
+- The Church Fathers: old public-domain translations, collected by HistoricalChristianFaith
+- Russian: the Philokalia of St Theophan (text: azbyka.ru) and the Lives of the Saints (Russian Wikisource)
+- Libraries to download: CrossWire Bible Society and AndBible; each work shows its licence
+
+Maps and churches
+- Churches, streets and routes: (C) OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright)
+- Natural Earth, public domain; coastlines from GSHHS (Wessel and Smith), LGPL
+- MapLibre GL JS (BSD 3-Clause), OSRM text instructions (BSD 2-Clause), Mapbox RTL text (BSD, with ICU):
+  their full notices are beside the files, under android/project/assets/www
+
+Pictures, letters and words
+- Feast icons, old maps and photos of churches: Wikimedia Commons, each with its author and licence
+- Kjt Naskh, made from Scheherazade New (SIL): SIL Open Font License 1.1
+- Open Sans: SIL Open Font License 1.1; Roboto Slab: Apache License 2.0
+- The word list of the word game: SCOWL, copyright 2000-2016 Kevin Atkinson; the full notice is beside it
+- GTK, libadwaita and Python come from the GNOME runtime under their own licences

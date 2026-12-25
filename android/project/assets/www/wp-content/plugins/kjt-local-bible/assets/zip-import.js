@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - import eBible ZIPs in the browser (3.9.8; 4.6.1: clearer errors, patient retries)
    The browser opens each CODE_vpl.zip itself (no upload, so no host upload limit
    and no server unzipping), reads the verse file and sends the verses to the

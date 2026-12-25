@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.25: the website's other games, and playing with a friend online, inside the app (the games' own engine in an
 embedded view, as in the Android app; no browser opens). Its cookies stay in this app's own folder."""
 import os

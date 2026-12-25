@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner · Calm games (Site Core 7.9.16)
    Three quiet board games for Bible Games, each on a painting from the site:
      🔢 Sudoku       Easy, Medium, Hard and Ultra Hard. Every puzzle is new and has one solution;

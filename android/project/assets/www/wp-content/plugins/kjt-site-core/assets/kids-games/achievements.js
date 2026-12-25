@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Achievements (Site Core 5.6.0)
    One place that counts everything a child does on Kids Corner, and turns it
    into stars, a level and badges:

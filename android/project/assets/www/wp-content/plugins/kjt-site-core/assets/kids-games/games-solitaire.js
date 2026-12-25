@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner · Solitaire (Site Core 7.9.33)
    One game, two ways to play (the choice is remembered on this device):
      🀄 Bible Tiles   tile solitaire (Mahjong style) with Bible pictures: fish, dove, lamb, the

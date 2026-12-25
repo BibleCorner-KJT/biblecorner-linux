@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.37 · The alphabet of the Bible lands: the 22 Phoenician letters and the pictures they began as, the family of
 alphabets, the letters of the Old Testament, why we say "Bible", the cross in the last letter, and "write your name
 in Phoenician" — the same section as on the website's History & Meaning page, kept inside this app (kjt/alphabet),

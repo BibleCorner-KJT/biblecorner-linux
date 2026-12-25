@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.46 · Sharing, as in the Android app: copy the words, the verse as a picture (copy or save it), or send it by email
 or by text message with the phone's own apps (Chatty on a Linux phone, the mail program on a computer)."""
 from urllib.parse import quote
@@ -30,6 +31,6 @@ def menu(win, words, text=None, ref=None):
     if text:
         from . import picture
         act('kjt-picture-symbolic', _('Share as a picture…'), lambda: picture.share(win, text, ref or ''))
-    act('mail-send-symbolic', _('By email'), lambda: launch(win, 'mailto:?subject=%s&body=%s' % (quote(ref or 'Bible Corner'), quote(words))))
+    act('mail-send-symbolic', _('By email'), lambda: launch(win, 'mailto:?subject=%s&body=%s' % (quote(ref or 'KJT Bible Corner'), quote(words))))
     act('mail-message-new-symbolic', _('By text message'), lambda: launch(win, 'sms:?body=%s' % quote(words)))
     tv.set_content(box); d.set_child(tv); d.present(win)

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.48 · the offline pack inside the app (kjt/pack, made from the website by GitHub: tools/make_pack.py): the nine
 Bibles of the app's languages, the dictionary, the maps, the cross-references and Greek and Hebrew words, the Church
 Fathers, Today with God for about two years, the Prayer and You Today pages, Churches near me and the games.

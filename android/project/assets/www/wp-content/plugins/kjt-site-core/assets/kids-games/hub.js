@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner \u00b7 activity hub (Site Core 5.3.2)
    Kids Corner opens on a home screen: the hero plus big picture cards,
    grouped (Read & Learn, Play, Create, Pray, Watch). Choosing a card shows

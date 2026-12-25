@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Explore (Site Core 5.5.0)
    Paul's Journeys (tap the cities of Saint Paul's journeys on a map) and
    Icon Detective (recognise saints in icons by their symbols). */

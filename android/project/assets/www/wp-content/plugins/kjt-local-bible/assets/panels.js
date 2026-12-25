@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - My Reading Journey and My Bible study open full screen (4.3.0, 4.3.1;
    4.14.0: together, as Bible Study Journey, and Today's readings too)
    Like the activities in Kids Corner: tapping one of the two cards shows only

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """You Today (2.15): "How are you today?" - choose a feeling and read what God says to you in the Scriptures.
 As in the Android app, the words and verses come from the website's own page (in the reader's language),
 so editing that page updates the app; a copy is kept on this computer, so it works without internet."""

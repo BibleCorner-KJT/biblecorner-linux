@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible 3.7.0 · translation credit line under the reader.
    Shows the licence of the selected translation, and the full credit text
    when its licence requires one (window.KJTB_CREDITS, from study-panel.php). */

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Journey to Jerusalem (Site Core 7.9.9)
    The pilgrims' board game, made bigger and richer: 100 squares on a painted road from
    Galilee, through the wilderness and across the Jordan, up the hills of Judea to the

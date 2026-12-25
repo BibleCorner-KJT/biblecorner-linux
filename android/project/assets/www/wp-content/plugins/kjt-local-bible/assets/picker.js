@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - grid picker for the reader (4.19.0)
    Language, Translation, Book, Chapter, From verse and To verse open a panel
    of tiles instead of a long drop-down list:

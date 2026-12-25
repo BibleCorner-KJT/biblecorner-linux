@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* 4.61.0: the Share screen (verse-picture.js) also where the reader's highlights.js is not loaded (the Church Fathers page) */
 var FACE_DIR = (document.currentScript && document.currentScript.src || '').replace(/fathers\.js(\?.*)?$/, 'img/fathers/');
 (function () { if (window.KJTB_SHARE) return; var src = (document.currentScript && document.currentScript.src || '').replace(/fathers\.js(\?.*)?$/, 'verse-picture.js$1'); if (!src) return;

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible 4.40.0 - the Bible Corner app's own pages: You Today and Prayer.
  * Loaded only inside the app (assets/panels.js loads it). The words, verses and prayers come from the
  * website's own pages (You Today, Pray & Request Prayer, in the reader's language), so editing those pages

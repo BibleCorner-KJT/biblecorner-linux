@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """My Study: bookmarks, highlights, notes and Study Pads; and your My KJT account (signing in here, in the app)."""
 import time
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango, Gio

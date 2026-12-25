@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.27 · (4.32: in the reader's language) The Living Atlas of the Levant: five thousand years of the land of the Bible, scene by scene — the same
 atlas as on the website's History & Meaning page, kept inside this app (kjt/atlas), so it works with no internet."""
 import os

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - your notes beside the verses (4.6.0)
    - A small sign beside the verse number shows where one of your bookmarks starts:
        memo = it has a note, notebook = it is in a Study Pad, bookmark = no note yet

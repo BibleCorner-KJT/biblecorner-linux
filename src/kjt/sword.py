@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The free libraries of CrossWire (and of AndBible, which uses the same format): Bibles, commentaries,
 dictionaries and books, read here without the internet once downloaded.
 

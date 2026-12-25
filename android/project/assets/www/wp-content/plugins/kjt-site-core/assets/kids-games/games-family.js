@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Kids Corner - Bible Games: Family & Board Games (Site Core 5.5.0)
    Journey to Jerusalem (1-4 players, or one player against the computer)
    and Quiz Duel (two players on one device). */

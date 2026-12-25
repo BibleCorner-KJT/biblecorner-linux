@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core - media cards and rails (7.8.0; was inline "3.7.0" code).
  *
  * 1. Media rails (sideways-scrolling lists of videos, audio, episodes...):

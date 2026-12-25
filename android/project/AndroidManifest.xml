@@ -37,77 +37,77 @@
         <activity android:configChanges="density|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="false" android:label="@string/app_name" android:name=".PageActivity"/>
         <activity android:configChanges="density|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="true" android:label="@string/app_name" android:launchMode="singleTask" android:name=".LauncherActivity" android:windowSoftInputMode="adjustResize">
         </activity>
-        <activity-alias android:enabled="true" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconPurple" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="true" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconPurple" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_navy" android:label="@string/app_name" android:name=".IconNavy" android:roundIcon="@mipmap/ic_navy" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_navy" android:label="@string/app_short" android:name=".IconNavy" android:roundIcon="@mipmap/ic_navy" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_black" android:label="@string/app_name" android:name=".IconBlack" android:roundIcon="@mipmap/ic_black" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_black" android:label="@string/app_short" android:name=".IconBlack" android:roundIcon="@mipmap/ic_black" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_green" android:label="@string/app_name" android:name=".IconGreen" android:roundIcon="@mipmap/ic_green" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_green" android:label="@string/app_short" android:name=".IconGreen" android:roundIcon="@mipmap/ic_green" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wine" android:label="@string/app_name" android:name=".IconWine" android:roundIcon="@mipmap/ic_wine" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wine" android:label="@string/app_short" android:name=".IconWine" android:roundIcon="@mipmap/ic_wine" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconGolden" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconGolden" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconRoyalBlue" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconRoyalBlue" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconRoyalPurple" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconRoyalPurple" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconBlueCross" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconBlueCross" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconTeal" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconTeal" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
-        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_name" android:name=".IconViolet" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
+        <activity-alias android:enabled="false" android:exported="true" android:icon="@mipmap/ic_purple" android:label="@string/app_short" android:name=".IconViolet" android:roundIcon="@mipmap/ic_purple" android:targetActivity=".Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.33 · A smarter Bible search, the same in the Linux app, the Android app (Search.java) and on the website (search.php).
 
 - All the words, in any order; the whole phrase first.

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible 4.17.0 - the Bible Dictionary (dictionary.php); 4.18.0: also open on its own page ([kjt_bible_dictionary])
    - The "Bible Dictionary" card opens full screen (panels.js): search, four kinds of entries,
      a card for each, and the entry itself, in the page's language.

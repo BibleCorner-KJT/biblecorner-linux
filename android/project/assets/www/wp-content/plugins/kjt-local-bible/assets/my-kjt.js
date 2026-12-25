@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - the My KJT page (4.9.12)
    - The page in the nine languages (the same words as the header button).
    - "Write your own prayers": kept ONLY in this browser (localStorage "kjt_my_prayers").

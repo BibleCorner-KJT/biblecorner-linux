@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.43: Add a church, and "Error? Fix it here" for a church, in the app (as on the website's Find a Church page).
 The form goes to the website, which checks it and sends it to the people who look after the directory.
 - A click on the map puts the church in its place (Map or Satellite); a position pasted in any form (Google Maps or

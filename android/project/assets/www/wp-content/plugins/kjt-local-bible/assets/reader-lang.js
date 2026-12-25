@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - the Bible follows the page language (4.13.1)
    Runs in the head, before the reader starts, and only rewrites the address of the passage:
    1. A link with King James numbers (#/p/kjva/...) opened in Russian or Greek is turned into that

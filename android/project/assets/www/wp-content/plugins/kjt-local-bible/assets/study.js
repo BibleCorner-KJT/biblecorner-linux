@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 document.addEventListener('DOMContentLoaded',()=>{
  const root=document.querySelector('.kjtb'),panel=document.querySelector('#kjtb-study');
  if(!root||!panel)return;

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Knowing Jesus Today for Linux: the data kept on this computer, and the website it comes from.
 
 Everything the app shows lives in one folder of your own (~/.var/app/today.knowingjesus.KJT/data/kjt):

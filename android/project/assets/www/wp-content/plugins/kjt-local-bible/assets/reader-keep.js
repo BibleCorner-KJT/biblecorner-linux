@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Local Bible - keep your place (4.5.0)
    1. Changing the translation keeps the reader on the same chapter and the same
       verse at the same spot on the screen (it used to go back to chapter 1 / the top).

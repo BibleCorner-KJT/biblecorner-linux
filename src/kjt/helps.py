@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.49 · Daily Helps: the prayer rope, my rule of prayer, names to remember, a thanksgiving
 journal and the fasting helper. The same small program as on the website and in the Android app, kept inside this app
 (kjt/tools), so it works with no internet. What a person writes stays on this computer (in the app's own web storage)."""

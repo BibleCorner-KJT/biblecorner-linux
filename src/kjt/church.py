@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Churches near me (2.16), made by the app: the website's directory of Orthodox churches and monasteries
 (from OpenStreetMap, checked on the website), searched by town, postcode or name, or near where you are,
 listed by distance and shown on a map. The town you type is looked up through the website (never sent

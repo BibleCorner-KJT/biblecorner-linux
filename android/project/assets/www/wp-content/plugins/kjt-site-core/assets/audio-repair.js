@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 (()=>{
  const sources=window.KJT425AUDIO||{};
  function embed(raw){try{const u=new URL(raw,location.href),host=u.hostname.replace(/^www\./,'');if(!['youtube.com','youtu.be','youtube-nocookie.com','m.youtube.com'].includes(host))return '';const list=u.searchParams.get('list');if(list)return 'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list);const id=host==='youtu.be'?u.pathname.slice(1):(u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1]);return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):''}catch(e){return ''}}

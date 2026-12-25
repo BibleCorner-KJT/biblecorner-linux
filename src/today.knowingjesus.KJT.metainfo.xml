@@ -3,10 +3,10 @@
   <id>today.knowingjesus.KJT</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
-  <name>Bible Corner - KJT</name>
+  <name>KJT Bible Corner</name>
   <summary>Holy Bible and the Orthodox faith</summary>
   <description>
-    <p>Bible Corner - KJT (Knowing Jesus Today) is a Bible reader for Linux: read the Holy Bible with the Orthodox faith, study it with the Church Fathers, and keep it all on your computer, to read also without the internet.</p>
+    <p>KJT Bible Corner (Knowing Jesus Today) is a Bible reader for Linux: read the Holy Bible with the Orthodox faith, study it with the Church Fathers, and keep it all on your computer, to read also without the internet.</p>
     <ul>
       <li>The Holy Bible in many languages, with search, comparison, cross-references and the Greek and Hebrew words</li>
       <li>The Church Fathers beside every chapter, and their writings to read like books, by topic and by era</li>
@@ -50,6 +50,12 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.61" date="2026-12-25">
+      <description>
+        <p>The app has a new name: KJT Bible Corner™, by Knowing Jesus Today. Nothing else moves: your notes, Bibles and settings stay as they are.</p>
+        <p>The About page now says where the real app comes from, and shows the licence and everyone whose work is in it.</p>
+      </description>
+    </release>
     <release version="4.60" date="2026-12-25"><description><p>Portuguese (Brazil), the eleventh language of the app: every menu and page, the Bible Dictionary, the meanings of the names, the Bible maps, the Living Atlas, the alphabet, the measures, Today with God, the prayers and You today, with the World Portuguese Bible (public domain) inside the app, so it works without the internet from the first start. The children's agenda is no longer in the app; it stays in Kids Corner on the website.</p></description></release>
     <release version="4.50" date="2026-12-25"><description><p>Downloads go on by themselves: big ones, such as an audio Bible, keep going while the computer or phone would go to sleep, or when the window is closed. If the internet goes away they wait for it; if the app or the computer is closed in the middle, they go on from where they were the next time. A file that fails is tried again, and what has come already is not fetched again.</p></description></release>
     <release version="4.49" date="2026-12-22"><description><p>Arabic: everything begins on the right: the books, chapters and verses to choose from, buttons, cards, lists and their coloured edges; arrows point the way Arabic is read, and pages turn that way. Changing the language works at once, with no restart: the bottom bar, the menu, the player and every page. The kinds of books in the chooser are translated in all languages.</p></description></release>

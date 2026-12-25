@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT: every Orthodox cross (☦) is drawn with our own font, so its slanted bar is always right:
    raised on the viewer's left (Christ's right, toward the penitent thief), whatever fonts the device has. */
 (function () {

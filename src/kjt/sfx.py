@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """2.18: the games' soft sounds, as on the website: made here (no sound files are downloaded), short, quiet and
 gentle. Made once into small WAV files in the app's own folder, then played. Off with the speaker button."""
 import math, os, random, struct, wave

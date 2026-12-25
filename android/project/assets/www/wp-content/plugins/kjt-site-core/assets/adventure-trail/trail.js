@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Bible Adventure Trail \u2014 Site Core 5.0.5
    Stops come from WordPress (Adventure Trail in the dashboard).
    Progress is stored only on this device (localStorage "kjt_trail_v1"). */

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core 7.21.0 - Games for two (and more): one frame for every board game where players take turns.
    Each game can be played against the computer (Easy, Medium, Hard), by two players on one phone, or with
    a friend online by a game code (see "Play with a friend" in games.js). The game itself only says what the

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """4.47: a Bible that is not on this computer is read all the same, natively: its list of books, then each book when it
 is opened (from the website, once), kept here for the next time. Downloads still keeps a whole Bible."""
 import threading

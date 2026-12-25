@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* KJT Site Core 7.15.0 - Find a Church: import a CSV file exported from KJT > Churches > Export / restore.
    The file is read here, in the browser, and sent to the website 300 rows at a time (no upload size limits). */
 (function () {
