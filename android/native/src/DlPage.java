@@ -33,7 +33,7 @@ final class DlPage implements Main.Page {
         bar = new ProgressBar(m, null, android.R.attr.progressBarStyleHorizontal); bar.setMax(1000);
         what = K.text(m, "", 13, K.fg(), false);
         android.widget.Button stop = K.button(m, T.t("Stop"), false);
-        stop.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Dl.stop = true; } });
+        stop.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Dl.cancel(); } });
         progress.addView(what); progress.addView(bar); progress.addView(stop, new LinearLayout.LayoutParams(-2, -2));
         root.addView(progress, 1);
         Dl.listeners.add(new Dl.Listener() { public void changed() { tick(); } });
@@ -45,7 +45,7 @@ final class DlPage implements Main.Page {
     boolean wasBusy;
     void tick() {
         progress.setVisibility(Dl.busy ? View.VISIBLE : View.GONE);
-        if (Dl.busy) { wasBusy = true; bar.setProgress((int) (1000L * Dl.done.get() / Math.max(1, Dl.total.get()))); what.setText(Dl.what.isEmpty() ? T.t("Getting ready…") : Dl.what); }
+        if (Dl.busy) { wasBusy = true; bar.setProgress((int) (1000L * Dl.done.get() / Math.max(1, Dl.total.get()))); what.setText(Dl.now()); }
         else if (wasBusy && root.isAttachedToWindow()) {   // 4.3: only when a download has just ended (it called itself for ever before)
             wasBusy = false;
             show();

@@ -23,7 +23,8 @@ import java.net.URL;
 public class Updater extends BroadcastReceiver {
     static final String DONE = "today.knowingjesus.biblecorner.INSTALLED";
     static final int NID = 63;
-    static volatile boolean busy = false;
+    static volatile boolean busy = false, asked = false;   // asked: by you (the download then goes on with the screen off)
+    static volatile int pct = -1;
     /** the app's bar: percent (0-100, or -1 while the size is not known), bytes so far, all bytes; "ask", "fail" when it ends */
     interface Watch { void progress(int pct, long got, long len); void end(String how); }
     static volatile Watch watch;
@@ -109,34 +110,55 @@ public class Updater extends BroadcastReceiver {
         if (busy || waiting >= 0) return;
         Uri u; try { u = Uri.parse(url); } catch (Throwable t) { return; }
         if (u == null || !"https".equals(u.getScheme()) || !ours(u.getHost()) || u.getPath() == null || !u.getPath().endsWith(".apk")) { tell(0, 0, 0, "fail"); return; }
-        busy = true;
+        busy = true; asked = !quiet; pct = -1;
         final Context c = ctx.getApplicationContext();
         // sessions left from an earlier start (the app was closed before it could install) go away
         try { PackageInstaller pi0 = c.getPackageManager().getPackageInstaller(); for (PackageInstaller.SessionInfo si : pi0.getMySessions()) try { pi0.abandonSession(si.getSessionId()); } catch (Throwable x) {} } catch (Throwable t) {}
         if (!quiet) { note(c, -1, 0, 0, null); tell(-1, 0, 0, null); }
+        if (asked) DownloadService.show(c);
         new Thread() { public void run() {
-            PackageInstaller.Session s = null;
+            PackageInstaller.Session s = null; java.io.File tmp = null; boolean bad = false;
             try {
-                HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
-                h.setConnectTimeout(20000); h.setReadTimeout(30000);
-                h.setRequestProperty("User-Agent", "BibleCornerApp/" + Main.VER);
-                if (h.getResponseCode() != 200) throw new Exception("http " + h.getResponseCode());
-                long len = h.getContentLength();
                 // 4.26: the file is first kept in the app's own folder and checked: its fingerprint (when the website
-                // gives one), that it is Bible Corner (the same name), a newer version, and signed with the same key
-                java.io.File tmp = new java.io.File(c.getCacheDir(), "update.apk");
-                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-                InputStream in = h.getInputStream(); OutputStream fo = new java.io.FileOutputStream(tmp);
-                byte[] buf = new byte[65536]; int n; long got = 0; int last = -2; long lastAt = 0;
-                while ((n = in.read(buf)) > 0) {
-                    fo.write(buf, 0, n); md.update(buf, 0, n); got += n;
-                    int p = len > 0 ? (int) (got * 100 / len) : -1; long now = System.currentTimeMillis();
-                    if (!quiet && (p != last || now - lastAt > 700)) { last = p; lastAt = now; tell(p, got, len, null); note(c, p, got, len, null); }
-                }
-                in.close(); fo.close();
-                if (len > 0 && got != len) throw new Exception("incomplete");
-                StringBuilder hx = new StringBuilder(); for (byte b : md.digest()) hx.append(String.format("%02x", b));
+                // gives one), that it is Bible Corner (the same name), a newer version, and signed with the same key.
+                // 4.50: cut off, it goes on from where it was, now or the next time
                 String want = sha == null ? "" : sha.replaceAll("[^0-9a-fA-F]", "").toLowerCase(java.util.Locale.ROOT);
+                String mine = "update-" + (want.length() == 64 ? want.substring(0, 16) : Integer.toHexString((url + ver).hashCode())) + ".apk";
+                java.io.File[] old = c.getCacheDir().listFiles(); if (old != null) for (java.io.File o : old) if (o.getName().startsWith("update") && o.getName().endsWith(".apk") && !o.getName().equals(mine)) o.delete();
+                tmp = new java.io.File(c.getCacheDir(), mine);
+                byte[] buf = new byte[65536]; int n; long len = 0; int tries = 0;
+                while (true) {
+                    long got = tmp.length();
+                    try {
+                        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+                        h.setConnectTimeout(20000); h.setReadTimeout(30000);
+                        h.setRequestProperty("User-Agent", "BibleCornerApp/" + Main.VER);
+                        h.setRequestProperty("Accept-Encoding", "identity");
+                        if (got > 0) h.setRequestProperty("Range", "bytes=" + got + "-");
+                        int code = h.getResponseCode();
+                        if (code == 416) { if (want.length() == 64 && tries == 0) { len = got; break; } tmp.delete(); throw new Exception("range"); }
+                        if (code != 200 && code != 206) throw new Exception("http " + code);
+                        if (code == 200) got = 0;
+                        if (code == 206 && !("" + h.getHeaderField("Content-Range")).startsWith("bytes " + got + "-")) { tmp.delete(); throw new Exception("range"); }
+                        long more = h.getContentLength(); len = more > 0 ? got + more : 0;
+                        InputStream in = h.getInputStream(); OutputStream fo = new java.io.FileOutputStream(tmp, got > 0);
+                        int last = -2; long lastAt = 0;
+                        try { while ((n = in.read(buf)) > 0) {
+                            fo.write(buf, 0, n); got += n;
+                            int p = len > 0 ? (int) (got * 100 / len) : -1; long now = System.currentTimeMillis(); pct = p;
+                            if (!quiet && (p != last || now - lastAt > 700)) { last = p; lastAt = now; tell(p, got, len, null); note(c, p, got, len, null); }
+                        } } finally { try { in.close(); } catch (Throwable x) {} fo.close(); }
+                        if (len > 0 && got != len) throw new Exception("incomplete");
+                        break;
+                    } catch (Exception e) {
+                        if (("" + e.getMessage()).startsWith("http 4") || (++tries > (quiet ? 3 : 40))) throw e;
+                        Thread.sleep(Math.min(15000, 2000L * tries));
+                    }
+                }
+                bad = true;   // a whole file that does not pass the checks below is thrown away
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                InputStream ri = new java.io.FileInputStream(tmp); while ((n = ri.read(buf)) > 0) md.update(buf, 0, n); ri.close();
+                StringBuilder hx = new StringBuilder(); for (byte b : md.digest()) hx.append(String.format("%02x", b));
                 if (want.length() == 64 && !want.equals(hx.toString())) throw new Exception("fingerprint");
                 check(c, tmp);
                 PackageInstaller pi = c.getPackageManager().getPackageInstaller();
@@ -151,7 +173,7 @@ public class Updater extends BroadcastReceiver {
                 fi.close(); s.fsync(out); out.close();
                 tmp.delete();
                 if (quiet) {   // installed when the app is left
-                    s.close(); s = null; waiting = id; waitingVer = ver; lastVer = ver; busy = false;
+                    s.close(); s = null; waiting = id; waitingVer = ver; lastVer = ver; busy = false; asked = false; Dl.tell(true);
                     K.ui.post(new Runnable() { public void run() {
                         if (started == 0) commitWaiting(c);   // the app was already left
                         // 4.40: nothing interrupts the reading: 4.41: the bar at the top says it is ready
@@ -166,10 +188,10 @@ public class Updater extends BroadcastReceiver {
                 note(c, 101, 0, 0, null); tell(100, len, len, "ask");
             } catch (Throwable t) {
                 try { if (s != null) s.abandon(); } catch (Throwable x) {}
-                try { new java.io.File(c.getCacheDir(), "update.apk").delete(); } catch (Throwable x) {}
+                if (bad && tmp != null) try { tmp.delete(); } catch (Throwable x) {}   // 4.50: what came of a good file is kept
                 if (!quiet) { note(c, 0, 0, 0, T.t("The new version could not be downloaded")); tell(0, 0, 0, "fail"); }
             }
-            busy = false; if (Main.live != null) Main.live.updBar();
+            busy = false; asked = false; Dl.tell(true); if (Main.live != null) Main.live.updBar();
         } }.start();
     }
 

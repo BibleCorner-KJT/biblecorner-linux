@@ -78,9 +78,8 @@ final class Audio {
         for (int i = 0; i < n.length; i++) { Part p = show.get(i); n[i] = p.name + "  ·  " + (p.want.isEmpty() ? T.t("✓ On this phone") : (p.one ? "" : mb(p.bytes) + (p.here > 0 ? "  ·  ✓ " + p.here + " / " + p.all : ""))).replaceAll("  ·  $", ""); n[i] = n[i].replaceAll("\\s+·\\s*$", ""); }
         new Ask(m).setTitle(T.t("Download audio") + " · " + K.shortBible(r.tr)).setItems(n, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
             Part p = show.get(i); if (p.want.isEmpty()) { K.toast("✓ On this phone"); return; }
-            if (Dl.busy) { K.toast("Another download is running. Try again when it has ended."); return; }
             long free = Db.get().file("").getUsableSpace(); if (free > 0 && free < p.bytes + 100000000L) { K.toast("There is not enough room on this phone"); return; }
-            Dl.audio(r.tr, r.id, p.want); K.toast(T.t("Downloading ") + p.name + "…");
+            boolean after = Dl.busy; Dl.audio(r.tr, r.id, p.want); K.toast(after ? T.t("Added to the downloads") : T.t("Downloading ") + p.name + "…");
             if (!p.one) DlPage.audio(m);
         } }).setNegativeButton(T.t("Cancel"), null).show();
     }

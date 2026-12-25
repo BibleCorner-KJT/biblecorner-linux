@@ -137,5 +137,6 @@
         <service android:exported="false" android:name=".NoticeJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <service android:exported="false" android:foregroundServiceType="mediaPlayback" android:name=".MediaService"/>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name=".DownloadService"/>
+        <service android:exported="false" android:name=".DlJob" android:permission="android.permission.BIND_JOB_SERVICE"/>
     </application>
 </manifest>

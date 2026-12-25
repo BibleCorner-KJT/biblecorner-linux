@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.49'
+VERSION = '4.50'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -756,10 +756,33 @@ class Window(Adw.ApplicationWindow):
             from .libhub import overall
             self.dl_lab.set_visible(dl.busy); self.dl_lab.set_label('⬇ %d%%' % int(100 * overall(dl)))
             self.dl_lab.set_tooltip_text(_('Downloading') + ': ' + dl.what)
+            if dl.busy and all(j.offline for j in dl.jobs if j.state == 'running') and any(j.state == 'running' for j in dl.jobs):
+                self.dl_lab.set_tooltip_text(_('Waiting for the internet…'))
+        except Exception:
+            pass
+        # 4.50: the computer or Linux phone does not go to sleep in the middle of a download
+        app = self.get_application()
+        try:
+            if app and dl.busy and not getattr(self, 'awake', 0):
+                self.awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Downloading'))
+            elif app and not dl.busy and getattr(self, 'awake', 0):
+                app.uninhibit(self.awake); self.awake = 0
         except Exception:
             pass
         if dl.busy:
             return
+        if app and getattr(app, 'dl_hidden', False):   # the window was closed meanwhile: it ends quietly
+            app.dl_hidden = False
+            if not self.get_visible():
+                n = Gio.Notification.new('Bible Corner - KJT')
+                n.set_body(_('Everything is kept on this computer') if not dl.errors else _('Downloaded, with %d problems: try again later') % dl.errors)
+                try:
+                    app.send_notification('dl', n)
+                except Exception:
+                    pass
+                if not SET.get('bg_keep'):
+                    GLib.timeout_add(1500, lambda: (app.really_quit() if not self.get_visible() and not DL.busy else None, False)[1])
+                return
         for k, p in self.pages.items():
             p.fresh = True
         cur = self.stack.get_visible_child_name()
@@ -771,6 +794,7 @@ class Window(Adw.ApplicationWindow):
             SET.set('welcomed', 1); self.show('today')
 
     def background(self):
+        GLib.timeout_add_seconds(3, lambda: (DL.resume(), False)[1])   # 4.50: what was cut off goes on
         """now and then: what the website offers, Today with God, and your study"""
         def tick():
             if NET.online():
@@ -851,6 +875,20 @@ class Window(Adw.ApplicationWindow):
         app = self.get_application()
         if SET.get('bg_keep') and app and not getattr(app, 'quitting', False):
             app.to_background(self); return True
+        if DL.busy and app and not getattr(app, 'quitting', False):   # 4.50: closed in the middle of a download: it goes on, then the app ends
+            try:
+                self.audio.stop()
+            except Exception:
+                pass
+            app.dl_hidden = True; self.set_visible(False)
+            if not getattr(app, 'held', False):
+                app.hold(); app.held = True
+            n = Gio.Notification.new('Bible Corner - KJT'); n.set_body(_('The downloads go on in the background'))
+            try:
+                app.send_notification('dl', n)
+            except Exception:
+                pass
+            return True
         return False
 
 

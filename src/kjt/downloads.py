@@ -33,6 +33,39 @@ def good(name, data):
     return True
 
 
+class Stopped(Exception):
+    pass
+
+
+def keep(job, fn, tries=5):
+    """4.50: one file or answer: waits while there is no internet, and tries again (after 2, 4, 8 and 16 seconds) when it fails"""
+    import urllib.error
+    n = 0
+    while True:
+        while not job.cancel and not NET.online():
+            job.offline = True; DL.tell(); time.sleep(2)
+        job.offline = False
+        if job.cancel:
+            raise Stopped()
+        try:
+            return fn()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code not in (408, 429):
+                raise
+            n += 1; last = e
+        except LookupError:
+            raise
+        except Exception as e:
+            last = e
+            if NET.reach():        # one connection broke, the website is there: no need to wait
+                NET.down_until = 0; n += 1
+        if n >= tries:
+            raise last
+        t = time.time() + min(16, 2 ** max(1, n))
+        while time.time() < t and not job.cancel:
+            time.sleep(0.4)
+
+
 class Job:
     """one download: a Bible, the dictionary, the maps, the Church Fathers ..."""
     def __init__(self, kind, arg, title):
@@ -41,6 +74,7 @@ class Job:
         self.state = 'waiting'        # waiting · running · done · failed · cancelled
         self.what = ''
         self.cancel = False
+        self.offline = False          # 4.50: waiting for the internet
         self.fresh = False            # 2.27: fetch again what is already here (else a stopped download goes on from where it stopped)
         self.lock = threading.Lock()
 
@@ -139,8 +173,28 @@ class Downloader:
                 j.fresh = bool(plan.get('refresh'))
                 if j.key not in busy:
                     self.jobs.append(j)
-        self.tell(True)
+        self.save(); self.tell(True)
         self.pump()
+
+    # 4.50: what is waiting or running is written down: if the app or the computer is closed, it goes on the next time
+    def save(self):
+        try:
+            STORE.set_kv('dl_queue', [[j.kind, j.arg, j.title, j.fresh] for j in self.jobs if j.state in ('waiting', 'running')])
+        except Exception as e:
+            print('download queue', e)
+
+    def resume(self):
+        with self.lock:
+            busy = {j.key for j in self.jobs if j.state in ('waiting', 'running')}
+            for q in STORE.kv('dl_queue') or []:
+                try:
+                    j = Job(q[0], q[1], q[2]); j.fresh = bool(q[3])
+                    if hasattr(self, 'get_' + j.kind) and j.key not in busy:
+                        self.jobs.append(j)
+                except Exception:
+                    pass
+        if self.busy:
+            self.tell(True); self.pump()
 
     def pump(self):
         with self.lock:
@@ -164,6 +218,7 @@ class Downloader:
         finally:
             with self.lock:
                 self.running -= 1
+            self.save()
             STORE.set_kv('downloaded', (STORE.kv('downloaded', 0) or 0) + 1)
             self.tell(True)
             self.pump()
@@ -172,7 +227,7 @@ class Downloader:
         job.cancel = True
         if job.state == 'waiting':
             job.state = 'cancelled'
-        self.tell(True)
+        self.save(); self.tell(True)
 
     def cancel_all(self):
         for j in self.jobs:
@@ -184,7 +239,7 @@ class Downloader:
             j = Job(job.kind, job.arg, job.title); j.fresh = job.fresh
             self.jobs = [x for x in self.jobs if x is not job]
             self.jobs.append(j)
-        self.tell(True); self.pump()
+        self.save(); self.tell(True); self.pump()
 
     def clear_finished(self):
         with self.lock:
@@ -207,9 +262,13 @@ class Downloader:
             if not job.fresh and os.path.exists(os.path.join(FILES, dest(f))):   # 2.27: kept already: goes on from where it stopped
                 self.step(job, label); return
             try:
-                data = NET.file(f)
-                good(f, data)   # 4.26: a broken or empty file never takes the place of a good one
-                write_file(dest(f), data)
+                def one_file():
+                    data = NET.file(f)
+                    good(f, data)   # 4.26: a broken or empty file never takes the place of a good one
+                    return data
+                write_file(dest(f), keep(job, one_file))
+            except Stopped:
+                return
             except Exception:
                 if not quiet:
                     job.errors += 1
@@ -219,7 +278,7 @@ class Downloader:
 
     # --- each kind ---
     def get_bible(self, job, tr):
-        r = NET.ajax('kjtb_data', op='books', tr=tr)
+        r = keep(job, lambda: NET.ajax('kjtb_data', op='books', tr=tr))
         books = (r.get('data') or []) if r.get('success') else []
         if not books:
             job.errors += 1; return
@@ -232,7 +291,9 @@ class Downloader:
             if not job.fresh and STORE.chapters(tr, code):   # 2.27: kept already
                 self.step(job, b.get('book') or code); return
             try:
-                rr = NET.ajax('kjtb_data', op='offline_book', tr=tr, book=code)
+                rr = keep(job, lambda: NET.ajax('kjtb_data', op='offline_book', tr=tr, book=code))
+            except Stopped:
+                return
             except Exception:
                 rr = {}
             if rr.get('success') and isinstance(rr.get('data'), list) and rr['data']:   # 4.26: an empty answer keeps the book that is here
@@ -252,7 +313,7 @@ class Downloader:
         self.files(job, ['maps/' + f for f in files], 'Bible Maps')
 
     def get_library(self, job, langs):
-        idx = json.loads(NET.file('library/index.json').decode('utf-8'))
+        idx = json.loads(keep(job, lambda: NET.file('library/index.json')).decode('utf-8'))
         # 2.10: books in another language (the Russian Philokalia and Lives of the Saints) only for that language
         langs = set(langs or [lang()])
         idx = [f for f in idx if not f.get('lang') or f['lang'] in langs]
@@ -281,7 +342,7 @@ class Downloader:
             if job.total == 1:
                 job.total = 1 + 90
             self.step(job, what)
-        sword.install(c, step, lambda: job.cancel)
+        keep(job, lambda: sword.install(c, step, lambda: job.cancel))
         self.step(job, 'done'); job.done = job.total
         self.tell(True)
         GLib.idle_add(lambda: (self.after_sword(), False)[1])
@@ -309,12 +370,15 @@ class Downloader:
             if os.path.exists(dest) and not job.fresh:
                 self.step(job, '%s %d' % (b, c)); return
             try:
-                r = NET.ajax('kjtb_audio', tr=atr(tr), book=b, ch=c, track=track)
-                d = r.get('data') if r.get('success') else None
-                if not d or not d.get('url'):
-                    raise ValueError('none')
-                data = NET.get(d['url'], timeout=180, strict=True)
-                good('x.mp3', data)
+                def one_chapter():
+                    r = NET.ajax('kjtb_audio', tr=atr(tr), book=b, ch=c, track=track)
+                    d = r.get('data') if r.get('success') else None
+                    if not d or not d.get('url'):
+                        raise LookupError('none')
+                    data = NET.get(d['url'], timeout=60, strict=True)
+                    good('x.mp3', data)
+                    return d, data
+                d, data = keep(job, one_chapter)
                 p = file_path('audio/%s/%s/%d.mp3' % (folder, b, c))
                 # 4.26: the recording and its timing (which verse is heard when) are kept together, or neither
                 with open(p[:-4] + '.json.part', 'w') as f:
@@ -323,6 +387,8 @@ class Downloader:
                     f.write(data)
                 os.replace(p[:-4] + '.json.part', p[:-4] + '.json')
                 os.replace(p + '.part', p)
+            except Stopped:
+                return
             except Exception:
                 job.errors += 1
             self.step(job, '%s %d' % (a.get('bnames', {}).get(b, b), c))
@@ -365,7 +431,7 @@ class Downloader:
 
     def get_today(self, job, lg):
         job.total = 1
-        r = NET.ajax('kjtb_desk', op='today', lang=lg, days=62)
+        r = keep(job, lambda: NET.ajax('kjtb_desk', op='today', lang=lg, days=62))
         if r.get('success'):
             STORE.set_kv('today_' + lg, r['data'])
         else:
