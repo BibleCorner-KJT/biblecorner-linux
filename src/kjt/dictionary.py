@@ -127,6 +127,7 @@ NMW = {
     'es': ('Significado del nombre', 'incierto', 'El significado de este nombre no se conoce con certeza.', {'he': 'hebreo', 'ar': 'arameo', 'gr': 'griego', 'la': 'latín', 'pe': 'persa', 'eg': 'egipcio', 'ak': 'acadio'}, {'s': 'Diccionario de Strong · STEPBible', 'h': 'Diccionario de nombres bíblicos de Hitchcock (1869)'}),
     'tl': ('Kahulugan ng pangalan', 'hindi tiyak', 'Hindi tiyak na alam ang kahulugan ng pangalang ito.', {'he': 'Hebreo', 'ar': 'Arameo', 'gr': 'Griyego', 'la': 'Latin', 'pe': 'Persiano', 'eg': 'Ehipsiyo', 'ak': 'Akkadiano'}, {'s': 'Diksiyunaryo ni Strong · STEPBible', 'h': 'Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)'}),
     'de': ('Bedeutung des Namens', 'unsicher', 'Die Bedeutung dieses Namens ist nicht sicher bekannt.', {'he': 'Hebräisch', 'ar': 'Aramäisch', 'gr': 'Griechisch', 'la': 'Latein', 'pe': 'Persisch', 'eg': 'Ägyptisch', 'ak': 'Akkadisch'}, {'s': 'Strongs Wörterbuch · STEPBible', 'h': 'Hitchcocks Wörterbuch der biblischen Namen (1869)'}),
+    'pt': ('Significado do nome', 'incerto', 'O significado deste nome não é conhecido com certeza.', {'he': 'hebraico', 'ar': 'aramaico', 'gr': 'grego', 'la': 'latim', 'pe': 'persa', 'eg': 'egípcio', 'ak': 'acádio'}, {'s': 'Dicionário de Strong · STEPBible', 'h': 'Nomes bíblicos de Hitchcock (1869)'}),
 }
 QUOTE = {'de': ('„', '“'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}

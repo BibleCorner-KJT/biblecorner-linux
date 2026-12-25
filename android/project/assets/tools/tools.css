@@ -19,7 +19,7 @@
 .kt-date{font-size:1.15rem;font-weight:700;margin:2px 0}
 .kt-church{color:var(--kt-brand);font-size:.92rem;margin:2px 0 6px}
 .kt-sub{color:var(--kt-dim);font-size:.92rem;margin:4px 0}
-.kt-note{color:var(--kt-dim);font-size:.85rem;border-left:3px solid var(--kt-gold);padding:4px 10px;margin:16px 0 0}
+.kt-note{color:var(--kt-dim);font-size:.85rem;border-inline-start:3px solid var(--kt-gold);padding:4px 10px;margin:16px 0 0}
 .kt h3{font-size:1.05rem;margin:18px 0 6px}
 .kt-routine,.kt-plan{border:1px solid var(--kt-line);border-radius:16px;background:var(--kt-card);padding:12px;margin:10px 0}
 .kt-routine.is-done{border-color:var(--kt-ok)}
@@ -51,7 +51,7 @@
 .kt-task input[type=checkbox]{width:24px;height:24px;margin-top:2px;accent-color:var(--kt-ok)}
 .kt-task-t{flex:1;min-width:0}.kt-task-t small{display:block;color:var(--kt-dim)}
 .kt-task.is-done b{text-decoration:line-through;color:var(--kt-dim)}
-.kt-substeps{margin:4px 0 0;padding-left:4px;list-style:none;font-size:.92rem}
+.kt-substeps{margin:4px 0 0;padding-inline-start:4px;list-style:none;font-size:.92rem}
 .kt-took{margin-top:6px;font-size:.9rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .kt-weeknav{justify-content:space-between}
 .kt-wday{border:1px solid var(--kt-line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--kt-card)}
@@ -69,7 +69,7 @@
 .kt-rope b{font-size:3rem;line-height:1}.kt-rope small{color:var(--kt-dim)}
 .kt-rope:active{transform:scale(.98)}
 .kt-rope-words{text-align:center;font-size:1.1rem}
-.kt-verse{margin:6px 0 12px;padding:10px 14px;border-left:4px solid var(--kt-gold);background:var(--kt-card);border-radius:8px}
+.kt-verse{margin:6px 0 12px;padding:10px 14px;border-inline-start:4px solid var(--kt-gold);background:var(--kt-card);border-radius:8px}
 .kt-verse p{margin:0 0 4px;font-style:italic}.kt-verse cite{color:var(--kt-dim);font-size:.9rem}
 .kt-label{display:block;font-weight:700;margin:6px 0}
 .kt-entry{padding:8px 0;border-bottom:1px solid var(--kt-line)}.kt-entry p{margin:2px 0 0;white-space:pre-wrap}
@@ -84,7 +84,7 @@
 /* 4.119.0 · My Agenda: calendar views */
 .kt-seg{display:flex;gap:0;border:1px solid var(--kt-line);border-radius:999px;overflow:hidden;margin:4px 0 12px;background:var(--kt-card)}
 .kt-segb{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--kt-fg);font:inherit;font-weight:600;cursor:pointer}
-.kt-segb+.kt-segb{border-left:1px solid var(--kt-line)}
+.kt-segb+.kt-segb{border-inline-start:1px solid var(--kt-line)}
 .kt-segb[aria-selected=true]{background:var(--kt-brand);color:#fff}
 .kt-nav{display:flex;align-items:center;gap:6px;margin:4px 0 8px}
 .kt-nav b{flex:1;text-align:center;font-size:1.08rem}

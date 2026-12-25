@@ -61,7 +61,6 @@ final class MorePage implements Main.Page {
         });
         section(T.t("Daily Helps"));   // 4.8
         grid(new Object[][]{
-            {"ic_today", T.t("My Agenda"), "For children: my day, homework, stars", "agenda()"},
             {"ic_heart", T.t("Prayer rope"), "Count the Jesus Prayer quietly", "tools(rope)"},
             {"ic_note", T.t("My rule of prayer"), "A small daily rule, ticked off each day", "tools(rule)"},
             {"ic_study", T.t("Names to remember"), "The living and the departed, for my prayers", "tools(names)"},
@@ -134,7 +133,6 @@ final class MorePage implements Main.Page {
         else if (a.startsWith("m.show(\"")) m.show(a.replaceAll("^m.show\\(\"|\".*$", ""), true);
         else if (a.startsWith("m.openWeb(")) m.openWeb(a.replaceAll("^m.openWeb\\(\"|\"\\)$", ""));
         else if (a.startsWith("update")) update();
-        else if (a.equals("agenda()")) GameActivity.tools(m, "agenda");
         else if (a.equals("audio()")) DlPage.audio(m);   // 4.48
         else if (a.equals("atlas()")) PageActivity.open(m, PageActivity.ATLAS);
         else if (a.equals("alphabet()")) PageActivity.open(m, PageActivity.ALPHABET);

@@ -705,7 +705,7 @@ document.addEventListener('click', function (e) {
     if (done !== base + (srcs[0] || '')) {
       want.push(base + 'wordbuilder-words.txt?ver=3');
       'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function (l) { want.push(base + 'wordbuilder-meanings/' + l + '.json?ver=2'); });
-      ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de'].forEach(function (l) { want.push(base + 'lang/' + l + '.json'); });
+      ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de', 'pt'].forEach(function (l) { want.push(base + 'lang/' + l + '.json'); });
     }
     var i = 0, next = function () { if (i >= want.length) { try { localStorage.setItem('kjt_fun_kept', base + (srcs[0] || '')); } catch (e) {} return; }
       fetch(want[i++], { credentials: 'same-origin' }).catch(function () {}).then(function () { setTimeout(next, 30); }); };
@@ -1555,7 +1555,7 @@ document.addEventListener('click', function (e) {
   }
   /* 4.51.0 (app 2.2) · The daily Verse of the day post, for the website's admins: the picture in each chosen language and its words,
      sent with one tap to the Telegram channel and groups (set in WordPress: Tools > App notifications), or shared (SimpleX and others) */
-  var DP_LANGS = [['en', 'English', 'eng-kjv', 'VERSE OF THE DAY'], ['ar', 'العربية', 'arb-vd', 'آية اليوم'], ['el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'], ['ru', 'Русский', 'russyn', 'СТИХ ДНЯ'], ['zh', '中文', 'cmn-cu89s', '每日经文'], ['fr', 'Français', 'fraLSG', 'VERSET DU JOUR'], ['hi', 'हिन्दी', 'hin2017', 'आज का वचन'], ['es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'], ['tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'], ['de', 'Deutsch', 'deu1912', 'VERS DES TAGES']];
+  var DP_LANGS = [['en', 'English', 'eng-kjv', 'VERSE OF THE DAY'], ['ar', 'العربية', 'arb-vd', 'آية اليوم'], ['el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'], ['ru', 'Русский', 'russyn', 'СТИХ ДНЯ'], ['zh', '中文', 'cmn-cu89s', '每日经文'], ['fr', 'Français', 'fraLSG', 'VERSET DU JOUR'], ['hi', 'हिन्दी', 'hin2017', 'आज का वचन'], ['es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'], ['tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'], ['de', 'Deutsch', 'deu1912', 'VERS DES TAGES'], ['pt', 'Português', 'porbrbsl', 'VERSÍCULO DO DIA']];
   var dpCache = null;
   function dpInfo(fresh) {
     if (dpCache && !fresh) return dpCache;
@@ -1739,7 +1739,7 @@ document.addEventListener('click', function (e) {
   }
   /* 4.46.0: the app's language (inside the app the website's language menu is hidden): everything - the
      menus, Today, the Verse of the day - in the chosen language, with that language's Bible; the passage stays */
-  var LANG_NAMES = { en: 'English', ar: 'العربية', el: 'Ελληνικά', es: 'Español', fr: 'Français', de: 'Deutsch', hi: 'हिन्दी', ru: 'Русский', tl: 'Filipino', zh: '中文' };
+  var LANG_NAMES = { en: 'English', ar: 'العربية', el: 'Ελληνικά', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', hi: 'हिन्दी', ru: 'Русский', tl: 'Filipino', zh: '中文' };
   var curLang = function () { return (window.KJTB_UI_LANG || document.documentElement.lang || 'en').slice(0, 2); };
   if (window.KJTB_LANG_URLS) document.documentElement.setAttribute('data-kjt-langs', '');
   function goLang(l) {

@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
-const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh', 'de'];
+const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh', 'de', 'pt'];
 const ALT = { JOH: 'JHN', MAR: 'MRK', JAM: 'JAS', '1JO': '1JN', '2JO': '2JN', '3JO': '3JN', EZE: 'EZK', JOE: 'JOL', PHI: 'PHP', NAH: 'NAM', SON: 'SNG' };
 const canon = c => ALT[c] || c;
 
@@ -27,6 +27,14 @@ const SHORT = {
   ru: { GEN: 'быт', EXO: 'исх', PSA: 'пс|псалом', ISA: 'ис', MAT: 'мф|матфей', MRK: 'мк|марк', LUK: 'лк|лука', JHN: 'ин|иоанн', ACT: 'деян', ROM: 'рим', '1CO': '1кор', '2CO': '2кор', GAL: 'гал', EPH: 'еф', PHP: 'флп', COL: 'кол', HEB: 'евр', REV: 'откр', JAS: 'иак' },
   tl: { PSA: 'awit|aw', SNG: 'awit ng mga awit' },
   es: { PSA: 'sal|salmo|salmos' }, fr: { PSA: 'psaume|psaumes' },
+  pt: { GEN: 'gênesis|genesis|gn', EXO: 'êxodo|exodo|ex', LEV: 'levítico|levitico|lv', NUM: 'números|numeros|nm', DEU: 'deuteronômio|deuteronomio|dt', JOS: 'josué|josue|js', JDG: 'juízes|juizes|jz', RUT: 'rute|rt',
+    '1SA': '1 sm|1sm', '2SA': '2 sm|2sm', '1KI': '1 reis|1 rs|1rs', '2KI': '2 reis|2 rs|2rs', '1CH': '1 crônicas|1 cronicas|1 cr|1cr', '2CH': '2 crônicas|2 cronicas|2 cr|2cr', EZR: 'esdras|ed', NEH: 'neemias|ne', EST: 'ester|et',
+    JOB: 'jó|jb', PSA: 'salmo|salmos|sl', PRO: 'provérbios|proverbios|pv', ECC: 'eclesiastes|ec', SNG: 'cânticos|canticos|cantares|ct', ISA: 'isaías|isaias|is', JER: 'jeremias|jr', LAM: 'lamentações|lamentacoes|lm', EZK: 'ezequiel|ez',
+    DAN: 'daniel|dn', HOS: 'oseias|os', JOL: 'joel|jl', AMO: 'amós|amos|am', OBA: 'obadias|ob', JON: 'jonas|jn', MIC: 'miqueias|mq', NAM: 'naum|na', HAB: 'habacuque|hc', ZEP: 'sofonias|sf', HAG: 'ageu|ag', ZEC: 'zacarias|zc', MAL: 'malaquias|ml',
+    MAT: 'mateus|mt', MRK: 'marcos|mc', LUK: 'lucas|lc', JHN: 'joão|joao|jo', ACT: 'atos|at', ROM: 'romanos|rm', '1CO': '1 coríntios|1 corintios|1 co|1co', '2CO': '2 coríntios|2 corintios|2 co|2co', GAL: 'gálatas|galatas|gl', EPH: 'efésios|efesios|ef',
+    PHP: 'filipenses|fp', COL: 'colossenses|cl', '1TH': '1 tessalonicenses|1 ts|1ts', '2TH': '2 tessalonicenses|2 ts|2ts', '1TI': '1 timóteo|1 timoteo|1 tm|1tm', '2TI': '2 timóteo|2 timoteo|2 tm|2tm', TIT: 'tito|tt', PHM: 'filemom|fm',
+    HEB: 'hebreus|hb', JAS: 'tiago|tg', '1PE': '1 pedro|1 pe|1pe', '2PE': '2 pedro|2 pe|2pe', '1JN': '1 joão|1 joao|1 jo|1jo', '2JN': '2 joão|2 joao|2 jo|2jo', '3JN': '3 joão|3 joao|3 jo|3jo', JUD: 'judas|jd', REV: 'apocalipse|ap',
+    TOB: 'tobias|tb', JDT: 'judite|jt', WIS: 'sabedoria|sb', SIR: 'sirácida|eclesiástico|eclo', BAR: 'baruque|br', '1MA': '1 macabeus|1 mc', '2MA': '2 macabeus|2 mc' },
   de: { GEN: 'genesis|gen|1mo|1 mose|1. mose', EXO: 'exodus|ex|2mo|2 mose|2. mose', LEV: 'levitikus|lev|3mo|3 mose|3. mose', NUM: 'numeri|num|4mo|4 mose|4. mose', DEU: 'deuteronomium|dtn|5mo|5 mose|5. mose',
     JOS: 'josua|jos', JDG: 'richter|ri', RUT: 'rut|ruth', '1SA': '1 samuel|1 sam', '2SA': '2 samuel|2 sam', '1KI': '1 könige|1 koenige|1 kön|1 koen|1 kön', '2KI': '2 könige|2 koenige|2 kön|2 koen',
     '1CH': '1 chronik|1 chr', '2CH': '2 chronik|2 chr', EZR: 'esra|esr', NEH: 'nehemia|neh', TOB: 'tobit|tobias|tob', JDT: 'judit|judith|jdt', EST: 'ester|esther|est',
@@ -46,7 +54,7 @@ class Pack {
   constructor(dir) {
     this.dir = dir;
     this.info = this.json('info.json') || {};
-    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', de: 'deu1912', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
+    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', de: 'deu1912', pt: 'porbrbsl', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
     this.books = {};      /* lang -> {CODE: name} (the site's book names in each language) */
     this.cache = {};      /* "tr/CODE" -> {c: {v: text}} */
     this.days = {};       /* lang -> {date: day} */

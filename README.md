@@ -3,7 +3,7 @@
 The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
 [knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet.
 
-- **The Holy Bible**: many Bibles in nine languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
+- **The Holy Bible**: many Bibles, the app in eleven languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
 - **The Church Fathers** beside every chapter, and their writings to read like books.
 - **Bible Dictionary**: names, places, the Apostles, the Fathers, and every place of the maps.
 - **Bible Maps**: the land in its real colours, every place of Scripture, and story maps (Abraham, the Exodus, the Twelve Tribes, St Paul ...).

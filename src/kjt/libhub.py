@@ -25,7 +25,7 @@ STUDY = [('dict', 'Bible Dictionary', 'Every entry, and every place of the maps'
          ('maps', 'Bible Maps', 'The land in its real colours, the places and the story maps', 'maps', 'kjt-map-symbolic'),
          ('commentary', 'The Church Fathers on the Bible', 'Their commentary beside each chapter', 'fathers', 'kjt-cross-symbolic'),
          ('study', 'For the reader', 'Cross-references, the Greek and Hebrew words, the words of Christ in red', 'xref', 'kjt-bible-symbolic')]
-MAIN_LANGS = ['English', 'Arabic', 'Greek', 'Ancient Greek', 'Russian', 'Church Slavonic', 'Chinese', 'French', 'Hindi', 'Spanish', 'Tagalog', 'Filipino', 'German']
+MAIN_LANGS = ['English', 'Arabic', 'Greek', 'Ancient Greek', 'Russian', 'Church Slavonic', 'Chinese', 'French', 'Hindi', 'Spanish', 'Tagalog', 'Filipino', 'German', 'Portuguese']
 
 
 def size_of(path):
@@ -546,7 +546,7 @@ class LibHub(Gtk.Box):
             g.add(self.none_row(_('The list of Bibles to download comes with the internet.')))
         for lg in sorted(by_lang, key=lambda x: (MAIN_LANGS.index(x) if x in MAIN_LANGS else 99, x)):
             ex = Adw.ExpanderRow(title=esc(_(lg)), subtitle='%d' % len(by_lang[lg])); ex.add_css_class('kjt-lib-lang')
-            if q or lg == ({'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'ru': 'Russian', 'fr': 'French', 'es': 'Spanish', 'zh': 'Chinese', 'hi': 'Hindi', 'tl': 'Tagalog', 'de': 'German'}).get(lang()):
+            if q or lg == ({'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'ru': 'Russian', 'fr': 'French', 'es': 'Spanish', 'zh': 'Chinese', 'hi': 'Hindi', 'tl': 'Tagalog', 'de': 'German', 'pt': 'Portuguese'}).get(lang()):
                 ex.set_expanded(True)
             for tr, v in sorted(by_lang[lg], key=lambda x: (x[0] != DEFAULT_BIBLES.get(lang()), x[1][1])):
                 name = (v[1] or tr).rsplit(' · ', 1)[0]; nt = '(New Testament)' in name; name = name.replace(' (New Testament)', '')

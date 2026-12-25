@@ -1,4 +1,4 @@
-"""2.49 · Daily Helps: My Agenda (for children), the prayer rope, my rule of prayer, names to remember, a thanksgiving
+"""2.49 · Daily Helps: the prayer rope, my rule of prayer, names to remember, a thanksgiving
 journal and the fasting helper. The same small program as on the website and in the Android app, kept inside this app
 (kjt/tools), so it works with no internet. What a person writes stays on this computer (in the app's own web storage)."""
 from gi.repository import Gtk, Adw

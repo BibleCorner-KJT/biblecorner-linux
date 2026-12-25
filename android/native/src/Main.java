@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.50";
+    static final String VER = "4.60";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -345,7 +345,7 @@ public class Main extends Activity {
     // ---------- the first time: what to keep on the phone ----------
     void firstRun() {
         // 4.0: English and Arabic come inside the app; once, the app offers the rest (other languages, the Church Fathers, the dictionary and maps)
-        if (K.get("welcomed", "").length() > 0) { Dl.resume(); background(); return; }
+        if (K.get("welcomed", "").length() > 0) { Dl.resume(); background(); try { if (AgendaAlarm.prefs(this).getString(AgendaAlarm.KEY, "[]").length() > 2) AgendaAlarm.set(this, "[]"); } catch (Throwable t) {}   /* 4.60: the agenda is on the website now: no more reminders of it */ return; }
         K.put("welcomed", "1");
         final LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(20), K.dp(8), K.dp(20), 0);
         TextView t = K.text(this, T.t("The app keeps the Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps on this phone, so you can read them without the internet. Choose your languages:"), 15, K.fg(), false);

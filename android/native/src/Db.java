@@ -110,7 +110,7 @@ final class Db extends SQLiteOpenHelper {
     }
 
     // ---------- 4.7: the Bibles inside the app (the offline pack: the nine Bibles of the app's languages) ----------
-    static final String[] BUILT_IN = {"eng-kjv", "arb-vd", "grcorth", "russyn", "cmn-cu89s", "fraLSG", "hin2017", "spaRV1909", "tglulb", "deu1912"};
+    static final String[] BUILT_IN = {"eng-kjv", "arb-vd", "grcorth", "russyn", "cmn-cu89s", "fraLSG", "hin2017", "spaRV1909", "tglulb", "deu1912", "porbrbsl"};
     static boolean builtIn(String tr) { return tr != null && Pack.hasBible(tr); }
 
     boolean hasBook(String tr, String code) {
@@ -230,7 +230,7 @@ final class Db extends SQLiteOpenHelper {
         try {
             JSONArray v = K.info().optJSONObject("versions").optJSONArray(tr);
             String n = v != null ? v.getString(0) : "";
-            String[][] L = {{"English", "en"}, {"Arabic", "ar"}, {"Greek", "el"}, {"Russian", "ru"}, {"Chinese", "zh"}, {"French", "fr"}, {"Hindi", "hi"}, {"Spanish", "es"}, {"German", "de"}, {"Tagalog", "tl"}, {"Filipino", "tl"}};
+            String[][] L = {{"English", "en"}, {"Arabic", "ar"}, {"Greek", "el"}, {"Russian", "ru"}, {"Chinese", "zh"}, {"French", "fr"}, {"Hindi", "hi"}, {"Spanish", "es"}, {"German", "de"}, {"Portuguese", "pt"}, {"Tagalog", "tl"}, {"Filipino", "tl"}};
             for (String[] x : L) if (x[0].equals(n)) return x[1];
         } catch (Throwable t) {}
         return tr.startsWith("eng") ? "en" : "";

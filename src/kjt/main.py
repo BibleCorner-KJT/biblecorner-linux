@@ -11,7 +11,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.50'
+VERSION = '4.60'
 
 CSS = '''
 .kjt-brand { font-family: Serif; font-weight: 800; font-size: 1.3em; color: #c99a1d; letter-spacing: 1px; }
@@ -813,11 +813,6 @@ class Window(Adw.ApplicationWindow):
             return True
         GLib.timeout_add_seconds(2, lambda: (tick(), False)[1])
         GLib.timeout_add_seconds(600, tick)
-        try:   # 2.50: My Agenda's reminders
-            from . import agenda_alarm
-            agenda_alarm.start(self.get_application())
-        except Exception:
-            pass
 
     def fill_gaps(self):
         """2.47: once each time the app starts: the King James Version's deuterocanonical books (the Maccabees, Tobit, Wisdom…)

@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var C = window.KJTB_MY || {}; if (!C.ajax) return;
-  var LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de'];
+  var LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt'];
   function pageLang() {
     var l = '';
     try { l = new URLSearchParams(location.search).get('lang') || ''; } catch (e) {}

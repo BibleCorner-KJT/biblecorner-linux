@@ -15,13 +15,14 @@ pack/
   churches/index.json, c_*.json  Churches near me (the website's directory)
   games/index.json + files     Good Fun: the games page and every file it uses, by address
 """
-import datetime, gzip, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
+import datetime, gzip, hashlib, json, os, re, shutil, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 SITE = os.environ.get('KJT_SITE', 'https://biblecorner.com')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'pack'
-LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de']
+LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt']
 UA = 'BibleCornerPack/1.0 (+https://biblecorner.com)'
+OLD = os.environ.get('KJT_OLD', '')   # the pack before this one: what the website does not have (yet) is kept from it
 DAYS = int(os.environ.get('KJT_DAYS', '760'))
 log = lambda *a: print(*a, flush=True)
 
@@ -59,8 +60,23 @@ def many(fn, items, workers=8):
         return list(ex.map(fn, items))
 
 
+def last_pack():
+    """4.60: the pack made before this one (branch "pack"), when this runs on GitHub"""
+    global OLD
+    if OLD or not os.environ.get('GITHUB_ACTIONS'):
+        return
+    try:
+        import subprocess
+        d = '/tmp/oldpack'; os.makedirs(d, exist_ok=True)
+        subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', 'pack'], check=True)
+        subprocess.run(['git', '--work-tree=' + d, 'checkout', 'FETCH_HEAD', '--', '.'], check=True)
+        subprocess.run(['git', 'reset', '-q'], check=True); OLD = d
+    except Exception as e:
+        log('last pack', e)
+
+
 def main():
-    t0 = time.time()
+    t0 = time.time(); last_pack()
     info = ajax('kjtb_desk', op='info')['data']
     info.pop('user', None); info.pop('nonce_pw', None); info.pop('nonce_study', None); info.pop('nonce_out', None)
     put('info.json', json.dumps(info, ensure_ascii=False))
@@ -68,7 +84,7 @@ def main():
     defaults = info.get('defaults') or {}
     trs = []
     for l in LANGS:
-        tr = defaults.get(l) or {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912'}[l]
+        tr = defaults.get(l) or {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl'}[l]
         if tr not in trs:
             trs.append(tr)
     # the Bibles
@@ -81,6 +97,8 @@ def main():
                 put('bibles/%s/%s.json.gz' % (tr, b['book_code']), gz(rows))
                 return {'code': b['book_code'], 'name': b.get('book') or b['book_code']}
         out = [x for x in many(one, books, 6) if x]
+        if not out and os.path.isfile(os.path.join(OLD, 'bibles', tr, 'books.json')):   # 4.60: not installed on the website: the one we have stays
+            shutil.copytree(os.path.join(OLD, 'bibles', tr), os.path.join(OUT, 'bibles', tr), dirs_exist_ok=True); log('Bible', tr, 'kept from the last pack'); continue
         put('bibles/%s/books.json' % tr, json.dumps(out, ensure_ascii=False))
         log('Bible', tr, len(out), 'books')
     # the files the apps download (the same names)
@@ -176,6 +194,26 @@ def main():
         log('games', len(idx['files']), 'files')
     except Exception as e:
         log('games', e)
+    # 4.60: a language the website does not speak yet keeps its files from the last pack
+    known = info.get('books') or {}
+    if OLD and os.path.isfile(os.path.join(OLD, 'info.json')):
+        old = json.load(open(os.path.join(OLD, 'info.json'), encoding='utf-8'))
+        for l in LANGS:
+            if l in known or l == 'en':
+                continue
+            for rel in ['today/%s.json.gz' % l, 'pages/pray-%s.html' % l, 'pages/you-%s.html' % l, 'data/dictionary/%s.json' % l, 'data/dictionary/names-%s.json' % l, 'data/maps/names-%s.json' % l, 'data/maps/words.json', 'data/maps/world.json']:
+                p = os.path.join(OLD, rel)
+                if os.path.isfile(p):
+                    put(rel, open(p, 'rb').read())
+            if l in (old.get('books') or {}):
+                info.setdefault('books', {})[l] = old['books'][l]
+            if l in (old.get('defaults') or {}):
+                info.setdefault('defaults', {})[l] = old['defaults'][l]
+            log('language', l, 'kept from the last pack')
+        for tr in trs:
+            if tr not in (info.get('installed') or []) and os.path.isdir(os.path.join(OUT, 'bibles', tr)):
+                info.setdefault('installed', []).append(tr)
+        put('info.json', json.dumps(info, ensure_ascii=False))
     put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/'], 'bibles': trs, 'langs': LANGS}))
     tot = sum(os.path.getsize(os.path.join(a, f)) for a, _d, fs in os.walk(OUT) for f in fs)
     log('done in %d s, %.1f MB' % (time.time() - t0, tot / 1e6))
