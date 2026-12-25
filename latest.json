@@ -1,0 +1,10 @@
+{
+ "version": "4.61",
+ "code": 4610,
+ "file": "bible-corner-kjt-4.61.apk",
+ "size": 102828704,
+ "sha256": "40d409293e3ad2dc244082f75de47d195b98fa5caee4db71d911f51295514425",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.61/bible-corner-kjt-4.61.apk",
+ "notes": "The app has a new name: KJT Bible Corner™, by Knowing Jesus Today. Nothing else changes: your notes, Bibles and settings stay as they are. Settings › About now shows whether your copy is genuine, signed by the KJT team, and where the real app comes from.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
