@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 # The KJT SimpleX bot, run by GitHub each hour (the website's host cannot run SimpleX Chat: no OpenSSL 3).
 # Each visit it:
 #   1. tells the website which SimpleX groups it is in, and what it sent last time;

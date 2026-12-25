@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* Bible Corner – KJT on SimpleX (version 1.0)
    A SimpleX contact anyone can talk to:
      - send a Bible reference (John 3:16, Psalm 23, 1 Cor 13:4-8, Иоанн 3:16, يوحنا 3:16, 约翰福音3:16…) and get the passage

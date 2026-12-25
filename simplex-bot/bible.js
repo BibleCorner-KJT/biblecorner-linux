@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 /* Bible Corner – KJT, SimpleX bot: the Bibles, the references and the days of the Church year.
    Everything is read from the apps' offline pack (the branch "pack" of biblecorner-linux): nothing is asked of
    the website, and nothing about anyone is sent anywhere. */

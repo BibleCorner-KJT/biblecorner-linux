@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 # Bible Corner – KJT on SimpleX: the bot in a small container (podman build -t bible-corner-bot .)
 FROM docker.io/library/node:22-bookworm-slim
 WORKDIR /bot

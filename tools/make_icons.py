@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Draws the app's own symbolic icons (filled outlines only, so every GTK version colours them)."""
 import math, os, sys
 from shapely.geometry import LineString, Polygon, Point

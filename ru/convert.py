@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Russian books for the Holy Fathers' library (run by GitHub: ru.yml).
 
  - Добротолюбие (the Philokalia in the Russian translation of St Theophan the Recluse, 2nd ed., Moscow 1895-1901,

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 # The offline pack (tools/make_pack.py): everything the apps need with no internet, made from the website and kept
 # on the branch "pack". The Linux app is built with it; the Android app takes it too. Runs by hand and every week.
 name: Make the offline pack
@@ -12,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: Make the pack
         run: python3 tools/make_pack.py /tmp/pack
       - name: Keep it on the branch "pack"

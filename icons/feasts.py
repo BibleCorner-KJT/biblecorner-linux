@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The icons of the great feasts for Today with God: old icons (public domain) from Wikimedia Commons.
 Each feast: Commons searches, best first; the first picture whose licence is public domain is taken (600 px wide).
 Out: out/<key>.jpg and out/credits.json (title, painter, date, licence, address of each)."""

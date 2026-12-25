@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 'use strict';
 // node test.js [pack folder] – checks the references and the replies against the offline pack, without SimpleX
 process.env.PACK_DIR = process.argv[2] || process.env.PACK_DIR || require('path').join(__dirname, '..', 'src', 'kjt', 'pack');

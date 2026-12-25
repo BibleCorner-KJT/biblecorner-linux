@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The offline pack: everything the apps need to work with no internet, even on their first start.
 Made from the website by GitHub (workflow "Make the offline pack"), kept on the branch "pack", and built into
 the Linux app and the Android app. Only what the website shows to everyone; nothing private.
@@ -26,6 +27,18 @@ OLD = os.environ.get('KJT_OLD', '')   # the pack before this one: what the websi
 DAYS = int(os.environ.get('KJT_DAYS', '760'))
 log = lambda *a: print(*a, flush=True)
 
+
+def no_board(h):
+    """the requests on the prayer board are people's own words, often about their health: never kept in the pack (4.61)"""
+    m = re.search(r'<(div|section)\b[^>]*\bid="shared-prayers"[^>]*>', h)
+    if not m:
+        return h
+    d = 1
+    for x in re.finditer(r'<%s\b|</%s>' % (m[1], m[1]), h[m.end():]):
+        d += -1 if x[0].startswith('</') else 1
+        if d == 0:
+            return h[:m.end()] + h[m.end() + x.start():]
+    return h[:m.start()]
 
 def get(url, tries=4, timeout=120):
     for i in range(tries):
@@ -149,7 +162,7 @@ def main():
         for l in LANGS:
             try:
                 h = get(u + ('' if l == 'en' else ('&' if '?' in u else '?') + 'lang=' + l)).decode('utf-8', 'replace')
-                h = re.sub(r'<section[^>]*id="shared-prayers".*?</section>', '', h, flags=re.S)
+                h = no_board(h)
                 h = re.sub(r'<script\b.*?</script>', '', h, flags=re.S)
                 put('pages/%s-%s.html' % (key, l), h)
             except Exception as e:
@@ -186,7 +199,7 @@ def main():
             try:
                 b = get(u)
                 name = hashlib.sha1(u.encode()).hexdigest()[:20] + os.path.splitext(urllib.parse.urlparse(u).path)[1][:6]
-                put('games/f/' + name, b); idx['files'][u] = name
+                put('games/f/' + name, no_board(b.decode('utf-8', 'replace')) if b'id="shared-prayers"' in b[:2000000] and b.lstrip()[:1] == b'<' else b); idx['files'][u] = name
             except Exception:
                 pass
         many(gfile, sorted(urls), 8)

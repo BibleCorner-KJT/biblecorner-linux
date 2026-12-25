@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """List CrossWire's (and AndBible's) Bibles with their licences, to choose which can go on the website."""
 import io, re, tarfile, urllib.request, csv, sys
 SRC = {'CrossWire': 'https://www.crosswire.org/ftpmirror/pub/sword/raw/mods.d.tar.gz'}

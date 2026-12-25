@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 # Bible Corner – KJT on SimpleX: installs the bot on this computer or server and keeps it running.
 # Needs podman and git (Fedora Silverblue and Kinoite have both). Run it again to update the bot.
 set -euo pipefail

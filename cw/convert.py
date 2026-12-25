@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """Turn the chosen CrossWire Bibles into the website's Bible files (one verse per line: "BOOK C:V text", gzip),
 with a list of them (packs/bibles.json): name, language, licence, verse numbering."""
 import csv, gzip, io, json, os, re, shutil, sys, urllib.request, zipfile

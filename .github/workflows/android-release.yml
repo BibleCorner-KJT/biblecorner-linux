@@ -1,4 +1,5 @@
-# Bible Corner - KJT for Android: each finished, signed app goes on the Releases page (android-<version>), and the
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
+# KJT Bible Corner for Android: each finished, signed app goes on the Releases page (android-<version>), and the
 # branch "android-release" keeps latest.json (version, size, SHA-256, notes, address). The website and the app read it.
 # The app is built and signed elsewhere; neither its signing key nor its source code is here.
 name: Android release
@@ -11,7 +12,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           ref: android-release
       - name: Put the app on the Releases page
@@ -27,6 +28,6 @@ jobs:
           if gh release view "android-$V" >/dev/null 2>&1; then
             gh release upload "android-$V" "$F" --clobber
           else
-            gh release create "android-$V" "$F" --title "Bible Corner - KJT $V (Android)" --notes "$N" --target android-release --latest=false
+            gh release create "android-$V" "$F" --title "KJT Bible Corner $V (Android)" --notes "$N" --target android-release --latest=false
           fi
           gh release view "android-$V" --json assets -q '.assets[].url'

@@ -1,3 +1,4 @@
+# Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 name: Icons of the great feasts (Wikimedia Commons)
 on:
   push:
@@ -9,7 +10,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - run: python3 icons/feasts.py
       - run: |
           cd out && git init -q -b feast-icons && git add -A
