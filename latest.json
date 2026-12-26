@@ -1,0 +1,10 @@
+{
+ "version": "4.64",
+ "code": 4640,
+ "file": "bible-corner-kjt-4.64.apk",
+ "size": 102820731,
+ "sha256": "dbb571fd92fc1ccd735adc741e310f1ebf4fc74e8aaf37bfda54c3cac4be5bc2",
+ "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/android-4.64/bible-corner-kjt-4.64.apk",
+ "notes": "A small, pale cross stands beside the number of each verse the Church Fathers speak of: tap it to read what they say, without choosing the verse. It can be turned off in the menu. In the Russian and Greek Bibles the commentary now stands at the right verse, also in the Psalms.",
+ "signer_sha256": "98:59:A7:5D:2F:2D:76:1B:CA:5A:8F:E3:33:14:26:C8:14:BC:FE:66:FE:11:C2:80:A7:11:98:6A:6D:EE:61:9E"
+}
