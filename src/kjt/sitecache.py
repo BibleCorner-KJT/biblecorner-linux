@@ -144,6 +144,8 @@ def fetch(url, method='GET', body=None, ctype=None):
         except Exception as e:
             log_problem('site page ' + url[-80:] + ': ' + str(e)[:80])
     k = _kept(url)
+    if not k and method == 'GET' and '/fun-and-games/' in url:   # 4.67: the games page inside the app speaks every language
+        k = _kept(SITE + '/fun-and-games/?kjt_embed=1&kjt_linux=1')
     if k:
         return k
     if not keepable and method == 'GET' and '/wp-admin/admin-ajax.php' in url:

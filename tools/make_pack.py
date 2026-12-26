@@ -200,7 +200,9 @@ def main():
         urls = {u for u in urls if re.search(r'\.[a-z0-9]{2,5}$', u.split('?')[0].rsplit('/', 1)[-1])}
         core = next((u.split('/assets/')[0] for u in urls if '/kjt-site-core/assets/kids-games/' in u), '')
         if core:
-            urls |= {core + '/assets/i18n/%s-%s.json' % (a, l) for a in ('site', 'kids') for l in LANGS if l != 'en'}
+            m = re.search(r'/kids-games/games\.js\?ver=([\d.]+)', html)
+            urls |= {core + '/assets/i18n/%s-%s.json?v=%s' % (a, l, m[1] if m else '') for a in ('site', 'kids') for l in LANGS if l != 'en'}
+            urls |= {x.replace('\\/', '/') for x in re.findall(r'"vmap":"([^"]+)"', html)}
             urls |= {core + '/assets/fonts/' + f for f in ('open-sans-latin-ext.woff2', 'roboto-slab-latin-ext.woff2')}
         idx = {'page': page, 'files': {}}
         put('games/page.html', no_board(html))

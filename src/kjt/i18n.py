@@ -1093,12 +1093,12 @@ def rtl():
     return lang() == 'ar'
 
 
-_Q = {'ar': '«»', 'el': '«»', 'ru': '«»', 'es': '«»', 'fr': '«»', 'de': '„“'}
+_Q = {'pl': '„”', 'ar': '«»', 'el': '«»', 'ru': '«»', 'es': '«»', 'fr': '«»', 'de': '„“'}
 
 
 def quoted(s, l=None):
     """4.48: a saying in the quotation marks of its language (never two pairs)"""
-    s = (s or '').strip(); a = _Q.get(l or lang(), '“”')
+    s = re.sub(r'([»”“"])\.$', r'\1', (s or '').strip()); a = _Q.get(l or lang(), '“”')
     if s[:1] in '«“„"' and s[-1:] in '»”“"':
         s = s[1:-1].strip()
     return a[0] + s + a[1]
