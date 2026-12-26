@@ -70,6 +70,21 @@ def pp_title(np, nl, lg):
     if nl: a.append('📍 %s: %d' % (w[1], nl))
     return ' · '.join(a) + ' — ' + w[2]
 
+def hand_cursor(view, names=('cmv', 'note', 'notetext', 'link:', 'ms:')):
+    """4.65: the hand over what can be clicked in the text (the cross of the Church Fathers, notes, links, measures)"""
+    now = [None]
+
+    def moved(_c, x, y):
+        bx, by = view.window_to_buffer_coords(Gtk.TextWindowType.WIDGET, int(x), int(y))
+        ok, it = view.get_iter_at_location(bx, by)
+        hand = bool(ok) and any((t.get_property('name') or '').startswith(tuple(n for n in names if n.endswith(':')) or ('\0',))
+                                or (t.get_property('name') or '') in names for t in it.get_tags())
+        if hand != now[0]:
+            now[0] = hand
+            view.set_cursor_from_name('pointer' if hand else 'text')
+    mo = Gtk.EventControllerMotion(); mo.connect('motion', moved); view.add_controller(mo)
+
+
 class BiblePage(Gtk.Box):
     def __init__(self, win):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
@@ -138,6 +153,7 @@ class BiblePage(Gtk.Box):
         first.connect('pressed', self.cursor_here); self.view.add_controller(first)
         self.press = (0, 0, 0)
         rclick = Gtk.GestureClick(button=3); rclick.connect('pressed', self.on_menu); self.view.add_controller(rclick)
+        hand_cursor(self.view)
         lp = Gtk.GestureLongPress(); lp.connect('pressed', lambda g, x, y: self.on_menu(g, 1, x, y)); self.view.add_controller(lp)
         self.scroll = Gtk.ScrolledWindow(hexpand=True, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.scroll.add_css_class('kjt-paper-scroll')   # 2.45: the chapter never scrolls sideways
         self.scroll.get_vadjustment().connect('value-changed', self.remember_place)
@@ -838,6 +854,7 @@ class BiblePage(Gtk.Box):
                 self.keep_at = None
             self.go(b, c, v)
         gc = Gtk.GestureClick(); gc.connect('released', clicked); tv.add_controller(gc)
+        hand_cursor(tv, ('cmv',))
         open_btn = Gtk.Button(label='↗ %s %d' % (book_name(b, tr=self.tr), c), tooltip_text=_('Open this chapter (to listen, mark verses, compare)'), halign=Gtk.Align.START, margin_start=24)
         open_btn.add_css_class('flat')
         open_btn.connect('clicked', lambda *_: self.go(b, c))
