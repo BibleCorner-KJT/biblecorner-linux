@@ -30,6 +30,7 @@ log = lambda *a: print(*a, flush=True)
 
 def no_board(h):
     """the requests on the prayer board are people's own words, often about their health: never kept in the pack (4.61)"""
+    h = re.sub(r'<div class="kjt-feast" role="note">.*?</div>', '', h, flags=re.S)   # 4.67: the ribbon of the feast on the day of the pack
     m = re.search(r'<(div|section)\b[^>]*\bid="shared-prayers"[^>]*>', h)
     if not m:
         return h
@@ -194,8 +195,15 @@ def main():
             urls |= set((d.get('files') or {}) if isinstance(d, dict) else d)
         except Exception:
             pass
+        # 4.67: only files the games use (the page's links to the website's other pages are left out), and the
+        # games' words in every language with the letters of Polish, so that the games speak it without the internet
+        urls = {u for u in urls if re.search(r'\.[a-z0-9]{2,5}$', u.split('?')[0].rsplit('/', 1)[-1])}
+        core = next((u.split('/assets/')[0] for u in urls if '/kjt-site-core/assets/kids-games/' in u), '')
+        if core:
+            urls |= {core + '/assets/i18n/%s-%s.json' % (a, l) for a in ('site', 'kids') for l in LANGS if l != 'en'}
+            urls |= {core + '/assets/fonts/' + f for f in ('open-sans-latin-ext.woff2', 'roboto-slab-latin-ext.woff2')}
         idx = {'page': page, 'files': {}}
-        put('games/page.html', html)
+        put('games/page.html', no_board(html))
         def gfile(u):
             try:
                 b = get(u)
@@ -228,7 +236,7 @@ def main():
             if tr not in (info.get('installed') or []) and os.path.isdir(os.path.join(OUT, 'bibles', tr)):
                 info.setdefault('installed', []).append(tr)
         put('info.json', json.dumps(info, ensure_ascii=False))
-    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/'], 'newer': {'grcorth': '2026-12-25'}, 'bibles': trs, 'langs': LANGS}))
+    put('manifest.json', json.dumps({'made': datetime.datetime.utcnow().isoformat() + 'Z', 'site': SITE, 'refresh': ['dictionary/', 'maps/words.json', 'maps/world.json'], 'newer': {'grcorth': '2026-12-25', 'porbrbsl': '2026-12-26'}, 'bibles': trs, 'langs': LANGS}))
     tot = sum(os.path.getsize(os.path.join(a, f)) for a, _d, fs in os.walk(OUT) for f in fs)
     log('done in %d s, %.1f MB' % (time.time() - t0, tot / 1e6))
 

@@ -20,7 +20,7 @@ final class Commentary {
         return data;
     }
     static boolean on() { return "1".equals(K.get("fathersMarks", "1")); }
-    static String scheme(String tr) { JSONObject s = data().optJSONObject("schemes"); return s == null ? "" : s.optString(tr, ""); }
+    static String scheme(String tr) { JSONObject s = data().optJSONObject("schemes"); return s == null || tr == null ? "" : s.optString(tr, ""); }
 
     /** the verses of this chapter that have commentary (none when the marks are turned off) */
     static TreeSet<Integer> marked(String tr, String code, int ch) {

@@ -96,7 +96,8 @@ final class TodayPage implements Main.Page {
         if (v != null) {
             LinearLayout c = card(T.t("Verse of the day"), "ic_heart");
             String book = v.optString("book"); String tr = bibleFor(book);
-            int c1 = v.optInt("c"), v1 = v.optInt("v1"), v2 = Math.max(v.optInt("v2"), v1);
+            int[] n1 = Commentary.map(Commentary.scheme(tr), book, v.optInt("c"), v.optInt("v1")), n2 = Commentary.map(Commentary.scheme(tr), book, v.optInt("c"), Math.max(v.optInt("v2"), v.optInt("v1")));   // 4.67: in this Bible's own numbers
+            int c1 = n1[0], v1 = n1[1], v2 = n2[0] == c1 ? Math.max(n2[1], v1) : v1;
             StringBuilder s = new StringBuilder();
             if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.bare(K.strip((String) r[2]))); }
             if (s.length() == 0 && K.lang().equals("en")) s.append(K.strip(v.optString("text")));
@@ -136,8 +137,9 @@ final class TodayPage implements Main.Page {
 
     void reading(LinearLayout c, JSONObject r, JSONArray ref) {
         if (ref == null) return;
-        final String book = ref.optString(0); final int c1 = ref.optInt(1), v1 = ref.optInt(2), c2 = ref.optInt(3), v2 = ref.optInt(4);
-        final String tr = bibleFor(book);
+        final String book = ref.optString(0), tr = bibleFor(book);
+        final int[] n1 = Commentary.map(Commentary.scheme(tr), book, ref.optInt(1), ref.optInt(2)), n2 = Commentary.map(Commentary.scheme(tr), book, ref.optInt(3), ref.optInt(4));   // 4.67
+        final int c1 = n1[0], v1 = n1[1], c2 = n2[0], v2 = n2[1];
         String label = K.ltr(r.optString("src") + (r.optString("desc").length() > 0 ? " (" + r.optString("desc") + ")" : "") + " — " + K.bookName(book, tr) + " " + c1 + K.cv() + v1
                 + (c2 == c1 ? (v2 != v1 ? "–" + v2 : "") : "–" + c2 + K.cv() + v2));
         final TextView head = K.text(m, "▸ " + label, 15.5f, K.brand(), true); head.setPaddingRelative(0, K.dp(12), 0, K.dp(2));

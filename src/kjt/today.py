@@ -2,6 +2,7 @@
 """Today with God: the verse of the day, the day in the Church (feast, fast, saints) and its readings, read from the Bibles kept here."""
 import datetime, re
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
+from .commentary import vmap
 from .core import STORE, SET, NET, DEFAULT_BIBLES, lang, book_name, ref_fix, run_bg, strip_tags, file_path
 from .hymns import of_day as hymn_of, say as hymn_say
 from .i18n import _, fmt_date, quoted, back as i18n_back, on as i18n_on
@@ -228,6 +229,7 @@ class TodayPage(Gtk.Box):
         v = d.get('votd')
         if v:
             tr = self.bible_for(v['book'])
+            v = dict(v); v['c'], v['v1'], v['v2'] = own_numbers(tr, v['book'], v['c'], v['v1'], v['v2'])
             box = self.card('Verse of the day', '✝', share=lambda: (vtext['t'], vtext['ref']))
             vtext = {}
             rows = STORE.passage(tr, v['book'], v['c'], v['v1'], v['c'], v['v2']) if tr else []
@@ -255,6 +257,7 @@ class TodayPage(Gtk.Box):
     def reading(self, box, r, ref):
         book, c1, v1, c2, v2 = ref
         tr = self.bible_for(book)
+        (c1, v1), (c2, v2) = vmap(tr, book, c1, v1), vmap(tr, book, c2, v2)
         title = ref_fix('%s%s — %s %d:%d%s' % (r.get('src', ''), ' (%s)' % r['desc'] if r.get('desc') else '', book_name(book, tr=tr), c1, v1,
                                       ('–%d' % v2 if c2 == c1 else '–%d:%d' % (c2, v2)) if (c2, v2) != (c1, v1) else ''), tr=tr)
         ex = Gtk.Expander(label=title, expanded=bool(r.get('main')) and SET.get('readings_open', True))
@@ -280,6 +283,12 @@ class TodayPage(Gtk.Box):
             acts.append(self.share_btn(lambda: (words, ref + ' (%s)' % bible_name(tr).split(' · ')[0])))
         inner.append(acts)
         ex.set_child(inner); box.append(ex)
+
+
+def own_numbers(tr, book, c, v1, v2):
+    """4.67: the verse of the day in the numbers of the Bible it is read from (Psalm 23 is Psalm 22 in the Russian and Greek Bibles)"""
+    a = vmap(tr, book, c, v1); z = vmap(tr, book, c, max(v1, v2))
+    return a[0], a[1], z[1] if z[0] == a[0] and z[1] >= a[1] else a[1]
 
 
 def days_for_helps(lg, frm='', n=92):
