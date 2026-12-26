@@ -101,6 +101,16 @@ def installed_version(timeout=20):
     return ''
 
 
+def channel_version():
+    """the newest version on the app's own channel (a small public file); '' without the internet"""
+    import json, urllib.request
+    try:
+        with urllib.request.urlopen('https://biblecorner-kjt.github.io/biblecorner-linux/linux.json', timeout=20) as f:
+            return str(json.loads(f.read(4096)).get('version', ''))
+    except Exception:
+        return ''
+
+
 def newer(a, b):
     try:
         return [int(x) for x in a.split('.')] > [int(x) for x in b.split('.')]
@@ -115,6 +125,7 @@ class Updater:
         self.app = app
         self.busy = False
         self.ready = False
+        self.waiting = ''
         self.version = ''   # the new version, once installed
         self.how = ''       # what the last look found: 'installed', 'none' or 'failed'
         self.why = ''       # why it failed, in Flatpak's words
@@ -161,12 +172,15 @@ class Updater:
                     how, why = 'failed', str(getattr(e, 'message', '') or e)
                 if how == 'installed':
                     v = installed_version()
+                elif how == 'failed':
+                    v = channel_version(); v = v if newer(v, VERSION) else ''
             GLib.idle_add(self.done, how, quiet, v, why)
         threading.Thread(target=work, daemon=True).start()
 
     def done(self, how, quiet, version='', why=''):
         self.busy = False
         self.how, self.why = how, why
+        self.waiting = version if how == 'failed' else ''   # there is a newer one, but the app may not install it itself
         if how == 'installed':
             self.version = version
         if how == 'installed':
@@ -181,6 +195,8 @@ class Updater:
             self.say(_('This is the newest KJT Bible Corner') if how == 'none' else _('The update could not be installed. Please try again later.'))
         if how != 'installed':
             self.refresh_settings()
+        if self.waiting:
+            self.show_bar()
         return False
 
     def show_bar(self):
@@ -190,6 +206,9 @@ class Updater:
             if b is None:
                 continue
             v = self.version
+            if not self.ready:   # 4.66: one tap opens the computer's own Software app at this app's page, with its Update button
+                b.set_title(GLib.markup_escape_text(_('KJT Bible Corner %s is ready.') % self.waiting)); b.set_button_label(_('Update')); b.set_revealed(bool(self.waiting))
+                continue
             b.set_title(GLib.markup_escape_text((_('KJT Bible Corner %s is installed. Restart to use it.') % v) if v else _('A new version of KJT Bible Corner is installed')))
             b.set_button_label(_('Restart')); b.set_revealed(self.ready)
 
@@ -231,6 +250,9 @@ class Updater:
 
     def restart(self):
         """the new version opens (where you were reading: that is kept as always) and this one closes fully"""
+        if not self.ready:
+            self.app.open_uri('appstream://today.knowingjesus.KJT')
+            return
         try:
             restart_latest()
         except Exception:

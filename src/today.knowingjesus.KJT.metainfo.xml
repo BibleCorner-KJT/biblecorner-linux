@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.66" date="2026-12-26"><description><p>Updates by themselves, for real: a new version that was installed while the app was open or hidden is noticed, and opens the next time you open the app. If your computer does not let the app update itself, one tap opens Software at the right page.</p></description></release>
     <release version="4.65" date="2026-12-26"><description><p>Dutch, the twelfth language: the whole app, the Bible (Statenvertaling), the Bible Dictionary with the meaning of the names, the maps, the prayers and Today with God.</p></description></release>
     <release version="4.64" date="2026-12-26"><description><p>A small, pale cross beside the number of each verse the Church Fathers speak of: tap it to read what they say, without choosing the verse. It can be turned off in the menu. In the Russian and Greek Bibles the commentary now stands at the right verse, also in the Psalms.</p></description></release>
     <release version="4.63" date="2026-12-25"><description><p>In Arabic: the names on the Living Atlas are written properly, verse numbers such as 20:19-31 keep their order, and the app no longer stops at the start on phones that show no window buttons. New pictures of the app.</p></description></release>
