@@ -169,7 +169,7 @@ class Updater:
                 try:
                     how = portal_update()
                 except Exception as e:
-                    how, why = 'failed', str(getattr(e, 'message', '') or e)
+                    how, why = 'failed', str(getattr(e, 'message', '') or e).rsplit('Error.', 1)[-1].split(': ', 1)[-1]
                 if how == 'installed':
                     v = installed_version()
                 elif how == 'failed':
@@ -234,7 +234,7 @@ class Updater:
 
     def came_back(self):
         """4.66: the hidden app is opened again: with a new version installed, the new one opens instead of the old"""
-        from .core import DL
+        from .downloads import DL
         if not self.ready or DL.busy:
             if IN_FLATPAK and auto() and not self.ready:
                 self.look(quiet=True)
