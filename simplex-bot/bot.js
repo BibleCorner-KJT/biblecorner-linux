@@ -40,7 +40,7 @@ function who(ci) {
 function prefs(key) { return state.contacts[key] || (state.contacts[key] = { lang: '', morning: false, last: '' }); }
 
 /* ---------- the replies ---------- */
-const BIB = { 'eng-kjv': 'KJV', 'arb-vd': 'Van Dyck', grcorth: 'Ελληνική Ορθόδοξη', russyn: 'Синодальный', 'cmn-cu89s': '和合本', fraLSG: 'Louis Segond', deu1912: 'Luther 1912', porbrbsl: 'Bíblia Portuguesa Mundial', hin2017: 'हिन्दी', spaRV1909: 'Reina-Valera 1909', tglulb: 'Tagalog' };
+const BIB = { 'eng-kjv': 'KJV', 'arb-vd': 'Van Dyck', grcorth: 'Ελληνική Ορθόδοξη', russyn: 'Синодальный', 'cmn-cu89s': '和合本', fraLSG: 'Louis Segond', deu1912: 'Luther 1912', porbrbsl: 'Bíblia Portuguesa Mundial', nldsv: 'Statenvertaling', hin2017: 'हिन्दी', spaRV1909: 'Reina-Valera 1909', tglulb: 'Tagalog' };
 function iso(d = new Date()) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
 function reader(lang, tr, code, c, v) {
   return SITE + '/read/' + (lang && lang !== 'en' ? '?lang=' + lang : '') + '#/p/' + (tr === 'eng-kjv' ? 'kjva' : tr) + '/' + code + '/' + c + (v ? '/' + v : '');

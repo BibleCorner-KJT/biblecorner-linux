@@ -11,7 +11,8 @@
    "pt": "Hino do dia de Natal",
    "zh": "圣诞日圣歌",
    "hi": "क्रिसमस के दिन का भजन",
-   "tl": "Himno sa Araw ng Pasko"
+   "tl": "Himno sa Araw ng Pasko",
+   "nl": "Hymne voor Eerste Kerstdag"
   },
   "by": {
    "en": "Sung in the Orthodox Church at the Nativity of Christ",
@@ -24,7 +25,8 @@
    "pt": "Cantado na Igreja Ortodoxa na Natividade de Cristo",
    "zh": "正教会在基督降生节所唱",
    "hi": "ऑर्थोडॉक्स कलीसिया में मसीह के जन्मोत्सव पर गाया जाता है",
-   "tl": "Inaawit sa Simbahang Ortodokso sa Kapanganakan ni Kristo"
+   "tl": "Inaawit sa Simbahang Ortodokso sa Kapanganakan ni Kristo",
+   "nl": "Gezongen in de Orthodoxe Kerk bij de Geboorte van Christus"
   },
   "text": {
    "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
@@ -37,7 +39,8 @@
    "pt": "Cristo nasce, glorificai-o!\nCristo vem dos céus, ide ao seu encontro!\nCristo está na terra, elevai-vos!\nCantai ao Senhor, toda a terra,\ne louvai-o com alegria, ó povos,\nporque ele foi glorificado!",
    "zh": "基督降生了，你们要荣耀祂！\n基督从天而来，你们要迎接祂！\n基督在地上，你们要被高举！\n全地都要向主歌唱，\n万民啊，要欢欢喜喜地赞美祂，\n因为祂已得了荣耀！",
    "hi": "मसीह का जन्म हुआ है, उसकी महिमा करो!\nमसीह स्वर्ग से आता है, उससे मिलने जाओ!\nमसीह पृथ्वी पर है, ऊँचे उठो!\nहे सारी पृथ्वी, प्रभु के लिये गाओ,\nऔर हे सब लोगो, आनन्द से उसकी स्तुति करो,\nक्योंकि उसकी महिमा हुई है!",
-   "tl": "Si Kristo ay isinilang, luwalhatiin Siya!\nSi Kristo ay nagmula sa langit, salubungin Siya!\nSi Kristo ay nasa lupa, itaas ang inyong sarili!\nUmawit sa Panginoon, buong lupa,\nat purihin Siya nang may galak, O mga bayan,\nsapagkat Siya ay niluwalhati!"
+   "tl": "Si Kristo ay isinilang, luwalhatiin Siya!\nSi Kristo ay nagmula sa langit, salubungin Siya!\nSi Kristo ay nasa lupa, itaas ang inyong sarili!\nUmawit sa Panginoon, buong lupa,\nat purihin Siya nang may galak, O mga bayan,\nsapagkat Siya ay niluwalhati!",
+   "nl": "Christus wordt geboren, verheerlijkt Hem!\nChristus komt uit de hemelen, gaat Hem tegemoet!\nChristus is op aarde, verheft u!\nZingt voor de Heer, heel de aarde,\nen bezingt Hem met vreugde, o volken,\nwant Hij heeft Zich verheerlijkt!"
   }
  },
  "pascha": {
@@ -52,7 +55,8 @@
    "pt": "Hino da Páscoa",
    "zh": "复活节圣歌",
    "hi": "पास्का का भजन",
-   "tl": "Himno ng Pascha"
+   "tl": "Himno ng Pascha",
+   "nl": "Hymne van Pascha"
   },
   "by": {
    "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
@@ -65,7 +69,8 @@
    "pt": "Cantado na Igreja Ortodoxa da Páscoa até a véspera da Ascensão",
    "zh": "正教会从复活节唱到升天节前夕",
    "hi": "ऑर्थोडॉक्स कलीसिया में पास्का से स्वर्गारोहण की पूर्वसंध्या तक गाया जाता है",
-   "tl": "Inaawit sa Simbahang Ortodokso mula Pascha hanggang sa bisperas ng Pag-akyat sa Langit"
+   "tl": "Inaawit sa Simbahang Ortodokso mula Pascha hanggang sa bisperas ng Pag-akyat sa Langit",
+   "nl": "Gezongen in de Orthodoxe Kerk van Pascha tot de vooravond van Hemelvaart"
   },
   "text": {
    "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
@@ -78,7 +83,8 @@
    "pt": "Cristo ressuscitou dos mortos,\npisoteando a morte com a morte,\ne aos que estão nos sepulcros\ndeu a vida!",
    "zh": "基督从死者中复活了，\n以死亡践灭死亡，\n并将生命\n赐给坟墓中的人！",
    "hi": "मसीह मरे हुओं में से जी उठा है,\nउसने मृत्यु से मृत्यु को रौंद डाला,\nऔर जो क़ब्रों में हैं\nउन्हें जीवन दिया है!",
-   "tl": "Si Kristo ay nabuhay mula sa mga patay,\nniyurakan ang kamatayan sa pamamagitan ng kamatayan,\nat sa mga nasa libingan\nay nagkaloob ng buhay!"
+   "tl": "Si Kristo ay nabuhay mula sa mga patay,\nniyurakan ang kamatayan sa pamamagitan ng kamatayan,\nat sa mga nasa libingan\nay nagkaloob ng buhay!",
+   "nl": "Christus is opgestaan uit de doden,\ndoor Zijn dood heeft Hij de dood vertreden,\nen aan hen die in de graven zijn\nhet leven geschonken!"
   }
  }
 }

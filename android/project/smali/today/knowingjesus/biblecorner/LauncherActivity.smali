@@ -29,7 +29,7 @@
 
 .field static final REQ_NOTE:I = 0xd
 
-.field static final VER:Ljava/lang/String; = "4.64"
+.field static final VER:Ljava/lang/String; = "4.65"
 
 .field static live:Ltoday/knowingjesus/biblecorner/LauncherActivity; = null
 
@@ -886,7 +886,7 @@
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v4, "4.64"
+    const-string v4, "4.65"
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1685,7 +1685,7 @@
 
     const-string p1, "kjt_appv"
 
-    const-string v0, "4.64"
+    const-string v0, "4.65"
 
     invoke-virtual {p0, p1, v0}, Landroid/net/Uri$Builder;->appendQueryParameter(Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri$Builder;
 

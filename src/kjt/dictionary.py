@@ -129,6 +129,7 @@ NMW = {
     'tl': ('Kahulugan ng pangalan', 'hindi tiyak', 'Hindi tiyak na alam ang kahulugan ng pangalang ito.', {'he': 'Hebreo', 'ar': 'Arameo', 'gr': 'Griyego', 'la': 'Latin', 'pe': 'Persiano', 'eg': 'Ehipsiyo', 'ak': 'Akkadiano'}, {'s': 'Diksiyunaryo ni Strong · STEPBible', 'h': 'Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)'}),
     'de': ('Bedeutung des Namens', 'unsicher', 'Die Bedeutung dieses Namens ist nicht sicher bekannt.', {'he': 'Hebräisch', 'ar': 'Aramäisch', 'gr': 'Griechisch', 'la': 'Latein', 'pe': 'Persisch', 'eg': 'Ägyptisch', 'ak': 'Akkadisch'}, {'s': 'Strongs Wörterbuch · STEPBible', 'h': 'Hitchcocks Wörterbuch der biblischen Namen (1869)'}),
     'pt': ('Significado do nome', 'incerto', 'O significado deste nome não é conhecido com certeza.', {'he': 'hebraico', 'ar': 'aramaico', 'gr': 'grego', 'la': 'latim', 'pe': 'persa', 'eg': 'egípcio', 'ak': 'acádio'}, {'s': 'Dicionário de Strong · STEPBible', 'h': 'Nomes bíblicos de Hitchcock (1869)'}),
+    'nl': ('Betekenis van de naam', 'onzeker', 'De betekenis van deze naam is niet met zekerheid bekend.', {'he': 'Hebreeuws', 'ar': 'Aramees', 'gr': 'Grieks', 'la': 'Latijn', 'pe': 'Perzisch', 'eg': 'Egyptisch', 'ak': 'Akkadisch'}, {'s': 'Woordenboek van Strong · STEPBible', 'h': 'Bijbelse namen van Hitchcock (1869)'}),
 }
 QUOTE = {'de': ('„', '“'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}

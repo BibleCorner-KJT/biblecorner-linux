@@ -311,7 +311,7 @@ final class DictPage implements Main.Page {
     static String make(JSONObject e) { return e.optString("h"); }
 
     /* 4.38: the meaning of every name, first in the entry (dictionary/names.json; names-<l>.json in that language) */
-    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt"};
+    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt", "nl"};
     static final String[][] NMW = {
         {"Meaning of the name", "uncertain", "The meaning of this name is not known for certain.", "Hebrew", "Aramaic", "Greek", "Latin", "Persian", "Egyptian", "Akkadian", "Strong's · STEPBible", "Hitchcock's Bible Names (1869)"},
         {"معنى الاسم", "غير مؤكد", "معنى هذا الاسم غير معروف على وجه اليقين.", "العبرية", "الآرامية", "اليونانية", "اللاتينية", "الفارسية", "المصرية", "الأكادية", "قاموس سترونغ · STEPBible", "قاموس هيتشكوك لأسماء الكتاب المقدس (1869)"},
@@ -323,7 +323,8 @@ final class DictPage implements Main.Page {
         {"Significado del nombre", "incierto", "El significado de este nombre no se conoce con certeza.", "hebreo", "arameo", "griego", "latín", "persa", "egipcio", "acadio", "Diccionario de Strong · STEPBible", "Diccionario de nombres bíblicos de Hitchcock (1869)"},
         {"Kahulugan ng pangalan", "hindi tiyak", "Hindi tiyak na alam ang kahulugan ng pangalang ito.", "Hebreo", "Arameo", "Griyego", "Latin", "Persiano", "Ehipsiyo", "Akkadiano", "Diksiyunaryo ni Strong · STEPBible", "Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)"},
         {"Bedeutung des Namens", "unsicher", "Die Bedeutung dieses Namens ist nicht sicher bekannt.", "Hebräisch", "Aramäisch", "Griechisch", "Latein", "Persisch", "Ägyptisch", "Akkadisch", "Strongs Wörterbuch · STEPBible", "Hitchcocks Wörterbuch der biblischen Namen (1869)"},
-        {"Significado do nome", "incerto", "O significado deste nome não é conhecido com certeza.", "hebraico", "aramaico", "grego", "latim", "persa", "egípcio", "acádio", "Dicionário de Strong · STEPBible", "Nomes bíblicos de Hitchcock (1869)"}
+        {"Significado do nome", "incerto", "O significado deste nome não é conhecido com certeza.", "hebraico", "aramaico", "grego", "latim", "persa", "egípcio", "acádio", "Dicionário de Strong · STEPBible", "Nomes bíblicos de Hitchcock (1869)"},
+        {"Betekenis van de naam", "onzeker", "De betekenis van deze naam is niet met zekerheid bekend.", "Hebreeuws", "Aramees", "Grieks", "Latijn", "Perzisch", "Egyptisch", "Akkadisch", "Woordenboek van Strong · STEPBible", "Bijbelse namen van Hitchcock (1869)"}
     };
     static JSONObject nmData; static JSONArray nmS; static String nmLang;
     static String nameHtml(String id, String l) {

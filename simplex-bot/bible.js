@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
-const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh', 'de', 'pt'];
+const LANGS = ['en', 'ar', 'el', 'ru', 'es', 'fr', 'hi', 'tl', 'zh', 'de', 'pt', 'nl'];
 const ALT = { JOH: 'JHN', MAR: 'MRK', JAM: 'JAS', '1JO': '1JN', '2JO': '2JN', '3JO': '3JN', EZE: 'EZK', JOE: 'JOL', PHI: 'PHP', NAH: 'NAM', SON: 'SNG' };
 const canon = c => ALT[c] || c;
 
@@ -55,7 +55,7 @@ class Pack {
   constructor(dir) {
     this.dir = dir;
     this.info = this.json('info.json') || {};
-    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', de: 'deu1912', pt: 'porbrbsl', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
+    this.defaults = Object.assign({ en: 'eng-kjv', ar: 'arb-vd', el: 'grcorth', ru: 'russyn', zh: 'cmn-cu89s', fr: 'fraLSG', de: 'deu1912', pt: 'porbrbsl', nl: 'nldsv', hi: 'hin2017', es: 'spaRV1909', tl: 'tglulb' }, this.info.defaults || {});
     this.books = {};      /* lang -> {CODE: name} (the site's book names in each language) */
     this.cache = {};      /* "tr/CODE" -> {c: {v: text}} */
     this.days = {};       /* lang -> {date: day} */

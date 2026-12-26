@@ -11,7 +11,7 @@ from .hymns import with_hymns
 from .i18n import _, quoted, back as i18n_back, on as i18n_on
 from .pageparse import Tree, keep_lines, by_id, page_url
 
-LORDS = re.compile(r"lord.?s prayer|notre p|padre nuestro|vater ?unser|pai nosso|oração do senhor|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", re.I)
+LORDS = re.compile(r"lord.?s prayer|notre p|padre nuestro|vater ?unser|pai nosso|oração do senhor|onze vader|gebed des here?n|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", re.I)
 
 
 def parse_pray(html):

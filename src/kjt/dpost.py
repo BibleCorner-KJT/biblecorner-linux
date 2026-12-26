@@ -10,7 +10,7 @@ from . import picture
 
 LANGS = [('en', 'English', 'eng-kjv', 'VERSE OF THE DAY'), ('ar', 'العربية', 'arb-vd', 'آية اليوم'), ('el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'),
          ('ru', 'Русский', 'russyn', 'СТИХ ДНЯ'), ('zh', '中文', 'cmn-cu89s', '每日经文'), ('fr', 'Français', 'fraLSG', 'VERSET DU JOUR'),
-         ('hi', 'हिन्दी', 'hin2017', 'आज का वचन'), ('es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'), ('tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'), ('de', 'Deutsch', 'deu1912', 'VERS DES TAGES'), ('pt', 'Português', 'porbrbsl', 'VERSÍCULO DO DIA')]
+         ('hi', 'हिन्दी', 'hin2017', 'आज का वचन'), ('es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'), ('tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'), ('de', 'Deutsch', 'deu1912', 'VERS DES TAGES'), ('pt', 'Português', 'porbrbsl', 'VERSÍCULO DO DIA'), ('nl', 'Nederlands', 'nldsv', 'VERS VAN DE DAG')]
 
 
 def bg(fn, done):

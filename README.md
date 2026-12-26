@@ -5,7 +5,7 @@
 The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
 [knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet. For Android, Linux computers and Linux phones.
 
-- **The Holy Bible**: many Bibles, the app in eleven languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
+- **The Holy Bible**: many Bibles, the app in twelve languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
 - **The Church Fathers** beside every chapter, and their writings to read like books.
 - **Bible Dictionary**: names, places, the Apostles, the Fathers, and every place of the maps.
 - **Living Atlas**: the peoples and kingdoms of the Bible lands on a map that moves through time, from 3000 BC to today.
