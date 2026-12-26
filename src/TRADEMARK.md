@@ -8,7 +8,7 @@ to appear as the original.
 These marks belong to the KJT team, Knowing Jesus Today (knowingjesus.today):
 
 - **KJT Bible Corner™**, and Bible Corner as the short name of this Bible app
-- **KJT™**, **Knowing Jesus Today™**, **KJT Finance™** and **KJT Safe Travels™**
+- **KJT™**, **Knowing Jesus Today™**, **KJT Finance™** and **KJT PilgrimWings™**
 - the **KJT Bible Corner app icon**, in every colour, and the KJT logo, used to mark an app, a website or a shop page
 
 The sign ™ says that we use these as our marks. It does not say that they are registered.
