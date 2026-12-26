@@ -61,7 +61,7 @@ def view_url(u):
     return wv
 
 
-def view(game, on_title=None):
+def view(game, on_title=None, on_game=None):
     """the game in a web view; None when this computer cannot show one (then the browser is offered)"""
     if not WebKit:
         return None
@@ -74,6 +74,14 @@ def view(game, on_title=None):
         st.set_enable_developer_extras(False); st.set_media_playback_requires_user_gesture(False)
     except Exception:
         pass
+    # 4.66: the games say when one opens and closes, so that it gets the whole screen
+    if on_game:
+        try:
+            ucm = wv.get_user_content_manager()
+            ucm.register_script_message_handler('kjtGame', None)
+            ucm.connect('script-message-received::kjtGame', lambda _m, v: on_game(v.to_string()))
+        except Exception:
+            pass
     # links away from the games open in the browser
     def decide(v, dec, kind):
         try:

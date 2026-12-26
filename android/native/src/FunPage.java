@@ -26,7 +26,8 @@ final class FunPage implements Main.Page {
          {"sudokurace", "🔢", "Sudoku Race", "The same Sudoku, who finishes first?"}, {"xwrace", "✏️", "Crossword Race", "The same crossword, side by side"},
          {"seekrace", "🔤", "Word Seek Race", "Who finds the words first?"}, {"verserace", "🧩", "Verse Race", "Who builds the verse first?"}, {"whoami2", "❓", "Who Am I? for two", "Take turns guessing"}},
         {{"Explore and play", ""},
-         {"paul", "⛵", "Paul’s Journeys", "Follow Saint Paul across the Great Sea"}, {"icons", "🖼️", "Icon Detective", "Know the saints by their symbols"},
+         {"sail", "⛵", "In the Footsteps of Saint Paul", "Sail with Saint Paul through wind and storm, from harbour to harbour"}, {"tower", "🗼", "Control Tower", "Lead every plane safely to the runway, and keep them apart"},
+         {"paul", "🗺️", "Paul’s Journeys", "Follow Saint Paul across the Great Sea"}, {"icons", "🖼️", "Icon Detective", "Know the saints by their symbols"},
          {"manna", "🍞", "Manna from Heaven", "Gather only what you need"}, {"jonah", "🐋", "Jonah’s Voyage", "Through the storm and out of the great fish"},
          {"twobytwo", "🦒", "Two by Two", "Send the animals into the ark in pairs"}, {"solitaire", "🀄", "Solitaire", "Bible Tiles or Bible Cards"},
          {"puzzle", "🧩", "Picture Puzzle", "Put the picture back together"}, {"diff", "👀", "Spot the Difference", "Find what has changed"}, {"measures", "📏", "How big? How long? How heavy?", "Measures in the Bible"}}};

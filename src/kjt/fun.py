@@ -663,7 +663,9 @@ def art(gid, icon, size=56):
 
 RACE = {'sudoku': 'sudokurace', 'crossword': 'xwrace', 'seek': 'seekrace', 'verse': 'verserace', 'whoami': 'whoami2', 'chess': 'chess', 'checkers': 'checkers', 'c4': 'c4', 'ttt': 'ttt', 'mancala': 'mancala'}
 RACE_NAMES = {'chess': 'Holy War (Chess)', 'checkers': 'Checkers', 'c4': 'Loaves and Fishes', 'ttt': 'Fish & Dove', 'mancala': 'Mancala', 'sudokurace': 'Sudoku Race', 'xwrace': 'Crossword Race', 'seekrace': 'Word Seek Race', 'verserace': 'Verse Race', 'whoami2': 'Who Am I? for two'}
-WEB_GAMES = [('words', 'Word Builder', 'Build English words on the board: against the computer, or 2 to 4 players', True),
+WEB_GAMES = [('sail', 'In the Footsteps of Saint Paul', 'Sail with Saint Paul through wind and storm, from harbour to harbour', False),
+             ('tower', 'Control Tower', 'Lead every plane safely to the runway, and keep them apart', False),
+             ('words', 'Word Builder', 'Build English words on the board: against the computer, or 2 to 4 players', True),
              ('journey', 'Journey to Jerusalem', 'Board game for 1–4 players: climb the ladders of good deeds, beware the serpents, and reach the Temple', True),
              ('tavli', 'Tavli (backgammon)', 'Race your checkers home: the game of Greek and Arab homes', True),
              ('morris', 'Nine Men’s Morris', 'Make rows of three: one of the oldest games in the world', True),
@@ -683,8 +685,8 @@ WEB_GAMES = [('words', 'Word Builder', 'Build English words on the board: agains
 class FunPage(Gtk.Box):
     def __init__(self, win):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
-        self.win = win; self.game = None
-        tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv)
+        self.win = win; self.game = None; self.full = False; self.wv = None
+        tv = self.tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv)
         hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
         self.back = Gtk.Button(icon_name='kjt-prev-symbolic', tooltip_text=_('All games'), visible=False); self.back.connect('clicked', lambda *_a: self.hub())
         hb.pack_start(self.back)
@@ -694,12 +696,14 @@ class FunPage(Gtk.Box):
         self.snd.add_css_class('flat'); self.snd.connect('toggled', self.sound); hb.pack_end(self.snd)
         self.fs = Gtk.ToggleButton(icon_name='view-fullscreen-symbolic', tooltip_text=_('Full screen')); self.fs.add_css_class('flat')
         self.fs.connect('toggled', lambda b: win.fullscreen() if b.get_active() else win.unfullscreen()); hb.pack_end(self.fs)
-        win.connect('notify::fullscreened', lambda w, _p: self.fs.set_active(w.is_fullscreen()))
+        win.connect('notify::fullscreened', lambda _w, _p: self.fs_changed())
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=16, margin_bottom=30, margin_start=16, margin_end=16)
         c = Adw.Clamp(maximum_size=900); c.set_child(self.box); self.clamp = c
         self.sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); self.sc.set_child(c); tv.set_content(self.sc)
         self.hub()
         self.connect('unmap', lambda *_a: self.unmap_do())
+        kc = Gtk.EventControllerKey(); kc.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)   # 4.66
+        kc.connect('key-pressed', lambda _c, k, _n, _s: k == 0xffc8 and ((win.unfullscreen() if win.is_fullscreen() else win.fullscreen()) or True)); self.add_controller(kc)
         # 2.26: the games exactly as on the website (its own page and games), kept on this computer for use offline
         self.tv = tv; self.hb = hb; self.wv = None
         from . import webgame
@@ -708,7 +712,7 @@ class FunPage(Gtk.Box):
 
     def web_mode(self):
         from . import webgame
-        self.wv = webgame.view('')
+        self.wv = webgame.view('', on_game=self.whole)
         if self.wv is None:
             return
         self.snd.set_visible(False); self.back.set_visible(False); self.back.set_sensitive(False)
@@ -771,8 +775,25 @@ class FunPage(Gtk.Box):
                 split.set_show_sidebar(True)
             self.hid_menu = False; self.clamp.set_maximum_size(900)
 
+    def whole(self, what):
+        """4.66: an open game fills the whole screen, with none of the app's own buttons on it; the game's one button
+        in the corner shows its buttons, and "All games" there brings the app back (F11 as well)"""
+        on = what == 'open'
+        self.full = on; self.playing(on); self.tv.set_reveal_top_bars(not on)
+        if on and not self.win.is_fullscreen():
+            self.win.fullscreen()
+        elif not on and self.win.is_fullscreen():
+            self.win.unfullscreen()
+        if not on and self.wv is None and self.game and self.game[4] is None:
+            self.hub()
+
+    def fs_changed(self):
+        self.fs.set_active(self.win.is_fullscreen())
+        if not self.win.is_fullscreen() and getattr(self, 'full', False):
+            self.full = False; self.tv.set_reveal_top_bars(True)   # left the whole screen in another way: the bar is back
+
     def unmap_do(self):
-        self.playing(False)
+        self.playing(False); self.full = False; self.tv.set_reveal_top_bars(True)
         if self.win.is_fullscreen():
             self.win.unfullscreen()
 
@@ -788,6 +809,8 @@ class FunPage(Gtk.Box):
         GLib.idle_add(lambda: (self.sc.get_vadjustment().set_value(0), False)[1])
 
     def hub(self):
+        if self.game and self.win.is_fullscreen():
+            self.win.unfullscreen()
         self.game = None; self.back.set_visible(False); self.title.set_label(_('Good Fun')); self.clear(); self.top(); self.playing(False)
         hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); hero.add_css_class('kjt-you-hero')
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=16, margin_bottom=16, margin_start=20, margin_end=20); hero.append(inner)
@@ -832,7 +855,7 @@ class FunPage(Gtk.Box):
         self.game = (gid, '', name, '', None); self.back.set_visible(True); self.title.set_label(_(name)); self.clear(); self.playing(True)
         if not NET.online():
             self.box.append(lbl(_('This game needs the internet. Try again when you are connected.'), 'dim-label')); return
-        v = webgame.view(gid)
+        v = webgame.view(gid, on_game=self.whole)
         if v is None:
             self.box.append(lbl(_('This computer cannot show the game here. It opens in your browser.'), 'dim-label'))
             Gtk.UriLauncher.new(webgame.url(gid)).launch(self.win, None, None, None); return
@@ -859,6 +882,8 @@ class FunPage(Gtk.Box):
 
     def play(self, g, level):
         self.clear(); self.top(); self.playing(True); sfx.play('tap')
+        if not self.win.is_fullscreen():
+            self.win.fullscreen()   # 4.66
         try:
             w = g[4](self, level)
         except Exception as e:
