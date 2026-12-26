@@ -1079,6 +1079,8 @@ class App(Adw.Application):
                 pass
 
     def show_window(self):
+        if getattr(self, 'updater', None) and self.updater.came_back():   # 4.66: a new version was installed meanwhile: that one opens
+            return
         ws = self.get_windows()
         w = ws[0] if ws else Window(self)
         w.set_visible(True); w.present()

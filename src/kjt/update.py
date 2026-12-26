@@ -39,6 +39,7 @@ def portal_update(progress=None):
             except Exception:
                 pass
         if st in (1, 2, 3):   # 1 nothing to do, 2 done, 3 failed
+            result['why'] = str(info.get('error_message', '') or info.get('error', '') or '')
             result['how'] = {1: 'none', 2: 'installed', 3: 'failed'}[st]
             done.set()
     sub = bus.signal_subscribe(PORTAL, PORTAL + '.UpdateMonitor', 'Progress', path, None, Gio.DBusSignalFlags.NONE, on_progress)
@@ -51,6 +52,8 @@ def portal_update(progress=None):
             bus.call_sync(PORTAL, path, PORTAL + '.UpdateMonitor', 'Close', None, None, Gio.DBusCallFlags.NONE, 5000, None)
         except Exception:
             pass
+    if result['how'] == 'failed':
+        raise RuntimeError(result.get('why') or 'no answer')
     return result['how']
 
 
@@ -62,20 +65,47 @@ def restart_latest():
                   None, Gio.DBusCallFlags.NONE, 10000, None)
 
 
-def installed_version():
-    """the version the update brought (from the app's files, which the new version replaced on disk)"""
+META = '/app/share/metainfo/today.knowingjesus.KJT.metainfo.xml'
+
+
+def installed_version(timeout=20):
+    """4.66: the version now installed on the computer, which can be newer than the one that is running (GNOME Software or
+    the terminal updated it while the app was open or hidden). The app may not look at Flatpak's own folders, so the
+    portal opens the newest copy for a moment, only to read its version. '' when it cannot be known.
+    Not to be called from the window's own thread: it waits for the answer."""
+    import re, select
+    r, w = os.pipe()
     try:
-        import re
-        f = '/var/lib/flatpak/app/today.knowingjesus.KJT/current/active/files/share/metainfo/today.knowingjesus.KJT.metainfo.xml'
-        home = os.path.expanduser('~/.local/share/flatpak/app/today.knowingjesus.KJT/current/active/files/share/metainfo/today.knowingjesus.KJT.metainfo.xml')
-        for p in (home, f):
-            if os.path.exists(p):
-                m = re.search(r'<release version="([^"]+)"', open(p, encoding='utf-8').read())
-                if m:
-                    return m.group(1)
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        fds = Gio.UnixFDList.new(); n = fds.append(w)
+        os.close(w); w = -1
+        bus.call_with_unix_fd_list_sync(PORTAL, BASE, PORTAL, 'Spawn',
+                                        GLib.Variant('(ayaaya{uh}a{ss}ua{sv})', (b'/\x00', [b'cat\x00', META.encode() + b'\x00'], {1: n}, {}, 2, {})),   # 2: the latest version
+                                        None, Gio.DBusCallFlags.NONE, 10000, fds, None)
+        del fds
+        out = b''
+        while select.select([r], [], [], timeout)[0]:
+            part = os.read(r, 65536)
+            out += part
+            m = re.search(rb'<release version="([\d.]+)"', out)
+            if m:
+                return m.group(1).decode()
+            if not part:
+                break
     except Exception:
         pass
+    finally:
+        os.close(r)
+        if w >= 0:
+            os.close(w)
     return ''
+
+
+def newer(a, b):
+    try:
+        return [int(x) for x in a.split('.')] > [int(x) for x in b.split('.')]
+    except ValueError:
+        return False
 
 
 class Updater:
@@ -85,6 +115,9 @@ class Updater:
         self.app = app
         self.busy = False
         self.ready = False
+        self.version = ''   # the new version, once installed
+        self.how = ''       # what the last look found: 'installed', 'none' or 'failed'
+        self.why = ''       # why it failed, in Flatpak's words
         if IN_FLATPAK:
             GLib.timeout_add_seconds(25, self.tick)
             GLib.timeout_add_seconds(EVERY, self.tick_again)
@@ -106,7 +139,7 @@ class Updater:
             return
         if self.ready:
             if not quiet:
-                v = installed_version()
+                v = self.version
                 self.say((_('KJT Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of KJT Bible Corner is installed'))
             return
         if self.busy:
@@ -117,21 +150,31 @@ class Updater:
         GLib.idle_add(lambda: self.refresh_settings() or False)
 
         def work():
-            try:
-                how = portal_update()
-            except Exception:
-                how = 'failed'
-            GLib.idle_add(self.done, how, quiet)
+            from .main import VERSION
+            why, v = '', installed_version()
+            if newer(v, VERSION):   # 4.66: already installed (by GNOME Software, say), only not opened yet
+                how = 'installed'
+            else:
+                try:
+                    how = portal_update()
+                except Exception as e:
+                    how, why = 'failed', str(getattr(e, 'message', '') or e)
+                if how == 'installed':
+                    v = installed_version()
+            GLib.idle_add(self.done, how, quiet, v, why)
         threading.Thread(target=work, daemon=True).start()
 
-    def done(self, how, quiet):
+    def done(self, how, quiet, version='', why=''):
         self.busy = False
+        self.how, self.why = how, why
+        if how == 'installed':
+            self.version = version
         if how == 'installed':
             self.ready = True
             # 4.40: as KJT Finance: nothing interrupts the reading; the new version opens the next time the app starts
             # (Settings › Updates says so, with "Restart now"). Asked for by hand, a short note says it.
             if not quiet:
-                v = installed_version()
+                v = self.version
                 self.say((_('KJT Bible Corner %s is installed: it opens the next time you start the app') % v) if v else _('A new version of KJT Bible Corner is installed'))
             self.refresh_settings(); self.show_bar()
         elif not quiet:
@@ -146,7 +189,7 @@ class Updater:
             b = getattr(w, 'upd', None)
             if b is None:
                 continue
-            v = installed_version()
+            v = self.version
             b.set_title(GLib.markup_escape_text((_('KJT Bible Corner %s is installed. Restart to use it.') % v) if v else _('A new version of KJT Bible Corner is installed')))
             b.set_button_label(_('Restart')); b.set_revealed(self.ready)
 
@@ -164,11 +207,27 @@ class Updater:
         w = self.app.props.active_window
         if not w or not hasattr(w, 'toasts'):
             return
-        v = installed_version()
+        v = self.version
         t = Adw.Toast(title=GLib.markup_escape_text((_('KJT Bible Corner %s is installed') % v) if v else _('A new version of KJT Bible Corner is installed')),
                       timeout=0, button_label=_('Restart'))
         t.connect('button-clicked', lambda *_a: self.restart())
         w.toasts.add_toast(t)
+
+    def came_back(self):
+        """4.66: the hidden app is opened again: with a new version installed, the new one opens instead of the old"""
+        from .core import DL
+        if not self.ready or DL.busy:
+            if IN_FLATPAK and auto() and not self.ready:
+                self.look(quiet=True)
+            return False
+        try:
+            if any(w.audio.playing() for w in self.app.get_windows() if hasattr(w, 'audio')):
+                return False
+            restart_latest()
+        except Exception:
+            return False
+        GLib.timeout_add(300, lambda: self.app.really_quit() or False)
+        return True
 
     def restart(self):
         """the new version opens (where you were reading: that is kept as always) and this one closes fully"""

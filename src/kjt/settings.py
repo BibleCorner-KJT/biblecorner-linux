@@ -221,7 +221,7 @@ class SettingsPage(Gtk.Box):
         # 4.34: updates, from inside the app; 4.40: quietly, as KJT Finance: the new version opens next time
         self._sec = 'updates'
         g = Adw.PreferencesGroup()
-        st = Adw.ActionRow(title=_('This version') + ': ' + __import__('kjt.main', fromlist=['VERSION']).VERSION, subtitle=status(self.win))
+        st = Adw.ActionRow(title=_('This version') + ': ' + __import__('kjt.main', fromlist=['VERSION']).VERSION, subtitle=GLib.markup_escape_text(status(self.win)))
         g.add(st)
         up = getattr(self.win.get_application(), 'updater', None)
         if up is not None and getattr(up, 'ready', False):
@@ -259,12 +259,13 @@ def status(win):
     """4.40: where the updates are, in one short line"""
     up = getattr(win.get_application(), 'updater', None) if win else None
     if up is not None and getattr(up, 'ready', False):
-        from .update import installed_version
-        v = installed_version()
+        v = up.version
         return _('KJT Bible Corner %s is installed: it opens the next time you start the app') % (v or '')
     if up is not None and getattr(up, 'busy', False):
         return _('Looking for an update…')
-    return _('Up to date')
+    if up is not None and getattr(up, 'how', '') == 'failed':   # 4.66: said plainly, with the reason
+        return _('The update could not be installed. Please try again later.') + (' (' + up.why + ')' if up.why else '')
+    return _('Up to date') if getattr(up, 'how', '') == 'none' else ''
 
 
 ICONS = [('purple', 'Purple'), ('navy', 'Navy blue'), ('black', 'Black'), ('green', 'Green'), ('wine', 'Wine red')]
