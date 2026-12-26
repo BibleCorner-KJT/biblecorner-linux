@@ -130,8 +130,9 @@ NMW = {
     'de': ('Bedeutung des Namens', 'unsicher', 'Die Bedeutung dieses Namens ist nicht sicher bekannt.', {'he': 'Hebräisch', 'ar': 'Aramäisch', 'gr': 'Griechisch', 'la': 'Latein', 'pe': 'Persisch', 'eg': 'Ägyptisch', 'ak': 'Akkadisch'}, {'s': 'Strongs Wörterbuch · STEPBible', 'h': 'Hitchcocks Wörterbuch der biblischen Namen (1869)'}),
     'pt': ('Significado do nome', 'incerto', 'O significado deste nome não é conhecido com certeza.', {'he': 'hebraico', 'ar': 'aramaico', 'gr': 'grego', 'la': 'latim', 'pe': 'persa', 'eg': 'egípcio', 'ak': 'acádio'}, {'s': 'Dicionário de Strong · STEPBible', 'h': 'Nomes bíblicos de Hitchcock (1869)'}),
     'nl': ('Betekenis van de naam', 'onzeker', 'De betekenis van deze naam is niet met zekerheid bekend.', {'he': 'Hebreeuws', 'ar': 'Aramees', 'gr': 'Grieks', 'la': 'Latijn', 'pe': 'Perzisch', 'eg': 'Egyptisch', 'ak': 'Akkadisch'}, {'s': 'Woordenboek van Strong · STEPBible', 'h': 'Bijbelse namen van Hitchcock (1869)'}),
+    'pl': ('Znaczenie imienia', 'niepewne', 'Znaczenie tego imienia nie jest znane na pewno.', {'he': 'hebrajski', 'ar': 'aramejski', 'gr': 'grecki', 'la': 'łacina', 'pe': 'perski', 'eg': 'egipski', 'ak': 'akadyjski'}, {'s': 'Słownik Stronga · STEPBible', 'h': 'Imiona biblijne Hitchcocka (1869)'}),
 }
-QUOTE = {'de': ('„', '“'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+QUOTE = {'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}
 
 

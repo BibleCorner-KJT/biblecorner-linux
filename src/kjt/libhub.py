@@ -12,7 +12,7 @@ a stopped or interrupted download goes on from where it stopped."""
 import json, os, shutil
 from gi.repository import Gtk, Adw, GLib
 from .core import STORE, SET, NET, FILES, DATA, lang, read_file, run_bg, book_name, DEFAULT_BIBLES
-from .i18n import _
+from .i18n import _, nw
 from .downloads import DL
 
 CATS = [('bibles', 'Bibles', 'kjt-bible-symbolic', 'Read and search without the internet'),
@@ -26,7 +26,7 @@ STUDY = [('dict', 'Bible Dictionary', 'Every entry, and every place of the maps'
          ('maps', 'Bible Maps', 'The land in its real colours, the places and the story maps', 'maps', 'kjt-map-symbolic'),
          ('commentary', 'The Church Fathers on the Bible', 'Their commentary beside each chapter', 'fathers', 'kjt-cross-symbolic'),
          ('study', 'For the reader', 'Cross-references, the Greek and Hebrew words, the words of Christ in red', 'xref', 'kjt-bible-symbolic')]
-MAIN_LANGS = ['English', 'Arabic', 'Greek', 'Ancient Greek', 'Russian', 'Church Slavonic', 'Chinese', 'French', 'Hindi', 'Spanish', 'Tagalog', 'Filipino', 'German', 'Portuguese', 'Dutch']
+MAIN_LANGS = ['English', 'Arabic', 'Greek', 'Ancient Greek', 'Russian', 'Church Slavonic', 'Chinese', 'French', 'Hindi', 'Spanish', 'Tagalog', 'Filipino', 'German', 'Portuguese', 'Dutch', 'Polish']
 
 
 def size_of(path):
@@ -425,7 +425,7 @@ class LibHub(Gtk.Box):
             groups.append(g)
         # the summary
         g = Adw.PreferencesGroup()
-        row = Adw.ActionRow(title='<b>%s</b>' % esc('%d %s' % (have, _('items'))), use_markup=True,
+        row = Adw.ActionRow(title='<b>%s</b>' % esc('%d %s' % (have, nw(have, 'items'))), use_markup=True,
                             subtitle=esc(_('Space used') + ': ' + mb(tot) + ((' · ' + _('free') + ': ' + mb(free)) if free else '')))
         row.add_prefix(Gtk.Image(icon_name='drive-harddisk-symbolic', pixel_size=32))
         if have:
@@ -524,7 +524,7 @@ class LibHub(Gtk.Box):
         for tr in here_bibles():
             if q and q not in bible_name(tr).casefold():
                 continue
-            row = Adw.ActionRow(title=esc(bible_name(tr)), subtitle=esc('✓ %d %s' % (books_of.get(tr, 0), _('books'))), activatable=True, tooltip_text=_('Read'))
+            row = Adw.ActionRow(title=esc(bible_name(tr)), subtitle=esc('✓ %d %s' % (books_of.get(tr, 0), nw(books_of.get(tr, 0), 'books'))), activatable=True, tooltip_text=_('Read'))
             row.connect('activated', lambda *_a, tr=tr: self.read_bible(tr))
             row.add_suffix(self.btn('user-trash-symbolic', _('Delete from this computer'), lambda tr=tr: self.ask_delete(bible_name(tr), lambda: self.remove_bible(tr))))
             row.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
@@ -547,7 +547,7 @@ class LibHub(Gtk.Box):
             g.add(self.none_row(_('The list of Bibles to download comes with the internet.')))
         for lg in sorted(by_lang, key=lambda x: (MAIN_LANGS.index(x) if x in MAIN_LANGS else 99, x)):
             ex = Adw.ExpanderRow(title=esc(_(lg)), subtitle='%d' % len(by_lang[lg])); ex.add_css_class('kjt-lib-lang')
-            if q or lg == ({'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'ru': 'Russian', 'fr': 'French', 'es': 'Spanish', 'zh': 'Chinese', 'hi': 'Hindi', 'tl': 'Tagalog', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch'}).get(lang()):
+            if q or lg == ({'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'ru': 'Russian', 'fr': 'French', 'es': 'Spanish', 'zh': 'Chinese', 'hi': 'Hindi', 'tl': 'Tagalog', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch', 'pl': 'Polish'}).get(lang()):
                 ex.set_expanded(True)
             for tr, v in sorted(by_lang[lg], key=lambda x: (x[0] != DEFAULT_BIBLES.get(lang()), x[1][1])):
                 name = (v[1] or tr).rsplit(' · ', 1)[0]; nt = '(New Testament)' in name; name = name.replace(' (New Testament)', '')
@@ -588,11 +588,11 @@ class LibHub(Gtk.Box):
                 continue
             bk = sorted(b for b in os.listdir(p) if os.path.isdir(os.path.join(p, b)) and any(x.endswith('.mp3') for x in os.listdir(os.path.join(p, b))))
             nch = sum(len([x for x in os.listdir(os.path.join(p, b)) if x.endswith('.mp3')]) for b in bk)
-            ex = Adw.ExpanderRow(title=esc(name), subtitle=esc('✓ %d %s · %d %s · %s' % (len(bk), _('books'), nch, _('chapters'), mb(size_of(p)))))
+            ex = Adw.ExpanderRow(title=esc(name), subtitle=esc('✓ %d %s · %d %s · %s' % (len(bk), nw(len(bk), 'books'), nch, nw(nch, 'chapters'), mb(size_of(p)))))
             ex.add_suffix(self.btn('user-trash-symbolic', _('Delete all of these recordings'), lambda p=p, name=name: self.ask_delete(name, lambda: shutil.rmtree(p, ignore_errors=True))))
             for b in bk:
                 bp = os.path.join(p, b); nn = len([x for x in os.listdir(bp) if x.endswith('.mp3')])
-                row = Adw.ActionRow(title=esc(book_title(b, tr)), subtitle='%d %s · %s' % (nn, _('chapters'), mb(size_of(bp))))
+                row = Adw.ActionRow(title=esc(book_title(b, tr)), subtitle='%d %s · %s' % (nn, nw(nn, 'chapters'), mb(size_of(bp))))
                 row.add_suffix(self.btn('user-trash-symbolic', _('Delete from this computer'), lambda bp=bp, b=b, tr=tr: self.ask_delete(book_title(b, tr), lambda: shutil.rmtree(bp, ignore_errors=True))))
                 ex.add_row(row)
             g.add(ex); n += 1
@@ -629,7 +629,7 @@ class LibHub(Gtk.Box):
                     p = os.path.join(a, folder, b)
                     return len([f for f in os.listdir(p) if f.endswith('.mp3')]) if os.path.isdir(p) else 0
                 books = t['books']; nk = sum(1 for b in books if kept(b) >= len(books[b]['ch']))
-                ex = Adw.ExpanderRow(title=esc(name), subtitle=esc('%d %s · %s' % (len(books), _('book') if len(books) == 1 else _('books'), mb(t['bytes'])) + (' · ✓ %d %s' % (nk, _('on this device')) if nk else '')))
+                ex = Adw.ExpanderRow(title=esc(name), subtitle=esc('%d %s · %s' % (len(books), _('book') if len(books) == 1 else nw(len(books), 'books'), mb(t['bytes'])) + (' · ✓ %d %s' % (nk, _('on this device')) if nk else '')))
                 todo = {b: books[b]['ch'] for b in books if kept(b) < len(books[b]['ch'])}
                 if todo:
                     plan = {'audio': [{'tr': x['tr'], 'track': t['id'], 'name': x['name'], 'label': t['label'] if t['id'] else '', 'books': todo,
@@ -637,7 +637,7 @@ class LibHub(Gtk.Box):
                     ex.add_suffix(self.get_btn(plan, _('Download all') + ' (' + mb(sum(books[b]['bytes'] for b in todo)) + ')'))
                 for b in books:
                     k = kept(b); full = k >= len(books[b]['ch'])
-                    row = Adw.ActionRow(title=esc(book_title(b, tr_here)), subtitle=esc('%d %s · %s' % (len(books[b]['ch']), _('chapters'), mb(books[b]['bytes'])) + (' · ✓ ' + _('On This Device') if full else (' · %d ✓' % k if k else ''))))
+                    row = Adw.ActionRow(title=esc(book_title(b, tr_here)), subtitle=esc('%d %s · %s' % (len(books[b]['ch']), nw(len(books[b]['ch']), 'chapters'), mb(books[b]['bytes'])) + (' · ✓ ' + _('On This Device') if full else (' · %d ✓' % k if k else ''))))
                     if not full:
                         row.add_suffix(self.get_btn({'audio': [{'tr': x['tr'], 'track': t['id'], 'name': x['name'], 'label': t['label'] if t['id'] else '', 'books': {b: books[b]['ch']},
                                                                  'bname': book_title(b, tr_here), 'bnames': {b: book_title(b, tr_here)}}]}))
@@ -663,7 +663,7 @@ class LibHub(Gtk.Box):
     def father_sub(self, w, extra=''):
         n = len(w.get('works') or [])
         from .fathers import when
-        return ' · '.join(x for x in (when(w.get('when') or ''), '%d %s' % (n, _('work') if n == 1 else _('works')), extra) if x)
+        return ' · '.join(x for x in (when(w.get('when') or ''), '%d %s' % (n, _('work') if n == 1 else nw(n, 'works')), extra) if x)
 
     def here_fathers(self, g, st, flat=False):
         lp = os.path.join(FILES, 'library'); q = self.q(st); n = 0

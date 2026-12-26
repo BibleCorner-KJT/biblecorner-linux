@@ -311,7 +311,7 @@ final class DictPage implements Main.Page {
     static String make(JSONObject e) { return e.optString("h"); }
 
     /* 4.38: the meaning of every name, first in the entry (dictionary/names.json; names-<l>.json in that language) */
-    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt", "nl"};
+    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt", "nl", "pl"};
     static final String[][] NMW = {
         {"Meaning of the name", "uncertain", "The meaning of this name is not known for certain.", "Hebrew", "Aramaic", "Greek", "Latin", "Persian", "Egyptian", "Akkadian", "Strong's · STEPBible", "Hitchcock's Bible Names (1869)"},
         {"معنى الاسم", "غير مؤكد", "معنى هذا الاسم غير معروف على وجه اليقين.", "العبرية", "الآرامية", "اليونانية", "اللاتينية", "الفارسية", "المصرية", "الأكادية", "قاموس سترونغ · STEPBible", "قاموس هيتشكوك لأسماء الكتاب المقدس (1869)"},
@@ -324,7 +324,8 @@ final class DictPage implements Main.Page {
         {"Kahulugan ng pangalan", "hindi tiyak", "Hindi tiyak na alam ang kahulugan ng pangalang ito.", "Hebreo", "Arameo", "Griyego", "Latin", "Persiano", "Ehipsiyo", "Akkadiano", "Diksiyunaryo ni Strong · STEPBible", "Diksiyunaryo ng mga Pangalan sa Biblia ni Hitchcock (1869)"},
         {"Bedeutung des Namens", "unsicher", "Die Bedeutung dieses Namens ist nicht sicher bekannt.", "Hebräisch", "Aramäisch", "Griechisch", "Latein", "Persisch", "Ägyptisch", "Akkadisch", "Strongs Wörterbuch · STEPBible", "Hitchcocks Wörterbuch der biblischen Namen (1869)"},
         {"Significado do nome", "incerto", "O significado deste nome não é conhecido com certeza.", "hebraico", "aramaico", "grego", "latim", "persa", "egípcio", "acádio", "Dicionário de Strong · STEPBible", "Nomes bíblicos de Hitchcock (1869)"},
-        {"Betekenis van de naam", "onzeker", "De betekenis van deze naam is niet met zekerheid bekend.", "Hebreeuws", "Aramees", "Grieks", "Latijn", "Perzisch", "Egyptisch", "Akkadisch", "Woordenboek van Strong · STEPBible", "Bijbelse namen van Hitchcock (1869)"}
+        {"Betekenis van de naam", "onzeker", "De betekenis van deze naam is niet met zekerheid bekend.", "Hebreeuws", "Aramees", "Grieks", "Latijn", "Perzisch", "Egyptisch", "Akkadisch", "Woordenboek van Strong · STEPBible", "Bijbelse namen van Hitchcock (1869)"},
+        {"Znaczenie imienia", "niepewne", "Znaczenie tego imienia nie jest znane na pewno.", "hebrajski", "aramejski", "grecki", "łacina", "perski", "egipski", "akadyjski", "Słownik Stronga · STEPBible", "Imiona biblijne według Hitchcocka (1869)"}
     };
     static JSONObject nmData; static JSONArray nmS; static String nmLang;
     static String nameHtml(String id, String l) {
@@ -339,7 +340,7 @@ final class DictPage implements Main.Page {
             JSONArray r = nmData.getJSONArray("m").getJSONArray(E.getInt(id));
             int li = java.util.Arrays.asList(NML).indexOf(l); String[] W = NMW[li < 0 ? 0 : li];
             int si = r.optInt(0, -1); String m = si >= 0 && nmS != null ? nmS.optString(si) : "";
-            String[] q = l.equals("de") ? new String[]{"„", "“"} : l.equals("fr") ? new String[]{"« ", " »"} : (l.equals("ru") || l.equals("el") || l.equals("es") || l.equals("ar")) ? new String[]{"«", "»"} : new String[]{"“", "”"};
+            String[] q = l.equals("pl") ? new String[]{"„", "”"} : l.equals("de") ? new String[]{"„", "“"} : l.equals("fr") ? new String[]{"« ", " »"} : (l.equals("ru") || l.equals("el") || l.equals("es") || l.equals("ar")) ? new String[]{"«", "»"} : new String[]{"“", "”"};
             StringBuilder h = new StringBuilder("<blockquote><small><b>").append(K.esc(W[0])).append("</b></small><br>");
             if (m.length() > 0) h.append("<big>").append(K.esc(m.contains(":") || m.contains("：") ? m : q[0] + m + q[1])).append("</big>").append(r.optInt(5) == 1 ? "" : " <small><i>(" + K.esc(W[1]) + ")</i></small>");
             else h.append(K.esc(W[2]));

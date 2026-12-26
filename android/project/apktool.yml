@@ -12,8 +12,8 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 4660
-  versionName: "4.66"
+  versionCode: 4670
+  versionName: "4.67"
 resourcesAreCompressed: false
 sharedLibrary: false
 sparseResources: false
