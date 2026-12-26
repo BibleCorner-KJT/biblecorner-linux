@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.64" date="2026-12-26"><description><p>A small, pale cross beside the number of each verse the Church Fathers speak of: tap it to read what they say, without choosing the verse. It can be turned off in the menu. In the Russian and Greek Bibles the commentary now stands at the right verse, also in the Psalms.</p></description></release>
     <release version="4.63" date="2026-12-25"><description><p>In Arabic: the names on the Living Atlas are written properly, verse numbers such as 20:19-31 keep their order, and the app no longer stops at the start on phones that show no window buttons. New pictures of the app.</p></description></release>
     <release version="4.62" date="2026-12-25"><description><p>The hymns of Christmas and Pascha among the prayers, and on Today with God in their season. The Greek Bible is complete: about 700 verses that were missing are back, with the whole book of Nehemiah. A new topic in the Church Fathers: The Fathers and Judaism.</p></description></release>
     <release version="4.61" date="2026-12-25">

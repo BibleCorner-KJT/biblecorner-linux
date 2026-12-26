@@ -598,6 +598,7 @@ class BiblePage(Gtk.Box):
         tag('title', family=serif, weight=Pango.Weight.BOLD, scale=1.45 * fs, pixels_below_lines=16, foreground=paper.colour('title', '#e9c8f0', '#3e093f'))
         tag('vn', rise=5 * Pango.SCALE, scale=0.62 * fs, foreground=paper.colour('vn', '#5fc4b5', '#2b8a7e'), weight=Pango.Weight.BOLD)
         tag('vt', family=serif, scale=fs)
+        tag('cm', rise=4 * Pango.SCALE, scale=0.76 * fs, foreground='#a58a4a' if dark else '#c0a35c'); tag('cmv')   # 4.64: the pale cross of a verse with commentary
         tag('cmpar', family=NASKH, scale=(1.0 if ar else 1.2) * fs, style=Pango.Style.NORMAL, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'))
         tag('cmp', family='Serif', scale=(0.8 if ar else 0.95) * fs, foreground=paper.colour('soft', '#b9a9c2', '#6d5f74'), style=Pango.Style.ITALIC)
         tag('note', scale=0.8 * fs, foreground='#e0b040' if dark else '#9c6b00')
@@ -647,9 +648,13 @@ class BiblePage(Gtk.Box):
         from .core import bible_lang as _bl, canon as _canon
         ms_lang, ms_book = (_bl(self.tr) or '') if SET.get('measure_words') is not False else '', _canon(self.book)
         self.vpos, self.vnum, self.vend = [], [], []
+        from .commentary import marked
+        cm = marked(self.tr, _canon(self.book), self.ch) if SET.get('fathers_marks') is not False else ()
         for v, text in rows:
             start = buf.get_char_count()
-            buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
+            buf.insert_with_tags_by_name(end(), ' %d' % v if v in cm else ' %d ' % v, 'vn')
+            if v in cm:   # 4.64: the Church Fathers speak of this verse: a tap on the cross opens it
+                buf.insert_with_tags_by_name(end(), ' ☦ ', 'cm'); buf.apply_tag_by_name('cmv', buf.get_iter_at_offset(start + 1), end())
             s2 = buf.get_char_count()
             whole = re.sub(r'<[^>]+>', '', text).strip(); plain = bare(whole) if ar else whole
             buf.insert_with_tags_by_name(end(), plain, 'vt')
@@ -764,7 +769,7 @@ class BiblePage(Gtk.Box):
         tv.add_css_class('kjt-bible')
         tv.set_direction(Gtk.TextDirection.RTL if bible_dir(self.tr) else Gtk.TextDirection.LTR)
         buf = tv.get_buffer(); vt = self.view.get_buffer().get_tag_table()
-        for nm in ('title', 'vn', 'vt'):
+        for nm in ('title', 'vn', 'vt', 'cm', 'cmv'):
             src = vt.lookup(nm)
             if src is None:
                 continue
@@ -779,9 +784,14 @@ class BiblePage(Gtk.Box):
         buf.insert_with_tags_by_name(end(), '%s %d\n' % (book_name(b, tr=self.tr), c), 'title')
         starts = []
         marks = STUDY.in_chapter(self.tr, b, c)
+        from .commentary import marked
+        from .core import canon as _canon
+        cm = marked(self.tr, _canon(b), c) if SET.get('fathers_marks') is not False else ()
         for v, txt in rows:
             starts.append((end().get_offset(), v))
-            buf.insert_with_tags_by_name(end(), ' %d ' % v, 'vn')
+            buf.insert_with_tags_by_name(end(), ' %d' % v if v in cm else ' %d ' % v, 'vn')
+            if v in cm:
+                buf.insert_with_tags_by_name(end(), ' ☦ ', 'cm'); buf.apply_tag_by_name('cmv', buf.get_iter_at_offset(starts[-1][0] + 1), end())
             t0 = end().get_offset()
             from .richtext import bare as _bare, NASKH as _NK
             pt = re.sub(r'<[^>]+>', '', txt).strip()
@@ -815,6 +825,8 @@ class BiblePage(Gtk.Box):
                     v, so = vv, o
             if not v:
                 return
+            if any(t.get_property('name') == 'cmv' for t in it.get_tags()):   # 4.64
+                self.open_verse_fathers(b, c, v); return
             try:
                 r = tv.get_iter_location(tv.get_buffer().get_iter_at_offset(so))
                 wx, wy = tv.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, r.x, r.y)
@@ -1005,6 +1017,10 @@ class BiblePage(Gtk.Box):
                 if nm.startswith('ms:'):
                     from . import measures
                     measures.card(self.win, self.view, x, y, nm[3:]); return
+                if nm == 'cmv':
+                    v = self.verse_at(x, y)
+                    if v:
+                        self.open_verse_fathers(self.book, self.ch, v); return
                 if nm in ('note', 'notetext'):
                     v = self.verse_at(x, y)
                     if v:
@@ -1014,10 +1030,21 @@ class BiblePage(Gtk.Box):
             return
         self.tap(v, g.get_current_event_state() if g else 0)
 
+    def open_verse_fathers(self, b, c, v):
+        """4.64: what the Church Fathers say on one verse, without choosing the verse"""
+        self.cm_at = (b, c, v)
+        if self.hf_btn.get_active() and self.osv.get_show_sidebar() and self.side.get_visible_child_name() == 'hf':
+            self.show_fathers()
+        elif self.hf_btn.get_active():
+            self.side_show('hf')
+        else:
+            self.hf_btn.set_active(True)
+
     def tap(self, v, st=0):
         """as on the website: click the first verse, then the last one, and everything between is chosen.
         Click the chosen verse again to let it go; another verse after a range makes the range reach it.
         Shift+click: from the first chosen verse to this one. Ctrl+click: add or take away one verse."""
+        self.cm_at = None
         anchor = getattr(self, 'anchor', 0)
         if st & Gdk.ModifierType.SHIFT_MASK and self.sel and anchor:
             a, b = min(anchor, v), max(anchor, v)
@@ -1319,11 +1346,12 @@ class BiblePage(Gtk.Box):
         if strip:
             self.info.append(strip)
         d = read_file('fathers/%s.json.gz' % canon(self.book))
-        n = len((d or {}).get('e', {}).get(str(self.ch), [])) if d else 0
+        from .commentary import sayings
+        n = len(sayings(d, self.tr, canon(self.book), self.ch)) if d else 0
         if n:
             b = Gtk.Button(label='☦ ' + _('The Church Fathers on this chapter: %d') % n, halign=Gtk.Align.START); b.add_css_class('flat')
             b.get_child().set_wrap(True); b.get_child().set_xalign(0)   # 2.36: wraps on a phone instead of widening the page
-            b.connect('clicked', lambda *_: (setattr(self, 'sel', []), self.mark_selection(), self.hf_btn.set_active(True), self.side_show('hf')))
+            b.connect('clicked', lambda *_: (setattr(self, 'sel', []), setattr(self, 'cm_at', None), self.mark_selection(), self.hf_btn.set_active(True), self.side_show('hf')))
             self.info.append(b)
         self.info.set_visible(bool(self.info.get_first_child()))
 
@@ -1599,29 +1627,32 @@ class BiblePage(Gtk.Box):
         self.osv.set_show_sidebar(False)
 
     def side_closed(self, *_):
+        if not self.osv.get_show_sidebar():
+            self.cm_at = None
         if not self.osv.get_show_sidebar() and self.hf_btn.get_active():
             self.hf_btn.set_active(False)
 
     def show_fathers(self):
-        code = canon(self.book)
+        from .commentary import sayings
+        bk, ch, only = getattr(self, 'cm_at', None) or (self.book, self.ch, 0)   # 4.64: one verse, from its cross
+        code = canon(bk)
         d = read_file('fathers/%s.json.gz' % code)
         names = (STORE.kv('info') or {}).get('fathers', {})
-        h = ['<h2>%s %d</h2>' % (book_name(self.book, tr=self.tr), self.ch)]
+        h = ['<h2>%s %d%s</h2>' % (book_name(bk, tr=self.tr), ch, ((',' if lang() == 'de' else ':') + str(only)) if only else '')]
         if d is None:
             h.append(_h('<p>The Church Fathers\' commentary is not on this computer yet. Open Downloads to keep it.</p>'))
         else:
-            want = set(self.sel)
+            want = {only} if only else set(self.sel)
             rows = []
-            for r in d['e'].get(str(self.ch), []):
-                v1, v2 = int(r[0]), int(r[1]) or int(r[0])
-                if want and not any(v1 <= w <= max(v1, v2) or v1 == 0 for w in want):
+            for v1, v2, r in sayings(d, self.tr, code, ch):
+                if want and not any(v1 <= w <= v2 or (v1 == 0 and not only) for w in want):
                     continue
                 a = d['a'][r[2]] if r[2] < len(d['a']) else ''
                 rows.append((v1, v2, (names.get(a) or [a, '', 9999])[2], a, d['s'][r[3]] if r[3] < len(d['s']) else '', r[4]))
             rows.sort(key=lambda x: (x[0], x[1], x[2]))
             if not rows:
                 h.append(_h('<p>The Fathers say nothing on this verse in the writings we have.</p>' if want else '<p>Nothing from the Fathers on this chapter in the writings we have.</p>'))
-            elif want:
+            elif want and not only:
                 h.append(_h('<p><small>On the verses you chose. Clear the choice to see the whole chapter.</small></p>'))
             for v1, v2, _o, a, src, q in rows:
                 nm, yrs, _y = names.get(a) or [a, '', 9999]
@@ -1632,7 +1663,7 @@ class BiblePage(Gtk.Box):
                 h.append('<h3>%s</h3><p><small>%s%s</small></p><blockquote>%s</blockquote><p><small>%s</small></p>' % (esc(_(nm)), (esc(yrs) + ' · ') if yrs else '', vv, esc(q), esc(src)))
         try:
             from .library import commentaries_html
-            h.append(commentaries_html(self.book, self.ch, sorted(set(self.sel))))
+            h.append(commentaries_html(bk, ch, [only] if only else sorted(set(self.sel))))
         except Exception as e:
             print('library side', e)
         html_into(self.hf_view, ''.join(h), self.on_link, 0.95)

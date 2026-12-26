@@ -12,7 +12,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.63'
+VERSION = '4.64'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -456,7 +456,7 @@ class Window(Adw.ApplicationWindow):
                 fb.append(tile(icon, label if label.startswith('A') and len(label) == 2 else _(label), fn, close=not label.startswith('A') or len(label) != 2))
             box.append(fb)
             sw = Adw.PreferencesGroup()
-            for key, label, default in (('cont', 'Continuous reading', False), ('pics', 'Pictures beside the text', True)):
+            for key, label, default in (('cont', 'Continuous reading', False), ('pics', 'Pictures beside the text', True), ('fathers_marks', 'Mark verses with commentary', True)):
                 r = Adw.SwitchRow(title=_(label)); r.set_active(SET.get(key) is True if not default else SET.get(key) is not False)
                 r.connect('notify::active', lambda row, _p, k=key: bp.set_option(k, row.get_active())); sw.add(r)
             box.append(sw)

@@ -270,6 +270,7 @@ final class BiblePage implements Main.Page {
             else s.append("\n").append(T.t("This chapter is not on this phone yet. With the internet it opens from the website; or open the menu, then Downloads, to keep this Bible.")).append("\n");
         }
         int pos = -1;
+        final TreeSet<Integer> cms = Commentary.marked(tr, Db.canon(book), ch);
         for (Object[] r : rows) {
             final int v = (Integer) r[0];
             int start = s.length();
@@ -277,6 +278,14 @@ final class BiblePage implements Main.Page {
             s.append(" ").append(String.valueOf(v)).append(" ");
             s.setSpan(new SuperscriptSpan(), start, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.6f), start, s.length(), 0);
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), start, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), start, s.length(), 0);
+            int cr = -1; if (cms.contains(v)) {   /* 4.64: the Church Fathers speak of this verse: a tap on the cross (or the number) opens it */
+                int c0 = s.length(); s.append("\u2626 "); cr = s.length();
+                s.setSpan(new K.CrossSpan(), c0, c0 + 1, 0); s.setSpan(new SuperscriptSpan(), c0, cr, 0); s.setSpan(new RelativeSizeSpan(0.66f), c0, cr, 0); s.setSpan(new ForegroundColorSpan(K.dark() ? 0xffa58a4a : 0xffc4ab6c), c0, cr, 0);
+                s.setSpan(new ClickableSpan() {
+                    public void onClick(View w) { fathers(book, ch, v); }
+                    public void updateDrawState(TextPaint p) { p.setUnderlineText(false); }
+                }, start, cr, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
             int t0 = s.length();
             String plain = K.strip((String) r[1]);
             String shown = K.bare(plain);   // 4.48: without the vowel marks, when chosen in Settings
@@ -316,7 +325,7 @@ final class BiblePage implements Main.Page {
             s.setSpan(new ClickableSpan() {
                 public void onClick(View w) { choose(v); }
                 public void updateDrawState(TextPaint p) { p.setUnderlineText(false); }
-            }, start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }, cr < 0 ? start : cr, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             vpos.add(new int[]{v, start, s.length()});
             s.append(other.isEmpty() ? " " : "\n\n");
         }
@@ -370,11 +379,20 @@ final class BiblePage implements Main.Page {
         s.append(K.bookName(nb, tr)).append(" ").append(String.valueOf(nc)).append("\n");
         s.setSpan(new RelativeSizeSpan(1.45f), 0, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0); s.setSpan(new ForegroundColorSpan(K.brand()), 0, s.length(), 0);
         Map<Integer, JSONObject> marks = Study.inChapter(tr, nb, nc);
+        final TreeSet<Integer> cms = Commentary.marked(tr, Db.canon(nb), nc);
         for (Object[] r : rows) {
             final int v = (Integer) r[0];
             final int a = s.length(); s.append(" ").append(String.valueOf(v)).append(" ");
             s.setSpan(new SuperscriptSpan(), a, s.length(), 0); s.setSpan(new RelativeSizeSpan(0.6f), a, s.length(), 0);
             s.setSpan(new ForegroundColorSpan(K.dark() ? 0xff5fc4b5 : 0xff2b8a7e), a, s.length(), 0); s.setSpan(new StyleSpan(Typeface.BOLD), a, s.length(), 0);
+            int cr = -1; if (cms.contains(v)) {   /* 4.64: the Church Fathers speak of this verse: a tap on the cross (or the number) opens it */
+                int c0 = s.length(); s.append("\u2626 "); cr = s.length();
+                s.setSpan(new K.CrossSpan(), c0, c0 + 1, 0); s.setSpan(new SuperscriptSpan(), c0, cr, 0); s.setSpan(new RelativeSizeSpan(0.66f), c0, cr, 0); s.setSpan(new ForegroundColorSpan(K.dark() ? 0xffa58a4a : 0xffc4ab6c), c0, cr, 0);
+                s.setSpan(new ClickableSpan() {
+                    public void onClick(View w) { fathers(nb, nc, v); }
+                    public void updateDrawState(TextPaint p) { p.setUnderlineText(false); }
+                }, a, cr, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
             int t0 = s.length();
             s.append(K.bare(K.strip((String) r[1])));
             // 4.29: its bookmarks in their colours, as in the chapter above
@@ -395,7 +413,7 @@ final class BiblePage implements Main.Page {
                     keepAt = Math.max(0, y); go(nb, nc, v);
                 }
                 public void updateDrawState(TextPaint p) { p.setUnderlineText(false); }
-            }, a, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }, cr < 0 ? a : cr, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.append(" ");
         }
         tv.setText(s, TextView.BufferType.SPANNABLE);
@@ -1062,6 +1080,7 @@ final class BiblePage implements Main.Page {
     }
     boolean picsOn() { return "1".equals(K.get("pics", "1")); }
     void setCont(boolean on) { K.put("cont", on ? "1" : "0"); draw(true, 0); }
+    void setFathersMarks(boolean on) { K.put("fathersMarks", on ? "1" : "0"); draw(true, 0); }
     void setPics(boolean on) { K.put("pics", on ? "1" : "0"); ppBar(); }
     void textSize(float f) { size = Math.max(0.7f, Math.min(2.4f, size * f)); K.putf("size", size); draw(true, 0); }
 
@@ -1078,26 +1097,29 @@ final class BiblePage implements Main.Page {
     }
 
     // ---------- the Church Fathers on this chapter ----------
-    void fathers() {
+    void fathers() { fathers(book, ch, 0); }
+    /** only > 0: what they say on that one verse (4.64) */
+    void fathers(String book, int ch, int only) {
         StringBuilder h = new StringBuilder();
         Object o = Db.get().readJson("fathers/" + Db.canon(book) + ".json.gz");
         JSONObject names = K.info().optJSONObject("fathers");
         if (!(o instanceof JSONObject)) h.append(T.t("<p>The Church Fathers' commentary is not on this phone yet. Open the menu, then Downloads.</p>"));
         else try {
             JSONObject d = (JSONObject) o;
-            JSONArray items = d.getJSONObject("e").optJSONArray("" + ch), au = d.getJSONArray("a"), src = d.getJSONArray("s");
-            List<JSONArray> rows = new ArrayList<>();
-            if (items != null) for (int i = 0; i < items.length(); i++) {
-                JSONArray r = items.getJSONArray(i); int v1 = r.getInt(0), v2 = Math.max(r.getInt(1), v1);
-                boolean ok = sel.isEmpty() || v1 == 0;
-                for (int w : sel) if (w >= v1 && w <= v2) ok = true;
-                if (ok) rows.add(r);
+            JSONArray au = d.getJSONArray("a"), src = d.getJSONArray("s");
+            List<Object[]> rows = new ArrayList<>();
+            for (Object[] x : Commentary.sayings(d, tr, Db.canon(book), ch)) {
+                int v1 = (Integer) x[0], v2 = (Integer) x[1];
+                boolean ok = only > 0 ? only >= v1 && only <= v2 && v1 > 0 : sel.isEmpty() || v1 == 0;
+                if (only == 0) for (int w : sel) if (w >= v1 && w <= v2) ok = true;
+                if (ok) rows.add(x);
             }
-            if (rows.isEmpty()) h.append("<p>").append(T.t(sel.isEmpty() ? "Nothing from the Fathers on this chapter in the writings we have." : "The Fathers say nothing on this verse in the writings we have.")).append("</p>");
-            else if (!sel.isEmpty()) h.append(T.t("<p><small>On the verses you chose.</small></p>"));
-            for (JSONArray r : rows) {
+            if (rows.isEmpty()) h.append("<p>").append(T.t(only == 0 && sel.isEmpty() ? "Nothing from the Fathers on this chapter in the writings we have." : "The Fathers say nothing on this verse in the writings we have.")).append("</p>");
+            else if (only == 0 && !sel.isEmpty()) h.append(T.t("<p><small>On the verses you chose.</small></p>"));
+            for (Object[] x : rows) {
+                JSONArray r = (JSONArray) x[2];
                 String a = au.optString(r.getInt(2)); JSONArray nm = names != null ? names.optJSONArray(a) : null;
-                int v1 = r.getInt(0), v2 = Math.max(r.getInt(1), v1);
+                int v1 = (Integer) x[0], v2 = (Integer) x[1];
                 String s = src.optString(r.getInt(3)); if (s.contains("Catena Aurea")) s = T.t("from the Catena Aurea");
                 h.append("<h3>").append(K.esc(T.t(nm != null ? nm.optString(0) : a))).append("</h3><p><small>")
                  .append(nm != null && nm.optString(1).length() > 0 ? K.esc(nm.optString(1)) + " · " : "")
@@ -1105,7 +1127,7 @@ final class BiblePage implements Main.Page {
                  .append(K.esc(r.getString(4).replaceFirst("^\\(in loco\\.?\\)\\s*", ""))).append("</i></blockquote><p><small>").append(K.esc(s)).append("</small></p>");
             }
         } catch (Throwable t) { h.append(T.t("<p>Could not read the commentary.</p>")); }
-        sheet(T.t("The Church Fathers") + " · " + K.bookName(book, tr) + " " + ch, h.toString());
+        sheet(T.t("The Church Fathers") + " · " + K.bookName(book, tr) + " " + ch + (only > 0 ? K.cv() + only : ""), h.toString());
     }
 
     /** a panel that slides up with a text */

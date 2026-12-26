@@ -49,6 +49,7 @@ final class MorePage implements Main.Page {
             LinearLayout sw = K.cardIn(m, box);
             toggle(sw, T.t("Continuous reading"), bp.contOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setCont(on); } });
             toggle(sw, T.t("Pictures beside the text"), bp.picsOn(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setPics(on); } });
+            toggle(sw, T.t("Mark verses with commentary"), Commentary.on(), new android.widget.CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(android.widget.CompoundButton b, boolean on) { bp.setFathersMarks(on); } });
         }
         section(T.t("Read and learn"));
         grid(new Object[][]{
