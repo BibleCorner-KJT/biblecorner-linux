@@ -10,7 +10,7 @@ from . import picture
 
 LANGS = [('en', 'English', 'eng-kjv', 'VERSE OF THE DAY'), ('ar', 'العربية', 'arb-vd', 'آية اليوم'), ('el', 'Ελληνικά', 'grcorth', 'ΕΔΑΦΙΟ ΤΗΣ ΗΜΕΡΑΣ'),
          ('ru', 'Русский', 'russyn', 'СТИХ ДНЯ'), ('zh', '中文', 'cmn-cu89s', '每日经文'), ('fr', 'Français', 'fraLSG', 'VERSET DU JOUR'),
-         ('hi', 'हिन्दी', 'hin2017', 'आज का वचन'), ('es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'), ('tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'), ('de', 'Deutsch', 'deu1912', 'VERS DES TAGES'), ('pt', 'Português', 'porbrbsl', 'VERSÍCULO DO DIA'), ('nl', 'Nederlands', 'nldsv', 'VERS VAN DE DAG'), ('pl', 'Polski', 'polgdanska', 'WERSET DNIA'), ('id', 'Bahasa Indonesia', 'indayt', 'AYAT HARI INI'), ('sv', 'Svenska', 'swe1917', 'DAGENS VERS'), ('bn', 'বাংলা', 'benirv', 'আজকের পদ'), ('ur', 'اردو', 'urdgvu', 'آج کی آیت'), ('fa', 'فارسی', 'pesOPV', 'آیهٔ روز'), ('sw', 'Kiswahili', 'swhonen', 'MSTARI WA SIKU')]
+         ('hi', 'हिन्दी', 'hin2017', 'आज का वचन'), ('es', 'Español', 'spaRV1909', 'VERSÍCULO DEL DÍA'), ('tl', 'Tagalog', 'tglulb', 'TALATA NG ARAW'), ('de', 'Deutsch', 'deu1912', 'VERS DES TAGES'), ('pt', 'Português', 'porbrbsl', 'VERSÍCULO DO DIA'), ('nl', 'Nederlands', 'nldsv', 'VERS VAN DE DAG'), ('pl', 'Polski', 'polgdanska', 'WERSET DNIA'), ('id', 'Bahasa Indonesia', 'indayt', 'AYAT HARI INI'), ('sv', 'Svenska', 'swe1917', 'DAGENS VERS'), ('bn', 'বাংলা', 'benirv', 'আজকের পদ'), ('ur', 'اردو', 'urdgvu', 'آج کی آیت'), ('fa', 'فارسی', 'pesOPV', 'آیهٔ روز'), ('sw', 'Kiswahili', 'swhonen', 'MSTARI WA SIKU'), ('ro', 'Română', 'ronbtf', 'VERSETUL ZILEI')]
 
 
 def bg(fn, done):

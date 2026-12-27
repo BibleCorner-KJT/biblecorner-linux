@@ -137,8 +137,9 @@ NMW = {
     'ur': ('نام کا مطلب', 'یقینی نہیں', 'اِس نام کا مطلب یقین سے معلوم نہیں۔', {'he': 'عبرانی', 'ar': 'اَرامی', 'gr': 'یونانی', 'la': 'لاطینی', 'pe': 'فارسی', 'eg': 'مصری', 'ak': 'اکادی'}, {'s': 'اسٹرانگ کی لغت · STEPBible', 'h': 'ہچکاک کے بائبلی نام (1869)'}),
     'fa': ('معنای نام', 'نامعلوم', 'معنای این نام به‌یقین دانسته نیست.', {'he': 'عبری', 'ar': 'ارامی', 'gr': 'یونانی', 'la': 'لاتین', 'pe': 'فارسی', 'eg': 'مصری', 'ak': 'اکدی'}, {'s': 'فرهنگ استرانگ · STEPBible', 'h': 'نام‌های کتاب مقدسی هیچکاک (1869)'}),
     'sw': ('Maana ya jina', 'si hakika', 'Maana ya jina hili haijulikani kwa hakika.', {'he': 'Kiebrania', 'ar': 'Kiaramu', 'gr': 'Kiyunani', 'la': 'Kilatini', 'pe': 'Kiajemi', 'eg': 'Kimisri', 'ak': 'Kiakadi'}, {'s': 'Kamusi ya Strong · STEPBible', 'h': 'Majina ya Biblia ya Hitchcock (1869)'}),
+    'ro': ('Înțelesul numelui', 'nesigur', 'Înțelesul acestui nume nu este cunoscut cu siguranță.', {'he': 'Ebraică', 'ar': 'Aramaică', 'gr': 'Greacă', 'la': 'Latină', 'pe': 'Persană', 'eg': 'Egipteană', 'ak': 'Acadiană'}, {'s': 'Dicționarul lui Strong · STEPBible', 'h': 'Numele biblice ale lui Hitchcock (1869)'}),
 }
-QUOTE = {'fa': ('«', '»'), 'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+QUOTE = {'ro': ('„', '”'), 'fa': ('«', '»'), 'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}
 
 
