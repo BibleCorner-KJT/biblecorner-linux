@@ -221,7 +221,9 @@ final class DictPage implements Main.Page {
             StringBuilder s = new StringBuilder(e.optString("t")); JSONArray k = e.optJSONArray("k"); if (k != null) for (int i = 0; i < k.length(); i++) s.append(' ').append(k.optString(i));
             e.put("_s", fold(s.toString()));
         } catch (Throwable t) {}
-        Collections.sort(E, new Comparator<JSONObject>() { public int compare(JSONObject a, JSONObject b) { return a.optString("t").compareToIgnoreCase(b.optString("t")); } });
+        int n = 0; for (int i = 0; i < 60 && i < E.size(); i++) if (E.get(i).optString("t", " ").compareTo("\u0250") > 0) n++;
+        final boolean own = n > 30;   // 4.70: in a language with its own script, the names in that script come first
+        Collections.sort(E, new Comparator<JSONObject>() { public int compare(JSONObject a, JSONObject b) { if (own) { boolean x = a.optString("t").compareTo("\u0250") < 0, y = b.optString("t").compareTo("\u0250") < 0; if (x != y) return x ? 1 : -1; } return a.optString("t").compareToIgnoreCase(b.optString("t")); } });
         return E;
     }
 

@@ -176,7 +176,9 @@ def entries(l=None):
     E += [e for e in people_entries(l, E) if e['id'] not in have]
     for e in E:
         e['_s'] = fold(e['t'] + ' ' + ' '.join(e.get('k') or []))
-    E.sort(key=lambda e: e['t'].casefold())
+    # 4.70: in a language with its own script, the names in that script come first
+    own = sum(e['t'][:1] > '\u0250' for e in (d.get('entries') or [])[:60]) > 30
+    E.sort(key=lambda e: (own and e['t'][:1] < '\u0250', e['t'].casefold()))
     _cache[l] = E
     return E
 
