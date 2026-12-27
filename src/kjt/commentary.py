@@ -38,6 +38,18 @@ def vmap(tr, code, c, v):
     return c, v
 
 
+def vback(tr, code, c, v):
+    """4.68: the other way: this Bible's chapter and verse in the King James numbers (the cross-references and the original words count so); verse 0: the title"""
+    d = _data()
+    for r in d['vers'].get(d['schemes'].get(tr, ''), []):
+        if r[0] == code and r[4] == c and r[5] <= v <= r[5] + r[3] - r[2]:
+            return r[1], r[2] + v - r[5]
+    for r in d['vers'].get(d['schemes'].get(tr, ''), []):   # the title of a Psalm, counted as its first verses
+        if r[0] == code and r[4] == c and r[2] == 1 and v < r[5]:
+            return r[1], 0
+    return c, v
+
+
 def sayings(d, tr, code, ch):
     """[(first verse, last verse, row)] of the commentary file d on this chapter of this Bible; verse 0: the whole chapter"""
     out = []

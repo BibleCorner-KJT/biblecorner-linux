@@ -56,6 +56,8 @@ PPW = {
     'pt': ('pessoa', 'pessoas', 'lugar', 'lugares', ' e ', ' neste capítulo'),
     'nl': ('persoon', 'personen', 'plaats', 'plaatsen', ' en ', ' in dit hoofdstuk'),
     'pl': ('osoba', 'osoby', 'miejsce', 'miejsca', ' i ', ' w tym rozdziale'),
+    'id': ('orang', 'orang', 'tempat', 'tempat', ' dan ', ' dalam pasal ini'),
+    'sv': ('person', 'personer', 'plats', 'platser', ' och ', ' i det här kapitlet'),
     'ar': ('الأشخاص', 'الأماكن', 'في هذا الأصحاح'), 'el': ('Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'), 'ru': ('Люди', 'Места', 'в этой главе'),
     'hi': ('लोग', 'स्थान', 'इस अध्याय में'), 'tl': ('Mga tao', 'Mga lugar', 'sa kabanatang ito'), 'zh': ('人物', '地点', '本章中')}
 
@@ -1569,21 +1571,26 @@ class BiblePage(Gtk.Box):
             return ref, '', None
         b, c, v1 = m.group(1), int(m.group(2)), int(m.group(3)); v2 = int(m.group(4) or v1)
         tr = self.tr if STORE.find_book(self.tr, b) else next((t for t in STORE.bibles() if STORE.find_book(t, b)), None)
-        rows = STORE.passage(tr, b, c, v1, c, v2) if tr else []
+        from .commentary import vmap
+        k, k1 = c, v1; (c, v1), (c2, v2) = vmap(tr or self.tr, b, c, v1), vmap(tr or self.tr, b, c, v2)   # 4.68: in this Bible's own numbers
+        rows = STORE.passage(tr, b, c, v1, c2, v2) if tr else []
+        v2 = v2 if c2 == c else v1
         label = ref_fix('%s %d:%d%s' % (book_name(b, tr=tr or self.tr), c, v1, '–%d' % v2 if v2 > v1 else ''), tr=tr or self.tr)
-        return label, ' '.join(re.sub(r'<[^>]+>', '', r[2]).strip() for r in rows), '#/p/kjva/%s/%d/%d' % (b, c, v1)
+        return label, ' '.join(re.sub(r'<[^>]+>', '', r[2]).strip() for r in rows), '#/p/kjva/%s/%d/%d' % (b, k, k1)
 
     def show_xref(self):
+        from .commentary import vback
+        kv = lambda v: '%d:%d' % vback(self.tr, canon(self.book), int(self.ch), v)
         d = read_file('xref/%s.json' % canon(self.book))
         h = ['<h2>%s %d</h2>' % (esc(book_name(self.book, tr=self.tr)), self.ch)]
         if d is None:
             h.append(_h('<p>The cross-references are not on this computer yet. Open Downloads and bring everything up to date.</p>'))
         else:
-            verses = sorted(self.sel) if self.sel else [v for v in self.vnum if '%d:%d' % (self.ch, v) in d]
+            verses = sorted(self.sel) if self.sel else [v for v in self.vnum if kv(v) in d]
             if not self.sel:
                 h.append(_h('<p><small>The whole chapter. Choose a verse to see only its own.</small></p>'))
             for v in verses:
-                refs = d.get('%d:%d' % (self.ch, v)) or []
+                refs = d.get(kv(v)) or []
                 h.append('<h3>v. %d</h3>' % v)
                 if not refs:
                     h.append(_h('<p><small>None.</small></p>'))
@@ -1602,7 +1609,9 @@ class BiblePage(Gtk.Box):
             h.append(_h('<p>Choose a verse (click it) to see its words in the original language.</p>'))
         else:
             for v in sorted(self.sel)[:6]:
-                ws = (d.get(str(self.ch)) or {}).get(str(v)) or []
+                from .commentary import vback
+                kc, k1 = vback(self.tr, canon(self.book), int(self.ch), v)
+                ws = (d.get(str(kc)) or {}).get(str(k1)) or []
                 h.append(ref_fix('<h3>%s %d:%d</h3>' % (esc(book_name(self.book, tr=self.tr)), self.ch, v), tr=self.tr))
                 if not ws:
                     h.append(_h('<p><small>Not available for this verse.</small></p>'))

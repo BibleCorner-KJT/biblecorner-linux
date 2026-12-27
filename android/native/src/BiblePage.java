@@ -202,6 +202,9 @@ final class BiblePage implements Main.Page {
         String code = codeFor(name);
         String b = Db.get().findBook(tr, code);
         if (b == null) for (String t : Db.get().bibles()) { b = Db.get().findBook(t, code); if (b != null) { tr = t; break; } }
+        if ("kjva".equals(withTr)) {   // 4.68: the links of the website and of the app count as the King James Bible does: Psalm 23 is Psalm 22 in the Russian Bible
+            int[] n = Commentary.map(Commentary.scheme(tr), b != null ? b : code, c, Math.max(1, v)); c = n[0]; if (v > 0) v = n[1];
+        }
         go(b != null ? b : code, c, v);
     }
 
@@ -533,6 +536,8 @@ final class BiblePage implements Main.Page {
             case "pt": w = new String[]{"pessoa", "pessoas", "lugar", "lugares", " e ", " neste capítulo"}; break;
             case "nl": w = new String[]{"persoon", "personen", "plaats", "plaatsen", " en ", " in dit hoofdstuk"}; break;
             case "pl": w = new String[]{"osoba", "osoby", "miejsce", "miejsca", " i ", " w tym rozdziale"}; break;
+            case "id": w = new String[]{"orang", "orang", "tempat", "tempat", " dan ", " dalam pasal ini"}; break;
+            case "sv": w = new String[]{"person", "personer", "plats", "platser", " och ", " i det här kapitlet"}; break;
             case "de": w = new String[]{"Person", "Personen", "Ort", "Orte", " und ", " in diesem Kapitel"}; break;
             default: w = new String[]{"person", "people", "place", "places", " & ", " in this chapter"};
         }
@@ -730,9 +735,10 @@ final class BiblePage implements Main.Page {
         String b = mm.group(1); int c = Integer.parseInt(mm.group(2)), v1 = Integer.parseInt(mm.group(3)), v2 = mm.group(4) != null ? Integer.parseInt(mm.group(4)) : v1;
         String t = Db.get().findBook(tr, b) != null ? tr : null;
         if (t == null) for (String x : Db.get().bibles()) if (Db.get().findBook(x, b) != null) { t = x; break; }
+        String sc = Commentary.scheme(t != null ? t : tr); int[] n1 = Commentary.map(sc, b, c, v1), n2 = Commentary.map(sc, b, c, v2);   // 4.68: in this Bible's own numbers
         StringBuilder txt = new StringBuilder();
-        if (t != null) for (Object[] r : Db.get().passage(t, b, c, v1, c, v2)) { if (txt.length() > 0) txt.append(' '); txt.append(K.strip((String) r[2])); }
-        return new String[]{K.bookName(b, t != null ? t : tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : ""), txt.toString(), "#/p/kjva/" + b + "/" + c + "/" + v1};
+        if (t != null) for (Object[] r : Db.get().passage(t, b, n1[0], n1[1], n2[0], n2[1])) { if (txt.length() > 0) txt.append(' '); txt.append(K.strip((String) r[2])); }
+        return new String[]{K.bookName(b, t != null ? t : tr) + " " + n1[0] + K.cv() + n1[1] + (n2[0] == n1[0] && n2[1] > n1[1] ? "–" + n2[1] : ""), txt.toString(), "#/p/kjva/" + b + "/" + c + "/" + v1};
     }
 
     void xref() {
@@ -740,11 +746,11 @@ final class BiblePage implements Main.Page {
         StringBuilder h = new StringBuilder();
         if (!(o instanceof JSONObject)) h.append(T.t("<p>The cross-references are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>"));
         else {
-            JSONObject d = (JSONObject) o;
+            JSONObject d = (JSONObject) o; String sc = Commentary.scheme(tr), bc = Db.canon(book);
             List<Integer> vs = new ArrayList<>(sel);
-            if (vs.isEmpty()) { for (int[] p : vpos) if (d.has(ch + ":" + p[0])) vs.add(p[0]); h.append(T.t("<p><small>The whole chapter. Choose a verse to see only its own.</small></p>")); }
+            if (vs.isEmpty()) { for (int[] p : vpos) if (d.has(Commentary.back(sc, bc, ch, p[0]))) vs.add(p[0]); h.append(T.t("<p><small>The whole chapter. Choose a verse to see only its own.</small></p>")); }
             for (int v : vs) {
-                JSONArray refs = d.optJSONArray(ch + ":" + v);
+                JSONArray refs = d.optJSONArray(Commentary.back(sc, bc, ch, v));
                 h.append("<p><b>v. ").append(v).append("</b></p>");
                 if (refs != null) for (int i = 0; i < refs.length(); i++) {
                     String[] x = refText(refs.optString(i)); String tx = x[1].length() > 220 ? x[1].substring(0, 220) + "…" : x[1];
@@ -761,10 +767,10 @@ final class BiblePage implements Main.Page {
         if (!(o instanceof JSONObject)) h.append(T.t("<p>The words of the original are not on this phone yet. Open the menu, then Downloads, and bring everything up to date.</p>"));
         else if (sel.isEmpty()) h.append(T.t("<p>Choose a verse (tap it) to see its words in the original language.</p>"));
         else {
-            JSONObject c = ((JSONObject) o).optJSONObject("" + ch);
             for (int v : sel) {
                 h.append("<p><b>").append(K.esc(K.bookName(book, tr))).append(" ").append(ch).append(":").append(v).append("</b></p>");
-                JSONArray ws = c != null ? c.optJSONArray("" + v) : null;
+                int[] kv = Commentary.kjv(Commentary.scheme(tr), Db.canon(book), ch, v); JSONObject c = ((JSONObject) o).optJSONObject("" + kv[0]);
+                JSONArray ws = c != null ? c.optJSONArray("" + kv[1]) : null;
                 if (ws == null) { h.append(T.t("<p><small>Not available for this verse.</small></p>")); continue; }
                 for (int i = 0; i < ws.length(); i++) {
                     JSONArray w = ws.optJSONArray(i);

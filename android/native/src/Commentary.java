@@ -40,6 +40,16 @@ final class Commentary {
             if (r.optInt(1) == c && v >= r.optInt(2) && v <= r.optInt(3) && code.equals(r.optString(0))) return new int[]{r.optInt(4), r.optInt(5) + v - r.optInt(2)}; }
         return new int[]{c, v};
     }
+    /** 4.68: the other way: this Bible's own chapter and verse as "chapter:verse" of the King James Bible (the cross-references and the original words count so); verse 0: the title */
+    static String back(String s, String code, int c, int v) { int[] n = kjv(s, code, c, v); return n[0] + ":" + n[1]; }
+    static int[] kjv(String s, String code, int c, int v) {
+        JSONObject all = data().optJSONObject("vers"); JSONArray t = all == null ? null : all.optJSONArray(s);
+        if (t != null) for (int i = 0; i < t.length(); i++) { JSONArray r = t.optJSONArray(i);
+            if (r.optInt(4) == c && v >= r.optInt(5) && v <= r.optInt(5) + r.optInt(3) - r.optInt(2) && code.equals(r.optString(0))) return new int[]{r.optInt(1), r.optInt(2) + v - r.optInt(5)}; }
+        if (t != null) for (int i = 0; i < t.length(); i++) { JSONArray r = t.optJSONArray(i);   // the title of a Psalm, counted as its first verses
+            if (r.optInt(4) == c && r.optInt(2) == 1 && v < r.optInt(5) && code.equals(r.optString(0))) return new int[]{r.optInt(1), 0}; }
+        return new int[]{c, v};
+    }
 
     /** {first verse, last verse, row} of the commentary file on this chapter of this Bible; verse 0: the whole chapter */
     static List<Object[]> sayings(JSONObject d, String tr, String code, int ch) {

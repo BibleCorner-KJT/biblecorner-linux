@@ -2,7 +2,7 @@
 """The Bible Dictionary: places, names, the Apostles, the Fathers, peoples and words of the faith; and every place on the Bible Maps."""
 import json, os, re, html, unicodedata
 from gi.repository import Gtk, Adw, GLib, Pango
-from .core import STORE, SET, lang, read_file, book_name, ref_fix, strip_tags, info
+from .core import DEFAULT_BIBLES, STORE, SET, lang, read_file, book_name, ref_fix, strip_tags, info
 from .i18n import _
 from .richtext import html_into, make_view
 
@@ -131,8 +131,10 @@ NMW = {
     'pt': ('Significado do nome', 'incerto', 'O significado deste nome não é conhecido com certeza.', {'he': 'hebraico', 'ar': 'aramaico', 'gr': 'grego', 'la': 'latim', 'pe': 'persa', 'eg': 'egípcio', 'ak': 'acádio'}, {'s': 'Dicionário de Strong · STEPBible', 'h': 'Nomes bíblicos de Hitchcock (1869)'}),
     'nl': ('Betekenis van de naam', 'onzeker', 'De betekenis van deze naam is niet met zekerheid bekend.', {'he': 'Hebreeuws', 'ar': 'Aramees', 'gr': 'Grieks', 'la': 'Latijn', 'pe': 'Perzisch', 'eg': 'Egyptisch', 'ak': 'Akkadisch'}, {'s': 'Woordenboek van Strong · STEPBible', 'h': 'Bijbelse namen van Hitchcock (1869)'}),
     'pl': ('Znaczenie imienia', 'niepewne', 'Znaczenie tego imienia nie jest znane na pewno.', {'he': 'hebrajski', 'ar': 'aramejski', 'gr': 'grecki', 'la': 'łacina', 'pe': 'perski', 'eg': 'egipski', 'ak': 'akadyjski'}, {'s': 'Słownik Stronga · STEPBible', 'h': 'Imiona biblijne Hitchcocka (1869)'}),
+    'id': ('Arti nama', 'tidak pasti', 'Arti nama ini tidak diketahui dengan pasti.', {'he': 'Ibrani', 'ar': 'Aram', 'gr': 'Yunani', 'la': 'Latin', 'pe': 'Persia', 'eg': 'Mesir', 'ak': 'Akkadia'}, {'s': 'Kamus Strong · STEPBible', 'h': 'Nama-Nama Alkitab Hitchcock (1869)'}),
+    'sv': ('Namnets betydelse', 'osäkert', 'Namnets betydelse är inte känd med säkerhet.', {'he': 'Hebreiska', 'ar': 'Arameiska', 'gr': 'Grekiska', 'la': 'Latin', 'pe': 'Persiska', 'eg': 'Egyptiska', 'ak': 'Akkadiska'}, {'s': 'Strongs lexikon · STEPBible', 'h': 'Hitchcocks bibliska namn (1869)'}),
 }
-QUOTE = {'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+QUOTE = {'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}
 
 
@@ -274,7 +276,7 @@ class DictPage(Gtk.Box):
 
     def fill_verses(self, spots):
         buf = self.view.get_buffer()
-        tr = SET.get('tr')
+        tr = SET.get('tr') or DEFAULT_BIBLES.get(lang(), 'eng-kjv')   # 4.68: nobody chose a Bible yet: the one of the language
         for mark, dv in spots:
             p = dv.split('.')
             try:
@@ -282,7 +284,8 @@ class DictPage(Gtk.Box):
             except Exception:
                 continue
             t = tr if tr and STORE.find_book(tr, b) else next((x for x in STORE.bibles() if STORE.find_book(x, b)), None)
-            rows = STORE.passage(t, b, c, v1, c, v2) if t else []
+            from .commentary import vmap
+            rows = STORE.passage(t, b, *vmap(t, b, c, v1), *vmap(t, b, c, v2)) if t else []   # 4.68: in this Bible's own numbers
             txt = ' '.join(strip_tags(r[2]).strip() for r in rows) or '📖 %d:%d' % (c, v1)
             buf.insert_with_tags_by_name(buf.get_iter_at_mark(mark), '“%s”' % txt if rows else txt, 'quote')
 

@@ -12,7 +12,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.67'
+VERSION = '4.68'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -547,7 +547,8 @@ class Window(Adw.ApplicationWindow):
                     return canon(code)
         return canon(n)
 
-    def open_passage(self, book, ch, v=0, tr=None, v2=0):
+    def open_passage(self, book, ch, v=0, tr=None, v2=0, kjv=False):
+        """kjv (4.68): the numbers are those of the King James Bible, as in every link: Psalm 23 is Psalm 22 in the Russian Bible"""
         code = self.code_for(book)
         b = self.bible
         if tr and tr in STORE.bibles() and tr != b.tr:
@@ -557,7 +558,12 @@ class Window(Adw.ApplicationWindow):
             other = next((t for t in STORE.bibles() if STORE.find_book(t, code)), None)
             if other:
                 b.tr = other; SET.set('tr', other)
-        b.open_ref(code, int(ch), int(v or 0), int(v2 or 0))
+        ch, v, v2 = int(ch), int(v or 0), int(v2 or 0)
+        if kjv:
+            from .commentary import vmap
+            c1, a = vmap(b.tr, code, ch, max(1, v)); c2, z = vmap(b.tr, code, ch, max(v, v2)) if v2 else (c1, 0)
+            ch, v, v2 = c1, (a if v else 0), (z if c2 == c1 else 0)
+        b.open_ref(code, ch, v, v2)
 
     def open_dict(self, i):
         self.show('dict')
@@ -584,7 +590,7 @@ class Window(Adw.ApplicationWindow):
             return
         v = verse_link(href)
         if v:
-            self.open_passage(v[0], v[1], v[2]); return
+            self.open_passage(v[0], v[1], v[2], kjv='/kjva/' in href); return
         m = re.search(r'#kd:([\w-]+)', href) or re.match(r'kd:([\w-]+)', href)
         if m:
             self.open_dict(m.group(1)); return

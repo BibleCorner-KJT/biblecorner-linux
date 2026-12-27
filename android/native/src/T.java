@@ -12,7 +12,7 @@ import java.io.InputStream;
 /** 4.7 · the app's own words in the language chosen in Downloads (the same words as the Linux app, assets/i18n.json:
     {"English words": [ar, el, es, fr, hi, ru, tl, zh]}). Words not yet translated stay in English. */
 final class T {
-    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl";
+    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl id sv";
     static JSONObject words;
 
     static synchronized JSONObject words() {
@@ -62,9 +62,9 @@ final class T {
     static CharSequence t(CharSequence s) { return s instanceof String ? t((String) s) : s; }
     /** a saying in the quotation marks of its language, never two pairs */
     static String q(String s) {
-        s = s == null ? "" : s.trim(); String l = K.lang(), a = "ar el ru es fr".contains(l) ? "«»" : l.equals("pl") ? "„”" : l.equals("de") ? "„“" : "“”";
+        s = s == null ? "" : s.trim(); String l = K.lang(), a = "ar el ru es fr".contains(l) ? "«»" : l.equals("sv") ? "””" : l.equals("pl") ? "„”" : l.equals("de") ? "„“" : "“”";
         if (s.length() > 2 && s.endsWith(".") && "»”“\"".indexOf(s.charAt(s.length() - 2)) >= 0) s = s.substring(0, s.length() - 1);
-        if (s.length() > 1 && "«“„\"".indexOf(s.charAt(0)) >= 0 && "»”“\"".indexOf(s.charAt(s.length() - 1)) >= 0) s = s.substring(1, s.length() - 1).trim();
+        if (s.length() > 1 && "«“„\"”".indexOf(s.charAt(0)) >= 0 && "»”“\"".indexOf(s.charAt(s.length() - 1)) >= 0) s = s.substring(1, s.length() - 1).trim();
         return a.charAt(0) + s + a.charAt(1);
     }
     /** a place of the Bible, when the maps' own list has no name for it in this language */

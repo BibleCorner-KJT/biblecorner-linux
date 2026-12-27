@@ -22,6 +22,8 @@ jobs:
           set -e
           V=$(python3 -c "import json;print(json.load(open('latest.json'))['version'])")
           F=bible-corner-kjt-$V.apk
+          # 4.68: more than 100 MB does not fit in one file of a branch: the app comes in parts, checked below
+          if [ ! -f "$F" ]; then cat "$F".part-* > "$F"; fi
           test -f "$F"
           python3 -c "import json,hashlib;d=json.load(open('latest.json'));h=hashlib.sha256(open('$F','rb').read()).hexdigest();assert h==d['sha256'],'checksum'"
           N=$(python3 -c "import json;print(json.load(open('latest.json')).get('notes',''))")

@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.67";
+    static final String VER = "4.68";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -332,7 +332,7 @@ public class Main extends Activity {
     void link(String href) {
         if (href == null) return;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("#/(?:p|read)/[^/]+/([^/]+)/(\\d+)(?:/(\\d+))?").matcher(href);
-        if (m.find()) { openPassage(Uri.decode(m.group(1)), Integer.parseInt(m.group(2)), m.group(3) != null ? Integer.parseInt(m.group(3)) : 0, null); return; }
+        if (m.find()) { openPassage(Uri.decode(m.group(1)), Integer.parseInt(m.group(2)), m.group(3) != null ? Integer.parseInt(m.group(3)) : 0, "kjva"); return; }
         m = java.util.regex.Pattern.compile("#kd:([\\w-]+)").matcher(href);
         if (m.find()) { openDict(m.group(1)); return; }
         if (href.startsWith("#")) return;

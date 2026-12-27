@@ -194,11 +194,12 @@ final class MapPage implements Main.Page {
         Matcher mm = Pattern.compile("([1-4A-Z]{3})\\.(\\d+)\\.(\\d+)(?:-(\\d+))?").matcher(ref);
         if (!mm.find()) return;
         final String b = mm.group(1); final int c = Integer.parseInt(mm.group(2)), v1 = Integer.parseInt(mm.group(3)); int v2 = mm.group(4) != null ? Integer.parseInt(mm.group(4)) : v1;
-        String tr = K.get("tr", ""); if (Db.get().findBook(tr, b) == null) { tr = null; for (String t : Db.get().bibles()) if (Db.get().findBook(t, b) != null) { tr = t; break; } }
+        String tr = K.get("tr", K.defaultBible(K.lang())); if (Db.get().findBook(tr, b) == null) { tr = null; for (String t : Db.get().bibles()) if (Db.get().findBook(t, b) != null) { tr = t; break; } }
         StringBuilder s = new StringBuilder();
-        if (tr != null) for (Object[] r : Db.get().passage(tr, b, c, v1, c, v2)) { if (s.length() > 0) s.append(' '); s.append(K.strip((String) r[2])); }
+        final int[] n1 = Commentary.map(Commentary.scheme(tr), b, c, v1), n2 = Commentary.map(Commentary.scheme(tr), b, c, v2);   // 4.68: in this Bible's own numbers
+        if (tr != null) for (Object[] r : Db.get().passage(tr, b, n1[0], n1[1], n2[0], n2[1])) { if (s.length() > 0) s.append(' '); s.append(K.strip((String) r[2])); }
         final String t = tr;
-        panel.addView(K.row(m, K.ltr(K.bookName(b, tr) + " " + c + K.cv() + v1 + (v2 > v1 ? "–" + v2 : "")), s.toString(), new View.OnClickListener() { public void onClick(View v) { m.openPassage(b, c, v1, t); } }));
+        panel.addView(K.row(m, K.ltr(K.bookName(b, tr) + " " + n1[0] + K.cv() + n1[1] + (n2[0] == n1[0] && n2[1] > n1[1] ? "–" + n2[1] : "")), s.toString(), new View.OnClickListener() { public void onClick(View v) { m.openPassage(b, n1[0], n1[1], t); } }));
     }
 
     void find() {

@@ -8,7 +8,7 @@
   <description>
     <p>KJT Bible Corner (Knowing Jesus Today) is a Bible reader for Linux: read the Holy Bible with the Orthodox faith, study it with the Church Fathers, and keep it all on your computer, to read also without the internet.</p>
     <ul>
-      <li>The Holy Bible in many languages (the app itself in thirteen), with search, comparison, cross-references and the Greek and Hebrew words</li>
+      <li>The Holy Bible in many languages (the app itself in fifteen), with search, comparison, cross-references and the Greek and Hebrew words</li>
       <li>The Church Fathers beside every chapter, and their writings to read like books, by topic and by era</li>
       <li>Bookmarks, colours, notes and Study Pads, kept in step with your phone and the website when you sign in</li>
       <li>A library of free Bibles, commentaries, dictionaries and books from CrossWire and AndBible, the Septuagint and the Church Fathers first</li>
@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.68" date="2026-12-27"><description><p>Indonesian and Swedish: the whole app in both languages, each with its own Bible, the Bible Dictionary, the maps, the games and the Church days. Links to the Psalms, the cross-references and the original words now open the right verse in the Bibles that count the Psalms differently (Russian, Greek, Dutch, Polish, Swedish).</p></description></release>
     <release version="4.67" date="2026-12-26"><description><p>Polish: the whole app in Polish, with the Gdańsk Bible, the Bible Dictionary, the maps and the Church days. Good Fun without the internet speaks your language. The verse of the day from the Psalms is now the right one in Russian, Greek and Dutch. Portuguese Bible corrected.</p></description></release>
     <release version="4.66" date="2026-12-26"><description><p>Updates by themselves, for real: a new version that was installed while the app was open or hidden is noticed, and opens the next time you open the app. If your computer does not let the app update itself, one tap opens Software at the right page.</p><p>Games have the whole screen, and their buttons stay away while you play: one small button in the corner shows them. Two new games: Control Tower, and In the Footsteps of Saint Paul.</p></description></release>
     <release version="4.65" date="2026-12-26"><description><p>Dutch, the twelfth language: the whole app, the Bible (Statenvertaling), the Bible Dictionary with the meaning of the names, the maps, the prayers and Today with God.</p></description></release>

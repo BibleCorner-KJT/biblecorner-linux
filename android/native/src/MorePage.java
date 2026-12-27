@@ -86,7 +86,7 @@ final class MorePage implements Main.Page {
             {"ic_refresh", T.t("Look for an update"), "KJT Bible Corner " + Main.VER, "update()"},
             {"ic_heart", T.t("Daily verse post"), "For the website's administrators", "m.show(\"post\", true)"},
         });
-        TextView t = K.text(m, "\u2066KJT Bible Corner\u2122 " + Main.VER + "\u2069\n" + T.t("by Knowing Jesus Today") + "\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
+        TextView t = K.text(m, "\u2066KJT Bible Corner\u2122 " + Main.VER + "\u2069\n" + T.t("by Knowing Jesus Today") + "\nPlaces: OpenBible.info (CC BY 4.0) · People: Theographic Bible Metadata (CC BY-SA 4.0) · Alkitab Yang Terbuka: © YLSA-AYT (CC BY-NC-SA 4.0) · Maps: Natural Earth", 12, K.dim(), false);
         t.setGravity(Gravity.CENTER); t.setPaddingRelative(0, K.dp(18), 0, 0); box.addView(t);
     }
 
