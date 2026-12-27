@@ -31,6 +31,34 @@ def book_title(code, tr):
         return code
 
 
+def by_name():
+    """Latin letters first (A to Z), then Greek, Cyrillic, Arabic and the others: the same order as on the website"""
+    return sorted(LANGS, key=lambda l: LANG_NAMES[l])
+
+
+def flag(l):
+    p = Gtk.Picture.new_for_filename(os.path.join(os.path.dirname(__file__), 'flags', l + '.png'))
+    p.set_can_shrink(True); p.set_size_request(30, 22); p.set_halign(Gtk.Align.CENTER); p.set_valign(Gtk.Align.CENTER)
+    return p
+
+
+def lang_grid(win, chosen):
+    """4.75: every language with its flag, in a grid that scrolls"""
+    dlg = Adw.Dialog(title=_('Language'), content_width=620, content_height=560)
+    tv = Adw.ToolbarView(); tv.add_top_bar(Adw.HeaderBar())
+    fb = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, min_children_per_line=2, max_children_per_line=3, homogeneous=True, column_spacing=6, row_spacing=6, valign=Gtk.Align.START, margin_top=6, margin_bottom=18, margin_start=12, margin_end=12)
+    for l in by_name():
+        box = Gtk.Box(spacing=10, margin_top=6, margin_bottom=6); box.append(flag(l))
+        box.append(Gtk.Label(label=LANG_NAMES[l], xalign=0, wrap=True, max_width_chars=12, halign=Gtk.Align.START))
+        b = Gtk.Button(child=box)
+        if l == lang():
+            b.add_css_class('suggested-action'); b.update_property([Gtk.AccessibleProperty.DESCRIPTION], [_('Language')])
+        b.connect('clicked', lambda _b, l=l: (dlg.close(), chosen(l)))
+        fb.append(b); fb.get_last_child().set_focusable(False)
+    sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(fb)
+    tv.set_content(sc); dlg.set_child(tv); dlg.present(win)
+
+
 class SettingsPage(Gtk.Box):
     """2.18: every setting in one place"""
     def __init__(self, win):
@@ -127,10 +155,10 @@ class SettingsPage(Gtk.Box):
         # language
         self._sec = 'language'
         g = Adw.PreferencesGroup(title=_('Language'), description=_('The language of the Bible Dictionary, the Bible Maps and Today with God. Your Bibles can be in any language.'))
-        dd = Adw.ComboRow(title=_('Language'), model=Gtk.StringList.new([LANG_NAMES[l] for l in LANGS]))
-        dd.set_selected(LANGS.index(lang()) if lang() in LANGS else 0)
-        def changed(row, _p):
-            l = LANGS[row.get_selected()]
+        # 4.75: the languages as a grid with their flags
+        dd = Adw.ActionRow(title=_('Language'), subtitle=LANG_NAMES.get(lang(), 'English'), activatable=True)
+        dd.add_prefix(flag(lang())); dd.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
+        def changed(l):
             if l == lang():
                 return
             from .commentary import follow
@@ -140,7 +168,7 @@ class SettingsPage(Gtk.Box):
             if NET.online():
                 DL.start(need)
             self.win.language_changed()
-        dd.connect('notify::selected', changed)
+        dd.connect('activated', lambda *_a: lang_grid(self.win, changed))
         g.add(dd); self.add(g)
         # 2.24: accounts and avatar (in Study Journey, where the account is)
         self._sec = 'account'

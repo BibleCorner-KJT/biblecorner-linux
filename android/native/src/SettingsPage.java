@@ -111,7 +111,7 @@ final class SettingsPage implements Main.Page {
         case "language": {
         c = K.cardIn(m, box);
         String cur = K.lang(), name = cur; for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(cur)) name = K.LANG_NAMES[i];
-        c.addView(K.text(m, name, 16, K.fg(), true));
+        android.widget.TextView ln = Flags.with(K.text(m, name + "  ›", 16, K.fg(), true), cur); ln.setMinHeight(K.dp(48)); ln.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START); ln.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { DlPage.chooseLang(m); } }); c.addView(ln);
         c.addView(K.para(m, "The language of Today with God, the Bible Dictionary and the prayers. Your Bibles can be in any language.", 13, K.dim()));
         c.addView(K.pill(m, T.t("Change the language, or keep more on the phone"), false, new View.OnClickListener() { public void onClick(View v) { m.show("downloads", true); } }));
         break; }

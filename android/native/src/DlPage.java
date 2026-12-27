@@ -207,14 +207,17 @@ final class DlPage implements Main.Page {
 
     static void delete(File f) { File[] k = f.listFiles(); if (k != null) for (File x : k) delete(x); f.delete(); }
 
-    void chooseLang() {
-        new Ask(m).setTitle(T.t("Language")).setItems(K.LANG_NAMES, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
-            String l = K.LANGS[i]; K.follow(K.lang(), l); K.put("lang", l);
+    void chooseLang() { chooseLang(m); }
+
+    static void chooseLang(final Main m) {
+        Flags.choose(m, new Flags.Pick() { public void go(String l) {
+            if (l.equals(K.lang())) return;
+            K.follow(K.lang(), l); K.put("lang", l);
             List<String> b = new ArrayList<>(); String def = K.defaultBible(l);
             if (!Db.get().bibles().contains(def)) b.add(def);
             if (Net.online()) Dl.start(b, one(l), false, false); else K.toast("The new language's files come with the internet");
             Main.reopen = m.current != null ? m.current : "downloads"; try { m.player.stop(); } catch (Throwable t) {} m.recreate();   // 4.48: every screen is made again in the new language, with its direction and its size of letters
-        } }).show();
+        } });
     }
 
     void pickBible(final List<String> trs) {

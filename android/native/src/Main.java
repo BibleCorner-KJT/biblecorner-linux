@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.74";
+    static final String VER = "4.75";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -353,10 +353,13 @@ public class Main extends Activity {
         box.addView(t);
         final List<CheckBox> checks = new ArrayList<>();
         String sys = K.lang();
-        for (int i = 0; i < K.LANGS.length; i++) {
-            CheckBox c = new CheckBox(this); c.setText(K.LANG_NAMES[i]); c.setTag(K.LANGS[i]); c.setChecked(K.LANGS[i].equals("en") || K.LANGS[i].equals(sys));
-            box.addView(c); checks.add(c);
+        LinearLayout two = null; String[] all0 = Flags.byName();   // 4.75: two beside each other, with the flags
+        for (int i = 0; i < all0.length; i++) {
+            if (i % 2 == 0) { two = new LinearLayout(this); box.addView(two, new LinearLayout.LayoutParams(-1, -2)); }
+            CheckBox c = new CheckBox(this); Flags.with(c, all0[i]); c.setText(Flags.name(all0[i])); c.setTag(all0[i]); c.setChecked(all0[i].equals("en") || all0[i].equals(sys));
+            two.addView(c, new LinearLayout.LayoutParams(0, -2, 1f)); checks.add(c);
         }
+        if (all0.length % 2 == 1) two.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         final CheckBox all = new CheckBox(this); all.setText(T.t("Also the Church Fathers' writings and commentary (about 60 MB)")); all.setChecked(true); box.addView(all);
         ScrollView sv = new ScrollView(this); sv.addView(box);
         new Ask(this).setTitle(K.tm(T.t("Welcome to KJT Bible Corner"))).setView(sv)

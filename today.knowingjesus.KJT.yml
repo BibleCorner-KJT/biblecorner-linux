@@ -22,6 +22,7 @@ modules:
       - install -Dm644 kjt/*.py kjt/*.json kjt/*.sqlite3 -t /app/share/kjt/kjt/
       - install -Dm644 kjt/icons/hicolor/scalable/actions/*.svg -t /app/share/kjt/kjt/icons/hicolor/scalable/actions/
       - install -Dm644 kjt/appicons/*.png -t /app/share/kjt/kjt/appicons/
+      - install -Dm644 kjt/flags/* -t /app/share/kjt/kjt/flags/
       - install -Dm644 kjt/gameart/*.svg -t /app/share/kjt/kjt/gameart/
       - install -Dm644 kjt/saints/*.jpg -t /app/share/kjt/kjt/saints/   # 4.25: the icons of the saints, beside the text
       - install -Dm644 kjt/atlas/levant-atlas.html -t /app/share/kjt/kjt/atlas/   # 4.27: the Living Atlas

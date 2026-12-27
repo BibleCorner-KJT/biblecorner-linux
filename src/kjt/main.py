@@ -12,7 +12,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.74'
+VERSION = '4.75'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -741,9 +741,10 @@ class Window(Adw.ApplicationWindow):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3, min_children_per_line=2, column_spacing=6)
         checks = {}
-        for l in LANGS:
-            cb = Gtk.CheckButton(label=LANG_NAMES[l], active=(l == 'en')); checks[l] = cb; flow.append(cb)
-        box.append(flow)
+        from .settings import by_name, flag
+        for l in by_name():   # 4.75: with the flags; the list scrolls
+            cb = Gtk.CheckButton(active=(l == 'en')); bx = Gtk.Box(spacing=8, margin_top=4, margin_bottom=4); bx.append(flag(l)); bx.append(Gtk.Label(label=LANG_NAMES[l], xalign=0)); cb.set_child(bx); checks[l] = cb; flow.append(cb)
+        sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=300); sw.set_child(flow); box.append(sw)
         allr = Gtk.CheckButton(active=True, margin_top=8); allr.set_child(Gtk.Label(label=_('Also the Church Fathers\' writings and commentary (about 60 MB)'), wrap=True, xalign=0))   # 2.38: wraps on a phone
         allr.get_last_child().set_wrap(True) if isinstance(allr.get_last_child(), Gtk.Label) else None
         box.append(allr)

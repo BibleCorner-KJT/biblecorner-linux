@@ -138,8 +138,9 @@ NMW = {
     'fa': ('معنای نام', 'نامعلوم', 'معنای این نام به‌یقین دانسته نیست.', {'he': 'عبری', 'ar': 'ارامی', 'gr': 'یونانی', 'la': 'لاتین', 'pe': 'فارسی', 'eg': 'مصری', 'ak': 'اکدی'}, {'s': 'فرهنگ استرانگ · STEPBible', 'h': 'نام‌های کتاب مقدسی هیچکاک (1869)'}),
     'sw': ('Maana ya jina', 'si hakika', 'Maana ya jina hili haijulikani kwa hakika.', {'he': 'Kiebrania', 'ar': 'Kiaramu', 'gr': 'Kiyunani', 'la': 'Kilatini', 'pe': 'Kiajemi', 'eg': 'Kimisri', 'ak': 'Kiakadi'}, {'s': 'Kamusi ya Strong · STEPBible', 'h': 'Majina ya Biblia ya Hitchcock (1869)'}),
     'ro': ('Înțelesul numelui', 'nesigur', 'Înțelesul acestui nume nu este cunoscut cu siguranță.', {'he': 'Ebraică', 'ar': 'Aramaică', 'gr': 'Greacă', 'la': 'Latină', 'pe': 'Persană', 'eg': 'Egipteană', 'ak': 'Acadiană'}, {'s': 'Dicționarul lui Strong · STEPBible', 'h': 'Numele biblice ale lui Hitchcock (1869)'}),
+    'uk': ('Значення імені', 'непевно', 'Значення цього імені напевно не відоме.', {'he': 'Єврейська', 'ar': 'Арамейська', 'gr': 'Грецька', 'la': 'Латинська', 'pe': 'Перська', 'eg': 'Єгипетська', 'ak': 'Аккадська'}, {'s': 'Словник Стронґа · STEPBible', 'h': 'Біблійні імена Гічкока (1869)'}),
 }
-QUOTE = {'ro': ('„', '”'), 'fa': ('«', '»'), 'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+QUOTE = {'uk': ('«', '»'), 'ro': ('„', '”'), 'fa': ('«', '»'), 'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}
 
 

@@ -20,7 +20,8 @@
    "ur": "ولادتِ مسیح کا گیت",
    "fa": "سرود میلاد",
    "sw": "Wimbo wa Kuzaliwa kwa Kristo",
-   "ro": "Cântare de Crăciun"
+   "ro": "Cântare de Crăciun",
+   "uk": "Різдвяний піснеспів"
   },
   "by": {
    "en": "Sung in the Orthodox Church at the Nativity of Christ",
@@ -42,7 +43,8 @@
    "ur": "مسیح کی ولادت کی عید پر آرتھوڈوکس کلیسیا میں گایا جاتا ہے",
    "fa": "در کلیسای ارتدوکس در عید میلاد مسیح خوانده می‌شود",
    "sw": "Huimbwa katika Kanisa la Orthodoksi kwenye sikukuu ya Kuzaliwa kwa Kristo",
-   "ro": "Se cântă în Biserica Ortodoxă la Nașterea Domnului"
+   "ro": "Se cântă în Biserica Ortodoxă la Nașterea Domnului",
+   "uk": "Співають у Православній Церкві на Різдво Христове"
   },
   "text": {
    "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
@@ -64,7 +66,8 @@
    "ur": "مسیح پیدا ہوا ہے، اُس کی تمجید کرو!\nمسیح آسمان سے آتا ہے، اُس کے استقبال کو جاؤ!\nمسیح زمین پر ہے، سربلند ہو جاؤ!\nاے ساری زمین، خداوند کے لیے گا،\nاور اے قومو، خوشی سے اُس کی حمد کرو،\nکیونکہ اُس نے جلال پایا ہے!",
    "fa": "مسیح زاده شد، او را جلال دهید!\nمسیح از آسمان می‌آید، به پیشواز او بروید!\nمسیح بر زمین است، سربلند شوید!\nای تمامی زمین، برای خداوند بسرایید،\nو ای قوم‌ها، با شادی او را بستایید،\nزیرا که جلال یافته است!",
    "sw": "Kristo amezaliwa, mtukuzeni!\nKristo anakuja kutoka mbinguni, mlakini!\nKristo yuko duniani, inukeni!\nMwimbieni Bwana, dunia yote,\nna kwa furaha msifuni, enyi watu,\nkwa maana ametukuzwa!",
-   "ro": "Hristos Se naște, slăviți-L!\nHristos din ceruri, întâmpinați-L!\nHristos pe pământ, înălțați-vă!\nCântați Domnului tot pământul,\nși cu veselie lăudați-L, popoare,\ncă S-a preaslăvit!"
+   "ro": "Hristos Se naște, slăviți-L!\nHristos din ceruri, întâmpinați-L!\nHristos pe pământ, înălțați-vă!\nCântați Domnului tot pământul,\nși cu veselie lăudați-L, popoare,\ncă S-a preaslăvit!",
+   "uk": "Христос народжується — славіте!\nХристос із небес — зустрічайте!\nХристос на землі — підносьтеся!\nСпівайте Господеві, вся земле,\nі з веселістю оспівуйте, люди,\nбо Він прославився!"
   }
  },
  "pascha": {
@@ -88,7 +91,8 @@
    "ur": "پاسکا کا گیت",
    "fa": "سرود عید پاک",
    "sw": "Wimbo wa Pasaka",
-   "ro": "Cântarea Paștilor"
+   "ro": "Cântarea Paștilor",
+   "uk": "Пасхальний піснеспів"
   },
   "by": {
    "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
@@ -110,7 +114,8 @@
    "ur": "پاسکا سے صعود سے پہلے کے دن تک آرتھوڈوکس کلیسیا میں گایا جاتا ہے",
    "fa": "در کلیسای ارتدوکس از عید پاک تا روز پیش از صعود خوانده می‌شود",
    "sw": "Huimbwa katika Kanisa la Orthodoksi tangu Pasaka hadi siku moja kabla ya Kupaa",
-   "ro": "Se cântă în Biserica Ortodoxă de la Paști până în ajunul Înălțării"
+   "ro": "Se cântă în Biserica Ortodoxă de la Paști până în ajunul Înălțării",
+   "uk": "Співають у Православній Церкві від Пасхи до напередодня Вознесіння"
   },
   "text": {
    "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
@@ -132,7 +137,8 @@
    "ur": "مسیح مُردوں میں سے جی اُٹھا ہے،\nموت سے موت کو پامال کر کے،\nاور قبروں میں پڑے ہوؤں کو\nزندگی بخش کر!",
    "fa": "مسیح از مردگان برخاست،\nبا مرگ، مرگ را پایمال کرد،\nو به آنان که در قبرهایند\nحیات بخشید!",
    "sw": "Kristo amefufuka kutoka kwa wafu,\nkwa kifo amekikanyaga kifo,\nna kwa waliomo makaburini\namewapa uzima!",
-   "ro": "Hristos a înviat din morți,\ncu moartea pre moarte călcând\nși celor din morminte\nviață dăruindu-le!"
+   "ro": "Hristos a înviat din morți,\ncu moartea pre moarte călcând\nși celor din morminte\nviață dăruindu-le!",
+   "uk": "Христос воскрес із мертвих,\nсмертю смерть подолав\nі тим, що в гробах,\nжиття дарував!"
   }
  }
 }
