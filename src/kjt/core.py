@@ -21,9 +21,9 @@ from gi.repository import GLib, Gio
 SITE = os.environ.get('KJT_SITE', 'https://knowingjesus.today').rstrip('/')
 AJAX = SITE + '/wp-admin/admin-ajax.php'
 UA = 'KnowingJesusToday-Linux/2.0 (+https://knowingjesus.today)'
-LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn']
-LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা'}
-DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv'}
+LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur']
+LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা', 'ur': 'اردو'}
+DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv', 'ur': 'urdgvu'}
 RTL = {'ar', 'he', 'fa', 'ur'}
 OT = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split()
 NT = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
@@ -518,7 +518,7 @@ def ref_fix(s, tr=None, lg=None):
     if (lg or lang()) == 'de':
         import re as _re
         return _re.sub(r'(\d+):(\d+)', r'\1,\2', s)
-    if lang() == 'ar' and '\u2066' not in s:   # 4.63: right to left, "20:19–31" stays in its order
+    if lang() in ("ar", "ur", "fa") and '\u2066' not in s:   # 4.63: right to left, "20:19–31" stays in its order
         import re as _re
         return _re.sub(r'\d+:\d+(?:–\d+(?::\d+)?)?', lambda m: '\u2066' + m[0] + '\u2069', s)
     return s

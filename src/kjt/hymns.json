@@ -16,7 +16,8 @@
    "pl": "Hymn na Boże Narodzenie",
    "id": "Himne Natal",
    "sv": "Julhymn",
-   "bn": "খ্রীষ্টজন্মের স্তোত্র"
+   "bn": "খ্রীষ্টজন্মের স্তোত্র",
+   "ur": "ولادتِ مسیح کا گیت"
   },
   "by": {
    "en": "Sung in the Orthodox Church at the Nativity of Christ",
@@ -34,7 +35,8 @@
    "pl": "Śpiewany w Kościele Prawosławnym w święto Narodzenia Chrystusa",
    "id": "Dinyanyikan dalam Gereja Ortodoks pada pesta Kelahiran Kristus",
    "sv": "Sjungs i den ortodoxa Kyrkan vid Kristi födelse",
-   "bn": "খ্রীষ্টজন্মের পর্বে অর্থোডক্স মণ্ডলীতে গাওয়া হয়"
+   "bn": "খ্রীষ্টজন্মের পর্বে অর্থোডক্স মণ্ডলীতে গাওয়া হয়",
+   "ur": "مسیح کی ولادت کی عید پر آرتھوڈوکس کلیسیا میں گایا جاتا ہے"
   },
   "text": {
    "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
@@ -52,7 +54,8 @@
    "pl": "Chrystus się rodzi, wysławiajcie Go!\nChrystus z niebios, wychodźcie Mu na spotkanie!\nChrystus na ziemi, wznieście się!\nŚpiewaj Panu, cała ziemio,\ni z radością opiewajcie Go, ludy,\nalbowiem się wsławił!",
    "id": "Kristus lahir, muliakanlah Dia!\nKristus datang dari surga, sambutlah Dia!\nKristus ada di bumi, terangkatlah!\nBernyanyilah bagi Tuhan, hai seluruh bumi,\ndan pujilah Dia dengan sukacita, hai bangsa-bangsa,\nsebab Ia telah dimuliakan!",
    "sv": "Kristus föds, prisa Honom!\nKristus kommer från himlen, gå Honom till mötes!\nKristus är på jorden, bli upphöjda!\nSjung till Herren, hela jorden,\noch lovsjung Honom med glädje, alla folk,\nty Han är förhärligad!",
-   "bn": "খ্রীষ্ট জন্মেছেন, তাঁর গৌরব করো!\nখ্রীষ্ট স্বর্গ থেকে আসছেন, তাঁর সঙ্গে দেখা করতে যাও!\nখ্রীষ্ট পৃথিবীতে এসেছেন, উঁচু হয়ে ওঠো!\nহে সমগ্র পৃথিবী, প্রভুর উদ্দেশে গান গাও,\nহে জাতিগণ, আনন্দে তাঁর প্রশংসা করো,\nকারণ তিনি গৌরবান্বিত হয়েছেন!"
+   "bn": "খ্রীষ্ট জন্মেছেন, তাঁর গৌরব করো!\nখ্রীষ্ট স্বর্গ থেকে আসছেন, তাঁর সঙ্গে দেখা করতে যাও!\nখ্রীষ্ট পৃথিবীতে এসেছেন, উঁচু হয়ে ওঠো!\nহে সমগ্র পৃথিবী, প্রভুর উদ্দেশে গান গাও,\nহে জাতিগণ, আনন্দে তাঁর প্রশংসা করো,\nকারণ তিনি গৌরবান্বিত হয়েছেন!",
+   "ur": "مسیح پیدا ہوا ہے، اُس کی تمجید کرو!\nمسیح آسمان سے آتا ہے، اُس کے استقبال کو جاؤ!\nمسیح زمین پر ہے، سربلند ہو جاؤ!\nاے ساری زمین، خداوند کے لیے گا،\nاور اے قومو، خوشی سے اُس کی حمد کرو،\nکیونکہ اُس نے جلال پایا ہے!"
   }
  },
  "pascha": {
@@ -72,7 +75,8 @@
    "pl": "Hymn Paschy",
    "id": "Himne Paskah",
    "sv": "Paschahymn",
-   "bn": "পাস্কার স্তোত্র"
+   "bn": "পাস্কার স্তোত্র",
+   "ur": "پاسکا کا گیت"
   },
   "by": {
    "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
@@ -90,7 +94,8 @@
    "pl": "Śpiewany w Kościele Prawosławnym od Paschy do wigilii Wniebowstąpienia",
    "id": "Dinyanyikan dalam Gereja Ortodoks sejak Paskah sampai malam menjelang Kenaikan",
    "sv": "Sjungs i den ortodoxa Kyrkan från Pascha till dagen före Himmelsfärden",
-   "bn": "পাস্কা থেকে স্বর্গারোহণের আগের দিন পর্যন্ত অর্থোডক্স মণ্ডলীতে গাওয়া হয়"
+   "bn": "পাস্কা থেকে স্বর্গারোহণের আগের দিন পর্যন্ত অর্থোডক্স মণ্ডলীতে গাওয়া হয়",
+   "ur": "پاسکا سے صعود سے پہلے کے دن تک آرتھوڈوکس کلیسیا میں گایا جاتا ہے"
   },
   "text": {
    "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
@@ -108,7 +113,8 @@
    "pl": "Chrystus powstał z martwych,\nśmiercią podeptał śmierć\ni będącym w grobach\nżycie dał!",
    "id": "Kristus telah bangkit dari antara orang mati,\nmenginjak-injak maut dengan kematian-Nya,\ndan kepada mereka yang di dalam kubur\nmenganugerahkan hidup!",
    "sv": "Kristus är uppstånden från de döda,\nmed döden förtrampade Han döden,\noch åt dem som är i gravarna\ngav Han livet!",
-   "bn": "খ্রীষ্ট মৃতদের মধ্য থেকে উঠেছেন,\nমৃত্যু দিয়ে মৃত্যুকে পদদলিত করে,\nআর যারা সমাধিতে ছিল\nতাদের জীবন দান করেছেন!"
+   "bn": "খ্রীষ্ট মৃতদের মধ্য থেকে উঠেছেন,\nমৃত্যু দিয়ে মৃত্যুকে পদদলিত করে,\nআর যারা সমাধিতে ছিল\nতাদের জীবন দান করেছেন!",
+   "ur": "مسیح مُردوں میں سے جی اُٹھا ہے،\nموت سے موت کو پامال کر کے،\nاور قبروں میں پڑے ہوؤں کو\nزندگی بخش کر!"
   }
  }
 }

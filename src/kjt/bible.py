@@ -59,6 +59,7 @@ PPW = {
     'id': ('orang', 'orang', 'tempat', 'tempat', ' dan ', ' dalam pasal ini'),
     'sv': ('person', 'personer', 'plats', 'platser', ' och ', ' i det här kapitlet'),
     'bn': ('মানুষ', 'মানুষ', 'স্থান', 'স্থান', ' ও ', ' এই অধ্যায়ে'),
+    'ur': ('شخص', 'لوگ', 'جگہ', 'جگہیں', ' اور ', ' اِس باب میں'),
     'ar': ('الأشخاص', 'الأماكن', 'في هذا الأصحاح'), 'el': ('Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'), 'ru': ('Люди', 'Места', 'в этой главе'),
     'hi': ('लोग', 'स्थान', 'इस अध्याय में'), 'tl': ('Mga tao', 'Mga lugar', 'sa kabanatang ito'), 'zh': ('人物', '地点', '本章中')}
 
@@ -610,7 +611,7 @@ class BiblePage(Gtk.Box):
         from .i18n import ui
         from .richtext import NASKH, arabic, bare, bare_at
         from .core import bible_lang as _bl0
-        ar = (_bl0(self.tr) or '') == 'ar' or self.tr.startswith(('arb', 'sw-ar', 'sw-Ar'))
+        ar = (_bl0(self.tr) or '') in ('ar', 'ur', 'fa') or self.tr.startswith(('arb', 'sw-ar', 'sw-Ar', 'urd', 'pes'))
         serif = NASKH if ar else 'Serif'
         fs = 1.36 * self.size * (1.2 if ar else 1.0) / ui()
         self.view.set_pixels_inside_wrap(2 if ar else 7)

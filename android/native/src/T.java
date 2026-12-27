@@ -12,7 +12,7 @@ import java.io.InputStream;
 /** 4.7 · the app's own words in the language chosen in Downloads (the same words as the Linux app, assets/i18n.json:
     {"English words": [ar, el, es, fr, hi, ru, tl, zh]}). Words not yet translated stay in English. */
 final class T {
-    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl id sv bn";
+    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl id sv bn ur";
     static JSONObject words;
 
     static synchronized JSONObject words() {
@@ -62,7 +62,7 @@ final class T {
     static CharSequence t(CharSequence s) { return s instanceof String ? t((String) s) : s; }
     /** a saying in the quotation marks of its language, never two pairs */
     static String q(String s) {
-        s = s == null ? "" : s.trim(); String l = K.lang(), a = "ar el ru es fr".contains(l) ? "«»" : l.equals("sv") ? "””" : l.equals("pl") ? "„”" : l.equals("de") ? "„“" : "“”";
+        s = s == null ? "" : s.trim(); String l = K.lang(), a = "ar el ru es fr".contains(l) ? "«»" : l.equals("ur") ? "”“" : l.equals("sv") ? "””" : l.equals("pl") ? "„”" : l.equals("de") ? "„“" : "“”";
         if (s.length() > 2 && s.endsWith(".") && "»”“\"".indexOf(s.charAt(s.length() - 2)) >= 0) s = s.substring(0, s.length() - 1);
         if (s.length() > 1 && "«“„\"”".indexOf(s.charAt(0)) >= 0 && "»”“\"".indexOf(s.charAt(s.length() - 1)) >= 0) s = s.substring(1, s.length() - 1).trim();
         return a.charAt(0) + s + a.charAt(1);
@@ -145,5 +145,5 @@ final class T {
     /** 4.8: the screens from right to left in Arabic */
     static void direction(android.view.View v) { try { v.setLayoutDirection(rtl() ? android.view.View.LAYOUT_DIRECTION_RTL : android.view.View.LAYOUT_DIRECTION_LTR); } catch (Throwable t) {} }
 
-    static boolean rtl() { try { return "ar".equals(K.lang()); } catch (Throwable t) { return false; } }
+    static boolean rtl() { try { String l = K.lang(); return "ar".equals(l) || "ur".equals(l) || "fa".equals(l); } catch (Throwable t) { return false; } }
 }

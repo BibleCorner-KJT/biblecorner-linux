@@ -10,10 +10,10 @@
   var Q = new URLSearchParams(location.search);
   var LANG = (Q.get('lang') || root.getAttribute('data-lang') || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   var ONLY = root.getAttribute('data-only') || Q.get('only') || '';
-  var ORDER = ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn'];
+  var ORDER = ['ar', 'el', 'es', 'fr', 'hi', 'ru', 'tl', 'zh', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur'];
   var WORDS = window.KJT_TOOLS_WORDS || {};
   function t(s) { var a = WORDS[s], i = ORDER.indexOf(LANG); return a && i >= 0 && a[i] ? a[i] : s; }
-  if (LANG === 'ar') root.setAttribute('dir', 'rtl');
+  if (/^(ar|ur|fa)$/.test(LANG)) root.setAttribute('dir', 'rtl');
   var AJAX = root.getAttribute('data-ajax') || (location.href.indexOf('/wp-content/plugins/') > 0 && location.protocol !== 'file:' ? location.href.split('/wp-content/')[0] : 'https://biblecorner.com') + '/wp-admin/admin-ajax.php';
   document.documentElement.lang = LANG;
 
@@ -492,7 +492,7 @@
       r.steps.forEach(function (st) { var tr = tb.appendChild(el('tr')); tr.appendChild(el('td', { text: st.icon + ' ' + t(st.t) })); days.forEach(function () { tr.appendChild(el('td', { text: '☐' })); }); });
     });
     doc.appendChild(el('p', {}, [el('small', { text: 'biblecorner.com' })]));
-    var html = '<!doctype html><html lang="' + LANG + '"' + (LANG === 'ar' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + t('My Agenda') + '</title><style>' + css + '</style></head><body>' + doc.innerHTML + '</body></html>';
+    var html = '<!doctype html><html lang="' + LANG + '"' + (/^(ar|ur|fa)$/.test(LANG) ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><title>' + t('My Agenda') + '</title><style>' + css + '</style></head><body>' + doc.innerHTML + '</body></html>';
     var f = el('iframe', { style: 'position:fixed;width:0;height:0;border:0', 'aria-hidden': 'true' }); document.body.appendChild(f);
     f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 2000); }, 300);
@@ -646,9 +646,9 @@
   /* ======================= FASTING HELPER ======================= */
   var FAST_KINDS = [   // matched on the calendar's words in each language (the website's own wording)
     { k: 'none', test: /^$/, icon: '🥳', name: 'No fasting', what: 'All foods are allowed. A day of joy.' },
-    { k: 'fish', test: /fish|ιχθύος|рыба|pescado|poisson|isda|मछली|鱼|السمك|fisch|peixe|vis|ryb|মাছ|ikan|fisk/i, icon: '🐟', name: 'Fish allowed', what: 'No meat, eggs or milk foods. Fish, oil and wine are allowed.' },
-    { k: 'oil', test: /oil|ελαίου|елей|aceite|huile|langis|तेल|油|الزيت|öl|azeite|olie|oliw|olej|তেল|olja|minyak/i, icon: '🫒', name: 'Oil and wine', what: 'No meat, fish, eggs or milk foods. Olive oil and wine are allowed.' },
-    { k: 'dairy', test: /meat fast|κρέας|без мяса|sin carne|sans viande|walang karne|मांस|戒肉|اللحم|ohne fleisch|fleischfasten|fleischlos|kein fleisch|sem carne|geen vlees|bez mięsa|মাংস ছাড়া|inget kött|tanpa daging/i, icon: '🧀', name: 'No meat', what: 'No meat. Eggs, milk foods and fish are allowed.' },
+    { k: 'fish', test: /fish|ιχθύος|рыба|pescado|poisson|isda|मछली|鱼|السمك|fisch|peixe|vis|ryb|مچھلی|মাছ|ikan|fisk/i, icon: '🐟', name: 'Fish allowed', what: 'No meat, eggs or milk foods. Fish, oil and wine are allowed.' },
+    { k: 'oil', test: /oil|ελαίου|елей|aceite|huile|langis|तेल|油|الزيت|öl|azeite|olie|oliw|olej|تیل|তেল|olja|minyak/i, icon: '🫒', name: 'Oil and wine', what: 'No meat, fish, eggs or milk foods. Olive oil and wine are allowed.' },
+    { k: 'dairy', test: /meat fast|κρέας|без мяса|sin carne|sans viande|walang karne|मांस|戒肉|اللحم|ohne fleisch|fleischfasten|fleischlos|kein fleisch|sem carne|geen vlees|bez mięsa|گوشت نہیں|মাংস ছাড়া|inget kött|tanpa daging/i, icon: '🧀', name: 'No meat', what: 'No meat. Eggs, milk foods and fish are allowed.' },
     { k: 'strict', test: /./, icon: '🍞', name: 'Fast', what: 'No meat, fish, eggs or milk foods; no oil or wine on strict days.' }
   ];
   var MEALS = {

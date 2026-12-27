@@ -134,8 +134,9 @@ NMW = {
     'id': ('Arti nama', 'tidak pasti', 'Arti nama ini tidak diketahui dengan pasti.', {'he': 'Ibrani', 'ar': 'Aram', 'gr': 'Yunani', 'la': 'Latin', 'pe': 'Persia', 'eg': 'Mesir', 'ak': 'Akkadia'}, {'s': 'Kamus Strong · STEPBible', 'h': 'Nama-Nama Alkitab Hitchcock (1869)'}),
     'sv': ('Namnets betydelse', 'osäkert', 'Namnets betydelse är inte känd med säkerhet.', {'he': 'Hebreiska', 'ar': 'Arameiska', 'gr': 'Grekiska', 'la': 'Latin', 'pe': 'Persiska', 'eg': 'Egyptiska', 'ak': 'Akkadiska'}, {'s': 'Strongs lexikon · STEPBible', 'h': 'Hitchcocks bibliska namn (1869)'}),
     'bn': ('নামের অর্থ', 'অনিশ্চিত', 'এই নামের অর্থ নিশ্চিতভাবে জানা যায় না।', {'he': 'হিব্রু', 'ar': 'আরামীয়', 'gr': 'গ্রীক', 'la': 'লাতিন', 'pe': 'ফারসি', 'eg': 'মিশরীয়', 'ak': 'আক্কাদীয়'}, {'s': 'স্ট্রং-এর অভিধান · STEPBible', 'h': 'হিচককের বাইবেলের নাম (1869)'}),
+    'ur': ('نام کا مطلب', 'یقینی نہیں', 'اِس نام کا مطلب یقین سے معلوم نہیں۔', {'he': 'عبرانی', 'ar': 'اَرامی', 'gr': 'یونانی', 'la': 'لاطینی', 'pe': 'فارسی', 'eg': 'مصری', 'ak': 'اکادی'}, {'s': 'اسٹرانگ کی لغت · STEPBible', 'h': 'ہچکاک کے بائبلی نام (1869)'}),
 }
-QUOTE = {'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
+QUOTE = {'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}
 
 
