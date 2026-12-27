@@ -12,7 +12,7 @@ import java.io.InputStream;
 /** 4.7 · the app's own words in the language chosen in Downloads (the same words as the Linux app, assets/i18n.json:
     {"English words": [ar, el, es, fr, hi, ru, tl, zh]}). Words not yet translated stay in English. */
 final class T {
-    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl id sv";
+    static final String ORDER = "ar el es fr hi ru tl zh de pt nl pl id sv bn";
     static JSONObject words;
 
     static synchronized JSONObject words() {
@@ -127,7 +127,7 @@ final class T {
     /** the app's language, for dates ("22 يناير 2026", always with the digits the rest of the app uses) */
     static java.util.Locale locale() {
         String l = K.lang();
-        return l.equals("ar") ? java.util.Locale.forLanguageTag("ar-u-nu-latn") : l.equals("hi") ? java.util.Locale.forLanguageTag("hi-u-nu-latn") : l.equals("tl") ? java.util.Locale.forLanguageTag("fil") : l.equals("zh") ? java.util.Locale.SIMPLIFIED_CHINESE : new java.util.Locale(l);
+        return l.equals("ar") ? java.util.Locale.forLanguageTag("ar-u-nu-latn") : "hi bn ur fa".contains(l) ? java.util.Locale.forLanguageTag(l + "-u-nu-latn") : l.equals("tl") ? java.util.Locale.forLanguageTag("fil") : l.equals("zh") ? java.util.Locale.SIMPLIFIED_CHINESE : new java.util.Locale(l);
     }
     /** 4.48: larger letters everywhere in Arabic: its joined letters and vowel marks need the room */
     static float ui() { return rtl() ? 1.2f : 1f; }

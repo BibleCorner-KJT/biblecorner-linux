@@ -29,7 +29,7 @@ final class Search {
         StringBuilder b = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == 'ـ') continue;
+            if (c == 'ـ' || c == '\u200c' || c == '\u200d') continue;
             if (Character.getType(c) == Character.NON_SPACING_MARK && (c < 'ऀ' || c > '෿')) continue;   // Hindi keeps its vowel signs
             switch (c) {
                 case 'ٱ': case 'أ': case 'إ': case 'آ': c = 'ا'; break;
@@ -47,7 +47,7 @@ final class Search {
         return b.toString();
     }
 
-    static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}\\u0900-\\u0963\\u0966-\\u097f']*(?<!')");
+    static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}\\u200c\\u200d']*(?<!')");
     static final Pattern TAGS = Pattern.compile("<[^>]+>");
 
     static List<String> words(String text) {
@@ -368,7 +368,7 @@ final class Search {
     Object[] row(int i) { return new Object[]{book[i], ch[i], vs[i], text[i]}; }
 
     /** the words found in a verse, as [start, end] in the text without its tags (compared without accents or marks) */
-    static final Pattern MARKWORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}'’]*(?<!['’])");
+    static final Pattern MARKWORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}\\u200c\\u200d'’]*(?<!['’])");
     static List<int[]> spans(String plainText, Set<String> marks) {
         List<int[]> out = new ArrayList<>();
         if (cjk(plainText)) {

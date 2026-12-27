@@ -133,6 +133,7 @@ NMW = {
     'pl': ('Znaczenie imienia', 'niepewne', 'Znaczenie tego imienia nie jest znane na pewno.', {'he': 'hebrajski', 'ar': 'aramejski', 'gr': 'grecki', 'la': 'łacina', 'pe': 'perski', 'eg': 'egipski', 'ak': 'akadyjski'}, {'s': 'Słownik Stronga · STEPBible', 'h': 'Imiona biblijne Hitchcocka (1869)'}),
     'id': ('Arti nama', 'tidak pasti', 'Arti nama ini tidak diketahui dengan pasti.', {'he': 'Ibrani', 'ar': 'Aram', 'gr': 'Yunani', 'la': 'Latin', 'pe': 'Persia', 'eg': 'Mesir', 'ak': 'Akkadia'}, {'s': 'Kamus Strong · STEPBible', 'h': 'Nama-Nama Alkitab Hitchcock (1869)'}),
     'sv': ('Namnets betydelse', 'osäkert', 'Namnets betydelse är inte känd med säkerhet.', {'he': 'Hebreiska', 'ar': 'Arameiska', 'gr': 'Grekiska', 'la': 'Latin', 'pe': 'Persiska', 'eg': 'Egyptiska', 'ak': 'Akkadiska'}, {'s': 'Strongs lexikon · STEPBible', 'h': 'Hitchcocks bibliska namn (1869)'}),
+    'bn': ('নামের অর্থ', 'অনিশ্চিত', 'এই নামের অর্থ নিশ্চিতভাবে জানা যায় না।', {'he': 'হিব্রু', 'ar': 'আরামীয়', 'gr': 'গ্রীক', 'la': 'লাতিন', 'pe': 'ফারসি', 'eg': 'মিশরীয়', 'ak': 'আক্কাদীয়'}, {'s': 'স্ট্রং-এর অভিধান · STEPBible', 'h': 'হিচককের বাইবেলের নাম (1869)'}),
 }
 QUOTE = {'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}

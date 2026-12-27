@@ -19,11 +19,11 @@ _MAP = str.maketrans({'ٱ': 'ا', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ى': 'ي'
 
 def norm(s):
     s = unicodedata.normalize('NFD', str(s or '').lower())
-    s = ''.join(ch for ch in s if ch != 'ـ' and (unicodedata.category(ch) != 'Mn' or '\u0900' <= ch <= '\u0dff'))   # Hindi keeps its vowel signs
+    s = ''.join(ch for ch in s if ch not in 'ـ\u200c\u200d' and (unicodedata.category(ch) != 'Mn' or '\u0900' <= ch <= '\u0dff'))   # Hindi keeps its vowel signs
     return s.translate(_MAP)
 
 
-_WORD = re.compile(r"[^\W_][\w\u0900-\u0963\u0966-\u097f']*(?<!')")
+_WORD = re.compile(r"[^\W_][\w\u0900-\u0963\u0966-\u097f\u0980-\u09fe\u0d00-\u0d7f\u200c\u200d']*(?<!')")
 _TAGS = re.compile(r'<[^>]+>')
 
 
@@ -306,7 +306,7 @@ def mark(text, marks, tag='<span background="#ffe9a8" foreground="#2a2135">%s</s
                 out.append(escape(plain[at:a])); out.append(tag % escape(plain[a:b])); at = b
         out.append(escape(plain[at:]))
         return ''.join(out)
-    for m in re.finditer(r"[^\W_][\w\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u0900-\u0963\u0966-\u097f'’]*(?<!['’])", plain):
+    for m in re.finditer(r"[^\W_][\w\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u0900-\u0963\u0966-\u097f\u0980-\u09fe\u0d00-\u0d7f\u200c\u200d'’]*(?<!['’])", plain):
         w = norm(m.group(0)); a = m.start()
         e = _ELIDE.match(w)
         if e:

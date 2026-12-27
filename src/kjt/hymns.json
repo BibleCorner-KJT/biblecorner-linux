@@ -15,7 +15,8 @@
    "nl": "Hymne voor Eerste Kerstdag",
    "pl": "Hymn na Boże Narodzenie",
    "id": "Himne Natal",
-   "sv": "Julhymn"
+   "sv": "Julhymn",
+   "bn": "খ্রীষ্টজন্মের স্তোত্র"
   },
   "by": {
    "en": "Sung in the Orthodox Church at the Nativity of Christ",
@@ -32,7 +33,8 @@
    "nl": "Gezongen in de Orthodoxe Kerk bij de Geboorte van Christus",
    "pl": "Śpiewany w Kościele Prawosławnym w święto Narodzenia Chrystusa",
    "id": "Dinyanyikan dalam Gereja Ortodoks pada pesta Kelahiran Kristus",
-   "sv": "Sjungs i den ortodoxa Kyrkan vid Kristi födelse"
+   "sv": "Sjungs i den ortodoxa Kyrkan vid Kristi födelse",
+   "bn": "খ্রীষ্টজন্মের পর্বে অর্থোডক্স মণ্ডলীতে গাওয়া হয়"
   },
   "text": {
    "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
@@ -49,7 +51,8 @@
    "nl": "Christus wordt geboren, verheerlijkt Hem!\nChristus komt uit de hemelen, gaat Hem tegemoet!\nChristus is op aarde, verheft u!\nZingt voor de Heer, heel de aarde,\nen bezingt Hem met vreugde, o volken,\nwant Hij heeft Zich verheerlijkt!",
    "pl": "Chrystus się rodzi, wysławiajcie Go!\nChrystus z niebios, wychodźcie Mu na spotkanie!\nChrystus na ziemi, wznieście się!\nŚpiewaj Panu, cała ziemio,\ni z radością opiewajcie Go, ludy,\nalbowiem się wsławił!",
    "id": "Kristus lahir, muliakanlah Dia!\nKristus datang dari surga, sambutlah Dia!\nKristus ada di bumi, terangkatlah!\nBernyanyilah bagi Tuhan, hai seluruh bumi,\ndan pujilah Dia dengan sukacita, hai bangsa-bangsa,\nsebab Ia telah dimuliakan!",
-   "sv": "Kristus föds, prisa Honom!\nKristus kommer från himlen, gå Honom till mötes!\nKristus är på jorden, bli upphöjda!\nSjung till Herren, hela jorden,\noch lovsjung Honom med glädje, alla folk,\nty Han är förhärligad!"
+   "sv": "Kristus föds, prisa Honom!\nKristus kommer från himlen, gå Honom till mötes!\nKristus är på jorden, bli upphöjda!\nSjung till Herren, hela jorden,\noch lovsjung Honom med glädje, alla folk,\nty Han är förhärligad!",
+   "bn": "খ্রীষ্ট জন্মেছেন, তাঁর গৌরব করো!\nখ্রীষ্ট স্বর্গ থেকে আসছেন, তাঁর সঙ্গে দেখা করতে যাও!\nখ্রীষ্ট পৃথিবীতে এসেছেন, উঁচু হয়ে ওঠো!\nহে সমগ্র পৃথিবী, প্রভুর উদ্দেশে গান গাও,\nহে জাতিগণ, আনন্দে তাঁর প্রশংসা করো,\nকারণ তিনি গৌরবান্বিত হয়েছেন!"
   }
  },
  "pascha": {
@@ -68,7 +71,8 @@
    "nl": "Hymne van Pascha",
    "pl": "Hymn Paschy",
    "id": "Himne Paskah",
-   "sv": "Paschahymn"
+   "sv": "Paschahymn",
+   "bn": "পাস্কার স্তোত্র"
   },
   "by": {
    "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
@@ -85,7 +89,8 @@
    "nl": "Gezongen in de Orthodoxe Kerk van Pascha tot de vooravond van Hemelvaart",
    "pl": "Śpiewany w Kościele Prawosławnym od Paschy do wigilii Wniebowstąpienia",
    "id": "Dinyanyikan dalam Gereja Ortodoks sejak Paskah sampai malam menjelang Kenaikan",
-   "sv": "Sjungs i den ortodoxa Kyrkan från Pascha till dagen före Himmelsfärden"
+   "sv": "Sjungs i den ortodoxa Kyrkan från Pascha till dagen före Himmelsfärden",
+   "bn": "পাস্কা থেকে স্বর্গারোহণের আগের দিন পর্যন্ত অর্থোডক্স মণ্ডলীতে গাওয়া হয়"
   },
   "text": {
    "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
@@ -102,7 +107,8 @@
    "nl": "Christus is opgestaan uit de doden,\ndoor Zijn dood heeft Hij de dood vertreden,\nen aan hen die in de graven zijn\nhet leven geschonken!",
    "pl": "Chrystus powstał z martwych,\nśmiercią podeptał śmierć\ni będącym w grobach\nżycie dał!",
    "id": "Kristus telah bangkit dari antara orang mati,\nmenginjak-injak maut dengan kematian-Nya,\ndan kepada mereka yang di dalam kubur\nmenganugerahkan hidup!",
-   "sv": "Kristus är uppstånden från de döda,\nmed döden förtrampade Han döden,\noch åt dem som är i gravarna\ngav Han livet!"
+   "sv": "Kristus är uppstånden från de döda,\nmed döden förtrampade Han döden,\noch åt dem som är i gravarna\ngav Han livet!",
+   "bn": "খ্রীষ্ট মৃতদের মধ্য থেকে উঠেছেন,\nমৃত্যু দিয়ে মৃত্যুকে পদদলিত করে,\nআর যারা সমাধিতে ছিল\nতাদের জীবন দান করেছেন!"
   }
  }
 }

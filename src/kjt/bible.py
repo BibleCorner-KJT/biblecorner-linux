@@ -58,6 +58,7 @@ PPW = {
     'pl': ('osoba', 'osoby', 'miejsce', 'miejsca', ' i ', ' w tym rozdziale'),
     'id': ('orang', 'orang', 'tempat', 'tempat', ' dan ', ' dalam pasal ini'),
     'sv': ('person', 'personer', 'plats', 'platser', ' och ', ' i det här kapitlet'),
+    'bn': ('মানুষ', 'মানুষ', 'স্থান', 'স্থান', ' ও ', ' এই অধ্যায়ে'),
     'ar': ('الأشخاص', 'الأماكن', 'في هذا الأصحاح'), 'el': ('Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'), 'ru': ('Люди', 'Места', 'в этой главе'),
     'hi': ('लोग', 'स्थान', 'इस अध्याय में'), 'tl': ('Mga tao', 'Mga lugar', 'sa kabanatang ito'), 'zh': ('人物', '地点', '本章中')}
 

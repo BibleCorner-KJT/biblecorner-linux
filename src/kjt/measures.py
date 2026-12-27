@@ -81,7 +81,7 @@ def card_data(l):
 
 
 # 4.45: a word does not end inside another: the vowel signs of Hindi and Arabic belong to the word
-_MK = '[\u0300-\u036f\u0483-\u0489\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]'
+_MK = '[\u0300-\u036f\u0483-\u0489\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0981-\u0983\u09bc\u09be-\u09cd\u09d7\u0d00-\u0d03\u0d3e-\u0d4d\u0d57\u200c]'
 
 
 def rules():

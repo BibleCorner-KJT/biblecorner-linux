@@ -12,7 +12,8 @@ KINDS = [('bible', 'Bibles'), ('commentary', 'Commentaries'), ('book', 'Books'),
          ('glossary', 'Glossaries'), ('daily', 'Daily readings'), ('map', 'Maps and pictures'), ('other', 'Other')]
 LANG_LABEL = {'en': 'English', 'grc': 'Ancient Greek', 'el': 'Greek', 'ru': 'Russian', 'ar': 'Arabic', 'fr': 'French', 'es': 'Spanish', 'zh': 'Chinese', 'hi': 'Hindi',
               'tl': 'Tagalog', 'la': 'Latin', 'he': 'Hebrew', 'hbo': 'Ancient Hebrew', 'cu': 'Church Slavonic', 'syc': 'Syriac', 'syr': 'Syriac', 'cop': 'Coptic',
-              'de': 'German', 'it': 'Italian', 'pt': 'Portuguese', 'ro': 'Romanian', 'uk': 'Ukrainian', 'bg': 'Bulgarian', 'sr': 'Serbian', 'ka': 'Georgian', 'hy': 'Armenian'}
+              'de': 'German', 'it': 'Italian', 'pt': 'Portuguese', 'ro': 'Romanian', 'uk': 'Ukrainian', 'bg': 'Bulgarian', 'sr': 'Serbian', 'ka': 'Georgian', 'hy': 'Armenian',
+              'nl': 'Dutch', 'pl': 'Polish', 'id': 'Indonesian', 'sv': 'Swedish', 'bn': 'Bengali', 'ur': 'Urdu', 'fa': 'Persian', 'sw': 'Swahili', 'ml': 'Malayalam', 'tr': 'Turkish'}
 
 
 def lang_of(c):
