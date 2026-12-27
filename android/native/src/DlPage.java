@@ -209,7 +209,7 @@ final class DlPage implements Main.Page {
 
     void chooseLang() {
         new Ask(m).setTitle(T.t("Language")).setItems(K.LANG_NAMES, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) {
-            String l = K.LANGS[i]; K.put("lang", l);
+            String l = K.LANGS[i]; K.follow(K.lang(), l); K.put("lang", l);
             List<String> b = new ArrayList<>(); String def = K.defaultBible(l);
             if (!Db.get().bibles().contains(def)) b.add(def);
             if (Net.online()) Dl.start(b, one(l), false, false); else K.toast("The new language's files come with the internet");

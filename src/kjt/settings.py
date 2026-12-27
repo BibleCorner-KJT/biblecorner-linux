@@ -133,6 +133,8 @@ class SettingsPage(Gtk.Box):
             l = LANGS[row.get_selected()]
             if l == lang():
                 return
+            from .commentary import follow
+            follow(lang(), l)
             SET.set('lang', l); SET.set('lang_chosen', 1)
             need = {'bibles': [] if STORE.find_book(DEFAULT_BIBLES.get(l, ''), 'JHN') else [DEFAULT_BIBLES[l]], 'dict': [l], 'maps': True, 'today': [l]}
             if NET.online():

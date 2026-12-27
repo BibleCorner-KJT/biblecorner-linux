@@ -50,6 +50,23 @@ def vback(tr, code, c, v):
     return c, v
 
 
+def follow(old, new):
+    """4.69: the language of the app was changed: when the Bible that is open is the one of the old language, the Bible of
+    the new language opens at the same chapter and verse. A Bible the reader chose himself (another one) stays."""
+    from .core import DEFAULT_BIBLES, SET, STORE, canon
+    a, b = DEFAULT_BIBLES.get(old), DEFAULT_BIBLES.get(new)
+    if not a or not b or a == b or (SET.get('tr') or a) != a or not STORE.find_book(b, 'JHN'):
+        return
+    p = SET.get('place') or {}
+    book, ch = SET.get('book') or 'JHN', SET.get('ch', 1); code = canon(book)
+    v = p.get('v', 1) if p.get('book') == book and p.get('ch') == ch else 1
+    k = vback(a, code, ch, max(1, v)); n = vmap(b, code, k[0], max(1, k[1]))
+    SET.set('tr', b)
+    f = STORE.find_book(b, code)
+    if f:
+        SET.set('book', f); SET.set('ch', n[0]); SET.set('place', {'tr': b, 'book': f, 'ch': n[0], 'v': n[1]})
+
+
 def sayings(d, tr, code, ch):
     """[(first verse, last verse, row)] of the commentary file d on this chapter of this Bible; verse 0: the whole chapter"""
     out = []

@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.68";
+    static final String VER = "4.69";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -365,7 +365,7 @@ public class Main extends Activity {
                 for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
                 if (langs.isEmpty()) langs.add("en");
                 String first = "en"; for (String l : langs) if (!l.equals("en")) { first = l; break; }
-                final boolean again = !first.equals(K.lang()); K.put("lang", first);
+                final boolean again = !first.equals(K.lang()); if (again) K.follow(K.lang(), first); K.put("lang", first);
                 if (!Net.online()) { K.toast("Downloading needs the internet. Open Downloads in the menu when you are online."); return; }
                 final List<String> bibles = new ArrayList<>();
                 final List<String> ls = langs; final boolean fathers = all.isChecked();

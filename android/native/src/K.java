@@ -63,6 +63,18 @@ final class K {
         return "en";
     }
 
+    /** 4.69: the language of the app was changed: when the Bible that is open is the one of the old language, the Bible of the
+        new language opens at the same chapter and verse. A Bible the reader chose himself (another one) stays. */
+    static void follow(String old, String now) {
+        String a = defaultBible(old), b = defaultBible(now), cur = get("tr", "");
+        if (a.equals(b) || !(cur.isEmpty() || cur.equals(a)) || !(Db.builtIn(b) || Db.get().bibles().contains(b))) return;
+        String book = get("book", "JHN"), code = Db.canon(book); int c = geti("ch", 1), v = 1;
+        try { JSONObject p = new JSONObject(get("place", "{}")); if (p.optString("book").equals(book) && p.optInt("ch") == c) v = Math.max(1, p.optInt("v")); } catch (Throwable t) {}
+        int[] k = Commentary.kjv(Commentary.scheme(a), code, c, v), n = Commentary.map(Commentary.scheme(b), code, k[0], Math.max(1, k[1]));
+        put("tr", b); put("book", code); puti("ch", n[0]);
+        try { put("place", new JSONObject().put("tr", b).put("book", code).put("ch", n[0]).put("v", n[1]).toString()); } catch (Throwable t) {}
+    }
+
     static String defaultBible(String l) {
         try { JSONObject d = info().optJSONObject("defaults"); if (d != null && d.has(l)) return d.getString(l); } catch (Throwable t) {}
         for (String[] b : DEFAULT_BIBLES) if (b[0].equals(l)) return b[1];
