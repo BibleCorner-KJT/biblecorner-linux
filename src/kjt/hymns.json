@@ -18,7 +18,8 @@
    "sv": "Julhymn",
    "bn": "খ্রীষ্টজন্মের স্তোত্র",
    "ur": "ولادتِ مسیح کا گیت",
-   "fa": "سرود میلاد"
+   "fa": "سرود میلاد",
+   "sw": "Wimbo wa Kuzaliwa kwa Kristo"
   },
   "by": {
    "en": "Sung in the Orthodox Church at the Nativity of Christ",
@@ -38,7 +39,8 @@
    "sv": "Sjungs i den ortodoxa Kyrkan vid Kristi födelse",
    "bn": "খ্রীষ্টজন্মের পর্বে অর্থোডক্স মণ্ডলীতে গাওয়া হয়",
    "ur": "مسیح کی ولادت کی عید پر آرتھوڈوکس کلیسیا میں گایا جاتا ہے",
-   "fa": "در کلیسای ارتدوکس در عید میلاد مسیح خوانده می‌شود"
+   "fa": "در کلیسای ارتدوکس در عید میلاد مسیح خوانده می‌شود",
+   "sw": "Huimbwa katika Kanisa la Orthodoksi kwenye sikukuu ya Kuzaliwa kwa Kristo"
   },
   "text": {
    "en": "Christ is born, glorify Him!\nChrist comes from heaven, go to meet Him!\nChrist is on earth, be exalted!\nSing to the Lord, all the earth,\nand praise Him with gladness, O peoples,\nfor He has been glorified!",
@@ -58,7 +60,8 @@
    "sv": "Kristus föds, prisa Honom!\nKristus kommer från himlen, gå Honom till mötes!\nKristus är på jorden, bli upphöjda!\nSjung till Herren, hela jorden,\noch lovsjung Honom med glädje, alla folk,\nty Han är förhärligad!",
    "bn": "খ্রীষ্ট জন্মেছেন, তাঁর গৌরব করো!\nখ্রীষ্ট স্বর্গ থেকে আসছেন, তাঁর সঙ্গে দেখা করতে যাও!\nখ্রীষ্ট পৃথিবীতে এসেছেন, উঁচু হয়ে ওঠো!\nহে সমগ্র পৃথিবী, প্রভুর উদ্দেশে গান গাও,\nহে জাতিগণ, আনন্দে তাঁর প্রশংসা করো,\nকারণ তিনি গৌরবান্বিত হয়েছেন!",
    "ur": "مسیح پیدا ہوا ہے، اُس کی تمجید کرو!\nمسیح آسمان سے آتا ہے، اُس کے استقبال کو جاؤ!\nمسیح زمین پر ہے، سربلند ہو جاؤ!\nاے ساری زمین، خداوند کے لیے گا،\nاور اے قومو، خوشی سے اُس کی حمد کرو،\nکیونکہ اُس نے جلال پایا ہے!",
-   "fa": "مسیح زاده شد، او را جلال دهید!\nمسیح از آسمان می‌آید، به پیشواز او بروید!\nمسیح بر زمین است، سربلند شوید!\nای تمامی زمین، برای خداوند بسرایید،\nو ای قوم‌ها، با شادی او را بستایید،\nزیرا که جلال یافته است!"
+   "fa": "مسیح زاده شد، او را جلال دهید!\nمسیح از آسمان می‌آید، به پیشواز او بروید!\nمسیح بر زمین است، سربلند شوید!\nای تمامی زمین، برای خداوند بسرایید،\nو ای قوم‌ها، با شادی او را بستایید،\nزیرا که جلال یافته است!",
+   "sw": "Kristo amezaliwa, mtukuzeni!\nKristo anakuja kutoka mbinguni, mlakini!\nKristo yuko duniani, inukeni!\nMwimbieni Bwana, dunia yote,\nna kwa furaha msifuni, enyi watu,\nkwa maana ametukuzwa!"
   }
  },
  "pascha": {
@@ -80,7 +83,8 @@
    "sv": "Paschahymn",
    "bn": "পাস্কার স্তোত্র",
    "ur": "پاسکا کا گیت",
-   "fa": "سرود عید پاک"
+   "fa": "سرود عید پاک",
+   "sw": "Wimbo wa Pasaka"
   },
   "by": {
    "en": "Sung in the Orthodox Church from Pascha until the eve of the Ascension",
@@ -100,7 +104,8 @@
    "sv": "Sjungs i den ortodoxa Kyrkan från Pascha till dagen före Himmelsfärden",
    "bn": "পাস্কা থেকে স্বর্গারোহণের আগের দিন পর্যন্ত অর্থোডক্স মণ্ডলীতে গাওয়া হয়",
    "ur": "پاسکا سے صعود سے پہلے کے دن تک آرتھوڈوکس کلیسیا میں گایا جاتا ہے",
-   "fa": "در کلیسای ارتدوکس از عید پاک تا روز پیش از صعود خوانده می‌شود"
+   "fa": "در کلیسای ارتدوکس از عید پاک تا روز پیش از صعود خوانده می‌شود",
+   "sw": "Huimbwa katika Kanisa la Orthodoksi tangu Pasaka hadi siku moja kabla ya Kupaa"
   },
   "text": {
    "en": "Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs\nbestowing life!",
@@ -120,7 +125,8 @@
    "sv": "Kristus är uppstånden från de döda,\nmed döden förtrampade Han döden,\noch åt dem som är i gravarna\ngav Han livet!",
    "bn": "খ্রীষ্ট মৃতদের মধ্য থেকে উঠেছেন,\nমৃত্যু দিয়ে মৃত্যুকে পদদলিত করে,\nআর যারা সমাধিতে ছিল\nতাদের জীবন দান করেছেন!",
    "ur": "مسیح مُردوں میں سے جی اُٹھا ہے،\nموت سے موت کو پامال کر کے،\nاور قبروں میں پڑے ہوؤں کو\nزندگی بخش کر!",
-   "fa": "مسیح از مردگان برخاست،\nبا مرگ، مرگ را پایمال کرد،\nو به آنان که در قبرهایند\nحیات بخشید!"
+   "fa": "مسیح از مردگان برخاست،\nبا مرگ، مرگ را پایمال کرد،\nو به آنان که در قبرهایند\nحیات بخشید!",
+   "sw": "Kristo amefufuka kutoka kwa wafu,\nkwa kifo amekikanyaga kifo,\nna kwa waliomo makaburini\namewapa uzima!"
   }
  }
 }
