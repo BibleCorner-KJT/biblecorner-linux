@@ -91,14 +91,15 @@ class TodayPage(Gtk.Box):
         """fetch the coming days now and then, so the app always knows today without the internet"""
         d = self.data(); days = d.get('days') or []
         have = {x['date'] for x in days}
-        need = force or not days or (self.day + datetime.timedelta(days=7)).isoformat() not in have
+        at = STORE.kv('today_at_' + lang()) or 0   # 4.79: asked again after three days, so a better verse of the day from the website is here soon (as on Android)
+        need = force or not days or datetime.datetime.now().timestamp() - at > 3 * 86400 or (self.day + datetime.timedelta(days=7)).isoformat() not in have
         if need and NET.online() and not self.loading:
             self.loading = True
             lg = lang()
             def work():
                 r = NET.ajax('kjtb_desk', op='today', lang=lg, days=62)
                 if r.get('success'):
-                    STORE.set_kv('today_' + lg, r['data']); return True
+                    STORE.set_kv('today_' + lg, r['data']); STORE.set_kv('today_at_' + lg, datetime.datetime.now().timestamp()); return True
                 return False
             def fin(ok):
                 self.loading = False
