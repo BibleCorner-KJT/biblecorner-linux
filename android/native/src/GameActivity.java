@@ -136,7 +136,7 @@ public class GameActivity extends Activity {
                         org.json.JSONObject f = Pack.games().optJSONObject("files");
                         String key = u.toString(); if (f != null && !f.has(key)) { String noQ = key.split("\\?")[0]; java.util.Iterator<String> it = f.keys(); while (it.hasNext()) { String k = it.next(); if (k.split("\\?")[0].equals(noQ)) { key = k; break; } } }
                         if (f != null && f.has(key)) file = "games/f/" + f.getString(key);
-                        String ext = p.contains(".") ? p.substring(p.lastIndexOf('.') + 1).toLowerCase() : "";
+                        String ext = p.contains(".") ? p.substring(p.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : "";
                         String mm = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
                         mime = ext.equals("js") ? "application/javascript" : ext.equals("css") ? "text/css" : ext.equals("svg") ? "image/svg+xml" : ext.equals("json") ? "application/json" : mm != null ? mm : "application/octet-stream";
                     }

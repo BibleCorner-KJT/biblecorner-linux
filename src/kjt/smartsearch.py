@@ -14,7 +14,7 @@ Everything is worked out here, on this device, from the Bible kept here: no inte
 import bisect, math, re, unicodedata
 
 # ---------- the same letters whatever the accents and marks (as search.php kjtb_s_norm) ----------
-_MAP = str.maketrans({'ٱ': 'ا', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ى': 'ي', 'ة': 'ه', 'ς': 'σ', 'ё': 'е', 'ſ': 's', '’': "'", 'æ': 'ae', 'œ': 'oe'})
+_MAP = str.maketrans({'ٱ': 'ا', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ى': 'ي', 'ة': 'ه', 'ς': 'σ', 'ё': 'е', 'ſ': 's', 'ı': 'i', '’': "'", 'æ': 'ae', 'œ': 'oe'})
 
 
 def norm(s):

@@ -13,7 +13,7 @@ _cache = {}
 
 
 def fold(s):
-    return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').casefold()
+    return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').casefold().replace('ı', 'i')
 
 
 def fmt(s, *a):
@@ -141,6 +141,7 @@ NMW = {
     'uk': ('Значення імені', 'непевно', 'Значення цього імені напевно не відоме.', {'he': 'Єврейська', 'ar': 'Арамейська', 'gr': 'Грецька', 'la': 'Латинська', 'pe': 'Перська', 'eg': 'Єгипетська', 'ak': 'Аккадська'}, {'s': 'Словник Стронґа · STEPBible', 'h': 'Біблійні імена Гічкока (1869)'}),
     'ml': ('പേരിന്റെ അർത്ഥം', 'അനിശ്ചിതം', 'ഈ പേരിന്റെ അർത്ഥം ഉറപ്പായി അറിയില്ല.', {'he': 'എബ്രായ', 'ar': 'അരാമ്യ', 'gr': 'ഗ്രീക്ക്', 'la': 'ലത്തീൻ', 'pe': 'പേർഷ്യൻ', 'eg': 'ഈജിപ്ഷ്യൻ', 'ak': 'അക്കാദ്യൻ'}, {'s': 'സ്ട്രോങ് നിഘണ്ടു · STEPBible', 'h': 'ഹിച്ച്കോക്കിന്റെ ബൈബിൾനാമങ്ങൾ (1869)'}),
     'sr': ('Значење имена', 'несигурно', 'Значење овог имена није сигурно познато.', {'he': 'јеврејски', 'ar': 'арамејски', 'gr': 'грчки', 'la': 'латински', 'pe': 'персијски', 'eg': 'египатски', 'ak': 'акадски'}, {'s': 'Стронгов речник · STEPBible', 'h': 'Хичкокова библијска имена (1869)'}),
+    'tr': ('Adın anlamı', 'kesin değil', 'Bu adın anlamı kesin olarak bilinmiyor.', {'he': 'İbranice', 'ar': 'Aramice', 'gr': 'Yunanca', 'la': 'Latince', 'pe': 'Farsça', 'eg': 'Mısırca', 'ak': 'Akadca'}, {'s': 'Strong Sözlüğü · STEPBible', 'h': 'Hitchcock\'un Kutsal Kitap Adları (1869)'}),
 }
 QUOTE = {'sr': ('„', '“'), 'uk': ('«', '»'), 'ro': ('„', '”'), 'fa': ('«', '»'), 'ur': ('”', '“'), 'sv': ('”', '”'), 'de': ('„', '“'), 'pl': ('„', '”'), 'fr': ('« ', ' »'), 'ru': ('«', '»'), 'el': ('«', '»'), 'es': ('«', '»'), 'ar': ('«', '»')}
 _names = {}

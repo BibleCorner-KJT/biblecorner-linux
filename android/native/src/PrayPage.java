@@ -26,7 +26,7 @@ final class PrayPage implements Main.Page {
     final LinearLayout root, box, tabs;
     final TextView title;
     String tab = "pray"; JSONObject open;
-    static final Pattern LORDS = Pattern.compile("lord.?s prayer|notre p|padre nuestro|vater ?unser|pai nosso|oração do senhor|onze vader|gebed des here?n|ojcze nasz|modlitwa pańska|оче наш|молитва господња|സ്വർഗ്ഗസ്ഥനായ|കർത്തൃപ്രാർത്ഥന|отче наш|молитва господня|tatăl nostru|rugăciunea domnească|baba yetu|sala ya bwana|ای پدر ما|دعای ربانی|اے ہمارے آسمانی باپ|دعائے ربانی|আমাদের পিতা|প্রভুর প্রার্থনা|fader vår|vår fader|herrens bön|bapa kami|doa bapa kami|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", Pattern.CASE_INSENSITIVE);
+    static final Pattern LORDS = Pattern.compile("lord.?s prayer|notre p|padre nuestro|vater ?unser|pai nosso|oração do senhor|onze vader|gebed des here?n|ojcze nasz|modlitwa pańska|göklerdeki babamız|rab'bin duası|оче наш|молитва господња|സ്വർഗ്ഗസ്ഥനായ|കർത്തൃപ്രാർത്ഥന|отче наш|молитва господня|tatăl nostru|rugăciunea domnească|baba yetu|sala ya bwana|ای پدر ما|دعای ربانی|اے ہمارے آسمانی باپ|دعائے ربانی|আমাদের পিতা|প্রভুর প্রার্থনা|fader vår|vår fader|herrens bön|bapa kami|doa bapa kami|отче|πάτερ|ابانا|أبانا|天父|हे हमारे", Pattern.CASE_INSENSITIVE);
 
     PrayPage(Main m) {
         this.m = m;

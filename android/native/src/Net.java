@@ -36,7 +36,7 @@ final class Net {
                 String first = c.split(";", 2)[0]; int eq = first.indexOf('=');
                 if (eq <= 0) continue;
                 String name = first.substring(0, eq).trim(), val = first.substring(eq + 1).trim();
-                boolean gone = val.isEmpty() || val.equals("deleted") || c.toLowerCase().contains("max-age=0") || c.toLowerCase().contains("expires=thu, 01 jan 1970") || c.toLowerCase().contains("expires=thu, 01-jan-1970");
+                boolean gone = val.isEmpty() || val.equals("deleted") || c.toLowerCase(java.util.Locale.ROOT).contains("max-age=0") || c.toLowerCase(java.util.Locale.ROOT).contains("expires=thu, 01 jan 1970") || c.toLowerCase(java.util.Locale.ROOT).contains("expires=thu, 01-jan-1970");
                 if (gone) j.remove(name); else j.put(name, val);
             }
         } catch (Throwable t) {}

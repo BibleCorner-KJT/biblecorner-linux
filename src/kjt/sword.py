@@ -523,7 +523,7 @@ def open_module(c):
 # ------------------------------------------------------------------------------------------------
 # a CrossWire Bible becomes one of the app's Bibles (reading, search, compare, bookmarks all work)
 # ------------------------------------------------------------------------------------------------
-LANG_NAMES = {'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'grc': 'Greek', 'ru': 'Russian', 'zh': 'Chinese', 'fr': 'French', 'hi': 'Hindi', 'es': 'Spanish', 'tl': 'Tagalog', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch', 'pl': 'Polish', 'id': 'Indonesian', 'sv': 'Swedish', 'bn': 'Bengali', 'ur': 'Urdu', 'fa': 'Persian', 'sw': 'Swahili', 'ro': 'Romanian', 'uk': 'Ukrainian', 'ml': 'Malayalam', 'sr': 'Serbian'}
+LANG_NAMES = {'en': 'English', 'ar': 'Arabic', 'el': 'Greek', 'grc': 'Greek', 'ru': 'Russian', 'zh': 'Chinese', 'fr': 'French', 'hi': 'Hindi', 'es': 'Spanish', 'tl': 'Tagalog', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch', 'pl': 'Polish', 'id': 'Indonesian', 'sv': 'Swedish', 'bn': 'Bengali', 'ur': 'Urdu', 'fa': 'Persian', 'sw': 'Swahili', 'ro': 'Romanian', 'uk': 'Ukrainian', 'ml': 'Malayalam', 'sr': 'Serbian', 'tr': 'Turkish'}
 
 
 def to_store(c, step=None, cancelled=lambda: False):

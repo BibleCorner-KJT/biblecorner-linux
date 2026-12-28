@@ -37,7 +37,7 @@ def bible_dir(tr):
 
 
 def fold(s):
-    return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').casefold()
+    return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').casefold().replace('ı', 'i')
 
 
 def ib(icon, tip, fn=None, toggle=False):
@@ -66,6 +66,7 @@ PPW = {
     'uk': ('особа', 'осіб', 'місце', 'місць', ' і ', ' у цьому розділі'),
     'ml': ('വ്യക്തി', 'വ്യക്തികൾ', 'സ്ഥലം', 'സ്ഥലങ്ങൾ', ', ', ' ഈ അദ്ധ്യായത്തിൽ'),
     'sr': ('особа', 'особа', 'место', 'места', ' и ', ' у овој глави'),
+    'tr': ('kişi', 'kişi', 'yer', 'yer', ' ve ', ' bu bölümde'),
     'ar': ('الأشخاص', 'الأماكن', 'في هذا الأصحاح'), 'el': ('Πρόσωπα', 'Τόποι', 'σε αυτό το κεφάλαιο'), 'ru': ('Люди', 'Места', 'в этой главе'),
     'hi': ('लोग', 'स्थान', 'इस अध्याय में'), 'tl': ('Mga tao', 'Mga lugar', 'sa kabanatang ito'), 'zh': ('人物', '地点', '本章中')}
 

@@ -546,6 +546,7 @@ final class BiblePage implements Main.Page {
             case "uk": w = new String[]{"особа", "осіб", "місце", "місць", " і ", " у цьому розділі"}; break;
             case "ml": w = new String[]{"വ്യക്തി", "വ്യക്തികൾ", "സ്ഥലം", "സ്ഥലങ്ങൾ", ", ", " ഈ അദ്ധ്യായത്തിൽ"}; break;
             case "sr": w = new String[]{"особа", "особа", "место", "места", " и ", " у овој глави"}; break;
+            case "tr": w = new String[]{"kişi", "kişi", "yer", "yer", " ve ", " bu bölümde"}; break;
             case "de": w = new String[]{"Person", "Personen", "Ort", "Orte", " und ", " in diesem Kapitel"}; break;
             default: w = new String[]{"person", "people", "place", "places", " & ", " in this chapter"};
         }
@@ -970,7 +971,7 @@ final class BiblePage implements Main.Page {
             } }).show();
     }
 
-    static String fold(String s) { return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(); }
+    static String fold(String s) { return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replace('ı', 'i'); }
 
     void pickBook() {
         final Dialog d = new Dialog(m, android.R.style.Theme_DeviceDefault_Light_NoActionBar);

@@ -48,7 +48,7 @@ final class Db extends SQLiteOpenHelper {
     @Override public void onUpgrade(SQLiteDatabase d, int a, int b) {}
 
     static String canon(String code) {
-        String c = code == null ? "" : code.toUpperCase().replace(" ", "").replace(".", "");
+        String c = code == null ? "" : code.toUpperCase(java.util.Locale.ROOT).replace(" ", "").replace(".", "");
         switch (c) {
             case "MAR": return "MRK"; case "JOH": case "JN": return "JHN"; case "JAM": return "JAS";
             case "1JO": return "1JN"; case "2JO": return "2JN"; case "3JO": return "3JN"; case "PHI": return "PHP";
@@ -235,7 +235,7 @@ final class Db extends SQLiteOpenHelper {
         try {
             JSONArray v = K.info().optJSONObject("versions").optJSONArray(tr);
             String n = v != null ? v.getString(0) : "";
-            String[][] L = {{"English", "en"}, {"Arabic", "ar"}, {"Greek", "el"}, {"Russian", "ru"}, {"Chinese", "zh"}, {"French", "fr"}, {"Hindi", "hi"}, {"Spanish", "es"}, {"German", "de"}, {"Portuguese", "pt"}, {"Dutch", "nl"}, {"Polish", "pl"}, {"Indonesian", "id"}, {"Swedish", "sv"}, {"Bengali", "bn"}, {"Urdu", "ur"}, {"Persian", "fa"}, {"Swahili", "sw"}, {"Romanian", "ro"}, {"Ukrainian", "uk"}, {"Malayalam", "ml"}, {"Serbian", "sr"}, {"Tagalog", "tl"}, {"Filipino", "tl"}};
+            String[][] L = {{"English", "en"}, {"Arabic", "ar"}, {"Greek", "el"}, {"Russian", "ru"}, {"Chinese", "zh"}, {"French", "fr"}, {"Hindi", "hi"}, {"Spanish", "es"}, {"German", "de"}, {"Portuguese", "pt"}, {"Dutch", "nl"}, {"Polish", "pl"}, {"Indonesian", "id"}, {"Swedish", "sv"}, {"Bengali", "bn"}, {"Urdu", "ur"}, {"Persian", "fa"}, {"Swahili", "sw"}, {"Romanian", "ro"}, {"Ukrainian", "uk"}, {"Malayalam", "ml"}, {"Serbian", "sr"}, {"Turkish", "tr"}, {"Tagalog", "tl"}, {"Filipino", "tl"}};
             for (String[] x : L) if (x[0].equals(n)) return x[1];
         } catch (Throwable t) {}
         return tr.startsWith("eng") ? "en" : "";

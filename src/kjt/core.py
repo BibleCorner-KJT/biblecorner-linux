@@ -21,9 +21,9 @@ from gi.repository import GLib, Gio
 SITE = os.environ.get('KJT_SITE', 'https://knowingjesus.today').rstrip('/')
 AJAX = SITE + '/wp-admin/admin-ajax.php'
 UA = 'KnowingJesusToday-Linux/2.0 (+https://knowingjesus.today)'
-LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur', 'fa', 'sw', 'ro', 'uk', 'ml', 'sr']
-LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা', 'ur': 'اردو', 'fa': 'فارسی', 'sw': 'Kiswahili', 'ro': 'Română', 'uk': 'Українська', 'ml': 'മലയാളം', 'sr': 'Српски'}
-DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv', 'ur': 'urdgvu', 'fa': 'pesOPV', 'sw': 'swhonen', 'ro': 'ronbtf', 'uk': 'ukroh1988', 'ml': 'malirv', 'sr': 'srpdke'}
+LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur', 'fa', 'sw', 'ro', 'uk', 'ml', 'sr', 'tr']
+LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা', 'ur': 'اردو', 'fa': 'فارسی', 'sw': 'Kiswahili', 'ro': 'Română', 'uk': 'Українська', 'ml': 'മലയാളം', 'sr': 'Српски', 'tr': 'Türkçe'}
+DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv', 'ur': 'urdgvu', 'fa': 'pesOPV', 'sw': 'swhonen', 'ro': 'ronbtf', 'uk': 'ukroh1988', 'ml': 'malirv', 'sr': 'srpdke', 'tr': 'eng-kjv'}
 RTL = {'ar', 'he', 'fa', 'ur'}
 OT = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split()
 NT = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
@@ -511,10 +511,15 @@ def bible_lang(tr):
     return BIBLE_LANGS.get(v[0]) if v else None
 
 
+def name_lang(tr):
+    """4.78: the language of the book names shown with a Bible: the app's own, when this is its Bible (Turkish reads the King James Version for now)"""
+    return lang() if DEFAULT_BIBLES.get(lang()) == tr else bible_lang(tr)
+
+
 def ref_fix(s, tr=None, lg=None):
     """4.47: German writes a reference as "1. Könige 14,25": chapter and verse with a comma"""
     if not lg and tr:
-        lg = bible_lang(tr)
+        lg = name_lang(tr)
     if (lg or lang()) == 'de':
         import re as _re
         return _re.sub(r'(\d+):(\d+)', r'\1,\2', s)
@@ -527,7 +532,7 @@ def ref_fix(s, tr=None, lg=None):
 def book_name(code, lg=None, tr=None):
     n = book_name0(code, lg, tr)
     if not lg and tr:
-        lg = bible_lang(tr)
+        lg = name_lang(tr)
     if (lg or lang()) == 'de' and n:
         import re as _re
         n = _re.sub(r'^([1-4]) ', r'\1. ', n)
@@ -536,7 +541,7 @@ def book_name(code, lg=None, tr=None):
 
 def book_name0(code, lg=None, tr=None):
     if not lg and tr:
-        lg = bible_lang(tr)
+        lg = name_lang(tr)
     lg = lg or lang()
     i = STORE.kv('info') or {}
     c = canon(code)

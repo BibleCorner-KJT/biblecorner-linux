@@ -282,12 +282,12 @@ final class ChurchPage implements Main.Page {
         say(T.t("Searching…"));
         K.bg(new K.Work<Object[]>() { public Object[] run() throws Exception {
             JSONObject ix = index();
-            List<JSONObject> named = new ArrayList<>(); String ql = q.toLowerCase();
+            List<JSONObject> named = new ArrayList<>(); String ql = q.toLowerCase(java.util.Locale.ROOT);
             if (q.length() >= 3) {
                 JSONArray kept = json("{\"k\":" + (Db.get().kv("ch_kept") == null ? "[]" : Db.get().kv("ch_kept")) + "}").optJSONArray("k");
                 for (int i = 0; kept != null && i < kept.length(); i++) {
                     JSONArray rows = json(Db.get().kv("ch_c_" + kept.optString(i)) == null ? "{}" : Db.get().kv("ch_c_" + kept.optString(i))).optJSONArray("c");
-                    for (int j = 0; rows != null && j < rows.length(); j++) { JSONObject r = rowOf(rows.optJSONArray(j)); if (r.optString("name").toLowerCase().contains(ql) || r.optString("name_en").toLowerCase().contains(ql)) named.add(r); }
+                    for (int j = 0; rows != null && j < rows.length(); j++) { JSONObject r = rowOf(rows.optJSONArray(j)); if (r.optString("name").toLowerCase(java.util.Locale.ROOT).contains(ql) || r.optString("name_en").toLowerCase(java.util.Locale.ROOT).contains(ql)) named.add(r); }
                 }
             }
             JSONObject g = new JSONObject();
@@ -308,9 +308,9 @@ final class ChurchPage implements Main.Page {
                 JSONArray rows = cell(cs.optJSONArray(i).optString(0), cs.optJSONArray(i).optInt(4));
                 for (int j = 0; j < rows.length(); j++) {
                     JSONArray r = rows.optJSONArray(j); if (r == null) continue;
-                    String city = s(r, 5).toLowerCase(), pc = s(r, 7).toLowerCase().replace(" ", ""), reg = s(r, 6).toLowerCase();
+                    String city = s(r, 5).toLowerCase(java.util.Locale.ROOT), pc = s(r, 7).toLowerCase(java.util.Locale.ROOT).replace(" ", ""), reg = s(r, 6).toLowerCase(java.util.Locale.ROOT);
                     if (city.equals(ql) || (ql.length() >= 3 && pc.startsWith(ql.replace(" ", ""))) || reg.equals(ql)) town.add(rowOf(r));
-                    else if (ql.length() >= 3 && (s(r, 1).toLowerCase().contains(ql) || s(r, 14).toLowerCase().contains(ql) || city.startsWith(ql))) byName.add(rowOf(r));
+                    else if (ql.length() >= 3 && (s(r, 1).toLowerCase(java.util.Locale.ROOT).contains(ql) || s(r, 14).toLowerCase(java.util.Locale.ROOT).contains(ql) || city.startsWith(ql))) byName.add(rowOf(r));
                 }
             }
             if (!town.isEmpty()) {

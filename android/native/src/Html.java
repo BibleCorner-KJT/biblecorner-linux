@@ -71,17 +71,17 @@ final class Html {
             if (m.start() > at) cur.kids.add(decode(html.substring(at, m.start())));
             at = m.end();
             if (m.group(1) != null) {   // an end tag
-                String t = m.group(1).toLowerCase();
+                String t = m.group(1).toLowerCase(java.util.Locale.ROOT);
                 Node n = cur; while (n != null && !n.tag.equals(t)) n = n.parent;
                 if (n != null && n.parent != null) cur = n.parent;
             } else if (m.group(2) != null) {
-                String t = m.group(2).toLowerCase();
+                String t = m.group(2).toLowerCase(java.util.Locale.ROOT);
                 Map<String, String> a = new HashMap<>();
                 Matcher am = ATTR.matcher(m.group(3) == null ? "" : m.group(3));
-                while (am.find()) { String v = am.group(2) != null ? am.group(2) : am.group(3) != null ? am.group(3) : am.group(4) != null ? am.group(4) : ""; a.put(am.group(1).toLowerCase(), decode(v)); }
+                while (am.find()) { String v = am.group(2) != null ? am.group(2) : am.group(3) != null ? am.group(3) : am.group(4) != null ? am.group(4) : ""; a.put(am.group(1).toLowerCase(java.util.Locale.ROOT), decode(v)); }
                 Node n = new Node(t, a, cur); cur.kids.add(n);
                 if (t.equals("script") || t.equals("style")) {   // their contents are not tags
-                    int e = html.toLowerCase().indexOf("</" + t, at); if (e < 0) e = html.length();
+                    int e = html.toLowerCase(java.util.Locale.ROOT).indexOf("</" + t, at); if (e < 0) e = html.length();
                     at = e; int gt = html.indexOf('>', e); if (gt >= 0) at = gt + 1;
                     continue;
                 }

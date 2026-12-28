@@ -34,7 +34,7 @@ public class Updater extends BroadcastReceiver {
 
     static boolean ours(String host) {
         if (host == null) return false;
-        host = host.toLowerCase();
+        host = host.toLowerCase(java.util.Locale.ROOT);
         String site = ""; try { site = Uri.parse(Net.site()).getHost(); } catch (Throwable t) {}
         return host.equals(site) || host.endsWith("knowingjesus.today") || host.endsWith("biblecorner.com") || host.endsWith("mybiblecorner.com");
     }

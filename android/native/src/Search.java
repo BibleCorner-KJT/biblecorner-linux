@@ -38,6 +38,7 @@ final class Search {
                 case 'ς': c = 'σ'; break;
                 case 'ё': c = 'е'; break;
                 case 'ſ': c = 's'; break;
+                case 'ı': c = 'i'; break;
                 case '’': c = '\''; break;
                 case 'æ': b.append("ae"); continue;
                 case 'œ': b.append("oe"); continue;
