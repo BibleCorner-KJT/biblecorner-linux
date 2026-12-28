@@ -8,7 +8,7 @@
   <description>
     <p>KJT Bible Corner (Knowing Jesus Today) is a Bible reader for Linux: read the Holy Bible with the Orthodox faith, study it with the Church Fathers, and keep it all on your computer, to read also without the internet.</p>
     <ul>
-      <li>The Holy Bible in many languages (the app itself in 21), with search, comparison, cross-references and the Greek and Hebrew words</li>
+      <li>The Holy Bible in many languages (the app itself in 22), with search, comparison, cross-references and the Greek and Hebrew words</li>
       <li>The Church Fathers beside every chapter, and their writings to read like books, by topic and by era</li>
       <li>Bookmarks, colours, notes and Study Pads, kept in step with your phone and the website when you sign in</li>
       <li>A library of free Bibles, commentaries, dictionaries and books from CrossWire and AndBible, the Septuagint and the Church Fathers first</li>
@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.76" date="2026-12-28"><description><p>The whole app in Malayalam (മലയാളം), with the Malayalam Bible (IRV). The app now speaks twenty-two languages.</p></description></release>
     <release version="4.75" date="2026-12-27"><description><p>The whole app in Ukrainian, with the Ukrainian Bible (Ivan Ohienko). The languages are now a grid, each with its flag.</p></description></release>
     <release version="4.74" date="2026-12-27"><description><p>The whole app in Romanian (Română), with the Romanian Bible Biblia Traducerea Fidela.</p></description></release>
     <release version="4.73" date="2026-12-27"><description><p>The whole app in Swahili.</p></description></release>

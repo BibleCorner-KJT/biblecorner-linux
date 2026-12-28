@@ -229,11 +229,13 @@ class TodayPage(Gtk.Box):
         v = d.get('votd')
         if v:
             tr = self.bible_for(v['book'])
+            if tr not in (SET.get('tr'), DEFAULT_BIBLES.get(lang()), 'eng-kjv') and v.get('text'):
+                tr = None   # 4.76: a book the reader's Bible lacks: the English words that came with the day, not another language's Bible
             v = dict(v); v['c'], v['v1'], v['v2'] = own_numbers(tr, v['book'], v['c'], v['v1'], v['v2'])
             box = self.card('Verse of the day', '✝', share=lambda: (vtext['t'], vtext['ref']))
             vtext = {}
             rows = STORE.passage(tr, v['book'], v['c'], v['v1'], v['c'], v['v2']) if tr else []
-            txt = ' '.join(strip_tags(r[2]).strip() for r in rows) if rows else (strip_tags(v.get('text', '')) if lang() == 'en' else '')
+            txt = ' '.join(strip_tags(r[2]).strip() for r in rows) if rows else (strip_tags(v.get('text', '')) if lang() == 'en' or tr is None else '')
             if txt.strip():
                 box.append(self.text(quoted(txt), 'kjt-verse', sel=False))
             ref = ref_fix('%s %d:%d%s' % (book_name(v['book'], tr=tr), v['c'], v['v1'], '–%d' % v['v2'] if v['v2'] > v['v1'] else ''), tr=tr)

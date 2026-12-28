@@ -314,7 +314,7 @@ final class DictPage implements Main.Page {
     static String make(JSONObject e) { return e.optString("h"); }
 
     /* 4.38: the meaning of every name, first in the entry (dictionary/names.json; names-<l>.json in that language) */
-    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt", "nl", "pl", "id", "sv", "bn", "ur", "fa", "sw", "ro", "uk"};
+    static final String[] NML = {"en", "ar", "el", "ru", "zh", "fr", "hi", "es", "tl", "de", "pt", "nl", "pl", "id", "sv", "bn", "ur", "fa", "sw", "ro", "uk", "ml"};
     static final String[][] NMW = {
         {"Meaning of the name", "uncertain", "The meaning of this name is not known for certain.", "Hebrew", "Aramaic", "Greek", "Latin", "Persian", "Egyptian", "Akkadian", "Strong's · STEPBible", "Hitchcock's Bible Names (1869)"},
         {"معنى الاسم", "غير مؤكد", "معنى هذا الاسم غير معروف على وجه اليقين.", "العبرية", "الآرامية", "اليونانية", "اللاتينية", "الفارسية", "المصرية", "الأكادية", "قاموس سترونغ · STEPBible", "قاموس هيتشكوك لأسماء الكتاب المقدس (1869)"},
@@ -336,7 +336,8 @@ final class DictPage implements Main.Page {
         {"معنای نام", "نامعلوم", "معنای این نام به‌یقین دانسته نیست.", "عبری", "ارامی", "یونانی", "لاتین", "فارسی", "مصری", "اکدی", "فرهنگ استرانگ · STEPBible", "نام‌های کتاب مقدسی هیچکاک (1869)"},
         {"Maana ya jina", "si hakika", "Maana ya jina hili haijulikani kwa hakika.", "Kiebrania", "Kiaramu", "Kiyunani", "Kilatini", "Kiajemi", "Kimisri", "Kiakadi", "Kamusi ya Strong · STEPBible", "Majina ya Biblia ya Hitchcock (1869)"},
         {"Înțelesul numelui", "nesigur", "Înțelesul acestui nume nu este cunoscut cu siguranță.", "Ebraică", "Aramaică", "Greacă", "Latină", "Persană", "Egipteană", "Acadiană", "Dicționarul lui Strong · STEPBible", "Numele biblice ale lui Hitchcock (1869)"},
-        {"Значення імені", "непевно", "Значення цього імені напевно не відоме.", "Єврейська", "Арамейська", "Грецька", "Латинська", "Перська", "Єгипетська", "Аккадська", "Словник Стронґа · STEPBible", "Біблійні імена Гічкока (1869)"}
+        {"Значення імені", "непевно", "Значення цього імені напевно не відоме.", "Єврейська", "Арамейська", "Грецька", "Латинська", "Перська", "Єгипетська", "Аккадська", "Словник Стронґа · STEPBible", "Біблійні імена Гічкока (1869)"},
+        {"പേരിന്റെ അർത്ഥം", "അനിശ്ചിതം", "ഈ പേരിന്റെ അർത്ഥം ഉറപ്പായി അറിയില്ല.", "എബ്രായ", "അരാമ്യ", "ഗ്രീക്ക്", "ലത്തീൻ", "പേർഷ്യൻ", "ഈജിപ്ഷ്യൻ", "അക്കാദ്യൻ", "സ്ട്രോങ് നിഘണ്ടു · STEPBible", "ഹിച്ച്കോക്കിന്റെ ബൈബിൾനാമങ്ങൾ (1869)"}
     };
     static JSONObject nmData; static JSONArray nmS; static String nmLang;
     static String nameHtml(String id, String l) {

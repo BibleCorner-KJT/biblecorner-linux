@@ -96,11 +96,12 @@ final class TodayPage implements Main.Page {
         if (v != null) {
             LinearLayout c = card(T.t("Verse of the day"), "ic_heart");
             String book = v.optString("book"); String tr = bibleFor(book);
+            if (tr != null && !tr.equals(K.get("tr", "")) && !tr.equals(K.defaultBible(K.lang())) && !tr.equals("eng-kjv") && v.optString("text").length() > 0) tr = null;   // 4.76: a book the reader's Bible lacks: the English words that came with the day
             int[] n1 = Commentary.map(Commentary.scheme(tr), book, v.optInt("c"), v.optInt("v1")), n2 = Commentary.map(Commentary.scheme(tr), book, v.optInt("c"), Math.max(v.optInt("v2"), v.optInt("v1")));   // 4.67: in this Bible's own numbers
             int c1 = n1[0], v1 = n1[1], v2 = n2[0] == c1 ? Math.max(n2[1], v1) : v1;
             StringBuilder s = new StringBuilder();
             if (tr != null) for (Object[] r : Db.get().passage(tr, book, c1, v1, c1, v2)) { if (s.length() > 0) s.append(' '); s.append(K.bare(K.strip((String) r[2]))); }
-            if (s.length() == 0 && K.lang().equals("en")) s.append(K.strip(v.optString("text")));
+            if (s.length() == 0 && (tr == null || K.lang().equals("en"))) s.append(K.strip(v.optString("text")));
             if (s.length() > 0) { TextView t = line(c, T.q(s.toString()), 19, K.fg()); K.reading(t, s, 21, true); }
             final String ref = K.ltr(K.bookName(book, tr) + " " + c1 + K.cv() + v1 + (v2 > v1 ? "–" + v2 : "")), words = s.toString();
             refButton(c, ref, book, c1, v1);

@@ -21,9 +21,9 @@ from gi.repository import GLib, Gio
 SITE = os.environ.get('KJT_SITE', 'https://knowingjesus.today').rstrip('/')
 AJAX = SITE + '/wp-admin/admin-ajax.php'
 UA = 'KnowingJesusToday-Linux/2.0 (+https://knowingjesus.today)'
-LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur', 'fa', 'sw', 'ro', 'uk']
-LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা', 'ur': 'اردو', 'fa': 'فارسی', 'sw': 'Kiswahili', 'ro': 'Română', 'uk': 'Українська'}
-DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv', 'ur': 'urdgvu', 'fa': 'pesOPV', 'sw': 'swhonen', 'ro': 'ronbtf', 'uk': 'ukroh1988'}
+LANGS = ['en', 'ar', 'el', 'ru', 'zh', 'fr', 'hi', 'es', 'tl', 'de', 'pt', 'nl', 'pl', 'id', 'sv', 'bn', 'ur', 'fa', 'sw', 'ro', 'uk', 'ml']
+LANG_NAMES = {'en': 'English', 'ar': 'العربية', 'el': 'Ελληνικά', 'ru': 'Русский', 'zh': '中文', 'fr': 'Français', 'hi': 'हिन्दी', 'es': 'Español', 'tl': 'Filipino', 'de': 'Deutsch', 'pt': 'Português', 'nl': 'Nederlands', 'pl': 'Polski', 'id': 'Bahasa Indonesia', 'sv': 'Svenska', 'bn': 'বাংলা', 'ur': 'اردو', 'fa': 'فارسی', 'sw': 'Kiswahili', 'ro': 'Română', 'uk': 'Українська', 'ml': 'മലയാളം'}
+DEFAULT_BIBLES = {'en': 'eng-kjv', 'ar': 'arb-vd', 'el': 'grcorth', 'ru': 'russyn', 'zh': 'cmn-cu89s', 'fr': 'fraLSG', 'hi': 'hin2017', 'es': 'spaRV1909', 'tl': 'tglulb', 'de': 'deu1912', 'pt': 'porbrbsl', 'nl': 'nldsv', 'pl': 'polgdanska', 'id': 'indayt', 'sv': 'swe1917', 'bn': 'benirv', 'ur': 'urdgvu', 'fa': 'pesOPV', 'sw': 'swhonen', 'ro': 'ronbtf', 'uk': 'ukroh1988', 'ml': 'malirv'}
 RTL = {'ar', 'he', 'fa', 'ur'}
 OT = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split()
 NT = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()

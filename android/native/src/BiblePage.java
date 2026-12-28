@@ -544,6 +544,7 @@ final class BiblePage implements Main.Page {
             case "sw": w = new String[]{"mtu", "watu", "mahali", "mahali", " na ", " katika sura hii"}; break;
             case "ro": w = new String[]{"persoană", "persoane", "loc", "locuri", " și ", " în acest capitol"}; break;
             case "uk": w = new String[]{"особа", "осіб", "місце", "місць", " і ", " у цьому розділі"}; break;
+            case "ml": w = new String[]{"വ്യക്തി", "വ്യക്തികൾ", "സ്ഥലം", "സ്ഥലങ്ങൾ", ", ", " ഈ അദ്ധ്യായത്തിൽ"}; break;
             case "de": w = new String[]{"Person", "Personen", "Ort", "Orte", " und ", " in diesem Kapitel"}; break;
             default: w = new String[]{"person", "people", "place", "places", " & ", " in this chapter"};
         }
