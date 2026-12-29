@@ -110,6 +110,7 @@ final class K {
     static boolean abbreviated(String n, String code) { n = n.trim(); return n.isEmpty() || n.equals(code) || n.endsWith(".") || n.matches("^[1-4]?\\s?[A-Z]{2,5}$"); }
 
     static String bibleName(String tr) {
+        if (tr != null && tr.startsWith("cmn-cu89") && "zh".equals(lang())) return "和合本 · 中文";
         try { JSONArray v = info().optJSONObject("versions").optJSONArray(tr); if (v != null) return v.getString(1); } catch (Throwable t) {}
         return tr;
     }

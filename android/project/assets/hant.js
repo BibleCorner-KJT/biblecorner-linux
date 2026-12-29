@@ -86,6 +86,12 @@
   });
   ['alert', 'confirm', 'prompt'].forEach(function (k) { var o = W[k]; W[k] = function (s) { if (on && s) arguments[0] = H.conv(String(s)); return o.apply(W, arguments); }; });
 
+  /* from one of our two sites to the other: the letters go along */
+  D.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || !/^https?:/.test(a.href)) return;
+    try { var u = new URL(a.href); if (u.host === location.host || !/^(www\.)?(knowingjesus\.today|biblecorner\.com)$/.test(u.hostname)) return; if (/^zh/i.test(u.searchParams.get('lang') || '') || /^\/zh(\/|$)/.test(u.pathname)) { u.searchParams.set('lang', on ? 'zh-hant' : 'zh-hans'); a.href = u.href; } } catch (x) {}
+  }, true);
+
   function address() {
     try { var u = new URL(location.href), l = u.searchParams.get('lang'); if (l && /^zh/i.test(l)) { var x = on ? 'zh-hant' : 'zh'; if (l !== x) { u.searchParams.set('lang', x); history.replaceState(history.state, '', u.href); } } } catch (e) {}
   }

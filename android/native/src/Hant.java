@@ -97,7 +97,7 @@ final class Hant {
         if (root == null || watched.containsKey(root)) return; watched.put(root, true);
         final java.lang.ref.WeakReference<View> r = new java.lang.ref.WeakReference<>(root);
         root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() { public boolean onPreDraw() {
-            View v = r.get(); if (v == null || !on()) return true;
+            View v = r.get(); if (v == null || !"zh".equals(K.lang())) return true;
             try { return !tree(v); } catch (Throwable t) { return true; }
         } });
     }
@@ -110,7 +110,10 @@ final class Hant {
             CharSequence h = t.getHint(); if (han(h)) { CharSequence n = z(h); if (!n.toString().contentEquals(h)) t.setHint(n); }
             if (t instanceof EditText) return false;
             CharSequence s = t.getText(); if (seen.get(t) == s) return false;
-            if (han(s)) { CharSequence n = z(s); if (!n.toString().contentEquals(s)) { if (android.os.Build.VERSION.SDK_INT >= 17) t.setTextLocale(Locale.TRADITIONAL_CHINESE); t.setText(n); ch = true; } }
+            if (han(s)) {   // the shape of the letters, and where the comma stands: in the middle in Traditional, low at the left in Simplified
+                Locale w = on() ? new Locale("zh", "HK") : Locale.SIMPLIFIED_CHINESE; if (!w.equals(t.getTextLocale())) { t.setTextLocale(w); ch = true; }
+                CharSequence n = z(s); if (!n.toString().contentEquals(s)) { t.setText(n); ch = true; }
+            }
             seen.put(t, t.getText());
         } else if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0, n = g.getChildCount(); i < n; i++) ch |= tree(g.getChildAt(i)); }
         return ch;

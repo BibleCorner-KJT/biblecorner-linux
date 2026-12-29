@@ -46,6 +46,7 @@ final class VersePic {
         String quoted = rtl ? "«" + words + "»" : "“" + words + "”";
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG); tp.setColor(col(T[4])); tp.setTypeface(K.read(K.arabic(words), false));
         TextPaint rp = new TextPaint(Paint.ANTI_ALIAS_FLAG); rp.setColor(col(T[5])); rp.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        if (Hant.on()) { java.util.Locale hk = new java.util.Locale("zh", "HK"); tp.setTextLocale(hk); rp.setTextLocale(hk); }
         StaticLayout lay, rl; int size = 78;
         while (true) {
             tp.setTextSize(size * 1.333f); rp.setTextSize(Math.max(28, size / 2) * 1.333f);
