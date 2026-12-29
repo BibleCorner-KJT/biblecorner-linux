@@ -56,5 +56,9 @@ def add_to(webview):
         from gi.repository import WebKit
         webview.get_user_content_manager().add_script(WebKit.UserScript.new(
             JS, WebKit.UserContentInjectedFrames.ALL_FRAMES, WebKit.UserScriptInjectionTime.START, None, None))
+        from . import zh   # 4.80: Traditional Chinese
+        if zh.js():
+            webview.get_user_content_manager().add_script(WebKit.UserScript.new(
+                zh.js(), WebKit.UserContentInjectedFrames.ALL_FRAMES, WebKit.UserScriptInjectionTime.START, None, None))
     except Exception:
         pass

@@ -17,11 +17,11 @@ import java.util.Comparator;
 final class Flags {
     interface Pick { void go(String lang); }
 
-    static String name(String l) { for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(l)) return K.LANG_NAMES[i]; return l; }
+    static String name(String l) { if (l.equals("zh-hant")) return "繁體中文"; for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(l)) return K.LANG_NAMES[i]; return l; }
 
     /** Latin letters first (A to Z), then Greek, Cyrillic, Arabic and the others: the same order as on the website */
     static String[] byName() {
-        String[] o = K.LANGS.clone();
+        String[] o = Arrays.copyOf(K.LANGS, K.LANGS.length + 1); o[K.LANGS.length] = "zh-hant";   // 4.80: Chinese in both kinds of letters
         Arrays.sort(o, new Comparator<String>() { public int compare(String a, String b) { return name(a).compareTo(name(b)); } });
         return o;
     }
@@ -40,13 +40,13 @@ final class Flags {
 
     static void choose(final Main m, final Pick p) {
         final LinearLayout box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
-        final AlertDialog[] dlg = new AlertDialog[1]; String cur = K.lang(); String[] ls = byName();
+        final AlertDialog[] dlg = new AlertDialog[1]; String cur = Hant.pick(); String[] ls = byName();
         int cols = m.getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2; LinearLayout row = null; View on = null;
         for (int i = 0; i < ls.length; i++) {
             if (i % cols == 0) { row = new LinearLayout(m); row.setOrientation(LinearLayout.HORIZONTAL); box.addView(row, new LinearLayout.LayoutParams(-1, -2)); }
             final String l = ls[i]; boolean is = l.equals(cur);
             TextView t = with(K.text(m, name(l), 15, K.fg(), is), l);
-            t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); t.setMinHeight(K.dp(50)); t.setPaddingRelative(K.dp(10), K.dp(6), K.dp(8), K.dp(6));
+            t.setTag("nozh"); t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); t.setMinHeight(K.dp(50)); t.setPaddingRelative(K.dp(10), K.dp(6), K.dp(8), K.dp(6));
             t.setBackground(K.round(is ? K.sel() : K.bg(), 12)); t.setClickable(true); t.setFocusable(true); t.setSelected(is);
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { try { dlg[0].dismiss(); } catch (Throwable x) {} p.go(l); } });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f); lp.setMargins(K.dp(3), K.dp(3), K.dp(3), K.dp(3)); row.addView(t, lp);

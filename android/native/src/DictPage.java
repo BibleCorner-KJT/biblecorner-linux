@@ -116,7 +116,7 @@ final class DictPage implements Main.Page {
     static String fold(String s) { return BiblePage.fold(s); }
 
     void filter() {
-        String t = fold(q.getText().toString().trim()), k = KINDS[Math.max(0, kinds.getSelectedItemPosition())][0];
+        String t = fold(Hant.back(q.getText().toString().trim())), k = KINDS[Math.max(0, kinds.getSelectedItemPosition())][0];
         List<JSONObject> out = new ArrayList<>(), first = new ArrayList<>();
         for (JSONObject e : all) {
             if (k.length() > 0 && !k.equals(e.optString("g"))) continue;

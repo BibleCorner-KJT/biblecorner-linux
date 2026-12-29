@@ -233,7 +233,7 @@ final class TileMap extends View {
             if (sel && m.label != null) {
                 p.setTextSize(13 * dens); p.setFakeBoldText(true); float w = p.measureText(m.label);
                 p.setColor(0xee221a26); c.drawRoundRect(new RectF(x - w / 2 - 8 * dens, y - rad - 30 * dens, x + w / 2 + 8 * dens, y - rad - 6 * dens), 8 * dens, 8 * dens, p);
-                p.setColor(Color.WHITE); c.drawText(m.label, x, y - rad - 13 * dens, p);
+                p.setColor(Color.WHITE); c.drawText(Hant.z(m.label), x, y - rad - 13 * dens, p);
             }
         }
         if (here != null) { float x = sx(here[1]), y = sy(here[0]); p.setColor(0x331e88e5); c.drawCircle(x, y, 20 * dens, p); p.setColor(Color.WHITE); c.drawCircle(x, y, 8 * dens, p); p.setColor(0xff1e88e5); c.drawCircle(x, y, 6 * dens, p); }

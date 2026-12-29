@@ -31,6 +31,7 @@ final class VersePic {
     static Bitmap render(String text, String ref) { return render(text, ref, 0, 0); }
 
     static Bitmap render(String text, String ref, int theme, int shape) {
+        text = Hant.z(text); ref = Hant.z(ref);   // 4.80
         String[] T = THEMES[Math.max(0, Math.min(THEMES.length - 1, theme))];
         int W = 1080, H = shape == 1 ? 1080 : shape == 2 ? 1920 : 1350; float m = W * 0.06f;
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b);

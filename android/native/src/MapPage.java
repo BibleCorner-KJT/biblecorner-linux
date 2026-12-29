@@ -207,7 +207,7 @@ final class MapPage implements Main.Page {
         final EditText q = new EditText(m); q.setHint(T("search")); q.setSingleLine(true);
         FrameLayout f = new FrameLayout(m); f.setPaddingRelative(K.dp(20), K.dp(6), K.dp(20), 0); f.addView(q);
         new Ask(m).setTitle(T.t("Find a place")).setView(f).setPositiveButton(T.t("Find"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int x) {
-            String t = BiblePage.fold(q.getText().toString().trim()); if (t.isEmpty()) return;
+            String t = BiblePage.fold(Hant.back(q.getText().toString().trim())); if (t.isEmpty()) return;
             final List<JSONObject> hits = new ArrayList<>();
             for (JSONObject p : P) if (BiblePage.fold(nm(p)).startsWith(t) || BiblePage.fold(p.optString("en")).startsWith(t)) hits.add(p);
             if (hits.isEmpty()) for (JSONObject p : P) if (BiblePage.fold(nm(p)).contains(t)) hits.add(p);
@@ -483,7 +483,7 @@ final class MapPage implements Main.Page {
 
         void label(Canvas cv, String t, float x, float y, int color, boolean bold, List<float[]> taken) {
             if (t == null || t.isEmpty()) return;
-            text.setFakeBoldText(bold);
+            t = Hant.z(t); text.setFakeBoldText(bold);
             float tw = text.measureText(t), th = text.getTextSize();
             float[] r = {x, y - th * 0.8f, x + tw, y + th * 0.3f};
             if (r[0] < 2 || r[2] > getWidth() - 2 || r[1] < 2 || r[3] > getHeight() - 2) return;

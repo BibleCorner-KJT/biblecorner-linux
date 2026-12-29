@@ -263,6 +263,7 @@ final class Search {
     }
 
     Result search(String q, int limit) {
+        q = Hant.back(q);   // 4.80
         Result out = new Result();
         q = q == null ? "" : q.trim().replaceAll("\\s+", " ");
         if (q.isEmpty()) return out;

@@ -3,6 +3,7 @@
 2.27: what was the Offline library here is in the Library: "On This Device" (libhub.py)."""
 import json, os, shutil
 from gi.repository import Gtk, Adw, GLib
+from . import zh
 from .core import STORE, SET, NET, LANGS, LANG_NAMES, DEFAULT_BIBLES, FILES, DATA, info, lang, read_file, run_bg
 from .i18n import _
 from .downloads import DL, default_plan
@@ -33,7 +34,7 @@ def book_title(code, tr):
 
 def by_name():
     """Latin letters first (A to Z), then Greek, Cyrillic, Arabic and the others: the same order as on the website"""
-    return sorted(LANGS, key=lambda l: LANG_NAMES[l])
+    return sorted(LANGS + ['zh-hant'], key=lambda l: LANG_NAMES[l])   # 4.80: Chinese in both kinds of letters
 
 
 def flag(l):
@@ -51,7 +52,7 @@ def lang_grid(win, chosen):
         box = Gtk.Box(spacing=10, margin_top=6, margin_bottom=6); box.append(flag(l))
         box.append(Gtk.Label(label=LANG_NAMES[l], xalign=0, wrap=True, max_width_chars=12, halign=Gtk.Align.START))
         b = Gtk.Button(child=box)
-        if l == lang():
+        if l == zh.pick():
             b.add_css_class('suggested-action'); b.update_property([Gtk.AccessibleProperty.DESCRIPTION], [_('Language')])
         b.connect('clicked', lambda _b, l=l: (dlg.close(), chosen(l)))
         fb.append(b); fb.get_last_child().set_focusable(False)
@@ -156,14 +157,17 @@ class SettingsPage(Gtk.Box):
         self._sec = 'language'
         g = Adw.PreferencesGroup(title=_('Language'), description=_('The language of the Bible Dictionary, the Bible Maps and Today with God. Your Bibles can be in any language.'))
         # 4.75: the languages as a grid with their flags
-        dd = Adw.ActionRow(title=_('Language'), subtitle=LANG_NAMES.get(lang(), 'English'), activatable=True)
-        dd.add_prefix(flag(lang())); dd.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
+        dd = Adw.ActionRow(title=_('Language'), subtitle=LANG_NAMES.get(zh.pick(), 'English'), activatable=True)
+        dd.add_prefix(flag(zh.pick())); dd.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
         def changed(l):
-            if l == lang():
+            if l == zh.pick():
                 return
+            same = l.startswith('zh') and lang() == 'zh'; l = zh.chosen(l)
+            if same:   # 4.80: only the letters change
+                zh.refresh(); SET.set('lang', 'zh'); SET.set('lang_chosen', 1); self.win.language_changed(); return
             from .commentary import follow
             follow(lang(), l)
-            SET.set('lang', l); SET.set('lang_chosen', 1)
+            SET.set('lang', l); SET.set('lang_chosen', 1); zh.refresh()
             need = {'bibles': [] if STORE.find_book(DEFAULT_BIBLES.get(l, ''), 'JHN') else [DEFAULT_BIBLES[l]], 'dict': [l], 'maps': True, 'today': [l]}
             if NET.online():
                 DL.start(need)

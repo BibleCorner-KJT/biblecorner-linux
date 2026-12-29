@@ -61,9 +61,9 @@ const W = {
     notref: 'Hindi ko ito nakilala. Magpadala ng sanggunian tulad ng _Juan 3:16_, o /today, o /help.', nobook: 'Wala ang talatang iyon sa Bibliang ito.',
     votd: 'Talata ng araw', readings: 'Mga pagbasa', more: 'Basahin ang buong talata', morningOn: '☀️ Tuwing umaga ipapadala ko sa iyo ang araw sa Iglesya at ang talata ng araw. Ipadala muli ang /morning para itigil.',
     morningOff: 'Itinigil ang mensahe sa umaga. Ipadala ang /morning para simulan muli.', lang: 'Wika at Biblia: Tagalog.', cut: '(Ang iba ay nasa Bible Corner.)', noday: 'Walang kalendaryo para sa araw na ito.' },
-  zh: { name: '中文', help: '☦ *圣经角 – KJT*\n\n发送经文出处，我就发给您经文：_约翰福音3:16_、_诗篇23_。\n\n/today – 教会中的今天：节期、圣人、斋戒、读经和每日经文\n/morning – 每天早晨的消息（再发一次即停止）\n/lang – 语言和圣经（例如 /lang zh）\n\n阅读和收听：https://biblecorner.com',
+  zh: { name: '中文', help: '☦ *圣经角 – KJT*\n\n发送经文出处，我就发给你经文：_约翰福音3:16_、_诗篇23_。\n\n/today – 教会中的今天：节期、圣人、斋戒、读经和每日经文\n/morning – 每天早晨的消息（再发一次即停止）\n/lang – 语言和圣经（例如 /lang zh）\n\n阅读和收听：https://biblecorner.com',
     notref: '我没有看懂。请发送经文出处，如 _约翰福音3:16_，或 /today、/help。', nobook: '这本圣经里没有这段经文。',
-    votd: '每日经文', readings: '读经', more: '阅读整段经文', morningOn: '☀️ 每天早晨我会把教会中的今天和每日经文发给您。再发一次 /morning 即停止。',
+    votd: '每日经文', readings: '读经', more: '阅读整段经文', morningOn: '☀️ 每天早晨我会把教会中的今天和每日经文发给你。再发一次 /morning 即停止。',
     morningOff: '早晨消息已停止。发送 /morning 可重新开始。', lang: '语言和圣经：中文，和合本。', cut: '（其余部分在圣经角。）', noday: '这一天没有日历。' }
 };
 module.exports = (lang) => W[lang] || W.en;

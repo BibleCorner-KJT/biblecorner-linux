@@ -28,6 +28,8 @@ def cat_of(code):
 
 def bible_name(tr):
     v = version(tr)
+    if tr.startswith('cmn-cu89') and lang() == 'zh':
+        return '和合本 · 中文'
     return v[1] if v else tr
 
 

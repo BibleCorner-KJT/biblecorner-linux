@@ -9,6 +9,7 @@ final class Ask extends AlertDialog.Builder {
     Ask(Context c) { super(c); }
     @Override public AlertDialog show() {
         AlertDialog d = super.show();
+        try { Hant.watch(d.getWindow().getDecorView()); } catch (Throwable t) {}
         try { T.direction(d.getWindow().getDecorView()); } catch (Throwable t) {}
         return d;
     }

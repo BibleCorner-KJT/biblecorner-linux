@@ -243,6 +243,7 @@ final class Db extends SQLiteOpenHelper {
 
     /** [book, chapter, verse, text] */
     List<Object[]> search(String tr, String q, int limit) {
+        q = Hant.back(q);
         List<Object[]> out = new ArrayList<>();
         String[] words = q.trim().split("\\s+");
         StringBuilder w = new StringBuilder("tr=?");

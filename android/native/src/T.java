@@ -43,11 +43,11 @@ final class T {
         if (s == null || s.length() == 0 || s.length() > 1600) return s;
         int at = at(); if (at < 0) return s;
         synchronized (done) {
-            String l = K.lang(); if (!l.equals(forLang)) { done.clear(); forLang = l; }
+            String l = Hant.pick(); if (!l.equals(forLang)) { done.clear(); forLang = l; }
             String r = done.get(s); if (r != null) return r;
             if (done.size() > 3000) done.clear();
         }
-        String r; try { r = arrows(tr(s, at, 0)); } catch (Throwable t) { r = s; }
+        String r; try { r = Hant.z(arrows(tr(s, at, 0))); } catch (Throwable t) { r = s; }
         synchronized (done) { done.put(s, r); }
         return r;
     }

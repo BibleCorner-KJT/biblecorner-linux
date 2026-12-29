@@ -3,6 +3,7 @@
 import os, sys, re
 import gi
 gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1'); gi.require_version('PangoCairo', '1.0')
+from . import zh as _zh; _zh.early()   # 4.80
 from gi.repository import Gtk, Adw, Gio, GLib, Gdk, GObject, Pango
 
 from .core import ref_fix, STORE, SET, NET, SITE, LANGS, LANG_NAMES, info, lang, canon, run_bg, DEFAULT_BIBLES
@@ -12,7 +13,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.79'
+VERSION = '4.80'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -753,7 +754,10 @@ class Window(Adw.ApplicationWindow):
         def resp(_d, res):
             if res != 'go':
                 return
-            langs = [l for l, cb in checks.items() if cb.get_active()] or ['en']
+            langs = list(dict.fromkeys(('zh' if l == 'zh-hant' else l) for l, cb in checks.items() if cb.get_active())) or ['en']
+            if checks['zh-hant'].get_active() != checks['zh'].get_active():   # 4.80: which Chinese letters
+                from . import zh
+                zh.chosen('zh-hant' if checks['zh-hant'].get_active() else 'zh'); zh.refresh()
             # the app's language stays the computer's own; the other languages are only downloaded
             if not NET.online():
                 self.toast(_('Downloading needs the internet. Choose Downloads when you are online.')); return
@@ -1156,6 +1160,8 @@ def main():
         pass
     from . import crossfont   # 4.29: every ☦ drawn with our own, right cross
     crossfont.install()
+    from . import zh   # 4.80: Traditional Chinese
+    zh.install()
     # 4.34: opened again after an update: the old version first closes (else this one would only show its window)
     try:
         w = float(os.environ.pop('KJT_WAIT_START', '0') or 0)

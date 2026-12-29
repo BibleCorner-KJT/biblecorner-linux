@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.79";
+    static final String VER = "4.80";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -356,7 +356,7 @@ public class Main extends Activity {
         LinearLayout two = null; String[] all0 = Flags.byName();   // 4.75: two beside each other, with the flags
         for (int i = 0; i < all0.length; i++) {
             if (i % 2 == 0) { two = new LinearLayout(this); box.addView(two, new LinearLayout.LayoutParams(-1, -2)); }
-            CheckBox c = new CheckBox(this); Flags.with(c, all0[i]); c.setText(Flags.name(all0[i])); c.setTag(all0[i]); c.setChecked(all0[i].equals("en") || all0[i].equals(sys));
+            CheckBox c = new CheckBox(this); Flags.with(c, all0[i]); c.setText(Flags.name(all0[i])); c.setTag(all0[i]); c.setChecked(all0[i].equals("en") || all0[i].equals(Hant.pick()));
             two.addView(c, new LinearLayout.LayoutParams(0, -2, 1f)); checks.add(c);
         }
         if (all0.length % 2 == 1) two.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -365,7 +365,7 @@ public class Main extends Activity {
         new Ask(this).setTitle(K.tm(T.t("Welcome to KJT Bible Corner"))).setView(sv)
             .setPositiveButton(T.t("Download"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) {
                 List<String> langs = new ArrayList<>();
-                for (CheckBox c : checks) if (c.isChecked()) langs.add((String) c.getTag());
+                for (CheckBox c : checks) if (c.isChecked()) { String l = Hant.chosen((String) c.getTag()); if (!langs.contains(l)) langs.add(l); }
                 if (langs.isEmpty()) langs.add("en");
                 String first = "en"; for (String l : langs) if (!l.equals("en")) { first = l; break; }
                 final boolean again = !first.equals(K.lang()); if (again) K.follow(K.lang(), first); K.put("lang", first);

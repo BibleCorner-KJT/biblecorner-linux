@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 /** 4.5 · sharing: words to any app (Messages, SimpleX, Telegram, email…), or the verse as a picture in the look you choose */
 final class Share {
     static void text(android.app.Activity a, String words) {
-        Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, words);
+        Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, Hant.z(words));
         try { a.startActivity(Intent.createChooser(i, T.t("Share"))); } catch (Throwable t) { K.toast(T.t("No app on this phone can share it")); }
     }
 

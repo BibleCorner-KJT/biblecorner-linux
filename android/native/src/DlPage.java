@@ -120,7 +120,7 @@ final class DlPage implements Main.Page {
         box.removeAllViews();
         // language
         String cur = K.lang(); String curName = cur;
-        for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(cur)) curName = K.LANG_NAMES[i];
+        for (int i = 0; i < K.LANGS.length; i++) if (K.LANGS[i].equals(cur)) curName = Flags.name(Hant.pick());
         final String cn = curName;
         section("lang", "🌐", T.t("Language"), curName, false, new Fill() { public void fill(LinearLayout in) {
             in.addView(K.row(m, cn + T.t("  (change)"), "The language of Today with God and the Bible Dictionary. Your Bibles can be in any language.", new View.OnClickListener() { public void onClick(View v) { chooseLang(); } }));
@@ -211,7 +211,9 @@ final class DlPage implements Main.Page {
 
     static void chooseLang(final Main m) {
         Flags.choose(m, new Flags.Pick() { public void go(String l) {
-            if (l.equals(K.lang())) return;
+            if (l.equals(Hant.pick())) return;
+            boolean same = l.startsWith("zh") && K.lang().equals("zh"); l = Hant.chosen(l);
+            if (same) { Main.reopen = m.current != null ? m.current : "downloads"; m.recreate(); return; }   // 4.80: only the letters change
             K.follow(K.lang(), l); K.put("lang", l);
             List<String> b = new ArrayList<>(); String def = K.defaultBible(l);
             if (!Db.get().bibles().contains(def)) b.add(def);

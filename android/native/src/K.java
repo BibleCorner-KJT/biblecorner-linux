@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 final class K {
     static final String SITE = "https://biblecorner.com";
     static final String[] LANGS = {"en", "ar", "el", "ru", "es", "fr", "de", "bn", "fa", "hi", "id", "ml", "nl", "pl", "pt", "ro", "sr", "sv", "sw", "tl", "tr", "uk", "ur", "zh"};
-    static final String[] LANG_NAMES = {"English", "العربية", "Ελληνικά", "Русский", "Español", "Français", "Deutsch", "বাংলা", "فارسی", "हिन्दी", "Bahasa Indonesia", "മലയാളം", "Nederlands", "Polski", "Português", "Română", "Српски", "Svenska", "Kiswahili", "Tagalog", "Türkçe", "Українська", "اردو", "中文"};
+    static final String[] LANG_NAMES = {"English", "العربية", "Ελληνικά", "Русский", "Español", "Français", "Deutsch", "বাংলা", "فارسی", "हिन्दी", "Bahasa Indonesia", "മലയാളം", "Nederlands", "Polski", "Português", "Română", "Српски", "Svenska", "Kiswahili", "Tagalog", "Türkçe", "Українська", "اردو", "简体中文"};
     static final String[][] DEFAULT_BIBLES = {{"en", "eng-kjv"}, {"ar", "arb-vd"}, {"el", "grcorth"}, {"ru", "russyn"}, {"es", "spaRV1909"}, {"fr", "fraLSG"}, {"hi", "hin2017"}, {"tl", "tglulb"}, {"zh", "cmn-cu89s"}, {"de", "deu1912"}, {"pt", "porbrbsl"}, {"nl", "nldsv"}, {"pl", "polgdanska"}, {"id", "indayt"}, {"sv", "swe1917"}, {"bn", "benirv"}, {"ur", "urdgvu"}, {"fa", "pesOPV"}, {"sw", "swhonen"}, {"ro", "ronbtf"}, {"uk", "ukroh1988"}, {"ml", "malirv"}, {"sr", "srpdke"}, {"tr", "eng-kjv"}};
     static final String[] NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 
@@ -45,6 +45,7 @@ final class K {
         app = c.getApplicationContext();
         prefs = app.getSharedPreferences("kjt3", Context.MODE_PRIVATE);
         density = app.getResources().getDisplayMetrics().density;
+        Hant.install(app);
     }
 
     // settings
@@ -155,7 +156,7 @@ final class K {
     /** the same, for the web pages shown in the app (assets/kjt-cross.js, the website's own) */
     static String crossJs(Context c) {
         if (crossJs == null) { try { java.io.InputStream in = c.getAssets().open("kjt-cross.js"); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); crossJs = o.toString("UTF-8"); } catch (Exception e) { crossJs = ""; } }
-        return crossJs;
+        return Hant.js(c) + crossJs;   // 4.80: and Traditional Chinese
     }
     static CharSequence[] cx(CharSequence[] a) { CharSequence[] o = new CharSequence[a.length]; for (int i = 0; i < a.length; i++) o[i] = cx(a[i]); return o; }
     /** the cross itself, in the text's colour and size (the same shape as the website's and the Linux app's cross font) */
