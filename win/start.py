@@ -46,6 +46,10 @@ put(E['FONTCONFIG_FILE'], '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fon
     + ''.join(prefer(f, SANS) for f in ('Adwaita Sans', 'Cantarell', 'system-ui', 'Sans', 'sans', 'sans-serif', 'Helvetica')) + prefer('Serif', SERIF) + prefer('serif', SERIF)
     + prefer('Monospace', ['Consolas', 'Courier New']) + prefer('monospace', ['Consolas', 'Courier New']) + prefer('emoji', ['Noto Color Emoji'])
     + '<selectfont><rejectfont><glob>*seguiemj*</glob></rejectfont></selectfont>'
+    # letters made of fixed pictures (the little colour pictures) in the size that is asked for: fontconfig's own rule
+    + '<match target="font"><test name="outline" compare="eq"><bool>false</bool></test><edit name="pixelsizefixupfactor" mode="assign"><divide><name target="pattern">pixelsize</name><name target="font">pixelsize</name></divide></edit>'
+      '<edit name="matrix" mode="assign"><times><name>matrix</name><matrix><name>pixelsizefixupfactor</name><double>0</double><double>0</double><name>pixelsizefixupfactor</name></matrix></times></edit>'
+      '<edit name="size" mode="assign"><divide><name>size</name><name>pixelsizefixupfactor</name></divide></edit></match>'
     + '<match target="font"><edit name="antialias" mode="assign"><bool>true</bool></edit><edit name="hintstyle" mode="assign"><const>hintslight</const></edit></match></fontconfig>')
 # the computer's own language
 try:

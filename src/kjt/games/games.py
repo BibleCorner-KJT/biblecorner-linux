@@ -7654,9 +7654,15 @@ class kg_Two(kg_Arcade):
             v = (self.bump * 60)
             self.p.move((((Math.NaN if (((v == Math.POSITIVE_INFINITY) or ((v == Math.NEGATIVE_INFINITY)))) else python_lib_Math.sin(v))) * 3),0)
         self.a.shade((x0 + ((aw * .12))),(h * .33),((x1 - x0) - ((aw * .2))),(hull - ((h * .32))),4,-4158898,-6987474)
-        self.a.box((x0 + ((aw * .3))),(h * .37),(aw * .1),(h * .05),3,-12967406)
-        self.a.box((x0 + ((aw * 0.52))),(h * .37),(aw * .1),(h * .05),3,-12967406)
-        self.a.box((x0 + ((aw * 0.74))),(h * .37),(aw * .1),(h * .05),3,-12967406)
+        wx = (x0 + ((aw * .3)))
+        if ((((h * .42) < (((d[1] if 1 < len(d) else None) - 42))) or (((wx + ((aw * .1))) < (((d[0] if 0 < len(d) else None) - 30))))) or ((wx > (((d[0] if 0 < len(d) else None) + 34))))):
+            self.a.box(wx,(h * .37),(aw * .1),(h * .05),3,-12967406)
+        wx = (x0 + ((aw * 0.52)))
+        if ((((h * .42) < (((d[1] if 1 < len(d) else None) - 42))) or (((wx + ((aw * .1))) < (((d[0] if 0 < len(d) else None) - 30))))) or ((wx > (((d[0] if 0 < len(d) else None) + 34))))):
+            self.a.box(wx,(h * .37),(aw * .1),(h * .05),3,-12967406)
+        wx = (x0 + ((aw * 0.74)))
+        if ((((h * .42) < (((d[1] if 1 < len(d) else None) - 42))) or (((wx + ((aw * .1))) < (((d[0] if 0 < len(d) else None) - 30))))) or ((wx > (((d[0] if 0 < len(d) else None) + 34))))):
+            self.a.box(wx,(h * .37),(aw * .1),(h * .05),3,-12967406)
         self.a.poly([(x0 + ((aw * .02))), (h * .345), (x0 + ((aw * .5))), t, x1, t, x1, (h * .345)],-8763614)
         self.a.poly([(x0 + ((aw * .02))), (h * .345), (x0 + ((aw * .5))), t, (x0 + ((aw * .5))), (t + 8), (x0 + ((aw * .07))), (h * .345)],-6528463)
         self.p.begin()
@@ -7685,7 +7691,9 @@ class kg_Two(kg_Arcade):
             k = _g
             _g = (_g + 1)
             q = (k / 6)
-            self.a.seg((((d[0] if 0 < len(d) else None) - 24) - ((60 * q))),(((d[1] if 1 < len(d) else None) + 42) + ((((((self.a.h * 0.835) - 24) - (d[1] if 1 < len(d) else None))) * q))),(((d[0] if 0 < len(d) else None) + 24) - ((44 * q))),(((d[1] if 1 < len(d) else None) + 42) + ((((((self.a.h * 0.835) - 24) - (d[1] if 1 < len(d) else None))) * q))),2000691208,3)
+            self.a.seg((((d[0] if 0 < len(d) else None) - 19) - ((60 * q))),(((d[1] if 1 < len(d) else None) + 42) + ((((((self.a.h * 0.835) - 24) - (d[1] if 1 < len(d) else None))) * q))),(((d[0] if 0 < len(d) else None) + 19) - ((44 * q))),(((d[1] if 1 < len(d) else None) + 42) + ((((((self.a.h * 0.835) - 24) - (d[1] if 1 < len(d) else None))) * q))),2000691208,2.5)
+        self.a.seg(((d[0] if 0 < len(d) else None) - 24),((d[1] if 1 < len(d) else None) + 42),((d[0] if 0 < len(d) else None) - 84),((self.a.h * 0.835) + 18),-9813991,3)
+        self.a.seg(((d[0] if 0 < len(d) else None) + 24),((d[1] if 1 < len(d) else None) + 42),((d[0] if 0 < len(d) else None) - 20),((self.a.h * 0.835) + 18),-9813991,3)
         self.p.restore()
         _g = 0
         while (_g < 4):
@@ -18008,7 +18016,7 @@ class kg_Net:
     __slots__ = ("a", "names", "n", "on", "every", "s", "cb", "fails", "places")
     _hx_fields = ["a", "names", "n", "on", "every", "s", "cb", "fails", "places"]
     _hx_methods = ["post", "saved", "myName", "hold", "create", "join", "get", "put", "update", "watch", "stop", "step", "friend", "why", "share", "choose"]
-    _hx_statics = ["POST", "FILES", "files", "two"]
+    _hx_statics = ["POST", "FILES", "at", "named", "files", "two"]
 
     def __init__(self,a):
         self.cb = None
@@ -18331,6 +18339,39 @@ class kg_Net:
         x = _hx_AnonObject({'t': self.a.T("Back"), 'f': backTo, 'main': False})
         b.append(x)
         self.a.show("🌐",self.a.T("Play with a friend online"),self.a.T("On two phones, near or far. Both need the internet. No account is needed."),b,backTo)
+
+    @staticmethod
+    def at(o,k):
+        if (o is None):
+            return None
+        if Std.isOfType(o,list):
+            l = o
+            if (k < len(l)):
+                return (l[k] if k >= 0 and k < len(l) else None)
+            else:
+                return None
+        return Reflect.field(o,("" + Std.string(k)))
+
+    @staticmethod
+    def named(o):
+        r = _hx_AnonObject({})
+        v = kg_Net.at(o,0)
+        if (v is not None):
+            field = ("" + Std.string(0))
+            setattr(r,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),v)
+        v = kg_Net.at(o,1)
+        if (v is not None):
+            field = ("" + Std.string(1))
+            setattr(r,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),v)
+        v = kg_Net.at(o,2)
+        if (v is not None):
+            field = ("" + Std.string(2))
+            setattr(r,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),v)
+        v = kg_Net.at(o,3)
+        if (v is not None):
+            field = ("" + Std.string(3))
+            setattr(r,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),v)
+        return r
 
     @staticmethod
     def files(a):
@@ -21869,10 +21910,7 @@ class kg_Race(kg_Game):
         tmp.show(("🤝" if ((b == 0)) else ("🙂" if ((mine and ((b < 0)))) else "🎉")),t,tmp1,[tmp2, _hx_AnonObject({'t': self.a.T("Choose again"), 'f': self.setup, 'main': False}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(self.a.T("All games"))), 'f': self.a.quit, 'main': False})],self.setup)
 
     def res(self,k):
-        if (Reflect.field(self.st,"res") is None):
-            return None
-        else:
-            return Reflect.field(Reflect.field(self.st,"res"),("" + Std.string(k)))
+        return kg_Net.at(Reflect.field(self.st,"res"),k)
 
     def online(self,d):
         _gthis = self
@@ -21904,8 +21942,7 @@ class kg_Race(kg_Game):
                     def _hx_local_0(c):
                         if (c is None):
                             c = _gthis.st
-                        if ((c.res is None) or Std.isOfType(c.res,list)):
-                            c.res = _hx_AnonObject({})
+                        c.res = kg_Net.named(c.res)
                         field = ("" + Std.string(_gthis.sess.seat))
                         setattr(c.res,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),r)
                         return c
@@ -22035,7 +22072,7 @@ class kg_Race(kg_Game):
                             return 0
                     def _hx_local_6(r):
                         w = r.words
-                        return ((((("⭐ " + HxOverrides.stringOrNull(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
+                        return ((((("⭐ " + Std.string(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
                     return kg_Race(a,id,"Find words in a grid of letters, alone or against a friend",_hx_local_4,_hx_local_5,_hx_local_6)
                 return _hx_local_7()
         elif (_hx_local_0 == 9):
@@ -22068,7 +22105,7 @@ class kg_Race(kg_Game):
                             return 0
                     def _hx_local_17(r):
                         w = r.words
-                        return ((((("⭐ " + HxOverrides.stringOrNull(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
+                        return ((((("⭐ " + Std.string(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
                     return kg_Race(a,id,"Find words in a grid of letters, alone or against a friend",_hx_local_15,_hx_local_16,_hx_local_17)
                 return _hx_local_18()
         elif (_hx_local_0 == 8):
@@ -22093,7 +22130,7 @@ class kg_Race(kg_Game):
                             return 0
                     def _hx_local_23(r):
                         w = r.words
-                        return ((((("⭐ " + HxOverrides.stringOrNull(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
+                        return ((((("⭐ " + Std.string(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
                     return kg_Race(a,id,"Find words in a grid of letters, alone or against a friend",_hx_local_21,_hx_local_22,_hx_local_23)
                 return _hx_local_24()
         elif (_hx_local_0 == 6):
@@ -22120,7 +22157,7 @@ class kg_Race(kg_Game):
                             return 0
                     def _hx_local_30(r):
                         w = r.words
-                        return ((((("⭐ " + HxOverrides.stringOrNull(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
+                        return ((((("⭐ " + Std.string(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
                     return kg_Race(a,id,"Find words in a grid of letters, alone or against a friend",_hx_local_28,_hx_local_29,_hx_local_30)
                 return _hx_local_31()
         else:
@@ -22138,7 +22175,7 @@ class kg_Race(kg_Game):
                         return 0
                 def _hx_local_34(r):
                     w = r.words
-                    return ((((("⭐ " + HxOverrides.stringOrNull(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
+                    return ((((("⭐ " + Std.string(r.score)) + " · ") + Std.string(len(w))) + " ") + HxOverrides.stringOrNull(a.T("words")))
                 return kg_Race(a,id,"Find words in a grid of letters, alone or against a friend",_hx_local_32,_hx_local_33,_hx_local_34)
             return _hx_local_35()
 
@@ -22447,6 +22484,600 @@ class kg_MadeSudoku(kg_Sudoku):
     @staticmethod
     def _hx_empty_init(_hx_o):        pass
 kg_MadeSudoku._hx_class = kg_MadeSudoku
+
+
+class python_Boot:
+    _hx_class_name = "python.Boot"
+    __slots__ = ()
+    _hx_statics = ["keywords", "arrayJoin", "safeJoin", "isPyBool", "isPyInt", "isPyFloat", "isClass", "isAnonObject", "_add_dynamic", "toString", "toString1", "isMetaType", "fields", "isString", "isArray", "simpleField", "createClosure", "hasField", "field", "getInstanceFields", "getSuperClass", "getClassFields", "unsafeFastCodeAt", "handleKeywords", "prefixLength", "unhandleKeywords", "implementsInterface"]
+
+    @staticmethod
+    def arrayJoin(x,sep):
+        return sep.join([python_Boot.toString1(x1,'') for x1 in x])
+
+    @staticmethod
+    def safeJoin(x,sep):
+        return sep.join([x1 for x1 in x])
+
+    @staticmethod
+    def isPyBool(o):
+        return isinstance(o,bool)
+
+    @staticmethod
+    def isPyInt(o):
+        if isinstance(o,int):
+            return (not isinstance(o,bool))
+        else:
+            return False
+
+    @staticmethod
+    def isPyFloat(o):
+        return isinstance(o,float)
+
+    @staticmethod
+    def isClass(o):
+        if (o is not None):
+            if not HxOverrides.eq(o,str):
+                return python_lib_Inspect.isclass(o)
+            else:
+                return True
+        else:
+            return False
+
+    @staticmethod
+    def isAnonObject(o):
+        return isinstance(o,_hx_AnonObject)
+
+    @staticmethod
+    def _add_dynamic(a,b):
+        if (isinstance(a,str) and isinstance(b,str)):
+            return (a + b)
+        if (isinstance(a,str) or isinstance(b,str)):
+            return (python_Boot.toString1(a,"") + python_Boot.toString1(b,""))
+        return (a + b)
+
+    @staticmethod
+    def toString(o):
+        return python_Boot.toString1(o,"")
+
+    @staticmethod
+    def toString1(o,s):
+        if (o is None):
+            return "null"
+        if isinstance(o,str):
+            return o
+        if (s is None):
+            s = ""
+        if (len(s) >= 5):
+            return "<...>"
+        if isinstance(o,bool):
+            if o:
+                return "true"
+            else:
+                return "false"
+        if (isinstance(o,int) and (not isinstance(o,bool))):
+            return str(o)
+        if isinstance(o,float):
+            try:
+                if (o == int(o)):
+                    return str(Math.floor((o + 0.5)))
+                else:
+                    return str(o)
+            except BaseException as _g:
+                None
+                return str(o)
+        if isinstance(o,list):
+            o1 = o
+            l = len(o1)
+            st = "["
+            s = (("null" if s is None else s) + "\t")
+            _g = 0
+            _g1 = l
+            while (_g < _g1):
+                i = _g
+                _g = (_g + 1)
+                prefix = ""
+                if (i > 0):
+                    prefix = ","
+                st = (("null" if st is None else st) + HxOverrides.stringOrNull(((("null" if prefix is None else prefix) + HxOverrides.stringOrNull(python_Boot.toString1((o1[i] if i >= 0 and i < len(o1) else None),s))))))
+            st = (("null" if st is None else st) + "]")
+            return st
+        try:
+            if hasattr(o,"toString"):
+                return o.toString()
+        except BaseException as _g:
+            None
+        if hasattr(o,"__class__"):
+            if isinstance(o,_hx_AnonObject):
+                toStr = None
+                try:
+                    fields = python_Boot.fields(o)
+                    _g = []
+                    _g1 = 0
+                    while (_g1 < len(fields)):
+                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
+                        _g1 = (_g1 + 1)
+                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
+                        _g.append(x)
+                    fieldsStr = _g
+                    toStr = (("{ " + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " }")
+                except BaseException as _g:
+                    None
+                    return "{ ... }"
+                if (toStr is None):
+                    return "{ ... }"
+                else:
+                    return toStr
+            if isinstance(o,Enum):
+                o1 = o
+                l = len(o1.params)
+                hasParams = (l > 0)
+                if hasParams:
+                    paramsStr = ""
+                    _g = 0
+                    _g1 = l
+                    while (_g < _g1):
+                        i = _g
+                        _g = (_g + 1)
+                        prefix = ""
+                        if (i > 0):
+                            prefix = ","
+                        paramsStr = (("null" if paramsStr is None else paramsStr) + HxOverrides.stringOrNull(((("null" if prefix is None else prefix) + HxOverrides.stringOrNull(python_Boot.toString1(o1.params[i],s))))))
+                    return (((HxOverrides.stringOrNull(o1.tag) + "(") + ("null" if paramsStr is None else paramsStr)) + ")")
+                else:
+                    return o1.tag
+            if hasattr(o,"_hx_class_name"):
+                if (o.__class__.__name__ != "type"):
+                    fields = python_Boot.getInstanceFields(o)
+                    _g = []
+                    _g1 = 0
+                    while (_g1 < len(fields)):
+                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
+                        _g1 = (_g1 + 1)
+                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
+                        _g.append(x)
+                    fieldsStr = _g
+                    toStr = (((HxOverrides.stringOrNull(o._hx_class_name) + "( ") + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " )")
+                    return toStr
+                else:
+                    fields = python_Boot.getClassFields(o)
+                    _g = []
+                    _g1 = 0
+                    while (_g1 < len(fields)):
+                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
+                        _g1 = (_g1 + 1)
+                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
+                        _g.append(x)
+                    fieldsStr = _g
+                    toStr = (((("#" + HxOverrides.stringOrNull(o._hx_class_name)) + "( ") + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " )")
+                    return toStr
+            if ((type(o) == type) and (o == str)):
+                return "#String"
+            if ((type(o) == type) and (o == list)):
+                return "#Array"
+            if callable(o):
+                return "function"
+            try:
+                if hasattr(o,"__repr__"):
+                    return o.__repr__()
+            except BaseException as _g:
+                None
+            if hasattr(o,"__str__"):
+                return o.__str__([])
+            if hasattr(o,"__name__"):
+                return o.__name__
+            return "???"
+        else:
+            return str(o)
+
+    @staticmethod
+    def isMetaType(v,t):
+        return ((type(v) == type) and (v == t))
+
+    @staticmethod
+    def fields(o):
+        a = []
+        if (o is not None):
+            if hasattr(o,"_hx_fields"):
+                fields = o._hx_fields
+                if (fields is not None):
+                    return list(fields)
+            if isinstance(o,_hx_AnonObject):
+                d = o.__dict__
+                keys = d.keys()
+                handler = python_Boot.unhandleKeywords
+                for k in keys:
+                    if (k != '_hx_disable_getattr'):
+                        a.append(handler(k))
+            elif hasattr(o,"__dict__"):
+                d = o.__dict__
+                keys1 = d.keys()
+                for k in keys1:
+                    a.append(k)
+        return a
+
+    @staticmethod
+    def isString(o):
+        return isinstance(o,str)
+
+    @staticmethod
+    def isArray(o):
+        return isinstance(o,list)
+
+    @staticmethod
+    def simpleField(o,field):
+        if (field is None):
+            return None
+        field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+        if hasattr(o,field1):
+            return getattr(o,field1)
+        else:
+            return None
+
+    @staticmethod
+    def createClosure(obj,func):
+        return python_internal_MethodClosure(obj,func)
+
+    @staticmethod
+    def hasField(o,field):
+        if isinstance(o,_hx_AnonObject):
+            return o._hx_hasattr(field)
+        return hasattr(o,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)))
+
+    @staticmethod
+    def field(o,field):
+        if (field is None):
+            return None
+        if isinstance(o,str):
+            field1 = field
+            _hx_local_0 = len(field1)
+            if (_hx_local_0 == 10):
+                if (field1 == "charCodeAt"):
+                    return python_internal_MethodClosure(o,HxString.charCodeAt)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 11):
+                if (field1 == "lastIndexOf"):
+                    return python_internal_MethodClosure(o,HxString.lastIndexOf)
+                elif (field1 == "toLowerCase"):
+                    return python_internal_MethodClosure(o,HxString.toLowerCase)
+                elif (field1 == "toUpperCase"):
+                    return python_internal_MethodClosure(o,HxString.toUpperCase)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 9):
+                if (field1 == "substring"):
+                    return python_internal_MethodClosure(o,HxString.substring)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 5):
+                if (field1 == "split"):
+                    return python_internal_MethodClosure(o,HxString.split)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 7):
+                if (field1 == "indexOf"):
+                    return python_internal_MethodClosure(o,HxString.indexOf)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 8):
+                if (field1 == "toString"):
+                    return python_internal_MethodClosure(o,HxString.toString)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_0 == 6):
+                if (field1 == "charAt"):
+                    return python_internal_MethodClosure(o,HxString.charAt)
+                elif (field1 == "length"):
+                    return len(o)
+                elif (field1 == "substr"):
+                    return python_internal_MethodClosure(o,HxString.substr)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            else:
+                field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                return (getattr(o,field1) if (hasattr(o,field1)) else None)
+        elif isinstance(o,list):
+            field1 = field
+            _hx_local_1 = len(field1)
+            if (_hx_local_1 == 11):
+                if (field1 == "lastIndexOf"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.lastIndexOf)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 4):
+                if (field1 == "copy"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.copy)
+                elif (field1 == "join"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.join)
+                elif (field1 == "push"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.push)
+                elif (field1 == "sort"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.sort)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 5):
+                if (field1 == "shift"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.shift)
+                elif (field1 == "slice"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.slice)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 7):
+                if (field1 == "indexOf"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.indexOf)
+                elif (field1 == "reverse"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.reverse)
+                elif (field1 == "unshift"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.unshift)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 3):
+                if (field1 == "map"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.map)
+                elif (field1 == "pop"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.pop)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 8):
+                if (field1 == "contains"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.contains)
+                elif (field1 == "iterator"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.iterator)
+                elif (field1 == "toString"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.toString)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 16):
+                if (field1 == "keyValueIterator"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.keyValueIterator)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            elif (_hx_local_1 == 6):
+                if (field1 == "concat"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.concat)
+                elif (field1 == "filter"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.filter)
+                elif (field1 == "insert"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.insert)
+                elif (field1 == "length"):
+                    return len(o)
+                elif (field1 == "remove"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.remove)
+                elif (field1 == "splice"):
+                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.splice)
+                else:
+                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
+            else:
+                field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+                return (getattr(o,field1) if (hasattr(o,field1)) else None)
+        else:
+            field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
+            return (getattr(o,field1) if (hasattr(o,field1)) else None)
+
+    @staticmethod
+    def getInstanceFields(c):
+        f = (list(c._hx_fields) if (hasattr(c,"_hx_fields")) else [])
+        if hasattr(c,"_hx_methods"):
+            f = (f + c._hx_methods)
+        sc = python_Boot.getSuperClass(c)
+        if (sc is None):
+            return f
+        else:
+            scArr = python_Boot.getInstanceFields(sc)
+            scMap = set(scArr)
+            _g = 0
+            while (_g < len(f)):
+                f1 = (f[_g] if _g >= 0 and _g < len(f) else None)
+                _g = (_g + 1)
+                if (not (f1 in scMap)):
+                    scArr.append(f1)
+            return scArr
+
+    @staticmethod
+    def getSuperClass(c):
+        if (c is None):
+            return None
+        try:
+            if hasattr(c,"_hx_super"):
+                return c._hx_super
+            return None
+        except BaseException as _g:
+            None
+        return None
+
+    @staticmethod
+    def getClassFields(c):
+        if hasattr(c,"_hx_statics"):
+            x = c._hx_statics
+            return list(x)
+        else:
+            return []
+
+    @staticmethod
+    def unsafeFastCodeAt(s,index):
+        return ord(s[index])
+
+    @staticmethod
+    def handleKeywords(name):
+        if (name in python_Boot.keywords):
+            return ("_hx_" + name)
+        elif ((((len(name) > 2) and ((ord(name[0]) == 95))) and ((ord(name[1]) == 95))) and ((ord(name[(len(name) - 1)]) != 95))):
+            return ("_hx_" + name)
+        else:
+            return name
+
+    @staticmethod
+    def unhandleKeywords(name):
+        if (HxString.substr(name,0,python_Boot.prefixLength) == "_hx_"):
+            real = HxString.substr(name,python_Boot.prefixLength,None)
+            if (real in python_Boot.keywords):
+                return real
+        return name
+
+    @staticmethod
+    def implementsInterface(value,cls):
+        loop = None
+        def _hx_local_1(intf):
+            f = (intf._hx_interfaces if (hasattr(intf,"_hx_interfaces")) else [])
+            if (f is not None):
+                _g = 0
+                while (_g < len(f)):
+                    i = (f[_g] if _g >= 0 and _g < len(f) else None)
+                    _g = (_g + 1)
+                    if (i == cls):
+                        return True
+                    else:
+                        l = loop(i)
+                        if l:
+                            return True
+                return False
+            else:
+                return False
+        loop = _hx_local_1
+        currentClass = value.__class__
+        result = False
+        while (currentClass is not None):
+            if loop(currentClass):
+                result = True
+                break
+            currentClass = python_Boot.getSuperClass(currentClass)
+        return result
+python_Boot._hx_class = python_Boot
+
+
+class HxString:
+    _hx_class_name = "HxString"
+    __slots__ = ()
+    _hx_statics = ["split", "charCodeAt", "charAt", "lastIndexOf", "toUpperCase", "toLowerCase", "indexOf", "indexOfImpl", "toString", "get_length", "fromCharCode", "substring", "substr"]
+
+    @staticmethod
+    def split(s,d):
+        if (d == ""):
+            return list(s)
+        else:
+            return s.split(d)
+
+    @staticmethod
+    def charCodeAt(s,index):
+        if ((((s is None) or ((len(s) == 0))) or ((index < 0))) or ((index >= len(s)))):
+            return None
+        else:
+            return ord(s[index])
+
+    @staticmethod
+    def charAt(s,index):
+        if ((index < 0) or ((index >= len(s)))):
+            return ""
+        else:
+            return s[index]
+
+    @staticmethod
+    def lastIndexOf(s,_hx_str,startIndex = None):
+        if (startIndex is None):
+            return s.rfind(_hx_str, 0, len(s))
+        elif (_hx_str == ""):
+            length = len(s)
+            if (startIndex < 0):
+                startIndex = (length + startIndex)
+                if (startIndex < 0):
+                    startIndex = 0
+            if (startIndex > length):
+                return length
+            else:
+                return startIndex
+        else:
+            i = s.rfind(_hx_str, 0, (startIndex + 1))
+            startLeft = (max(0,((startIndex + 1) - len(_hx_str))) if ((i == -1)) else (i + 1))
+            check = s.find(_hx_str, startLeft, len(s))
+            if ((check > i) and ((check <= startIndex))):
+                return check
+            else:
+                return i
+
+    @staticmethod
+    def toUpperCase(s):
+        return s.upper()
+
+    @staticmethod
+    def toLowerCase(s):
+        return s.lower()
+
+    @staticmethod
+    def indexOf(s,_hx_str,startIndex = None):
+        if (startIndex is None):
+            return s.find(_hx_str)
+        else:
+            return HxString.indexOfImpl(s,_hx_str,startIndex)
+
+    @staticmethod
+    def indexOfImpl(s,_hx_str,startIndex):
+        if (_hx_str == ""):
+            length = len(s)
+            if (startIndex < 0):
+                startIndex = (length + startIndex)
+                if (startIndex < 0):
+                    startIndex = 0
+            if (startIndex > length):
+                return length
+            else:
+                return startIndex
+        return s.find(_hx_str, startIndex)
+
+    @staticmethod
+    def toString(s):
+        return s
+
+    @staticmethod
+    def get_length(s):
+        return len(s)
+
+    @staticmethod
+    def fromCharCode(code):
+        return "".join(map(chr,[code]))
+
+    @staticmethod
+    def substring(s,startIndex,endIndex = None):
+        if (startIndex < 0):
+            startIndex = 0
+        if (endIndex is None):
+            return s[startIndex:]
+        else:
+            if (endIndex < 0):
+                endIndex = 0
+            if (endIndex < startIndex):
+                return s[endIndex:startIndex]
+            else:
+                return s[startIndex:endIndex]
+
+    @staticmethod
+    def substr(s,startIndex,_hx_len = None):
+        if (_hx_len is None):
+            return s[startIndex:]
+        else:
+            if (_hx_len == 0):
+                return ""
+            if (startIndex < 0):
+                startIndex = (len(s) + startIndex)
+                if (startIndex < 0):
+                    startIndex = 0
+            return s[startIndex:(startIndex + _hx_len)]
+HxString._hx_class = HxString
 
 
 class kg_Hunt(kg_Puzzle):
@@ -23859,10 +24490,7 @@ class kg_Duel(kg_Game):
         return _hx_AnonObject({'qs': _g, 'res': _hx_AnonObject({}), 'n': n})
 
     def res(self,k):
-        if (Reflect.field(self.st,"res") is None):
-            return None
-        else:
-            return Reflect.field(Reflect.field(self.st,"res"),("" + Std.string(k)))
+        return kg_Net.at(Reflect.field(self.st,"res"),k)
 
     def online(self,d):
         _gthis = self
@@ -23903,7 +24531,7 @@ class kg_Duel(kg_Game):
             self.a.show("⚔️",kg_Net.two(self.sess.code),((Std.string(nq) + " ") + HxOverrides.stringOrNull(self.a.T("questions. Your friend gets the same ones. Answer when you are ready; the scores are compared when you have both answered."))),[_hx_AnonObject({'t': ("▶ " + HxOverrides.stringOrNull(self.a.T("Start"))), 'f': _hx_local_1, 'main': True}), sd],self.setup)
             return
         if (him is None):
-            self.a.show("⏳",((("⭐ " + HxOverrides.stringOrNull(me.score)) + " / ") + Std.string(nq)),self.a.T("Waiting for your friend to answer the same questions…"),[sd, _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(self.a.T("All games"))), 'f': self.a.quit, 'main': False})],self.setup)
+            self.a.show("⏳",((("⭐ " + Std.string(me.score)) + " / ") + Std.string(nq)),self.a.T("Waiting for your friend to answer the same questions…"),[sd, _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(self.a.T("All games"))), 'f': self.a.quit, 'main': False})],self.setup)
             return
         x = Std.parseInt(Std.string(me.score))
         y = Std.parseInt(Std.string(him.score))
@@ -23938,8 +24566,7 @@ class kg_Duel(kg_Game):
             def _hx_local_0(c):
                 if (c is None):
                     c = _gthis.st
-                if ((c.res is None) or Std.isOfType(c.res,list)):
-                    c.res = _hx_AnonObject({})
+                c.res = kg_Net.named(c.res)
                 field = ("" + Std.string(_gthis.sess.seat))
                 setattr(c.res,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)),r)
                 return c
@@ -24183,7 +24810,7 @@ class kg_WhoTwo(kg_Game):
             return Reflect.field(self.st,"log")
 
     def sec(self,k):
-        v = (None if ((Reflect.field(self.st,"sec") is None)) else Reflect.field(Reflect.field(self.st,"sec"),("" + Std.string(k))))
+        v = kg_Net.at(Reflect.field(self.st,"sec"),k)
         if (v is None):
             return -1
         else:
@@ -24195,8 +24822,7 @@ class kg_WhoTwo(kg_Game):
         def _hx_local_0(c):
             if (c is None):
                 c = _gthis.st
-            if ((c.sec is None) or Std.isOfType(c.sec,list)):
-                c.sec = _hx_AnonObject({})
+            c.sec = kg_Net.named(c.sec)
             if (c.log is None):
                 c.log = []
             f(c)
@@ -24428,7 +25054,7 @@ class kg_WhoTwo(kg_Game):
             self.guess = False
             me = self.sess.seat
             def _hx_local_1(c):
-                s = Reflect.field(c.sec,("" + Std.string(((1 - me)))))
+                s = kg_Net.at(c.sec,(1 - me))
                 ok = (s == i)
                 _this = c.log
                 _this.append(_hx_AnonObject({'s': me, 'g': i, 'a': ("right" if ok else "wrong")}))
@@ -34331,481 +34957,6 @@ class kg_Wrote:
 kg_Wrote._hx_class = kg_Wrote
 
 
-class python_Boot:
-    _hx_class_name = "python.Boot"
-    __slots__ = ()
-    _hx_statics = ["keywords", "arrayJoin", "safeJoin", "isPyBool", "isPyInt", "isPyFloat", "isClass", "isAnonObject", "_add_dynamic", "toString", "toString1", "isMetaType", "fields", "isString", "isArray", "simpleField", "createClosure", "hasField", "field", "getInstanceFields", "getSuperClass", "getClassFields", "unsafeFastCodeAt", "handleKeywords", "prefixLength", "unhandleKeywords", "implementsInterface"]
-
-    @staticmethod
-    def arrayJoin(x,sep):
-        return sep.join([python_Boot.toString1(x1,'') for x1 in x])
-
-    @staticmethod
-    def safeJoin(x,sep):
-        return sep.join([x1 for x1 in x])
-
-    @staticmethod
-    def isPyBool(o):
-        return isinstance(o,bool)
-
-    @staticmethod
-    def isPyInt(o):
-        if isinstance(o,int):
-            return (not isinstance(o,bool))
-        else:
-            return False
-
-    @staticmethod
-    def isPyFloat(o):
-        return isinstance(o,float)
-
-    @staticmethod
-    def isClass(o):
-        if (o is not None):
-            if not HxOverrides.eq(o,str):
-                return python_lib_Inspect.isclass(o)
-            else:
-                return True
-        else:
-            return False
-
-    @staticmethod
-    def isAnonObject(o):
-        return isinstance(o,_hx_AnonObject)
-
-    @staticmethod
-    def _add_dynamic(a,b):
-        if (isinstance(a,str) and isinstance(b,str)):
-            return (a + b)
-        if (isinstance(a,str) or isinstance(b,str)):
-            return (python_Boot.toString1(a,"") + python_Boot.toString1(b,""))
-        return (a + b)
-
-    @staticmethod
-    def toString(o):
-        return python_Boot.toString1(o,"")
-
-    @staticmethod
-    def toString1(o,s):
-        if (o is None):
-            return "null"
-        if isinstance(o,str):
-            return o
-        if (s is None):
-            s = ""
-        if (len(s) >= 5):
-            return "<...>"
-        if isinstance(o,bool):
-            if o:
-                return "true"
-            else:
-                return "false"
-        if (isinstance(o,int) and (not isinstance(o,bool))):
-            return str(o)
-        if isinstance(o,float):
-            try:
-                if (o == int(o)):
-                    return str(Math.floor((o + 0.5)))
-                else:
-                    return str(o)
-            except BaseException as _g:
-                None
-                return str(o)
-        if isinstance(o,list):
-            o1 = o
-            l = len(o1)
-            st = "["
-            s = (("null" if s is None else s) + "\t")
-            _g = 0
-            _g1 = l
-            while (_g < _g1):
-                i = _g
-                _g = (_g + 1)
-                prefix = ""
-                if (i > 0):
-                    prefix = ","
-                st = (("null" if st is None else st) + HxOverrides.stringOrNull(((("null" if prefix is None else prefix) + HxOverrides.stringOrNull(python_Boot.toString1((o1[i] if i >= 0 and i < len(o1) else None),s))))))
-            st = (("null" if st is None else st) + "]")
-            return st
-        try:
-            if hasattr(o,"toString"):
-                return o.toString()
-        except BaseException as _g:
-            None
-        if hasattr(o,"__class__"):
-            if isinstance(o,_hx_AnonObject):
-                toStr = None
-                try:
-                    fields = python_Boot.fields(o)
-                    _g = []
-                    _g1 = 0
-                    while (_g1 < len(fields)):
-                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
-                        _g1 = (_g1 + 1)
-                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
-                        _g.append(x)
-                    fieldsStr = _g
-                    toStr = (("{ " + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " }")
-                except BaseException as _g:
-                    None
-                    return "{ ... }"
-                if (toStr is None):
-                    return "{ ... }"
-                else:
-                    return toStr
-            if isinstance(o,Enum):
-                o1 = o
-                l = len(o1.params)
-                hasParams = (l > 0)
-                if hasParams:
-                    paramsStr = ""
-                    _g = 0
-                    _g1 = l
-                    while (_g < _g1):
-                        i = _g
-                        _g = (_g + 1)
-                        prefix = ""
-                        if (i > 0):
-                            prefix = ","
-                        paramsStr = (("null" if paramsStr is None else paramsStr) + HxOverrides.stringOrNull(((("null" if prefix is None else prefix) + HxOverrides.stringOrNull(python_Boot.toString1(o1.params[i],s))))))
-                    return (((HxOverrides.stringOrNull(o1.tag) + "(") + ("null" if paramsStr is None else paramsStr)) + ")")
-                else:
-                    return o1.tag
-            if hasattr(o,"_hx_class_name"):
-                if (o.__class__.__name__ != "type"):
-                    fields = python_Boot.getInstanceFields(o)
-                    _g = []
-                    _g1 = 0
-                    while (_g1 < len(fields)):
-                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
-                        _g1 = (_g1 + 1)
-                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
-                        _g.append(x)
-                    fieldsStr = _g
-                    toStr = (((HxOverrides.stringOrNull(o._hx_class_name) + "( ") + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " )")
-                    return toStr
-                else:
-                    fields = python_Boot.getClassFields(o)
-                    _g = []
-                    _g1 = 0
-                    while (_g1 < len(fields)):
-                        f = (fields[_g1] if _g1 >= 0 and _g1 < len(fields) else None)
-                        _g1 = (_g1 + 1)
-                        x = ((("" + ("null" if f is None else f)) + " : ") + HxOverrides.stringOrNull(python_Boot.toString1(python_Boot.simpleField(o,f),(("null" if s is None else s) + "\t"))))
-                        _g.append(x)
-                    fieldsStr = _g
-                    toStr = (((("#" + HxOverrides.stringOrNull(o._hx_class_name)) + "( ") + HxOverrides.stringOrNull(", ".join([x1 for x1 in fieldsStr]))) + " )")
-                    return toStr
-            if ((type(o) == type) and (o == str)):
-                return "#String"
-            if ((type(o) == type) and (o == list)):
-                return "#Array"
-            if callable(o):
-                return "function"
-            try:
-                if hasattr(o,"__repr__"):
-                    return o.__repr__()
-            except BaseException as _g:
-                None
-            if hasattr(o,"__str__"):
-                return o.__str__([])
-            if hasattr(o,"__name__"):
-                return o.__name__
-            return "???"
-        else:
-            return str(o)
-
-    @staticmethod
-    def isMetaType(v,t):
-        return ((type(v) == type) and (v == t))
-
-    @staticmethod
-    def fields(o):
-        a = []
-        if (o is not None):
-            if hasattr(o,"_hx_fields"):
-                fields = o._hx_fields
-                if (fields is not None):
-                    return list(fields)
-            if isinstance(o,_hx_AnonObject):
-                d = o.__dict__
-                keys = d.keys()
-                handler = python_Boot.unhandleKeywords
-                for k in keys:
-                    if (k != '_hx_disable_getattr'):
-                        a.append(handler(k))
-            elif hasattr(o,"__dict__"):
-                d = o.__dict__
-                keys1 = d.keys()
-                for k in keys1:
-                    a.append(k)
-        return a
-
-    @staticmethod
-    def isString(o):
-        return isinstance(o,str)
-
-    @staticmethod
-    def isArray(o):
-        return isinstance(o,list)
-
-    @staticmethod
-    def simpleField(o,field):
-        if (field is None):
-            return None
-        field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-        if hasattr(o,field1):
-            return getattr(o,field1)
-        else:
-            return None
-
-    @staticmethod
-    def createClosure(obj,func):
-        return python_internal_MethodClosure(obj,func)
-
-    @staticmethod
-    def hasField(o,field):
-        if isinstance(o,_hx_AnonObject):
-            return o._hx_hasattr(field)
-        return hasattr(o,(("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field)))
-
-    @staticmethod
-    def field(o,field):
-        if (field is None):
-            return None
-        if isinstance(o,str):
-            field1 = field
-            _hx_local_0 = len(field1)
-            if (_hx_local_0 == 10):
-                if (field1 == "charCodeAt"):
-                    return python_internal_MethodClosure(o,HxString.charCodeAt)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 11):
-                if (field1 == "lastIndexOf"):
-                    return python_internal_MethodClosure(o,HxString.lastIndexOf)
-                elif (field1 == "toLowerCase"):
-                    return python_internal_MethodClosure(o,HxString.toLowerCase)
-                elif (field1 == "toUpperCase"):
-                    return python_internal_MethodClosure(o,HxString.toUpperCase)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 9):
-                if (field1 == "substring"):
-                    return python_internal_MethodClosure(o,HxString.substring)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 5):
-                if (field1 == "split"):
-                    return python_internal_MethodClosure(o,HxString.split)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 7):
-                if (field1 == "indexOf"):
-                    return python_internal_MethodClosure(o,HxString.indexOf)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 8):
-                if (field1 == "toString"):
-                    return python_internal_MethodClosure(o,HxString.toString)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_0 == 6):
-                if (field1 == "charAt"):
-                    return python_internal_MethodClosure(o,HxString.charAt)
-                elif (field1 == "length"):
-                    return len(o)
-                elif (field1 == "substr"):
-                    return python_internal_MethodClosure(o,HxString.substr)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            else:
-                field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                return (getattr(o,field1) if (hasattr(o,field1)) else None)
-        elif isinstance(o,list):
-            field1 = field
-            _hx_local_1 = len(field1)
-            if (_hx_local_1 == 11):
-                if (field1 == "lastIndexOf"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.lastIndexOf)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 4):
-                if (field1 == "copy"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.copy)
-                elif (field1 == "join"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.join)
-                elif (field1 == "push"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.push)
-                elif (field1 == "sort"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.sort)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 5):
-                if (field1 == "shift"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.shift)
-                elif (field1 == "slice"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.slice)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 7):
-                if (field1 == "indexOf"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.indexOf)
-                elif (field1 == "reverse"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.reverse)
-                elif (field1 == "unshift"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.unshift)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 3):
-                if (field1 == "map"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.map)
-                elif (field1 == "pop"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.pop)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 8):
-                if (field1 == "contains"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.contains)
-                elif (field1 == "iterator"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.iterator)
-                elif (field1 == "toString"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.toString)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 16):
-                if (field1 == "keyValueIterator"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.keyValueIterator)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            elif (_hx_local_1 == 6):
-                if (field1 == "concat"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.concat)
-                elif (field1 == "filter"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.filter)
-                elif (field1 == "insert"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.insert)
-                elif (field1 == "length"):
-                    return len(o)
-                elif (field1 == "remove"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.remove)
-                elif (field1 == "splice"):
-                    return python_internal_MethodClosure(o,python_internal_ArrayImpl.splice)
-                else:
-                    field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                    return (getattr(o,field1) if (hasattr(o,field1)) else None)
-            else:
-                field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-                return (getattr(o,field1) if (hasattr(o,field1)) else None)
-        else:
-            field1 = (("_hx_" + field) if ((field in python_Boot.keywords)) else (("_hx_" + field) if (((((len(field) > 2) and ((ord(field[0]) == 95))) and ((ord(field[1]) == 95))) and ((ord(field[(len(field) - 1)]) != 95)))) else field))
-            return (getattr(o,field1) if (hasattr(o,field1)) else None)
-
-    @staticmethod
-    def getInstanceFields(c):
-        f = (list(c._hx_fields) if (hasattr(c,"_hx_fields")) else [])
-        if hasattr(c,"_hx_methods"):
-            f = (f + c._hx_methods)
-        sc = python_Boot.getSuperClass(c)
-        if (sc is None):
-            return f
-        else:
-            scArr = python_Boot.getInstanceFields(sc)
-            scMap = set(scArr)
-            _g = 0
-            while (_g < len(f)):
-                f1 = (f[_g] if _g >= 0 and _g < len(f) else None)
-                _g = (_g + 1)
-                if (not (f1 in scMap)):
-                    scArr.append(f1)
-            return scArr
-
-    @staticmethod
-    def getSuperClass(c):
-        if (c is None):
-            return None
-        try:
-            if hasattr(c,"_hx_super"):
-                return c._hx_super
-            return None
-        except BaseException as _g:
-            None
-        return None
-
-    @staticmethod
-    def getClassFields(c):
-        if hasattr(c,"_hx_statics"):
-            x = c._hx_statics
-            return list(x)
-        else:
-            return []
-
-    @staticmethod
-    def unsafeFastCodeAt(s,index):
-        return ord(s[index])
-
-    @staticmethod
-    def handleKeywords(name):
-        if (name in python_Boot.keywords):
-            return ("_hx_" + name)
-        elif ((((len(name) > 2) and ((ord(name[0]) == 95))) and ((ord(name[1]) == 95))) and ((ord(name[(len(name) - 1)]) != 95))):
-            return ("_hx_" + name)
-        else:
-            return name
-
-    @staticmethod
-    def unhandleKeywords(name):
-        if (HxString.substr(name,0,python_Boot.prefixLength) == "_hx_"):
-            real = HxString.substr(name,python_Boot.prefixLength,None)
-            if (real in python_Boot.keywords):
-                return real
-        return name
-
-    @staticmethod
-    def implementsInterface(value,cls):
-        loop = None
-        def _hx_local_1(intf):
-            f = (intf._hx_interfaces if (hasattr(intf,"_hx_interfaces")) else [])
-            if (f is not None):
-                _g = 0
-                while (_g < len(f)):
-                    i = (f[_g] if _g >= 0 and _g < len(f) else None)
-                    _g = (_g + 1)
-                    if (i == cls):
-                        return True
-                    else:
-                        l = loop(i)
-                        if l:
-                            return True
-                return False
-            else:
-                return False
-        loop = _hx_local_1
-        currentClass = value.__class__
-        result = False
-        while (currentClass is not None):
-            if loop(currentClass):
-                result = True
-                break
-            currentClass = python_Boot.getSuperClass(currentClass)
-        return result
-python_Boot._hx_class = python_Boot
-
-
 class python_HaxeIterable:
     _hx_class_name = "python.HaxeIterable"
     __slots__ = ("x",)
@@ -35284,125 +35435,6 @@ class python_internal_MethodClosure:
         _hx_o.obj = None
         _hx_o.func = None
 python_internal_MethodClosure._hx_class = python_internal_MethodClosure
-
-
-class HxString:
-    _hx_class_name = "HxString"
-    __slots__ = ()
-    _hx_statics = ["split", "charCodeAt", "charAt", "lastIndexOf", "toUpperCase", "toLowerCase", "indexOf", "indexOfImpl", "toString", "get_length", "fromCharCode", "substring", "substr"]
-
-    @staticmethod
-    def split(s,d):
-        if (d == ""):
-            return list(s)
-        else:
-            return s.split(d)
-
-    @staticmethod
-    def charCodeAt(s,index):
-        if ((((s is None) or ((len(s) == 0))) or ((index < 0))) or ((index >= len(s)))):
-            return None
-        else:
-            return ord(s[index])
-
-    @staticmethod
-    def charAt(s,index):
-        if ((index < 0) or ((index >= len(s)))):
-            return ""
-        else:
-            return s[index]
-
-    @staticmethod
-    def lastIndexOf(s,_hx_str,startIndex = None):
-        if (startIndex is None):
-            return s.rfind(_hx_str, 0, len(s))
-        elif (_hx_str == ""):
-            length = len(s)
-            if (startIndex < 0):
-                startIndex = (length + startIndex)
-                if (startIndex < 0):
-                    startIndex = 0
-            if (startIndex > length):
-                return length
-            else:
-                return startIndex
-        else:
-            i = s.rfind(_hx_str, 0, (startIndex + 1))
-            startLeft = (max(0,((startIndex + 1) - len(_hx_str))) if ((i == -1)) else (i + 1))
-            check = s.find(_hx_str, startLeft, len(s))
-            if ((check > i) and ((check <= startIndex))):
-                return check
-            else:
-                return i
-
-    @staticmethod
-    def toUpperCase(s):
-        return s.upper()
-
-    @staticmethod
-    def toLowerCase(s):
-        return s.lower()
-
-    @staticmethod
-    def indexOf(s,_hx_str,startIndex = None):
-        if (startIndex is None):
-            return s.find(_hx_str)
-        else:
-            return HxString.indexOfImpl(s,_hx_str,startIndex)
-
-    @staticmethod
-    def indexOfImpl(s,_hx_str,startIndex):
-        if (_hx_str == ""):
-            length = len(s)
-            if (startIndex < 0):
-                startIndex = (length + startIndex)
-                if (startIndex < 0):
-                    startIndex = 0
-            if (startIndex > length):
-                return length
-            else:
-                return startIndex
-        return s.find(_hx_str, startIndex)
-
-    @staticmethod
-    def toString(s):
-        return s
-
-    @staticmethod
-    def get_length(s):
-        return len(s)
-
-    @staticmethod
-    def fromCharCode(code):
-        return "".join(map(chr,[code]))
-
-    @staticmethod
-    def substring(s,startIndex,endIndex = None):
-        if (startIndex < 0):
-            startIndex = 0
-        if (endIndex is None):
-            return s[startIndex:]
-        else:
-            if (endIndex < 0):
-                endIndex = 0
-            if (endIndex < startIndex):
-                return s[endIndex:startIndex]
-            else:
-                return s[startIndex:endIndex]
-
-    @staticmethod
-    def substr(s,startIndex,_hx_len = None):
-        if (_hx_len is None):
-            return s[startIndex:]
-        else:
-            if (_hx_len == 0):
-                return ""
-            if (startIndex < 0):
-                startIndex = (len(s) + startIndex)
-                if (startIndex < 0):
-                    startIndex = 0
-            return s[startIndex:(startIndex + _hx_len)]
-HxString._hx_class = HxString
 
 
 class python_io_NativeInput(haxe_io_Input):
@@ -36304,6 +36336,8 @@ kg_Texts.rules = _hx_init_kg_Texts_rules()
 kg_U.PI = 3.141592653589793
 kg_U.TAU = 6.283185307179586
 kg_U.seed = 0
+python_Boot.keywords = set(["and", "del", "from", "not", "with", "as", "elif", "global", "or", "yield", "assert", "else", "if", "pass", "None", "break", "except", "import", "raise", "True", "class", "exec", "in", "return", "False", "continue", "finally", "is", "try", "def", "for", "lambda", "while"])
+python_Boot.prefixLength = len("_hx_")
 kg_WhoTwo.WHO = [["👴", "Abraham"], ["👵", "Sarah"], ["🧺", "Moses"], ["💃", "Miriam"], ["🎵", "David"], ["🌾", "Ruth"], ["👑", "Esther"], ["🦁", "Daniel"], ["🔥", "Elijah"], ["🐋", "Jonah"], ["🚢", "Noah"], ["🧥", "Joseph"], ["🌹", "The Virgin Mary"], ["🦗", "John the Baptist"], ["🗝️", "Peter"], ["✉️", "Paul"], ["🎣", "Andrew"], ["🏺", "Mary Magdalene"], ["🍲", "Martha"], ["⚰️", "Lazarus"], ["🌳", "Zacchaeus"], ["🌙", "Nicodemus"], ["✋", "Thomas"], ["🪨", "Stephen"]]
 kg_WordB.N = 13
 def _hx_init_kg_WordB_VAL():
@@ -36529,6 +36563,4 @@ def _hx_init_kg_SudokuMaker_BITS():
         return _g
     return _hx_local_0()
 kg_SudokuMaker.BITS = _hx_init_kg_SudokuMaker_BITS()
-python_Boot.keywords = set(["and", "del", "from", "not", "with", "as", "elif", "global", "or", "yield", "assert", "else", "if", "pass", "None", "break", "except", "import", "raise", "True", "class", "exec", "in", "return", "False", "continue", "finally", "is", "try", "def", "for", "lambda", "while"])
-python_Boot.prefixLength = len("_hx_")
 python_Lib.lineEnd = ("\r\n" if ((Sys.systemName() == "Windows")) else "\n")

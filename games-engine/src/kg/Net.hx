@@ -6,6 +6,10 @@ class Net {
   var a:App; static inline var POST = '/wp-admin/admin-ajax.php'; static inline var FILES = '/wp-content/uploads/kjt-mp/';
   public var names:Array<String> = []; var n = 0; public var on = false; var every:Float = 0; var s:Sess; var cb:Dynamic->Bool->Void; var fails = 0;
   public function new(a:App) { this.a = a; }
+  /** what player k put in: the website gives {"0": x} back as a list [x] */
+  public static function at(o:Dynamic, k:Int):Dynamic { if (o == null) return null; if (Std.isOfType(o, Array)) { var l:Array<Dynamic> = o; return k < l.length ? l[k] : null; } return Reflect.field(o, '' + k); }
+  /** always by name again, with everything that was in it */
+  public static function named(o:Dynamic):Dynamic { var r:Dynamic = {}; for (k in 0...4) { var v = at(o, k); if (v != null) Reflect.setField(r, '' + k, v); } return r; }
   static function files(a:App):String { var f = a.p.get('mpfiles'); return f == null || f == '' ? FILES : f; }
   function post(d:Dynamic, ok:Dynamic->Void, no:String->Dynamic->Void) {
     var q = 'action=kjt_mp'; for (k in Reflect.fields(d)) { var v:Dynamic = Reflect.field(d, k); q += '&' + k + '=' + StringTools.urlEncode(Std.isOfType(v, String) ? v : Std.isOfType(v, Int) ? Std.string(v) : haxe.Json.stringify(v)); }

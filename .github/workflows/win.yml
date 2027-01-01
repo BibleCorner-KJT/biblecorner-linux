@@ -104,7 +104,7 @@ jobs:
           for i in $(seq 1 60); do sleep 3; [ "$(cat "$A/version.txt" 2>/dev/null)" = 99.0 ] && tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -q KJT && break; done
           echo "now $(cat "$A/version.txt"), open again: $(tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -c KJT)" | tee -a shots/update.txt; sleep 15; tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -c KJT | sed 's/^/still open /' | tee -a shots/update.txt
           cat shots/update.txt; taskkill //F //IM "KJT Bible Corner.exe" || true; sleep 2
-          MSYS2_ARG_CONV_EXCL='*' "$A/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES; sleep 12; ls "$A" 2>/dev/null | wc -l | sed 's/^/files left after removing: /' | tee -a shots/update.txt
+          MSYS2_ARG_CONV_EXCL='*' "$A/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES; sleep 12; { ls "$A" 2>/dev/null || true; } | wc -l | sed 's/^/files left after removing: /' | tee -a shots/update.txt
           grep -q "^END" shots/log.txt; grep -q "^now 99.0, open again: 1" shots/update.txt; [ "$(grep -c REFUSED shots/update.txt)" = 3 ]
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
