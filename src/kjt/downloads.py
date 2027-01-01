@@ -162,8 +162,6 @@ class Downloader:
                             + (' · ' + a['bname'] if a.get('bname') else '')))
         for w in plan.get('works', []):
             jobs.append(Job('work', w['id'], 'The Church Fathers · ' + (w.get('name') or w['id'])))
-        if plan.get('games'):
-            jobs.append(Job('games', None, 'Good Fun games'))
         for c in plan.get('sword', []):
             jobs.append(Job('sword', {k: v for k, v in c.items() if not k.startswith('_') or k in ('_name', '_source', '_kind')}, 'Library · ' + (c.get('Description') or c['_name'])))
         with self.lock:
@@ -415,20 +413,6 @@ class Downloader:
         except Exception:
             pass
         self.files(job, ['library/%s.json.gz' % wid], 'The Church Fathers')
-
-    def get_games(self, job, _):
-        from . import sitecache
-        def prog(i, n):
-            job.total = n; job.done = i; self.tell()
-            return False
-        n = sitecache.keep_games(prog, cancel=lambda: job.cancel, fresh=job.fresh)
-        if not n:
-            job.errors += 1
-        job.done = job.total = max(job.total, 1)
-        cb = getattr(sitecache, 'ON_DONE', None)   # 2.41: says whether anything new was downloaded
-        if cb and n and not job.cancel:
-            sitecache.ON_DONE = None
-            GLib.idle_add(lambda: (cb(sitecache.LAST['new']), False)[1])
 
     def get_today(self, job, lg):
         job.total = 1

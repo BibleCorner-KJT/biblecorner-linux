@@ -92,17 +92,9 @@ def here_study():
     return [s for s in STUDY if folder_here(s[3])]
 
 
-def games_size():
-    try:
-        from . import sitecache
-        return sitecache.kept_size()
-    except Exception:
-        return 0
-
-
 def here_counts():
     return {'bibles': len(STORE.bibles()), 'audio': len(here_audio()), 'books': len(here_books()), 'fathers': len(here_works()),
-            'study': len(here_study()), 'games': 1 if games_size() > 2 * 1048576 else 0}
+            'study': len(here_study())}
 
 
 def used_space():
@@ -413,9 +405,9 @@ class LibHub(Gtk.Box):
         """On This Device: the space and "Update everything here", what is downloading now, then what is here, by kind.
         Returns how many things are here."""
         tot, free = used_space(); have = 0; groups = []
-        for key, title, icon, _sub in CATS + [('games', 'Games', 'kjt-fun-symbolic', '')]:
+        for key, title, icon, _sub in CATS:
             c = _Rows()
-            n = self.games_row(c, device=True) if key == 'games' else getattr(self, 'here_' + key)(c, st, flat=True)
+            n = getattr(self, 'here_' + key)(c, st, flat=True)
             if not n:
                 continue
             have += n
@@ -457,13 +449,9 @@ class LibHub(Gtk.Box):
         shown = 0
         if not NET.online():
             g = Adw.PreferencesGroup(); g.add(self.none_row(_('The list comes with the internet.'))); add(g)
-        for key, title, icon, _sub in CATS + [('games', 'Games', 'kjt-fun-symbolic', '')]:
+        for key, title, icon, _sub in CATS:
             c = _Rows(); extra = []
-            if key == 'games':
-                if games_size() > 2 * 1048576:
-                    continue
-                self.games_row(c)
-            elif key == 'books':
+            if key == 'books':
                 r = Adw.ActionRow(title=esc(_('Books')), subtitle=esc(_(_sub)), activatable=True); r.set_subtitle_lines(2)
                 r.add_prefix(Gtk.Image(icon_name=icon)); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
                 r.connect('activated', lambda *_a: self.open_books('get')); c.add(r)
@@ -746,22 +734,6 @@ class LibHub(Gtk.Box):
         if not todo:
             g.add(self.none_row('✓ ' + _('Everything is on this device')))
 
-    # Games (On This Device only)
-    def games_row(self, g, device=False):
-        """device=True: only when the games are here (returns 1), for the list of what is here"""
-        gs = games_size(); here = gs > 2 * 1048576
-        if device and not here:
-            return 0
-        row = Adw.ActionRow(title=esc(_('Good Fun games')), subtitle=esc(('✓ ' + _('On This Device') + ' · ' + mb(gs)) if here else _('Every game, exactly as on the website, to play without the internet')))
-        row.set_subtitle_lines(2); row.add_prefix(Gtk.Image(icon_name='kjt-fun-symbolic'))
-        if here:
-            from . import sitecache
-            row.add_suffix(self.btn('user-trash-symbolic', _('Delete from this computer'), lambda: self.ask_delete(_('Good Fun games'), lambda: shutil.rmtree(sitecache.DIR, ignore_errors=True))))
-        else:
-            row.add_suffix(self.get_btn({'games': True}))
-        g.add(row)
-        return 1
-
     # ---------- everything here, fetched again
     def update_here(self):
         have = set(STORE.bibles()); vers = (STORE.kv('info') or {}).get('versions') or {}
@@ -777,6 +749,4 @@ class LibHub(Gtk.Box):
         works = here_works()
         if works:
             plan['works'] = works
-        if games_size() > 2 * 1048576:
-            plan['games'] = True
         self.get(plan)

@@ -154,13 +154,3 @@ def install():
     # what is typed in a search box
     old = Gtk.SearchEntry.get_text
     Gtk.SearchEntry.get_text = lambda self: back(old(self))
-
-
-def js():
-    """for the web pages shown in the app"""
-    if not ACTIVE:
-        return ''
-    try:
-        return 'window.KJT_ZH_PAGE=1;window.KJT_ZH_FORCE=true;' + open(os.path.join(HERE, 'hant.js'), encoding='utf-8').read()
-    except Exception:
-        return ''

@@ -117,24 +117,6 @@ def start(lang, after=None):
                 d = js('churches/c_%s.json' % c[0])
                 if d:
                     STORE.set_kv('ch_c_' + c[0], {'v': c[4] if len(c) > 4 else 0, 'c': d.get('c') or []})
-        # Good Fun: the games page and its files, kept as if fetched from the website
-        g = js('games/index.json') or {}
-        try:
-            from . import sitecache
-            page_html = text('games/page.html')
-            if page_html:
-                sitecache._keep(SITE + '/fun-and-games/?kjt_embed=1&kjt_linux=1', 200, 'text/html; charset=utf-8', page_html.replace('https://biblecorner.com', SITE).encode('utf-8'))
-            import mimetypes
-            for u, name in (g.get('files') or {}).items():
-                uu = u.replace('https://biblecorner.com', SITE)
-                if os.path.exists(sitecache._key(uu)):
-                    continue
-                with open(os.path.join(DIR, 'games', 'f', name), 'rb') as f:
-                    body = f.read()
-                ct = mimetypes.guess_type(u.split('?')[0])[0] or 'application/octet-stream'
-                sitecache._keep(uu, 200, ct, body)
-        except Exception:
-            pass
         for tr in order[1:]:
             if tr in bibles():
                 put_bible(tr)

@@ -6,65 +6,26 @@ the reader's language. And in the Bible text: the words that name a measure, a w
 about it, its dictionary entry, the whole section). The words of each Bible's language, as on the website;
 a word that can mean something else only where it is the measure (kjt/measures/data/<lang>.json)."""
 import os, re, json
-from gi.repository import Gtk, Adw, Gio, Pango
+from gi.repository import Gtk, Adw
 from .i18n import _
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'measures')
-FILE = os.path.join(HERE, 'measures.html')
 
 
-class MeasuresPage(Gtk.Box):
-    KIDS = False
+from . import native
 
-    def __init__(self, win):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
-        self.win = win; self.wv = None; self.unit = ''
-        tv = Adw.ToolbarView(); tv.set_vexpand(True); self.append(tv); self.tv = tv
-        hb = Adw.HeaderBar(); tv.add_top_bar(hb); win.sidebar_button(hb)
-        t = Gtk.Label(label=_('How big? How long? How heavy?') if self.KIDS else _('Measures and money in the Bible'), ellipsize=3, justify=Gtk.Justification.CENTER); t.add_css_class('heading'); hb.set_title_widget(t)
-        self.draw()
 
-    def uri(self):
-        from .i18n import lang
-        l = lang() or 'en'
-        try:
-            dark = Adw.StyleManager.get_default().get_dark()
-        except Exception:
-            dark = False
-        return Gio.File.new_for_path(FILE).get_uri() + ('#ms-' + self.unit + '&' if self.unit else '#') + 'lang=' + l + ('&kids=1' if self.KIDS else '') + ('&dark=1' if dark else '')
-
-    def draw(self):
-        from . import webgame
-        if webgame.WebKit and os.path.exists(FILE):
-            wv = webgame.WebKit.WebView(vexpand=True, hexpand=True)
-            def decide(v, dec, kind):   # any web link opens in the browser, never inside the app
-                try:
-                    if kind in (webgame.WebKit.PolicyDecisionType.NAVIGATION_ACTION, webgame.WebKit.PolicyDecisionType.NEW_WINDOW_ACTION):
-                        u = dec.get_navigation_action().get_request().get_uri()
-                        if u.startswith('http'):
-                            Gio.AppInfo.launch_default_for_uri(u, None); dec.ignore(); return True
-                except Exception:
-                    pass
-                return False
-            wv.connect('decide-policy', decide)
-            wv.load_uri(self.uri()); self.wv = wv
-            self.tv.set_content(wv); return
-        st = Adw.StatusPage(icon_name='kjt-dict-symbolic', title=_('Measures and money in the Bible'),
-                            description=_('This computer cannot show this page here. It is on the website: knowingjesus.today, History & Meaning.'))
-        self.tv.set_content(st)
+class MeasuresPage(native.Page):
+    """4.81: drawn by the app"""
+    def __init__(self, win): super().__init__(win, 'measures', 'Measures and money in the Bible')
 
     def show_unit(self, uid):
         """open the section at one unit's card"""
-        self.unit = uid or ''
-        if self.wv:
-            self.wv.load_uri(self.uri())
-
-    def refresh(self):
-        pass
+        self.home(uid or '')
 
 
-class MeasuresKidsPage(MeasuresPage):
-    KIDS = True
+class MeasuresKidsPage(native.Page):
+    def __init__(self, win): super().__init__(win, 'measures-kids', 'How big? How long? How heavy?')
 
 
 # ---------------------------------------------------------------- the words in the Bible text
