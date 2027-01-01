@@ -654,6 +654,8 @@ class Window(Adw.ApplicationWindow):
         # 2.18: right to left for Arabic, at once; and every page in the new language with one press
         from .i18n import rtl
         Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if rtl() else Gtk.TextDirection.LTR); arabic_look()
+        if MAC:
+            from .mac import window_buttons; window_buttons()
         # 4.49: everything at once, with no restart: the bottom bar, the player and every page are made again
         GLib.timeout_add(120, self.rebuild)
 

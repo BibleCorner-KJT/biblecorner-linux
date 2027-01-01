@@ -49,7 +49,7 @@ jobs:
           P
           export SMOKE=$PWD/shots
           "$A/Contents/MacOS/KJT Bible Corner" > shots/out.txt 2>&1 & P=$!
-          for i in $(seq 1 75); do sleep 4; kill -0 $P 2>/dev/null || break; done
+          for i in $(seq 1 110); do sleep 4; kill -0 $P 2>/dev/null || break; done
           kill -0 $P 2>/dev/null && { screencapture -x -t jpg shots/99-stuck.jpg; sample $P 2 -file shots/sample.txt >/dev/null 2>&1; kill -9 $P; } || true
           cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; tail -40 "$HOME/Library/Application Support/KJT Bible Corner/kjt/problems.log" || true
           ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head; cp "$HOME/Library/Logs/DiagnosticReports"/KJT* shots/ 2>/dev/null || true

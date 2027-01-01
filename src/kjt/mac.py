@@ -500,15 +500,9 @@ def locate(done, timeout=25):
 
 
 def window_buttons():
-    """Arabic, Persian and Urdu: the window's three buttons stand on the right, as in those languages on a Mac"""
-    try:
-        class GdkMacosWindow(objc.Category(objc.lookUpClass('GdkMacosWindow'))):
-            def windowTitlebarLayoutDirection(self):
-                from .i18n import rtl
-                return 1 if rtl() else 0
-    except Exception as e:
-        from .core import log_problem
-        log_problem('window buttons: ' + str(e)[:120])
+    """the window's three buttons stand on the left on a Mac; in Arabic, Persian and Urdu the left is the end of the line"""
+    from .i18n import rtl
+    Gtk.Settings.get_default().set_property('gtk-decoration-layout', ':close,minimize,maximize' if rtl() else 'close,minimize,maximize:')
 
 
 def look(settings):

@@ -63,11 +63,11 @@ try:
         E.pop(k, None)
 except Exception:
     pass
-# a Mac without a graphics chip that it can use (a virtual one): drawn without it
+# a Mac whose graphics cannot be used (a virtual one): the app is drawn without them
 try:
     import ctypes
-    _m = ctypes.CDLL('/System/Library/Frameworks/Metal.framework/Metal'); _m.MTLCreateSystemDefaultDevice.restype = ctypes.c_void_p
-    if not _m.MTLCreateSystemDefaultDevice():
+    gl = ctypes.CDLL('/System/Library/Frameworks/OpenGL.framework/OpenGL'); pix, n = ctypes.c_void_p(), ctypes.c_int()
+    if gl.CGLChoosePixelFormat((ctypes.c_int * 4)(73, 99, 0x3200, 0), ctypes.byref(pix), ctypes.byref(n)) or not pix.value:   # accelerated, OpenGL 3.2
         E.setdefault('GSK_RENDERER', 'cairo')
 except Exception:
     pass

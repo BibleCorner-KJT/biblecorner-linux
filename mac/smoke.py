@@ -11,7 +11,7 @@ def go(App):
         t0 = time.time()
         from kjt.core import STORE
         while not STORE.bibles() and time.time() - t0 < 150: yield 1000
-        log('bibles', STORE.bibles(), round(time.time() - t0), 's'); yield 6000
+        log('bibles', STORE.bibles(), round(time.time() - t0), 's'); yield 14000
         w = app.get_windows()[0]; log('gtk', Gtk.get_major_version(), Gtk.get_minor_version(), 'adw', Adw.get_minor_version(), type(w.get_native().get_renderer()).__name__, 'lang', os.environ.get('LANG'))
         shot('01-bible')
         try: w.bible.scroll.get_vadjustment().set_value(300)
@@ -79,7 +79,7 @@ def go(App):
         except Exception: log('question', traceback.format_exc()[-300:])
         for l in ('ar', 'zh', 'hi', 'ml'):
             from kjt.core import SET
-            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 2500; shot('5-' + l)
+            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 6000; shot('5-' + l)
         log('END'); app.really_quit()
     g = steps()
     def nxt():
