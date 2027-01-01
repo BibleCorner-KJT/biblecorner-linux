@@ -182,6 +182,7 @@ def arabic_look():
 
 
 MAC = sys.platform == 'darwin'
+WIN = sys.platform == 'win32'
 
 
 def ctrl(s):
@@ -684,9 +685,9 @@ class Window(Adw.ApplicationWindow):
 
     def restart(self):
         """opens the app again (same window size and place in the Bible: they are kept as always)"""
-        if MAC:
-            from . import mac
-            mac.reopen = True; self.get_application().really_quit(); return
+        if MAC or WIN:
+            from .update import own
+            own.reopen = True; self.get_application().really_quit(); return
         try:
             self.close()
         except Exception:
@@ -795,9 +796,9 @@ class Window(Adw.ApplicationWindow):
         app = self.get_application()
         try:
             if app and dl.busy and not getattr(self, 'awake', 0):
-                self.awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Downloading')) if not MAC else __import__('kjt.mac', fromlist=['x']).stay_awake(True) or 1
+                self.awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Downloading')) if not (MAC or WIN) else __import__('kjt.update', fromlist=['x']).own.stay_awake(True) or 1
             elif app and not dl.busy and getattr(self, 'awake', 0):
-                app.uninhibit(self.awake) if not MAC else __import__('kjt.mac', fromlist=['x']).stay_awake(False); self.awake = 0
+                app.uninhibit(self.awake) if not (MAC or WIN) else __import__('kjt.update', fromlist=['x']).own.stay_awake(False); self.awake = 0
         except Exception:
             pass
         if dl.busy:
@@ -976,7 +977,7 @@ class App(Adw.Application):
                 log = f.read()[-1500:]
         except Exception:
             pass
-        info = '%s app %s · %s · %s: %s%s' % ('Mac' if MAC else 'Linux', VERSION, 'macOS ' + platform.mac_ver()[0] + ' ' + platform.machine() if MAC else osname, _('Language'), lang(), ('\n' + log) if log.strip() else '')
+        info = '%s app %s · %s · %s: %s%s' % ('Mac' if MAC else 'Windows' if WIN else 'Linux', VERSION, 'macOS ' + platform.mac_ver()[0] + ' ' + platform.machine() if MAC else platform.platform() if WIN else osname, _('Language'), lang(), ('\n' + log) if log.strip() else '')
         d = Adw.AlertDialog(heading=_('Report a problem'), body=_('Tell us what went wrong, and what you were doing just before. No name, email or account is sent: only what you write and the details below.'))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, height_request=120, top_margin=6, left_margin=6, right_margin=6); tv.add_css_class('card')
@@ -1018,6 +1019,8 @@ class App(Adw.Application):
             gs.set_property('gtk-decoration-layout', ':')
         if MAC:
             from .mac import look; look(gs)
+        if WIN:
+            from .win import look; look(gs)
         Gtk.IconTheme.get_for_display(disp).add_search_path(os.path.join(os.path.dirname(__file__), 'icons'))
         from .journey import CSS as JCSS, CSS_DARK as JDARK   # 2.11: Bible Study Journey
         p = Gtk.CssProvider(); p.load_from_data(rtlcss(CSS + JCSS).encode(), -1)
@@ -1142,7 +1145,7 @@ class App(Adw.Application):
         d.add_link('Talk to us on SimpleX', SIMPLEX)
         d.add_link('The Android app (KJT Bible Corner)', 'https://biblecorner.com/app')
         try:   # 4.61: everyone whose work is in the app (NOTICE)
-            for p in ('/app/share/licenses/today.knowingjesus.KJT/NOTICE', os.path.join(os.path.dirname(__file__), '..', '..', 'NOTICE')):
+            for p in ('/app/share/licenses/today.knowingjesus.KJT/NOTICE', os.path.join(os.path.dirname(__file__), '..', '..', 'NOTICE'), os.path.join(os.path.dirname(__file__), '..', 'NOTICE')):
                 if os.path.exists(p):
                     with open(p, encoding='utf-8') as f:
                         d.add_legal_section(_('Licence and credits'), None, Gtk.License.CUSTOM, GLib.markup_escape_text(f.read()))
@@ -1187,13 +1190,16 @@ def main():
             import time; time.sleep(min(w, 10))
     except Exception:
         pass
-    if MAC:
-        from . import mac
+    if MAC or WIN:
+        from .update import own as mac
         if mac.put_in_place():   # a version fetched last time, not yet in its place: that one opens
-            mac.open_again(); return 0
+            if MAC:
+                mac.open_again()
+            return 0   # (on Windows the installer opens it)
+        if WIN:
+            mac.started()
         r = App().run(sys.argv)
-        mac.put_in_place()
-        if mac.reopen:
+        if not mac.put_in_place() and WIN and mac.reopen or MAC and mac.reopen:
             mac.open_again()
         return r
     return App().run(sys.argv)

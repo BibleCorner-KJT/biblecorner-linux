@@ -83,8 +83,8 @@ def raw_of(d):
 
 # ---------- where am I (the desktop's location portal: it asks you first) ----------
 def locate(done, timeout=25):
-    if sys.platform == 'darwin':
-        from .mac import locate as here
+    if sys.platform in ('darwin', 'win32'):
+        from .update import own; here = own.locate
         here(done, timeout); return
     try:
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)

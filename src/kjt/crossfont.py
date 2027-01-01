@@ -31,7 +31,7 @@ def install():
     come from the usual fonts)"""
     try:
         import sys
-        fc = ctypes.CDLL('@rpath/libfontconfig.1.dylib' if sys.platform == 'darwin' else 'libfontconfig.so.1')
+        fc = ctypes.CDLL('@rpath/libfontconfig.1.dylib' if sys.platform == 'darwin' else 'libfontconfig-1.dll' if sys.platform == 'win32' else 'libfontconfig.so.1')
         fc.FcConfigGetCurrent.restype = ctypes.c_void_p
         fc.FcConfigAppFontAddFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
         fc.FcConfigParseAndLoadFromMemory.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]

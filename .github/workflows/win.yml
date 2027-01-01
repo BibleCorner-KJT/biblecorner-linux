@@ -1,0 +1,151 @@
+# Copyright (C) 2027 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
+# KJT Bible Corner for Windows: built on GitHub's Windows (without any secret), then installed and opened there to test it.
+# From the branch "win-publish" it is then signed and handed out: the installer as a release, and what the app and the website
+# read (version, address, SHA-256, signature) in the branch "win-release". The signature's key is made from the repository's
+# secret, only in the two small jobs that need it, only for a push by the owner; forks and pull requests never see it.
+name: The Windows app
+on:
+  push:
+    branches: [win, win-publish]   # win: built and tested; win-publish: also signed and handed out
+permissions:
+  contents: read
+concurrency:
+  group: win-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  key:   # the public half of the key goes into the app
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/win-publish' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs: { pub: "${{ steps.k.outputs.pub }}" }
+    steps:
+      - id: k
+        env: { SECRET: "${{ secrets.FLATPAK_GPG_KEY }}" }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import base64,hashlib,hmac,os
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          from cryptography.hazmat.primitives.serialization import Encoding as E, PublicFormat as F
+          s=os.environ['SECRET'].encode(); assert len(s)>200
+          k=K.from_private_bytes(hmac.new(s,b'KJT Bible Corner for Windows, updates, 1',hashlib.sha256).digest())
+          print('pub='+base64.b64encode(k.public_key().public_bytes(E.Raw,F.Raw)).decode())
+          P
+  build:
+    needs: key
+    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' && (github.ref != 'refs/heads/win-publish' || needs.key.result == 'success') }}
+    runs-on: windows-2022
+    steps:
+      - run: git config --global core.autocrlf false; git config --global core.longpaths true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - name: The offline pack (branch "pack") inside the app
+        shell: bash
+        run: git fetch --depth 1 origin pack && mkdir -p src/kjt/pack && git --work-tree=src/kjt/pack checkout FETCH_HEAD -- . && git reset -q && du -sh src/kjt/pack
+      - name: The public key of the updates
+        if: github.ref == 'refs/heads/win-publish'
+        shell: bash
+        env: { PUB: "${{ needs.key.outputs.pub }}" }
+        run: if [ -f src/kjt/win-update.pub ]; then [ "$(cat src/kjt/win-update.pub)" = "$PUB" ]; else echo "$PUB" > src/kjt/win-update.pub; fi
+      - name: Build
+        shell: cmd
+        env: { MSYSTEM: UCRT64, CHERE_INVOKING: "1", TEST_UPDATE: "1" }
+        run: |
+          mkdir shots
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm > /dev/null; set -o pipefail; bash win/build.sh 2>&1 | tee shots/build.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        if: always()
+        with: { name: wshots-build, path: shots, retention-days: 5 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        with: { name: setup, path: build-win/*-setup.exe, compression-level: 0, retention-days: 5 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        with: { name: setup99, path: build-win/new/*-setup.exe, compression-level: 0, retention-days: 1 }
+  test:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: setup }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: setup99, path: new }
+      - name: Install it and look at every page
+        shell: bash
+        run: |
+          mkdir -p shots; S=$(ls KJT-Bible-Corner-*-setup.exe); MSYS2_ARG_CONV_EXCL='*' "./$S" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=desktopicon "/LOG=$(cygpath -w "$PWD/shots/setup.txt")"; echo "installer $?"
+          A="$(cygpath "$LOCALAPPDATA")/Programs/KJT Bible Corner"; ls -la "$A"; ls "$(cygpath "$APPDATA")/Microsoft/Windows/Start Menu/Programs" | grep KJT
+          cp win/smoke.py win/update_test.py "$A/app/"; cp "$A/app/start.py" start.real
+          python - "$(cygpath -w "$A/app/start.py")" <<'P'
+          import sys
+          p=sys.argv[1];s=open(p,encoding='utf-8').read()
+          s=s.replace("from kjt.main import main\n","from kjt import main as M\nimport smoke\n_App=M.App\nM.App=lambda: smoke.go(_App)\nmain=M.main\n");open(p,'w',encoding='utf-8',newline='\n').write(s)
+          P
+          export SMOKE=$(cygpath -m "$PWD/shots") SMOKE_URL=https://raw.githubusercontent.com/mdn/webaudio-examples/main/audio-basics/outfoxing.mp3
+          curl -fsSL "$SMOKE_URL" -o a.mp3 && export SMOKE_MP3=$(cygpath -m "$PWD/a.mp3")
+          "$A/KJT Bible Corner.exe" > shots/out.txt 2>&1 & P=$!
+          for i in $(seq 1 100); do sleep 4; kill -0 $P 2>/dev/null || break; [ $i = 8 ] && powershell -NoProfile -Command "Add-Type -A System.Windows.Forms,System.Drawing; \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('shots/00-screen.png')" || true; done
+          kill -0 $P 2>/dev/null && { echo STUCK; taskkill //F //IM "KJT Bible Corner.exe"; } || true
+          cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; D="$(cygpath "$LOCALAPPDATA")/KJT Bible Corner"; cat "$D/cache/last.log" 2>/dev/null | tail -60 | tee shots/last.txt; tail -60 "$D/data/kjt/problems.log" 2>/dev/null | tee shots/problems.log
+          powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { \$_.ProviderName -match 'Application Error|Windows Error' } | Format-List TimeCreated,Message" > shots/events.txt || true; head -30 shots/events.txt
+      - name: The update takes the old one's place
+        shell: bash
+        run: |
+          A="$(cygpath "$LOCALAPPDATA")/Programs/KJT Bible Corner"; cp start.real "$A/app/start.py"; python -m pip -q install cryptography
+          python - <<'P'
+          import base64,glob,hashlib,json
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          k=K.generate();f,=glob.glob('new/*-setup.exe');b=open(f,'rb').read();m=('KJT-WIN-1\n99.0\n%d\n%s\n'%(len(b),hashlib.sha256(b).hexdigest())).encode()
+          e=lambda x:base64.b64encode(x).decode();json.dump([e(k.public_key().public_bytes_raw()),e(k.sign(m))],open('key.json','w'))
+          P
+          sed 's/^from kjt.main import main$/import update_test/' start.real > "$A/app/start.py"
+          SMOKE=$(cygpath -m "$PWD/shots") TESTKEY=$(cygpath -m "$PWD/key.json") NEWEXE=$(cygpath -m "$(ls $PWD/new/*-setup.exe)") "$A/KJT Bible Corner.exe" >> shots/update.txt 2>&1 || true
+          for i in $(seq 1 60); do sleep 3; [ "$(cat "$A/version.txt" 2>/dev/null)" = 99.0 ] && tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -q KJT && break; done
+          echo "now $(cat "$A/version.txt"), open again: $(tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -c KJT)" | tee -a shots/update.txt; sleep 15; tasklist //FI "IMAGENAME eq KJT Bible Corner.exe" | grep -c KJT | sed 's/^/still open /' | tee -a shots/update.txt
+          cat shots/update.txt; taskkill //F //IM "KJT Bible Corner.exe" || true; sleep 2
+          MSYS2_ARG_CONV_EXCL='*' "$A/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES; sleep 12; ls "$A" 2>/dev/null | wc -l | sed 's/^/files left after removing: /' | tee -a shots/update.txt
+          grep -q "^END" shots/log.txt; grep -q "^now 99.0, open again: 1" shots/update.txt; [ "$(grep -c REFUSED shots/update.txt)" = 3 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        if: always()
+        with: { name: "wshots-${{ matrix.os }}", path: shots, retention-days: 5 }
+  results:   # the pictures and notes of the test, in the branch "win-test" (only the newest)
+    needs: [build, test]
+    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { pattern: "wshots-*", path: out }
+      - run: |
+          cd out && git init -q -b win-test && git add -A && git -c user.name=KJT -c user.email=noreply@knowingjesus.today commit -qm "The Windows test of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" win-test
+  publish:
+    needs: [key, build, test]
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/win-publish' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: setup }
+      - name: Sign
+        env: { SECRET: "${{ secrets.FLATPAK_GPG_KEY }}" }
+        run: |
+          mkdir out; python3 - <<'P'
+          import base64,glob,hashlib,hmac,json,os,re
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          k=K.from_private_bytes(hmac.new(os.environ['SECRET'].encode(),b'KJT Bible Corner for Windows, updates, 1',hashlib.sha256).digest())
+          f,=glob.glob('KJT-Bible-Corner-*-windows-setup.exe'); v=re.search(r'Corner-([0-9.]+)-windows',f)[1]; b=open(f,'rb').read(); h=hashlib.sha256(b).hexdigest()
+          s=k.sign(('KJT-WIN-1\n%s\n%d\n%s\n'%(v,len(b),h)).encode())
+          n=open('win/notes.txt',encoding='utf-8').read().strip()
+          json.dump({'windows':{'version':v,'url':'https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/win-%s/%s'%(v,f),'size':len(b),'sha256':h,'sig':base64.b64encode(s).decode(),'notes':n}},open('out/latest.json','w'),ensure_ascii=False,indent=1)
+          open('v','w').write(v)
+          P
+      - name: Hand out
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(cat v); T=win-$V
+          if gh release view "$T" >/dev/null 2>&1; then gh release upload "$T" KJT-Bible-Corner-*-windows-setup.exe --clobber; else gh release create "$T" KJT-Bible-Corner-*-windows-setup.exe --target "$GITHUB_SHA" --latest=false --title "KJT Bible Corner for Windows $V" --notes-file win/notes.txt; fi
+          cd out && git init -q -b win-release && git add -A && git -c user.name=KJT -c user.email=noreply@knowingjesus.today commit -qm "KJT Bible Corner for Windows $V"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" win-release
