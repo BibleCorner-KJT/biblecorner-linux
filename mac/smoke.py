@@ -35,7 +35,7 @@ def go(App):
                     c = v.app.card
                     if c is None: break
                     c.btns[0].f(); yield 1200
-                yield 1500; shot('%02d-%s' % (i, k)); v.app.quit(); yield 800
+                yield 1500; shot('%02d-%s' % (i, k)); v.app.quit(); yield 2500
             except Exception: log('game', k, traceback.format_exc()[-600:])
         # the sound
         try:

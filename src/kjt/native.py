@@ -149,7 +149,9 @@ class Pen(gamepen.Pen):
             pass
         return ''
 
-    def exit(self): GLib.idle_add(lambda: (self.view.closed(), False)[1])
+    def exit(self):
+        a = self.view.app   # a slow computer: a game opened in the meantime is not closed by the one before it
+        GLib.idle_add(lambda: (self.view.closed() if self.view.app is a else None, False)[1])
     def playing(self, on): self.view.playing(on)
 
     def share(self, s):
