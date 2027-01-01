@@ -18,12 +18,12 @@ def go(App):
         except Exception: log('scroll', traceback.format_exc()[-300:])
         yield 1500; shot('01-bible-b')
         from kjt import mac; w.bible.search_btn.set_active(True) if hasattr(w.bible, 'search_btn') else None; yield 1500; shot('01-search')
-        for i, k in enumerate(['today', 'study', 'library', 'maps', 'dict', 'church', 'settings', 'pray', 'menu'], 2):
+        for i, k in enumerate([] if os.environ.get('SMOKE_WEB') else ['today', 'study', 'library', 'maps', 'dict', 'church', 'settings', 'pray', 'menu'], 2):
             try: w.show(k); yield 3500; shot('%02d-%s' % (i, k))
             except Exception: log(k, traceback.format_exc()[-400:])
         for i, k in enumerate(['fun', 'atlas', 'measures', 'alphabet', 'helps'], 20):
             try:
-                w.show(k); yield 7000
+                log('open', k); w.show(k); log('opened', k); yield 7000
                 for _i in range(10):
                     if k != 'fun' or 'Fun' in str(w.pages[k].wv.title) or w.pages[k].wv.title: break
                     yield 3000

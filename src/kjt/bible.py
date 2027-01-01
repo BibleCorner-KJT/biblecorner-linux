@@ -748,6 +748,16 @@ class BiblePage(Gtk.Box):
             self.scroll_to_verse(scroll_to, at=70 if at is None else at)
         else:
             GLib.idle_add(lambda: (adj.set_value(0), False)[1])
+        for ms in (250, 900, 2500):
+            GLib.timeout_add(ms, self.whole_chapter)
+
+    def whole_chapter(self):
+        """the page is as long as its chapter: GTK sometimes measured only the first lines of a new chapter (seen on a Mac)"""
+        v = self.view; b = v.get_buffer()
+        if v.get_mapped() and v.get_width() > 50 and b.get_line_count() * 10 + b.get_char_count() * 60 / v.get_width() > v.get_height():
+            n = v.get_pixels_below_lines()
+            v.set_pixels_below_lines(n + 1); v.set_pixels_below_lines(n); v.queue_resize()
+        return False
 
     # ---------- 4.24: continuous reading (Text size › Continuous reading, or Settings › Reading) ----------
     def top_y(self, w):
