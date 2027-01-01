@@ -87,8 +87,8 @@ jobs:
           "$A/KJT Bible Corner.exe" > shots/out.txt 2>&1 & P=$!
           for i in $(seq 1 100); do sleep 4; kill -0 $P 2>/dev/null || break; [ $i = 8 ] && powershell -NoProfile -Command "Add-Type -A System.Windows.Forms,System.Drawing; \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('shots/00-screen.png')" || true; done
           kill -0 $P 2>/dev/null && { echo STUCK; taskkill //F //IM "KJT Bible Corner.exe"; } || true
-          cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; D="$(cygpath "$LOCALAPPDATA")/KJT Bible Corner"; cat "$D/cache/last.log" 2>/dev/null | tail -60 | tee shots/last.txt; tail -60 "$D/data/kjt/problems.log" 2>/dev/null | tee shots/problems.log
-          powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { \$_.ProviderName -match 'Application Error|Windows Error' } | Format-List TimeCreated,Message" > shots/events.txt || true; head -30 shots/events.txt
+          cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; D="$(cygpath "$LOCALAPPDATA")/KJT Bible Corner"; cat "$D/cache/last.log" 2>/dev/null | tail -60 | tee shots/last.txt || true; tail -60 "$D/data/kjt/problems.log" 2>/dev/null | tee shots/problems.log || true
+          powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 40 | Where-Object { \$_.ProviderName -match 'Application Error|Windows Error' } | Format-List TimeCreated,Message" > shots/events.txt || true; head -30 shots/events.txt || true
       - name: The update takes the old one's place
         shell: bash
         run: |

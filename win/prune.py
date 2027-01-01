@@ -19,6 +19,9 @@ def tree(src, dst):
 os.makedirs(os.path.join(R, 'bin'))
 site = os.path.join(R, 'lib', PY); shutil.copytree(os.path.join(S, PY), site, ignore=lambda d, n: skip(d, n) + [x for x in n if os.path.basename(d) == 'site-packages' and not x.lower().startswith(('gi', 'pygobject', 'cairo', 'pycairo'))])
 tree(os.path.join(S, 'gdk-pixbuf-2.0'), os.path.join(R, 'lib', 'gdk-pixbuf-2.0')); tree(os.path.join(S, 'gio', 'modules'), os.path.join(R, 'lib', 'gio', 'modules'))
+for f in glob.glob(os.path.join(R, 'lib', 'gdk-pixbuf-2.0', '*', 'loaders', '*.dll')):   # kinds of pictures that the app never meets
+    if re.search(r'avif|heif|jxl|tiff|xpm|xbm|qtif|ani|icns|pnm|tga', os.path.basename(f)):
+        os.remove(f)
 for d in ('glib-2.0/schemas', 'gtk-4.0', 'icons/Adwaita', 'icons/hicolor'):
     tree(os.path.join(ENV, 'share', d), os.path.join(R, 'share', d))
 loc = os.path.join(ENV, 'share', 'locale')
@@ -30,7 +33,7 @@ for l in sorted(os.listdir(loc)):
 ca = [f for f in (os.path.join(ENV, 'etc', 'ssl', 'cert.pem'), os.path.join(ENV, 'etc', 'ssl', 'certs', 'ca-bundle.crt'), os.path.join(ENV, 'ssl', 'cert.pem')) if os.path.exists(f)][0]
 os.makedirs(os.path.join(R, 'ssl')); shutil.copy(ca, os.path.join(R, 'ssl', 'cacert.pem')); print('certificates', ca)
 GST = ('coreelements playback audioconvert audioresample volume scaletempo audioparsers mpg123 typefindfunctions directsound wasapi2 autodetect soup '
-       'id3demux gio app audiorate ogg vorbis opus opusparse wavparse icydemux').split()
+       'id3demux gio app audiorate audiofx ogg vorbis opus opusparse wavparse icydemux').split()
 g = os.path.join(R, 'lib', 'gstreamer-1.0'); os.makedirs(g); have = []
 for n in GST:
     f = os.path.join(S, 'gstreamer-1.0', 'libgst%s.dll' % n)

@@ -10,7 +10,12 @@ pacman -Q | grep -E "$P-(gtk4|libadwaita|python|gstreamer|glib2|cairo|pango|font
 glib-compile-schemas "$MINGW_PREFIX/share/glib-2.0/schemas"
 python win/prune.py "$(cygpath -m "$MINGW_PREFIX")" "$(cygpath -m "$A/runtime")"
 # the app itself: the very files of the Linux app
-cp -r src/kjt "$A/app/kjt"; cp win/start.py "$A/app/"; mkdir -p "$A/app/fonts"; cp LICENSE NOTICE TRADEMARK.md "$A/app/"; cp LICENSE "$A/"; printf '%s' "$VER" > "$A/version.txt"
+cp -r src/kjt "$A/app/kjt"; cp win/start.py "$A/app/"; mkdir -p "$A/app/fonts"
+# the little pictures in the words (Noto Color Emoji, open font licence): the same as on Linux and Android
+curl -fsSL -o "$A/app/fonts/NotoColorEmoji.ttf" https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.051/fonts/NotoColorEmoji.ttf
+echo "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b  $A/app/fonts/NotoColorEmoji.ttf" | sha256sum -c -
+curl -fsSL -o "$A/app/fonts/OFL-NotoColorEmoji.txt" https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.051/fonts/LICENSE
+ cp LICENSE NOTICE TRADEMARK.md "$A/app/"; cp LICENSE "$A/"; printf '%s' "$VER" > "$A/version.txt"
 PYV=$(python -c 'import sys;print("%d.%d"%sys.version_info[:2])')
 for d in "$A/runtime/lib/python$PYV" "$A/app/kjt"; do python -m compileall -q --invalidation-mode unchecked-hash "$(cygpath -m "$d")" || true; done
 python - "$(cygpath -m "$W/app.ico")" <<'P'

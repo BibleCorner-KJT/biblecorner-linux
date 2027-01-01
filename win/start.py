@@ -39,12 +39,13 @@ def prefer(fam, names):
     return '<alias binding="same"><family>%s</family><prefer>%s</prefer></alias>' % (fam, ''.join('<family>%s</family>' % n for n in names))
 
 
-REST = ['Nirmala UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Microsoft JhengHei UI', 'Segoe UI Symbol', 'Segoe UI Emoji']
+REST = ['Nirmala UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Microsoft JhengHei UI', 'Noto Color Emoji', 'Segoe UI Symbol']
 SANS = ['Segoe UI', 'Tahoma', 'Arial'] + REST
 SERIF = ['Times New Roman', 'Georgia', 'SimSun'] + REST
 put(E['FONTCONFIG_FILE'], '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>%s</dir><dir>%s</dir><dir>%s</dir><cachedir>%s</cachedir>' % (W, own, os.path.join(HERE, 'fonts'), os.path.join(C, 'fonts'))
     + ''.join(prefer(f, SANS) for f in ('Adwaita Sans', 'Cantarell', 'system-ui', 'Sans', 'sans', 'sans-serif', 'Helvetica')) + prefer('Serif', SERIF) + prefer('serif', SERIF)
-    + prefer('Monospace', ['Consolas', 'Courier New']) + prefer('monospace', ['Consolas', 'Courier New']) + prefer('emoji', ['Noto Color Emoji', 'Segoe UI Emoji'])
+    + prefer('Monospace', ['Consolas', 'Courier New']) + prefer('monospace', ['Consolas', 'Courier New']) + prefer('emoji', ['Noto Color Emoji'])
+    + '<selectfont><rejectfont><glob>*seguiemj*</glob></rejectfont></selectfont>'
     + '<match target="font"><edit name="antialias" mode="assign"><bool>true</bool></edit><edit name="hintstyle" mode="assign"><const>hintslight</const></edit></match></fontconfig>')
 # the computer's own language
 try:
