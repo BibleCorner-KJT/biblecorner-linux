@@ -40,7 +40,7 @@ def no_board(h):
             return h[:m.end()] + h[m.end() + x.start():]
     return h[:m.start()]
 
-def get(url, tries=4, timeout=120):
+def get(url, tries=7, timeout=120):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
@@ -49,7 +49,9 @@ def get(url, tries=4, timeout=120):
         except Exception as e:
             if i == tries - 1:
                 raise
-            time.sleep(2 + 3 * i)
+            # 4.82: a website that is busy for a while (503, 429) is asked again after longer and longer pauses
+            busy = getattr(e, 'code', 0) in (429, 500, 502, 503, 504)
+            time.sleep(min(240, 15 * 2 ** i) if busy else 2 + 3 * i)
 
 
 def ajax(action, **q):

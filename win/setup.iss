@@ -3,11 +3,11 @@
 [Setup]
 AppId={{6B1D9E0C-7C0A-4F52-9B60-4B4A54424331}
 AppName=KJT Bible Corner
-AppVersion={#VER}
-AppVerName=KJT Bible Corner {#VER}
+AppVersion={#APPVER}
+AppVerName=KJT Bible Corner {#APPVER}
 AppPublisher=The KJT team, Knowing Jesus Today
 AppPublisherURL=https://knowingjesus.today/apps/
-VersionInfoVersion={#VER}
+VersionInfoVersion={#APPVER}
 DefaultDirName={localappdata}\Programs\KJT Bible Corner
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -18,7 +18,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#OUT}
-OutputBaseFilename=KJT-Bible-Corner-{#VER}-windows-setup
+OutputBaseFilename=KJT-Bible-Corner-{#APPVER}-windows-setup
 SetupIconFile={#OUT}\app.ico
 UninstallDisplayIcon={app}\KJT Bible Corner.exe
 UninstallDisplayName=KJT Bible Corner

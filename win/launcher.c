@@ -1,7 +1,5 @@
 /* Copyright (C) 2027 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
    "KJT Bible Corner.exe": starts the app inside this very program, so that Windows knows it by its own name and icon. */
-#define UNICODE
-#define _UNICODE
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -54,9 +54,9 @@ gcc -O2 -Wall -municode -mwindows -static -DPYDLL="L\"libpython$PYV.dll\"" -o "$
 du -sh "$A"/* "$A"/runtime/* | sort -h | tail -12
 ISCC=$(ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/c/Program Files/Inno Setup 6/ISCC.exe" 2>/dev/null | head -1 || true)
 [ -n "$ISCC" ] || { /c/ProgramData/chocolatey/bin/choco install innosetup -y --no-progress > "$W/choco.txt"; ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"; }
-MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q "/DVER=$VER" "/DSRC=$(cygpath -w "$A")" "/DOUT=$(cygpath -w "$W")" "$(cygpath -w win/setup.iss)"
+MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q "/DAPPVER=$VER" "/DSRC=$(cygpath -w "$A")" "/DOUT=$(cygpath -w "$W")" "$(cygpath -w win/setup.iss)"
 ls -l "$W"/*.exe
 if [ -n "${TEST_UPDATE:-}" ]; then   # only for the test: the same app as "99.0", to see an update take the old one's place
   mkdir -p "$W/new"; cp "$W/app.ico" "$W/new/"; printf 99.0 > "$A/version.txt"
-  MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q /DVER=99.0 /DFAST "/DSRC=$(cygpath -w "$A")" "/DOUT=$(cygpath -w "$W/new")" "$(cygpath -w win/setup.iss)"; printf '%s' "$VER" > "$A/version.txt"
+  MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Q /DAPPVER=99.0 /DFAST "/DSRC=$(cygpath -w "$A")" "/DOUT=$(cygpath -w "$W/new")" "$(cygpath -w win/setup.iss)"; printf '%s' "$VER" > "$A/version.txt"
 fi
