@@ -53,7 +53,7 @@ jobs:
           kill -0 $P 2>/dev/null && { screencapture -x -t jpg shots/99-stuck.jpg; sample $P 2 -file shots/sample.txt >/dev/null 2>&1; kill -9 $P; } || true
           cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; tail -40 "$HOME/Library/Application Support/KJT Bible Corner/kjt/problems.log" || true
           if ! grep -q END shots/log.txt; then   # it stopped: where?
-            mkdir -p shots/again; SMOKE=$PWD/shots/again SMOKE_WEB=1 timeout 240 lldb --batch -o "process handle SIGPIPE -n false -p true -s false" -o run -k "thread backtrace" -k "thread backtrace all" -k quit -- "$A/Contents/MacOS/KJT Bible Corner" > shots/lldb.txt 2>&1 || true
+            mkdir -p shots/again; SMOKE=$PWD/shots/again SMOKE_WEB=1 perl -e 'alarm 260; exec @ARGV' lldb --batch -o "process handle SIGPIPE -n false -p true -s false" -o run -k "thread backtrace" -k "thread backtrace all" -k quit -- "$A/Contents/MacOS/KJT Bible Corner" > shots/lldb.txt 2>&1 || true
           fi
           sleep 20; for f in "$HOME/Library/Logs/DiagnosticReports"/KJT*.ips /Library/Logs/DiagnosticReports/KJT*.ips; do [ -f "$f" ] && cp "$f" shots/crash.txt; done; cp "$HOME/Library/Application Support/KJT Bible Corner/kjt/problems.log" shots/ 2>/dev/null || true
       - name: The update takes the old one's place
