@@ -36,7 +36,7 @@ public class PageActivity extends Activity {
     static void open(Activity from, String url) { if (!ours(Uri.parse(url))) { web(from, url); return; } Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
 
     /** another website opens in the phone's own browser (4.81: no web page is shown inside the app) */
-    static void web(Activity from, String url) { try { Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)); i.setSelector(new Intent(Intent.ACTION_VIEW, Uri.parse("http:")).addCategory(Intent.CATEGORY_BROWSABLE)); from.startActivity(i);   // the browser itself, never this app again } catch (Throwable t) { K.toast("No browser was found on this phone"); } }
+    static void web(Activity from, String url) { try { Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)); i.setSelector(new Intent(Intent.ACTION_VIEW, Uri.parse("http:")).addCategory(Intent.CATEGORY_BROWSABLE)); from.startActivity(i); /* the browser itself, never this app again */ } catch (Throwable t) { K.toast("No browser was found on this phone"); } }
 
     static boolean ours(Uri u) { String h = u.getHost() == null ? "" : u.getHost(); return h.endsWith("biblecorner.com") || h.endsWith("knowingjesus.today"); }
 

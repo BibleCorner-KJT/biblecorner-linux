@@ -21,8 +21,8 @@ class App {
 
   /* ---------- words ---------- */
   /** 'Acts 13–14' with the name of the book in the language */
-  public function ref(s:String):String { if (lg == 'en' || s == null) return s; var r = ~/^((?:[1-3] )?[A-Za-z ]+?) (\d.*)$/; return r.match(s) ? T(r.matched(1)) + ' ' + r.matched(2) : T(s); }
-  public function T(s:String, ?a:Array<Dynamic>):String { var t = lg == 'en' ? s : p.tr(s); return a == null ? t : fill(t, a); }
+  public function ref(s:String):String { if (lg == 'en' || s == null) return s; var r = ~/^((?:[1-3] )?[A-Za-z ]+?) (\d[\d:,;–-]*)$/; return r.match(s) ? T(r.matched(1)) + ' ' + r.matched(2) : T(s); }
+  public function T(s:String, ?a:Array<Dynamic>):String { if (s == null) return ''; var t = lg == 'en' ? s : p.tr(s); return a == null ? t : fill(t, a); }
   public function sound(n:String, v:Float = 1) if (!mute) p.play(n, v);
   public function loop(n:String, v:Float) p.loop(n, mute ? 0 : v);
   var dataOf:Map<String, Dynamic> = new Map();

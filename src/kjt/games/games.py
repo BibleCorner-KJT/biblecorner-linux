@@ -6656,7 +6656,7 @@ class kg_Arcade(kg_Game):
         while (_g1 < len(lines)):
             l = (lines[_g1] if _g1 >= 0 and _g1 < len(lines) else None)
             _g1 = (_g1 + 1)
-            x = self.a.T(l)
+            x = self.a.ref(l)
             _g.append(x)
         def _hx_local_1():
             _gthis.a.shut()
@@ -7861,7 +7861,7 @@ class kg_App:
     def ref(self,s):
         if ((self.lg == "en") or ((s is None))):
             return s
-        r = EReg("^((?:[1-3] )?[A-Za-z ]+?) (\\d.*)$","")
+        r = EReg("^((?:[1-3] )?[A-Za-z ]+?) (\\d[\\d:,;–-]*)$","")
         r.matchObj = python_lib_Re.search(r.pattern,s)
         if (r.matchObj is not None):
             return ((HxOverrides.stringOrNull(self.T(r.matchObj.group(1))) + " ") + HxOverrides.stringOrNull(r.matchObj.group(2)))

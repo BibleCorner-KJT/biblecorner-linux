@@ -4,7 +4,7 @@ import kg.U.*;
 class Arcade extends Game {
   public var score = 0; public var run = false; var flashT:Float = 0;
   public function level3(e:Float, m:Float, h:Float):Float return a.level == 'easy' ? e : a.level == 'medium' ? m : h;
-  public function card(icon:String, title:String, lines:Array<String>, go:String, f:Void->Void) a.show(icon, a.T(title), [for (l in lines) a.T(l)].join('\n\n'), [{ t: '▶ ' + a.T(go), f: function() { a.shut(); run = true; f(); }, main: true }]);
+  public function card(icon:String, title:String, lines:Array<String>, go:String, f:Void->Void) a.show(icon, a.T(title), [for (l in lines) a.ref(l)].join('\n\n'), [{ t: '▶ ' + a.T(go), f: function() { a.shut(); run = true; f(); }, main: true }]);
   public function best(low:Bool, v:Float, show:Float->String):String { var b = a.best(id, a.level, v, low); return b.fresh ? '🌟 ' + a.T('A new personal best!') : a.T('Your best') + ': ' + show(b.best); }
   public function bar(l:Array<String>) { var x = 10.0; for (s in l) { var w = p.width(s, 15, true) + 20, e = a.rtl ? a.w - x - w : x; a.box(e, a.top + 10, w, 32, 16, 0xCCFFFFFF); a.txt(s, e + w / 2, a.top + 26, 15, App.PURPLE, true); x += w + 6; } }
 }

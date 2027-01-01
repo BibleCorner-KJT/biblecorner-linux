@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.81" date="2027-01-01"><description><p>All games, the Daily Helps, the Living Atlas, the alphabet of the Bible lands and the measures are now made in the app itself: no web page any more, and no internet needed. Only playing with a friend online needs it. A study key can be made, and a lost key or password asked for, inside the app.</p></description></release>
     <release version="4.80" date="2026-12-29"><description><p>Traditional Chinese (繁體中文) beside Simplified, and better Chinese words throughout.</p></description></release>
     <release version="4.79" date="2026-12-28"><description><p>The verse of the day follows the Church's year: the feasts, Great Lent and the saints have their own, and the other days a verse from their readings.</p></description></release>
     <release version="4.78" date="2026-12-28"><description><p>Turkish (Türkçe) is the twenty-fourth language of the app. There is no Turkish Bible in it yet: the verses are shown in the King James Version. The search also finds Turkish words with a dotless i.</p></description></release>

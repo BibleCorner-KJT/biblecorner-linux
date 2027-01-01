@@ -78,9 +78,9 @@ final class Play extends View implements kg.Pen, Choreographer.FrameCallback {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        if (app == null) return; c = canvas; c.save(); c.scale(d, d); al = 1; als.clear();
+        if (app == null) return; c = canvas; int n = canvas.save(); c.scale(d, d); stack.clear(); al = 1; als.clear();
         try { app.draw(); } catch (Throwable t) { android.util.Log.e("KJT", "play", t); }
-        c.restore();
+        canvas.restoreToCount(n); c = canvas;
     }
 
     // ---------- fingers

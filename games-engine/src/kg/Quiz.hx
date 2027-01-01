@@ -70,7 +70,7 @@ class Ask {
 }
 class WhoAmI extends Puzzle {
   var rs:Array<Dynamic>; var i = 0; var shown = 1; var score = 0; var an:Array<String>; var got = -1; static inline var N = 8;
-  override public function make():Dynamic { var l:Array<Dynamic> = a.json('riddles'), h = [for (r in l) if (r.level == 'hard') r], e = [for (r in l) if (r.level != 'hard') r]; return shuffle(a.level == 'hard' && h.length >= N ? h : a.level == 'easy' ? e : l).slice(0, N); }
+  override public function make():Dynamic { var l = Bank.riddles(a), h = [for (r in l) if (r.level == 'hard') r], e = [for (r in l) if (r.level != 'hard') r]; return shuffle(a.level == 'hard' && h.length >= N ? h : a.level == 'easy' ? e : l).slice(0, N); }
   override public function ready() { rs = ch; next(); }
   function next() { var r = rs[i]; shown = 1; got = -1; an = shuffle([a.T(r.answer), a.T(r.wrong1), a.T(r.wrong2)]); }
   override public function help():String return a.T('Read the clues and guess the Bible person');
