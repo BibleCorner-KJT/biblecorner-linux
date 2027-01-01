@@ -1,0 +1,55 @@
+# Copyright (C) 2027 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
+# KJT Bible Corner for Mac: built on GitHub's Mac (no secret is used here), then opened on both kinds of Mac to test it.
+name: The Mac app
+on:
+  push:
+    branches: [mac]
+permissions:
+  contents: read
+concurrency:
+  group: mac
+  cancel-in-progress: true
+jobs:
+  build:
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - name: The offline pack (branch "pack") inside the app
+        run: |
+          git fetch --depth 1 origin pack && mkdir -p src/kjt/pack && git --work-tree=src/kjt/pack checkout FETCH_HEAD -- . && git reset -q && du -sh src/kjt/pack
+      - name: Build
+        run: bash mac/build.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        with: { name: dmg, path: build-mac/*.dmg, compression-level: 0, retention-days: 5 }
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: dmg }
+      - name: Open the app and look at every page
+        run: |
+          mkdir -p shots m; hdiutil attach -nobrowse -readonly -mountpoint m *.dmg >/dev/null
+          mkdir -p "$HOME/Applications"; ditto "m/KJT Bible Corner.app" "$HOME/Applications/KJT Bible Corner.app"; hdiutil detach m
+          A="$HOME/Applications/KJT Bible Corner.app"; codesign --verify --strict "$A" && echo sealed
+          # the same app with the test inside
+          cp mac/smoke.py "$A/Contents/Resources/app/smoke.py"
+          python3 - "$A/Contents/Resources/app/start.py" <<'P'
+          import sys
+          p=sys.argv[1];s=open(p).read()
+          s=s.replace("from kjt.main import main\n","from kjt import main as M\nimport smoke\n_App=M.App\nM.App=lambda: smoke.go(_App)\nmain=M.main\n");open(p,'w').write(s)
+          P
+          export SMOKE=$PWD/shots
+          "$A/Contents/MacOS/KJT Bible Corner" > shots/out.txt 2>&1 & P=$!
+          for i in $(seq 1 75); do sleep 4; kill -0 $P 2>/dev/null || break; done
+          kill -0 $P 2>/dev/null && { screencapture -x -t jpg shots/99-stuck.jpg; sample $P 2 -file shots/sample.txt >/dev/null 2>&1; kill -9 $P; } || true
+          cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; tail -40 "$HOME/Library/Application Support/KJT Bible Corner/kjt/problems.log" || true
+          ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head; cp "$HOME/Library/Logs/DiagnosticReports"/KJT* shots/ 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        if: always()
+        with: { name: "shots-${{ matrix.os }}", path: shots, retention-days: 5 }

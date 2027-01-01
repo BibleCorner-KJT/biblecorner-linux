@@ -1,6 +1,6 @@
 # Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
 """The Holy Bible: reading, comparing, searching, listening, the Church Fathers beside each chapter, and your study."""
-import bisect, json, math, os, re, time, unicodedata
+import bisect, json, math, os, re, time, unicodedata, sys
 from gi.repository import Gtk, Adw, Gdk, GLib, Pango
 from .core import STORE, SET, OT, NT, DEFAULT_BIBLES, canon, book_name, ref_fix, lang, read_file, version, NET, run_bg
 from .i18n import _, _h, place, rtl as _rtl
@@ -97,6 +97,9 @@ def hand_cursor(view, names=('cmv', 'note', 'notetext', 'link:', 'ms:')):
             now[0] = hand
             view.set_cursor_from_name('pointer' if hand else 'text')
     mo = Gtk.EventControllerMotion(); mo.connect('motion', moved); view.add_controller(mo)
+
+
+CTRL = Gdk.ModifierType.META_MASK if sys.platform == 'darwin' else Gdk.ModifierType.CONTROL_MASK   # ⌘ on a Mac
 
 
 class BiblePage(Gtk.Box):
@@ -1081,7 +1084,7 @@ class BiblePage(Gtk.Box):
         if st & Gdk.ModifierType.SHIFT_MASK and self.sel and anchor:
             a, b = min(anchor, v), max(anchor, v)
             self.sel = list(range(a, b + 1))
-        elif st & Gdk.ModifierType.CONTROL_MASK:
+        elif st & CTRL:
             self.sel = sorted(set(self.sel) ^ {v}); self.anchor = v
         elif not self.sel:
             self.sel = [v]; self.anchor = v
@@ -1244,9 +1247,9 @@ class BiblePage(Gtk.Box):
     def on_key(self, c, keyval, code, state):
         if isinstance(self.get_root().get_focus(), (Gtk.Text, Gtk.Entry, Gtk.SearchEntry, Gtk.TextView)) and self.get_root().get_focus() is not self.view:
             return False
-        ctrl = state & Gdk.ModifierType.CONTROL_MASK
+        ctrl = state & CTRL
         shift = state & Gdk.ModifierType.SHIFT_MASK
-        plain = not (state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK))
+        plain = not (state & (CTRL | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK))
         if isinstance(self.get_root().get_focus(), (Gtk.Button, Gtk.CheckButton, Gtk.Switch, Gtk.DropDown)) and keyval in (Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_space):
             return False                      # moving between buttons with the keyboard
         if keyval in (Gdk.KEY_Left,) and plain:

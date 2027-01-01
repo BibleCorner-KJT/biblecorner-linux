@@ -11,6 +11,9 @@ try:
     from gi.repository import WebKit
 except Exception:
     WebKit = None
+    import sys
+    if sys.platform == 'darwin':   # on a Mac: its own WebKit, behind the same names
+        from .mac import WebKit
 
 _session = None
 

@@ -2,7 +2,8 @@
 """2.8 · The app's menus in the nine languages of the website: the sidebar, the menu, what to do with chosen verses,
 the tabs and headings of the pages. _('English words') gives them in the language chosen in Downloads (or the computer's).
 Biblical and church words follow each language's own Bible and Church usage."""
-import re
+import re, sys
+MAC = sys.platform == 'darwin'
 from .core import lang
 
 # en: ar, el, es, fr, hi, ru, tl, zh, de, pt, nl, pl
@@ -1042,6 +1043,11 @@ def _zh(s):
 
 
 def _(s, l=None):
+    t = _tr(s, l)
+    return t.replace('Ctrl +', '⌘ +').replace('Ctrl −', '⌘ −').replace('Ctrl+', '⌘') if MAC and 'Ctrl' in t else t   # a Mac has ⌘
+
+
+def _tr(s, l=None):
     l = l or lang()
     if l == 'en' or l not in _ORDER:
         return s

@@ -31,7 +31,8 @@ def install():
     """before any window: our cross font first in every font list (it has only the cross, so all other letters
     come from the usual fonts)"""
     try:
-        fc = ctypes.CDLL('libfontconfig.so.1')
+        import sys
+        fc = ctypes.CDLL('@rpath/libfontconfig.1.dylib' if sys.platform == 'darwin' else 'libfontconfig.so.1')
         fc.FcConfigGetCurrent.restype = ctypes.c_void_p
         fc.FcConfigAppFontAddFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
         fc.FcConfigParseAndLoadFromMemory.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
@@ -53,7 +54,7 @@ def install():
 def add_to(webview):
     """a web view of the app: its crosses drawn with our font too"""
     try:
-        from gi.repository import WebKit
+        from .webgame import WebKit
         webview.get_user_content_manager().add_script(WebKit.UserScript.new(
             JS, WebKit.UserContentInjectedFrames.ALL_FRAMES, WebKit.UserScriptInjectionTime.START, None, None))
         from . import zh   # 4.80: Traditional Chinese

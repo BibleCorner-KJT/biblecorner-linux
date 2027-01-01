@@ -3,7 +3,7 @@
 (from OpenStreetMap, checked on the website), searched by town, postcode or name, or near where you are,
 listed by distance and shown on a map. The town you type is looked up through the website (never sent
 elsewhere); "Near me" asks your computer where you are, only when you press it, and it stays here."""
-import json, math, os, random, re, time
+import json, math, os, random, re, time, sys
 from urllib.parse import quote
 from gi.repository import Gtk, Adw, Gio, GLib, Pango, Gdk
 from .core import STORE, SET, NET, SITE, DATA, lang, run_bg, log_problem
@@ -83,6 +83,9 @@ def raw_of(d):
 
 # ---------- where am I (the desktop's location portal: it asks you first) ----------
 def locate(done, timeout=25):
+    if sys.platform == 'darwin':
+        from .mac import locate as here
+        here(done, timeout); return
     try:
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     except Exception:

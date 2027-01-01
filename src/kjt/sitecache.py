@@ -214,7 +214,7 @@ def _answer(req):
 
 
 def _finish(req, status, ct, data):
-    from gi.repository import WebKit
+    from .webgame import WebKit
     try:
         stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(data))
         resp = WebKit.URISchemeResponse.new(stream, len(data))

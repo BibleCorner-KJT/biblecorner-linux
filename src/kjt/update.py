@@ -8,7 +8,7 @@ only this app, only from its own signed channel), and a bar says "KJT Bible Corn
 Your Bibles, notes, bookmarks and reading stay: they belong to the app, not to the version.
 A copy built from the files (build.sh --local) or not in Flatpak cannot update itself: it is left alone.
 """
-import os, threading
+import os, sys, threading
 from gi.repository import Gio, GLib
 
 from .core import SET
@@ -16,6 +16,10 @@ from .i18n import _
 
 PORTAL, BASE = 'org.freedesktop.portal.Flatpak', '/org/freedesktop/portal/Flatpak'
 IN_FLATPAK = os.path.exists('/.flatpak-info')
+MAC = sys.platform == 'darwin'   # on a Mac the app fetches its new version itself (mac.py)
+if MAC:
+    from . import mac
+    IN_FLATPAK = bool(mac.bundle())
 EVERY = 6 * 3600   # while the app stays open: once every six hours
 
 
@@ -25,6 +29,8 @@ def auto():
 
 def portal_update(progress=None):
     """installs the new version through Flatpak's update portal; -> 'installed', 'none' (already the newest) or 'failed'"""
+    if MAC:
+        return mac.fetch_update()
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     portal = Gio.DBusProxy.new_sync(bus, Gio.DBusProxyFlags.NONE, None, PORTAL, BASE, PORTAL, None)
     path = portal.call_sync('CreateUpdateMonitor', GLib.Variant('(a{sv})', ({},)), Gio.DBusCallFlags.NONE, 20000, None).unpack()[0]
@@ -59,6 +65,8 @@ def portal_update(progress=None):
 
 def restart_latest():
     """opens the newest installed version (the portal's own restart), then this one closes"""
+    if MAC:
+        return mac.restart_latest()
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     bus.call_sync(PORTAL, BASE, PORTAL, 'Spawn',
                   GLib.Variant('(ayaaya{uh}a{ss}ua{sv})', (b'/\x00', [b'kjt\x00'], {}, {'KJT_WAIT_START': '2'}, 2, {})),   # 2: the latest version
@@ -73,6 +81,8 @@ def installed_version(timeout=20):
     the terminal updated it while the app was open or hidden). The app may not look at Flatpak's own folders, so the
     portal opens the newest copy for a moment, only to read its version. '' when it cannot be known.
     Not to be called from the window's own thread: it waits for the answer."""
+    if MAC:
+        return mac.installed_version()
     import re, select
     r, w = os.pipe()
     try:
@@ -103,6 +113,11 @@ def installed_version(timeout=20):
 
 def channel_version():
     """the newest version on the app's own channel (a small public file); '' without the internet"""
+    if MAC:
+        try:
+            return mac.latest()[0]
+        except Exception:
+            return ''
     import json, urllib.request
     try:
         with urllib.request.urlopen('https://biblecorner-kjt.github.io/biblecorner-linux/linux.json', timeout=20) as f:
@@ -251,7 +266,7 @@ class Updater:
     def restart(self):
         """the new version opens (where you were reading: that is kept as always) and this one closes fully"""
         if not self.ready:
-            self.app.open_uri('appstream://today.knowingjesus.KJT')
+            self.app.open_uri('https://knowingjesus.today/apps/#bible-corner' if MAC else 'appstream://today.knowingjesus.KJT')
             return
         try:
             restart_latest()

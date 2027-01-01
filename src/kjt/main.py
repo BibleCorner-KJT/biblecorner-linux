@@ -181,6 +181,17 @@ def arabic_look():
         print('letters:', e)
 
 
+MAC = sys.platform == 'darwin'
+
+
+def ctrl(s):
+    """the shortcuts are written with Ctrl; a Mac has ⌘"""
+    if MAC:
+        from .mac import keys
+        return keys(s)
+    return s
+
+
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title='KJT Bible Corner')
@@ -217,7 +228,7 @@ class Window(Adw.ApplicationWindow):
             row.lab = Gtk.Label(label=_(title), xalign=0, hexpand=True); b.append(row.lab); row.set_child(b); row.title = title; row.n = n
             if key == 'library':   # 2.27: while something downloads, how far it is
                 self.dl_lab = Gtk.Label(css_classes=['caption', 'kjt-dl-badge'], visible=False, margin_end=6); b.append(self.dl_lab)
-            row.set_tooltip_text('%s (Ctrl+%d)' % (_(title), n + 1) if n < 9 else _(title))
+            row.set_tooltip_text(ctrl('%s (Ctrl+%d)') % (_(title), n + 1) if n < 9 else _(title))
             self.nav.append(row)
         self.nav.connect('row-activated', lambda _l, row: self.show(row.key, from_nav=True))
         sc = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER); sc.set_child(self.nav); st.set_content(sc)
@@ -254,7 +265,7 @@ class Window(Adw.ApplicationWindow):
 
         k = Gtk.ShortcutController(scope=Gtk.ShortcutScope.GLOBAL)
         for n, (key, _t, _i) in enumerate(PAGES[:9]):
-            k.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string('<Control>%d' % (n + 1)), Gtk.CallbackAction.new(lambda *_a, key=key: (self.show(key), True)[1])))
+            k.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string(ctrl('<Control>%d') % (n + 1)), Gtk.CallbackAction.new(lambda *_a, key=key: (self.show(key), True)[1])))
         self.add_controller(k)
 
         self.connect('close-request', self.on_close)
@@ -638,7 +649,7 @@ class Window(Adw.ApplicationWindow):
         r = self.nav.get_first_child()
         while r:
             if hasattr(r, 'lab'):
-                r.lab.set_label(_(r.title)); r.set_tooltip_text('%s (Ctrl+%d)' % (_(r.title), r.n + 1))
+                r.lab.set_label(_(r.title)); r.set_tooltip_text(ctrl('%s (Ctrl+%d)') % (_(r.title), r.n + 1))
             r = r.get_next_sibling()
         # 2.18: right to left for Arabic, at once; and every page in the new language with one press
         from .i18n import rtl
@@ -671,6 +682,9 @@ class Window(Adw.ApplicationWindow):
 
     def restart(self):
         """opens the app again (same window size and place in the Bible: they are kept as always)"""
+        if MAC:
+            from . import mac
+            mac.reopen = True; self.get_application().really_quit(); return
         try:
             self.close()
         except Exception:
@@ -779,9 +793,9 @@ class Window(Adw.ApplicationWindow):
         app = self.get_application()
         try:
             if app and dl.busy and not getattr(self, 'awake', 0):
-                self.awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Downloading'))
+                self.awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Downloading')) if not MAC else __import__('kjt.mac', fromlist=['x']).stay_awake(True) or 1
             elif app and not dl.busy and getattr(self, 'awake', 0):
-                app.uninhibit(self.awake); self.awake = 0
+                app.uninhibit(self.awake) if not MAC else __import__('kjt.mac', fromlist=['x']).stay_awake(False); self.awake = 0
         except Exception:
             pass
         if dl.busy:
@@ -914,7 +928,7 @@ class App(Adw.Application):
                                ('dpost', lambda *_: __import__('kjt.dpost', fromlist=['open_post']).open_post(self.props.active_window), None)):
             a = Gio.SimpleAction.new(name, None); a.connect('activate', fn); self.add_action(a)
             if keys:
-                self.set_accels_for_action('app.' + name, keys)
+                self.set_accels_for_action('app.' + name, [ctrl(k) for k in keys])
         a = Gio.SimpleAction.new('page', GLib.VariantType.new('s')); a.connect('activate', lambda _a, v: self.open_page(v.get_string())); self.add_action(a)
         a = Gio.SimpleAction.new('report', None); a.connect('activate', lambda *_: self.report()); self.add_action(a)
         # 4.34: the app updates itself from inside (as KJT Finance does): quietly, then a Restart button
@@ -960,7 +974,7 @@ class App(Adw.Application):
                 log = f.read()[-1500:]
         except Exception:
             pass
-        info = 'Linux app %s · %s · %s: %s%s' % (VERSION, osname, _('Language'), lang(), ('\n' + log) if log.strip() else '')
+        info = '%s app %s · %s · %s: %s%s' % ('Mac' if MAC else 'Linux', VERSION, 'macOS ' + platform.mac_ver()[0] + ' ' + platform.machine() if MAC else osname, _('Language'), lang(), ('\n' + log) if log.strip() else '')
         d = Adw.AlertDialog(heading=_('Report a problem'), body=_('Tell us what went wrong, and what you were doing just before. No name, email or account is sent: only what you write and the details below.'))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, height_request=120, top_margin=6, left_margin=6, right_margin=6); tv.add_css_class('card')
@@ -1083,7 +1097,7 @@ class App(Adw.Application):
         if not SET.get('bg_told'):
             SET.set('bg_told', 1)
             n = Gio.Notification.new(_('KJT Bible Corner is still running'))
-            n.set_body(_('Open it again from your list of apps. To close it fully, choose Quit (Ctrl+Q).'))
+            n.set_body(ctrl(_('Open it again from your list of apps. To close it fully, choose Quit (Ctrl+Q).')))
             try:
                 self.send_notification('bg', n)
             except Exception:
@@ -1140,7 +1154,7 @@ class App(Adw.Application):
 
     def keys(self, *_a):
         d = Adw.AlertDialog(heading=_('Keyboard shortcuts'),
-                            body=_('Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit'))
+                            body=ctrl(_('Ctrl+1 … Ctrl+9   the pages\n↑ ↓  Page Up/Down  Space   scroll the chapter\n← →   previous and next chapter\nCtrl+F   search the Bible\nShift+click   choose several verses\nCtrl+click   add a verse to the choice\nEsc   clear the choice\nCtrl+Q   quit')))
         d.add_response('ok', 'OK'); d.present(self.props.active_window)
 
 
@@ -1169,4 +1183,13 @@ def main():
             import time; time.sleep(min(w, 10))
     except Exception:
         pass
+    if MAC:
+        from . import mac
+        if mac.put_in_place():   # a version fetched last time, not yet in its place: that one opens
+            mac.open_again(); return 0
+        r = App().run(sys.argv)
+        mac.put_in_place()
+        if mac.reopen:
+            mac.open_again()
+        return r
     return App().run(sys.argv)
