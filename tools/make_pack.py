@@ -14,7 +14,6 @@ pack/
   pages/pray-<lang>.html       the Prayer page (prayers, Creed, poem; without the prayer board)
   pages/you-<lang>.html        You Today (feelings and their Scriptures)
   churches/index.json, c_*.json  Churches near me (the website's directory)
-  games/index.json + files     Good Fun: the games page and every file it uses, by address
 """
 import datetime, gzip, hashlib, json, os, re, shutil, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -184,40 +183,6 @@ def main():
         log('churches', ix.get('n'), 'in', len(ix.get('cells') or []), 'squares')
     except Exception as e:
         log('churches', e)
-    # Good Fun: the games page and every file it uses
-    try:
-        page = SITE + '/fun-and-games/?kjt_embed=1&kjt_app=1'
-        html = get(page).decode('utf-8', 'replace')
-        urls = set(re.findall(r'''(?:src|href)=["'](%s[^"'#]+)["']''' % re.escape(SITE), html))
-        try:
-            r = ajax('kjt_games_files', hashes=1)
-            d = r.get('data') or []
-            urls |= set((d.get('files') or {}) if isinstance(d, dict) else d)
-        except Exception:
-            pass
-        # 4.67: only files the games use (the page's links to the website's other pages are left out), and the
-        # games' words in every language with the letters of Polish, so that the games speak it without the internet
-        urls = {u for u in urls if re.search(r'\.[a-z0-9]{2,5}$', u.split('?')[0].rsplit('/', 1)[-1])}
-        core = next((u.split('/assets/')[0] for u in urls if '/kjt-site-core/assets/kids-games/' in u), '')
-        if core:
-            m = re.search(r'/kids-games/games\.js\?ver=([\d.]+)', html)
-            urls |= {core + '/assets/i18n/%s-%s.json?v=%s' % (a, l, m[1] if m else '') for a in ('site', 'kids') for l in LANGS if l != 'en'}
-            urls |= {x.replace('\\/', '/') for x in re.findall(r'"vmap":"([^"]+)"', html)}
-            urls |= {core + '/assets/fonts/' + f for f in ('open-sans-latin-ext.woff2', 'roboto-slab-latin-ext.woff2')}
-        idx = {'page': page, 'files': {}}
-        put('games/page.html', no_board(html))
-        def gfile(u):
-            try:
-                b = get(u)
-                name = hashlib.sha1(u.encode()).hexdigest()[:20] + os.path.splitext(urllib.parse.urlparse(u).path)[1][:6]
-                put('games/f/' + name, no_board(b.decode('utf-8', 'replace')) if b'id="shared-prayers"' in b[:2000000] and b.lstrip()[:1] == b'<' else b); idx['files'][u] = name
-            except Exception:
-                pass
-        many(gfile, sorted(urls), 8)
-        put('games/index.json', json.dumps(idx))
-        log('games', len(idx['files']), 'files')
-    except Exception as e:
-        log('games', e)
     # 4.60: a language the website does not speak yet keeps its files from the last pack
     known = info.get('books') or {}
     if OLD and os.path.isfile(os.path.join(OLD, 'info.json')):
