@@ -42,4 +42,11 @@ for l in ('en', 'ar', 'zh'):
                 if n in (10, 20) and a.card and len(a.card.btns): a.card.btns[0].f()
             assert type(a.game).__name__ != 'kg_Game', 'did not open'
         except Exception as e: bad += 1; print('FAILED', l, g.id, repr(e)[:200])
+# 4.84: their sounds too (the machine has no loudspeaker: they are read to their end)
+try:
+    import gi; gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1'); gi.require_version('Gst', '1.0')
+    sys.path.insert(0, os.path.dirname(os.path.dirname(G)))
+    from kjt import native
+    r = native.sound_test(); print('sounds:', r); bad += 0 if r[0].startswith('all ') else len(r)
+except Exception as e: print('sounds: not checked here,', repr(e)[:200])
 print('games and pages checked:', len(games.kg_Games.all) * 3, 'failed:', bad); sys.exit(1 if bad else 0)

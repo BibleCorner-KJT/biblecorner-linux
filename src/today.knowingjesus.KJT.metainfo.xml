@@ -55,6 +55,7 @@
   <branding><color type="primary" scheme_preference="light">#f3e2b8</color><color type="primary" scheme_preference="dark">#3e093f</color></branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="4.84" date="2027-01-01"><description><p>Verse Builder with Undo, sound in all the games, Undo in Chess on every level, and a word about our translations</p></description></release>
     <release version="4.83" date="2027-01-01"><description><p>The games, the Living Atlas and the Daily Helps open again on Android phones</p></description></release>
     <release version="4.82" date="2027-01-01"><description><p>Playing with a friend online works to the end in every game (Quiz Duel, the races, Word Hunt and Who Am I? for two are put right). KJT Bible Corner is now here for Windows too.</p></description></release>
     <release version="4.81" date="2027-01-01"><description><p>All games, the Daily Helps, the Living Atlas, the alphabet of the Bible lands and the measures are now made in the app itself: no web page any more, and no internet needed. Only playing with a friend online needs it. A study key can be made, and a lost key or password asked for, inside the app.</p></description></release>

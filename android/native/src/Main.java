@@ -31,7 +31,7 @@ import java.util.Map;
 
 /** Bible Corner – KJT: a whole app of its own, that works without the internet. */
 public class Main extends Activity {
-    static final String VER = "4.83";
+    static final String VER = "4.84";
     static Main live;
 
     interface Page { View view(); void show(); boolean back(); }
@@ -68,6 +68,7 @@ public class Main extends Activity {
         setContentView(root);
         T.direction(getWindow().getDecorView());   // 4.8: Arabic reads from right to left
         show("bible", false);   // the app always opens on the Holy Bible
+        Trans.first(this);   // 4.84: about the translation, once for each language
         if (reopen != null) { String r = reopen; reopen = null; show(r, true); return; }   // 4.48: the language was changed
         handle(getIntent());   // 4.3: also the website's addresses (links, notifications, the widget)
         K.ui.postDelayed(new Runnable() { public void run() { firstRun(); } }, 300);

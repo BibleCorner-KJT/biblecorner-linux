@@ -46,8 +46,21 @@ def read(name):
 
 # ---------------------------------------------------------------- sounds
 class Sounds:
+    """4.84: played by GStreamer, as the recordings of the Bible are. GTK's own player (MediaFile) is an extra that the Mac
+    and Windows apps do not have, and the games were silent there. SINK: only for the tests."""
+    SINK = None
+
     def __init__(self):
-        self.one, self.loops = [], {}
+        self.pool, self.loops = {}, {}
+        try:
+            import gi
+            gi.require_version('Gst', '1.0')
+            from gi.repository import Gst
+            if not Gst.is_initialized():
+                Gst.init(None)
+            self.G = Gst
+        except Exception:
+            self.G = None
 
     def file(self, n):
         for e in ('.wav', '.mp3'):
@@ -56,41 +69,93 @@ class Sounds:
                 return p
         return None
 
-    def play(self, n, v):
+    def make(self, n, loop=False):
         f = self.file(n)
-        if not f or SET.get('fun_sound') is False:
+        b = self.G.ElementFactory.make('playbin', None) if f and self.G else None
+        if b is None:
+            return None
+        b.set_property('flags', 0x02 | 0x10); b.set_property('uri', GLib.filename_to_uri(f, None))   # sound only, with its own volume
+        if self.SINK:
+            b.set_property('audio-sink', Sounds.SINK())
+        b.idle, b.ended, b.failed = True, 0, ''
+        bus = b.get_bus(); bus.add_signal_watch()
+
+        def msg(_bus, m):
+            if m.type == self.G.MessageType.EOS:
+                b.ended += 1
+                if loop and not b.idle:
+                    b.seek_simple(self.G.Format.TIME, self.G.SeekFlags.FLUSH, 0)
+                else:
+                    b.set_state(self.G.State.NULL); b.idle = True
+            elif m.type == self.G.MessageType.ERROR:
+                b.failed = m.parse_error()[0].message; b.set_state(self.G.State.NULL); b.idle = True
+        bus.connect('message', msg)
+        return b
+
+    def play(self, n, v):
+        if SET.get('fun_sound') is False or not self.G:
             return
-        try:
-            m = Gtk.MediaFile.new_for_filename(f); m.set_volume(max(0.0, min(1.0, v))); m.play()
-            self.one.append(m); del self.one[:-10]
-        except Exception:
-            pass
+        l = self.pool.setdefault(n, [])
+        b = next((x for x in l if x.idle), None)
+        if b is None:
+            if len(l) >= 3 or sum(not x.idle for y in self.pool.values() for x in y) >= 10:
+                return
+            b = self.make(n)
+            if b is None:
+                return
+            l.append(b)
+        b.idle = False; b.set_property('volume', max(0.0, min(1.0, v))); b.set_state(self.G.State.PLAYING)
 
     def loop(self, n, v):
-        m = self.loops.get(n); v = max(0.0, min(1.0, v))
+        b = self.loops.get(n); v = max(0.0, min(1.0, v))
         if SET.get('fun_sound') is False:
             v = 0
-        if m is None:
-            f = self.file(n)
-            if v <= 0 or not f:
+        if b is None:
+            b = self.make(n, True) if v > 0 and self.G else None
+            if b is None:
                 return
-            try:
-                m = Gtk.MediaFile.new_for_filename(f); m.set_loop(True); m.set_volume(v); m.play(); m._v = v
-            except Exception:
-                return
-            self.loops[n] = m; return
+            b.idle = False; b.v = v; b.set_property('volume', v); b.set_state(self.G.State.PLAYING); self.loops[n] = b; return
         if v <= 0:
-            try:
-                m.pause(); m.set_filename(None)
-            except Exception:
-                pass
-            self.loops.pop(n, None); return
-        if abs(m._v - v) > .03:
-            m.set_volume(v); m._v = v
+            self.drop(b); self.loops.pop(n, None); return
+        if abs(b.v - v) > .03:
+            b.set_property('volume', v); b.v = v
+
+    def drop(self, b):
+        b.idle = True; b.set_state(self.G.State.NULL); b.get_bus().remove_signal_watch()
 
     def still(self):
         for n in list(self.loops):
             self.loop(n, 0)
+
+    def close(self):
+        """the game is closed: nothing of it stays open"""
+        self.still()
+        for l in self.pool.values():
+            for b in l:
+                self.drop(b)
+        self.pool = {}
+
+
+def sound_test(seconds=40):
+    """for the build machines (they have no loudspeaker): every sound of the games is played to its end; gives what failed"""
+    s = Sounds()
+    if not s.G:
+        return ['no GStreamer']
+    Sounds.SINK = lambda: s.G.ElementFactory.make('fakesink', None); names = sorted(x[:-4] for x in os.listdir(os.path.join(HERE, 'snd'))); bad = []; was = SET.get('fun_sound')
+    c, t0 = GLib.MainContext.default(), time.time(); SET.set('fun_sound', True)
+    for n in names:
+        s.play(n, .5); b = (s.pool.get(n) or [None])[0]
+        while b and not b.idle and time.time() - t0 < seconds:
+            c.iteration(False) or time.sleep(.002)
+        if not b or b.failed or not b.ended:
+            bad.append(n + ': ' + (b.failed if b else 'cannot be made'))
+    s.loop('tune1', .5); b = s.loops.get('tune1')
+    while b and b.ended < 2 and not b.failed and time.time() - t0 < seconds:
+        c.iteration(False) or time.sleep(.002)
+    if not b or b.ended < 2:
+        bad.append('tune1 does not go round')
+    s.close(); SET.set('fun_sound', was); Sounds.SINK = None
+    return bad or ['all %d sounds play' % len(names)]
 
 
 # ---------------------------------------------------------------- what the games ask of this computer
@@ -307,6 +372,7 @@ class View(Gtk.DrawingArea):
             a.p.still()
             if a.game:
                 a.game.leave()
+            a.p.snd.close()
 
     def closed(self):
         self.stop()

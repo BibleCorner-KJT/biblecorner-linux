@@ -17783,14 +17783,15 @@ class kg_Chess(kg_Duo):
                 i = _g
                 _g = (_g + 1)
                 self.art((l[i] if i >= 0 and i < len(l) else None),((x + 12) + ((i * g))),(yy + 6),24)
-        if ((((((self.undoT > 0) and ((self.mode != "net"))) and (not self.over)) and ((len(self.hist) > 0))) and ((self.a.card is None))) and ((self.thinking is None))):
+        if (((((self.mode != "") and ((self.mode != "net"))) and (not self.over)) and ((len(self.hist) > 0))) and ((self.a.card is None))):
             ww = 120.0
             yy = (kg_U.min(((y + h) + 50),((self.a.h - self.a.bottom) - 84)) if ((self.a.h > self.a.w)) else ((y + h) - 40))
             self.a.btn(("↶ " + HxOverrides.stringOrNull(self.a.T("Undo"))),(((self.a.w / 2) - ((ww / 2))) if ((self.a.h > self.a.w)) else ((self.a.w - ww) - 12)),yy,ww,38,self.undo,False)
 
     def undo(self):
-        if (self.busy() or ((len(self.hist) == 0))):
+        if ((self.busy() or self.over) or ((len(self.hist) == 0))):
             return
+        self.thinking = None
         k = (2 if ((((self.mode == "cpu") and ((self.s.t == 0))) and ((len(self.hist) > 1)))) else 1)
         _g = 0
         _g1 = k
@@ -17811,6 +17812,8 @@ class kg_Chess(kg_Duo):
                     _this2.pop()
         self.fresh()
         self.undoT = 0
+        if (self.mode != "net"):
+            self.a.keep("chess_save",(None if ((len(self.hist) == 0)) else _hx_AnonObject({'mode': self.mode, 'hist': self.list()})))
         self.a.sound("tap")
         self.a.touch()
 
@@ -20353,10 +20356,10 @@ kg_Cross._hx_class = kg_Cross
 
 class kg_VerseB(kg_Puzzle):
     _hx_class_name = "kg.VerseB"
-    __slots__ = ("vs", "i", "words", "tiles", "got", "score", "miss", "wait", "verdict", "R", "hinted")
-    _hx_fields = ["vs", "i", "words", "tiles", "got", "score", "miss", "wait", "verdict", "R", "hinted"]
-    _hx_methods = ["make", "ready", "round", "help", "step", "draw", "tap", "end"]
-    _hx_statics = ["all"]
+    __slots__ = ("vs", "i", "words", "tiles", "got", "red", "score", "miss", "wait", "verdict", "R", "hinted", "shake")
+    _hx_fields = ["vs", "i", "words", "tiles", "got", "red", "score", "miss", "wait", "verdict", "R", "hinted", "shake"]
+    _hx_methods = ["make", "ready", "round", "help", "step", "flow", "draw", "back1", "tap", "look", "end"]
+    _hx_statics = ["KEEP", "MARKS", "bare", "small", "parts", "all"]
     _hx_interfaces = []
     _hx_super = kg_Puzzle
 
@@ -20365,11 +20368,13 @@ class kg_VerseB(kg_Puzzle):
         self.R = None
         self.words = None
         self.vs = None
+        self.shake = 0
         self.hinted = False
         self.verdict = ""
         self.wait = False
         self.miss = 0
         self.score = 0
+        self.red = []
         self.got = []
         self.tiles = []
         self.i = 0
@@ -20420,8 +20425,9 @@ class kg_VerseB(kg_Puzzle):
         self.round()
 
     def round(self):
-        self.words = kg_Bank.split(self.a,python_internal_ArrayImpl._get(self.vs, self.i).t)
+        self.words = kg_VerseB.parts(self.a,python_internal_ArrayImpl._get(self.vs, self.i).t)
         self.got = []
+        self.red = []
         self.verdict = ""
         self.wait = False
         self.hinted = False
@@ -20457,26 +20463,41 @@ class kg_VerseB(kg_Puzzle):
         while (_g1 < len(l)):
             w = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
             _g1 = (_g1 + 1)
-            _g.append(_hx_AnonObject({'w': w, 'x': 0., 'y': 0., 'ww': 0., 'used': False, 'bad': 0.}))
+            _g.append(_hx_AnonObject({'w': w, 'x': 0., 'y': 0., 'ww': 0., 'used': False}))
         self.tiles = _g
 
     def help(self):
         return self.a.T("Tap the words in the right order…")
 
     def step(self,dt):
-        m = False
-        _g = 0
-        _g1 = self.tiles
-        while (_g < len(_g1)):
-            t = (_g1[_g] if _g >= 0 and _g < len(_g1) else None)
-            _g = (_g + 1)
-            if (t.bad > 0):
-                t.bad = (t.bad - dt)
-                m = True
+        m = (self.shake > 0)
+        if m:
+            _hx_local_0 = self
+            _hx_local_1 = _hx_local_0.shake
+            _hx_local_0.shake = (_hx_local_1 - dt)
+            _hx_local_0.shake
         if (not super().step(dt)):
             return m
         else:
             return True
+
+    def flow(self,l,bw,f):
+        gap = (3.0 if ((self.a.lg == "zh")) else 8.0)
+        x = 0.0
+        y = 0.0
+        _g = 0
+        _g1 = len(l)
+        while (_g < _g1):
+            k = _g
+            _g = (_g + 1)
+            ww = self.p.width((l[k] if k >= 0 and k < len(l) else None),21,True)
+            if (((x + ww) > bw) and ((x > 0))):
+                x = 0
+                y = (y + 34)
+            if (f is not None):
+                f(k,(((bw - x) - ww) if (self.a.rtl) else x),y,ww)
+            x = (x + ((ww + gap)))
+        return (y + 34)
 
     def draw(self,w,h):
         _gthis = self
@@ -20492,16 +20513,34 @@ class kg_VerseB(kg_Puzzle):
             _g1 = (_g1 + 1)
             x = (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).w
             _g.append(x)
-        done = ("" if ((self.a.lg == "zh")) else " ").join([python_Boot.toString1(x1,'') for x1 in _g])
-        bh = kg_U.max(130,(self.p.para(python_internal_ArrayImpl._get(self.vs, self.i).t,0,0,(bw - 32),21,-14016707,True,0,False) + 34))
+        l = _g
+        fh = self.flow(l,(bw - 32),None)
+        bh = kg_U.max(kg_U.max(130,(self.p.para(python_internal_ArrayImpl._get(self.vs, self.i).t,0,0,(bw - 32),21,-14016707,True,0,False) + 34)),(kg_U.max(self.flow(self.words,(bw - 32),None),fh) + 24))
         self.a.box(x0,(tp + 4),bw,(bh + 6),18,1140850688)
         self.a.box(x0,tp,bw,bh,18,-1817)
         self.a.edge(x0,tp,bw,bh,18,-868018,2)
-        if (done == ""):
+        if self.wait:
+            ph = self.p.para(python_internal_ArrayImpl._get(self.vs, self.i).t,0,0,(bw - 32),21,-14016707,True,0,False)
+            self.p.para(python_internal_ArrayImpl._get(self.vs, self.i).t,(x0 + 16),(tp + ((((bh - ph)) / 2))),(bw - 32),21,-14016707,True,0,True)
+        elif (len(l) == 0):
             self.p.para(self.a.T("Tap the words in the right order…"),(x0 + 16),((tp + ((bh / 2))) - 12),(bw - 32),17,-6647890,False,0,True)
         else:
-            ph = self.p.para(done,0,0,(bw - 32),21,-14016707,True,0,False)
-            self.p.para(done,(x0 + 16),(tp + ((((bh - ph)) / 2))),(bw - 32),21,-14016707,True,0,True)
+            oy = (tp + ((((bh - fh)) / 2)))
+            sx = None
+            if (self.shake > 0):
+                v = (self.shake * 50)
+                sx = (((Math.NaN if (((v == Math.POSITIVE_INFINITY) or ((v == Math.NEGATIVE_INFINITY)))) else python_lib_Math.sin(v))) * 4)
+            else:
+                sx = 0.0
+            def _hx_local_2(k,x,y,ww):
+                bad = ((len(_gthis.red) > k) and (_gthis.red[k] if k >= 0 and k < len(_gthis.red) else None))
+                if bad:
+                    _gthis.a.box((((x0 + 13) + x) + sx),((oy + y) + 2),(ww + 6),30,8,-608084)
+                _gthis.a.txt((l[k] if k >= 0 and k < len(l) else None),((((x0 + 16) + x) + ((ww / 2))) + ((sx if bad else 0))),((oy + y) + 17),21,(-4179669 if bad else -14016707),True)
+                def _hx_local_1():
+                    _gthis.back1(k)
+                _gthis.a.spot(((x0 + 12) + x),(oy + y),(ww + 8),34,_hx_local_1)
+            self.flow(l,(bw - 32),_hx_local_2)
         if (self.verdict != ""):
             self.a.txt(self.verdict,(w / 2),((tp + bh) + 22),17,-868018,True,0,(w - 30))
         y0 = ((tp + bh) + 42)
@@ -20548,23 +20587,27 @@ class kg_VerseB(kg_Puzzle):
                 self.p.save()
                 if t.used:
                     self.p.alpha(.22)
-                if (t.bad > 0):
-                    v = (t.bad * 50)
-                    self.p.move((((Math.NaN if (((v == Math.POSITIVE_INFINITY) or ((v == Math.NEGATIVE_INFINITY)))) else python_lib_Math.sin(v))) * 5),0)
                 d = self.a.pressed(x,y,t.ww,hh)
                 self.a.box(x,(y + 3),t.ww,hh,11,1073741824)
-                self.a.box(x,(y + ((2 if d else 0))),t.ww,hh,11,(-608084 if ((t.bad > 0)) else -922885))
+                self.a.box(x,(y + ((2 if d else 0))),t.ww,hh,11,-922885)
                 self.a.txt(t.w,(x + ((t.ww / 2))),((y + ((hh / 2))) + ((2 if d else 0))),sz,-12901272,True)
                 self.p.restore()
                 if (not t.used):
-                    def _hx_local_7(ix):
-                        def _hx_local_6():
+                    def _hx_local_9(ix):
+                        def _hx_local_8():
                             _gthis.tap((ix[0] if 0 < len(ix) else None))
-                        return _hx_local_6
-                    self.a.spot(x,y,t.ww,hh,_hx_local_7(ix))
+                        return _hx_local_8
+                    self.a.spot(x,y,t.ww,hh,_hx_local_9(ix))
             k = j
-        if (((self.race is None) and ((len(self.got) == 0))) and (not self.wait)):
-            def _hx_local_8():
+        if (self.wait or self.ended):
+            return
+        by = ((h - self.a.bottom) - 54)
+        if (len(self.got) > 0):
+            def _hx_local_10():
+                _gthis.back1((len(_gthis.got) - 1))
+            self.a.btn(("↶ " + HxOverrides.stringOrNull(self.a.T("Undo"))),((w / 2) - 75),by,150,42,_hx_local_10,False)
+        elif (self.race is None):
+            def _hx_local_11():
                 _g = 0
                 _g1 = len(_gthis.tiles)
                 while (_g < _g1):
@@ -20574,50 +20617,119 @@ class kg_VerseB(kg_Puzzle):
                         _gthis.hinted = True
                         _gthis.tap(z)
                         return
-            self.a.btn(("💡 " + HxOverrides.stringOrNull(self.a.T("Show first word"))),((w / 2) - 110),((h - self.a.bottom) - 54),220,42,_hx_local_8,False)
+            self.a.btn(("💡 " + HxOverrides.stringOrNull(self.a.T("Show first word"))),((w / 2) - 110),by,220,42,_hx_local_11,False)
+
+    def back1(self,k):
+        if (((self.wait or self.ended) or ((k < 0))) or ((k >= len(self.got)))):
+            return
+        python_internal_ArrayImpl._get(self.tiles, (self.got[k] if k >= 0 and k < len(self.got) else None)).used = False
+        _this = self.got
+        pos = k
+        if (pos < 0):
+            pos = (len(_this) + pos)
+        if (pos < 0):
+            pos = 0
+        res = _this[pos:(pos + 1)]
+        del _this[pos:(pos + 1)]
+        self.red = []
+        self.verdict = ""
+        self.a.sound("tap")
+        self.a.touch()
 
     def tap(self,k):
-        _gthis = self
-        if ((self.wait or self.ended) or (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).used):
+        if (((self.wait or self.ended) or (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).used) or ((len(self.got) >= len(self.words)))):
             return
-        if ((self.tiles[k] if k >= 0 and k < len(self.tiles) else None).w == python_internal_ArrayImpl._get(self.words, len(self.got))):
-            (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).used = True
-            _this = self.got
-            _this.append(k)
-            self.a.sound("step")
-            if (len(self.got) == len(self.words)):
-                self.a.sound("good")
-                self.wait = True
-                self.verdict = ("⭐ " + HxOverrides.stringOrNull(self.a.T("Well done!")))
-                if (not self.hinted):
-                    _hx_local_0 = self
-                    _hx_local_1 = _hx_local_0.score
-                    _hx_local_0.score = (_hx_local_1 + 1)
-                    _hx_local_1
-                def _hx_local_3():
-                    _gthis.i = (_gthis.i + 1)
-                    if (_gthis.i >= len(_gthis.vs)):
-                        _gthis.end()
-                    else:
-                        _gthis.round()
-                self.a.after(1.3,_hx_local_3)
-        else:
-            _hx_local_4 = self
-            _hx_local_5 = _hx_local_4.miss
-            _hx_local_4.miss = (_hx_local_5 + 1)
-            _hx_local_5
-            (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).bad = .5
-            self.a.sound("miss",.7)
-            if (self.race is not None):
-                _hx_local_6 = self
-                _hx_local_7 = _hx_local_6.extra
-                _hx_local_6.extra = (_hx_local_7 + 2)
-                _hx_local_6.extra
+        (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).used = True
+        _this = self.got
+        _this.append(k)
+        self.red = []
+        self.verdict = ""
+        self.a.sound("step")
+        if (len(self.got) == len(self.words)):
+            self.look()
+        self.a.touch()
+
+    def look(self):
+        _gthis = self
+        n = len(self.words)
+        _g = []
+        _g1 = 0
+        _g2 = self.got
+        while (_g1 < len(_g2)):
+            k = (_g2[_g1] if _g1 >= 0 and _g1 < len(_g2) else None)
+            _g1 = (_g1 + 1)
+            x = (self.tiles[k] if k >= 0 and k < len(self.tiles) else None).w
+            _g.append(x)
+        g = _g
+        _g = []
+        _g1 = 0
+        _g2 = (n + 1)
+        while (_g1 < _g2):
+            x = _g1
+            _g1 = (_g1 + 1)
+            _g3 = []
+            _g4 = 0
+            _g5 = (n + 1)
+            while (_g4 < _g5):
+                y = _g4
+                _g4 = (_g4 + 1)
+                _g3.append(0)
+            _g.append(_g3)
+        L = _g
+        x = (n - 1)
+        while (x >= 0):
+            y = (n - 1)
+            while (y >= 0):
+                python_internal_ArrayImpl._set((L[x] if x >= 0 and x < len(L) else None), y, ((python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(L, (x + 1)), (y + 1)) + 1) if (((g[x] if x >= 0 and x < len(g) else None) == (self.words[y] if y >= 0 and y < len(self.words) else None))) else (python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(L, (x + 1)), y) if ((python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(L, (x + 1)), y) > python_internal_ArrayImpl._get((L[x] if x >= 0 and x < len(L) else None), (y + 1)))) else python_internal_ArrayImpl._get((L[x] if x >= 0 and x < len(L) else None), (y + 1)))))
+                y = (y - 1)
+            x = (x - 1)
+        if (python_internal_ArrayImpl._get((L[0] if 0 < len(L) else None), 0) == n):
+            self.a.sound("good")
+            self.wait = True
+            self.verdict = ("⭐ " + HxOverrides.stringOrNull(self.a.T("Well done!")))
+            if (not self.hinted):
+                _hx_local_3 = self
+                _hx_local_4 = _hx_local_3.score
+                _hx_local_3.score = (_hx_local_4 + 1)
+                _hx_local_4
+            def _hx_local_6():
+                _gthis.i = (_gthis.i + 1)
+                if (_gthis.i >= len(_gthis.vs)):
+                    _gthis.end()
+                else:
+                    _gthis.round()
+            self.a.after(2.2,_hx_local_6)
+            return
+        _g = []
+        _g1 = 0
+        _g2 = n
+        while (_g1 < _g2):
+            _ = _g1
+            _g1 = (_g1 + 1)
+            _g.append(True)
+        self.red = _g
+        u = 0
+        v = 0
+        while ((u < n) and ((v < n))):
+            if ((g[u] if u >= 0 and u < len(g) else None) == (self.words[v] if v >= 0 and v < len(self.words) else None)):
+                python_internal_ArrayImpl._set(self.red, u, False)
+                u = (u + 1)
+                v = (v + 1)
+            elif (python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(L, (u + 1)), v) >= python_internal_ArrayImpl._get((L[u] if u >= 0 and u < len(L) else None), (v + 1))):
+                u = (u + 1)
             else:
-                _hx_local_8 = self
-                _hx_local_9 = _hx_local_8.extra
-                _hx_local_8.extra = (_hx_local_9 + 1)
-                _hx_local_8.extra
+                v = (v + 1)
+        _hx_local_11 = self
+        _hx_local_12 = _hx_local_11.miss
+        _hx_local_11.miss = (_hx_local_12 + 1)
+        _hx_local_12
+        _hx_local_13 = self
+        _hx_local_14 = _hx_local_13.extra
+        _hx_local_13.extra = (_hx_local_14 + (4 if ((self.race is not None)) else 2))
+        _hx_local_13.extra
+        self.shake = .5
+        self.verdict = self.a.T("Try again")
+        self.a.sound("miss",.7)
 
     def end(self):
         self.i = (len(self.vs) - 1)
@@ -20646,6 +20758,70 @@ class kg_VerseB(kg_Puzzle):
         self.finish(tmp1,tmp,tmp2)
 
     @staticmethod
+    def bare(w):
+        x = 0
+        y = len(w)
+        while True:
+            tmp = None
+            if (x < y):
+                _this = kg_VerseB.MARKS
+                _hx_str = ("" if (((x < 0) or ((x >= len(w))))) else w[x])
+                startIndex = None
+                tmp = ((((_this.find(_hx_str) if ((startIndex is None)) else HxString.indexOfImpl(_this,_hx_str,startIndex))) >= 0) or (((("" if (((x < 0) or ((x >= len(w))))) else w[x])) == "‘")))
+            else:
+                tmp = False
+            if (not tmp):
+                break
+            x = (x + 1)
+        while True:
+            tmp = None
+            if (y > x):
+                _this = kg_VerseB.MARKS
+                index = (y - 1)
+                _hx_str = ("" if (((index < 0) or ((index >= len(w))))) else w[index])
+                startIndex = None
+                tmp = (((_this.find(_hx_str) if ((startIndex is None)) else HxString.indexOfImpl(_this,_hx_str,startIndex))) >= 0)
+            else:
+                tmp = False
+            if (not tmp):
+                break
+            y = (y - 1)
+        return HxString.substring(w,x,y)
+
+    @staticmethod
+    def small(w):
+        _this = kg_VerseB.KEEP
+        _hx_str = (("," + ("null" if w is None else w)) + ",")
+        startIndex = None
+        if ((((_this.find(_hx_str) if ((startIndex is None)) else HxString.indexOfImpl(_this,_hx_str,startIndex))) >= 0) or (((len(w) > 1) and ((w.upper() == w))))):
+            return w
+        c = ("" if ((0 >= len(w))) else w[0])
+        return (HxOverrides.stringOrNull((("i" if ((c == "İ")) else c.lower()))) + HxOverrides.stringOrNull(HxString.substr(w,1,None)))
+
+    @staticmethod
+    def parts(a,t):
+        _g = []
+        _g1 = 0
+        _g2 = kg_Bank.split(a,t)
+        while (_g1 < len(_g2)):
+            w = (_g2[_g1] if _g1 >= 0 and _g1 < len(_g2) else None)
+            _g1 = (_g1 + 1)
+            x = kg_VerseB.bare(w)
+            _g.append(x)
+        o = _g
+        _g = []
+        _g1 = 0
+        while (_g1 < len(o)):
+            w = (o[_g1] if _g1 >= 0 and _g1 < len(o) else None)
+            _g1 = (_g1 + 1)
+            if (w != ""):
+                _g.append(w)
+        o = _g
+        if ((a.level != "easy") and ((len(o) > 0))):
+            python_internal_ArrayImpl._set(o, 0, kg_VerseB.small((o[0] if 0 < len(o) else None)))
+        return o
+
+    @staticmethod
     def all(a):
         l = Reflect.field(kg_Bank.extra(a),"verses")
         _g = []
@@ -20654,7 +20830,7 @@ class kg_VerseB(kg_Puzzle):
             v = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
             _g1 = (_g1 + 1)
             t = a.T(Reflect.field(v,"t"))
-            x = _hx_AnonObject({'t': t, 'ref': a.ref(Reflect.field(v,"ref")), 'n': len(kg_Bank.split(a,t))})
+            x = _hx_AnonObject({'t': t, 'ref': a.ref(Reflect.field(v,"ref")), 'n': len(kg_VerseB.parts(a,t))})
             _g.append(x)
         return _g
 
@@ -20665,12 +20841,14 @@ class kg_VerseB(kg_Puzzle):
         _hx_o.words = None
         _hx_o.tiles = None
         _hx_o.got = None
+        _hx_o.red = None
         _hx_o.score = None
         _hx_o.miss = None
         _hx_o.wait = None
         _hx_o.verdict = None
         _hx_o.R = None
         _hx_o.hinted = None
+        _hx_o.shake = None
 kg_VerseB._hx_class = kg_VerseB
 
 
@@ -36303,6 +36481,8 @@ kg_Net.POST = "/wp-admin/admin-ajax.php"
 kg_Net.FILES = "/wp-content/uploads/kjt-mp/"
 kg_Seek.COL = [-801464, -7614065, -6631179, -3557646, -19846, -8399159, -4726657, -743770, -5781505, -11398, -2506080, -6298695]
 kg_Cross.K = 100
+kg_VerseB.KEEP = ",God,Lord,I,Gott,Ehre,Κύριος,Dios,Jehová,Dieu,L’Éternel,Бог,Господь,Господ,Deus,Gij,Bóg,Pan,Allah,Akulah,Firman-Mu,Gud,Bwana,Mungu,Dumnezeu,Tanrı,Rab,Rab'be,Rab'bin,Rab'de,"
+kg_VerseB.MARKS = ".,;:!?·…“”„«»‹›\"()[]—–،؛؟۔।。，；：！？、"
 kg_WhoAmI.N = 8
 def _hx_init_kg_Texts_about():
     def _hx_local_0():

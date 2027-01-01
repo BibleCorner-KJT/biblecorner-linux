@@ -12,12 +12,14 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 4830
-  versionName: "4.83"
+  versionCode: 4840
+  versionName: "4.84"
 resourcesAreCompressed: false
 sharedLibrary: false
 sparseResources: false
 doNotCompress:
+- wav
+- mp3
 - resources.arsc
 - png
 - META-INF/MANIFEST.MF

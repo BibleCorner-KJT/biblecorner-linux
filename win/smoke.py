@@ -64,6 +64,9 @@ def go(App):
         try:
             a = w.audio; log('audio has', [x for x in dir(a) if not x.startswith('_')][:60])
         except Exception: log('audio', traceback.format_exc()[-300:])
+        try:
+            from kjt import native; log('game sounds', native.sound_test())
+        except Exception: log('game sounds', traceback.format_exc()[-400:])
         try:   # the sound: an MP3 is read and played to its end (the test machine has no loudspeaker)
             from gi.repository import Gst
             f = os.environ.get('SMOKE_MP3')

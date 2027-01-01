@@ -13,7 +13,7 @@ from .study import STUDY, COLORS
 from .richtext import verse_link
 
 APP_ID = 'today.knowingjesus.KJT'
-VERSION = '4.83'
+VERSION = '4.84'
 # 4.61: the full name with its trademark sign; the isolate marks keep the sign at the end of the name in Arabic too
 NAME, NAME_TM = 'KJT Bible Corner', '\u2066KJT Bible Corner\u2122\u2069'
 
@@ -659,6 +659,8 @@ class Window(Adw.ApplicationWindow):
             from .mac import window_buttons; window_buttons()
         # 4.49: everything at once, with no restart: the bottom bar, the player and every page are made again
         GLib.timeout_add(120, self.rebuild)
+        from .trans import first
+        first(self)
 
     def rebuild(self):
         cur = self.stack.get_visible_child_name() or 'bible'
@@ -1051,6 +1053,8 @@ class App(Adw.Application):
             self.show_window(); return
         w = self.props.active_window or (ws[0] if ws else None) or Window(self)
         w.present()
+        from .trans import first
+        first(w)
 
     # 2.42: running in the background, asked of the desktop (the Background portal) instead of an icon in the tray
     def ask_background(self, done=None):

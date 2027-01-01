@@ -148,7 +148,8 @@ class SettingsPage(Gtk.Box):
             card.append(Gtk.Label(label=_('The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT.'), xalign=0, wrap=True, selectable=True, can_focus=False))
             card.append(Gtk.Label(label=_('The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon.'), xalign=0, wrap=True, css_classes=['dim-label']))
             row = Adw.PreferencesRow(activatable=False); row.set_child(card); g.add(row)
-            for lab, fn in ((_('Website') + ': knowingjesus.today', lambda *_a: Gtk.Application.get_default().open_uri('https://knowingjesus.today/')),
+            from . import trans
+            for lab, fn in (*(((_('About this translation'), lambda *_a: trans.about(self.win)),) if trans.on() else ()), (_('Website') + ': knowingjesus.today', lambda *_a: Gtk.Application.get_default().open_uri('https://knowingjesus.today/')),
                             (_('Free and open source'), lambda *_a: Gtk.Application.get_default().open_uri('https://github.com/BibleCorner-KJT/biblecorner-linux')),
                             (_('Licence and credits'), lambda *_a: Gtk.Application.get_default().about())):
                 r = Adw.ActionRow(title=lab, activatable=True); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); r.connect('activated', fn); g.add(r)
@@ -173,7 +174,11 @@ class SettingsPage(Gtk.Box):
                 DL.start(need)
             self.win.language_changed()
         dd.connect('activated', lambda *_a: lang_grid(self.win, changed))
-        g.add(dd); self.add(g)
+        g.add(dd)
+        from . import trans
+        if trans.on():   # 4.84
+            r = Adw.ActionRow(title=_('About this translation'), activatable=True); r.add_prefix(Gtk.Image(icon_name='help-about-symbolic')); r.add_suffix(Gtk.Image(icon_name='go-next-symbolic')); r.connect('activated', lambda *_a: trans.about(self.win)); g.add(r)
+        self.add(g)
         # 2.24: accounts and avatar (in Study Journey, where the account is)
         self._sec = 'account'
         g = Adw.PreferencesGroup(title=_('Accounts on this computer'))

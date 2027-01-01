@@ -119,6 +119,7 @@ final class SettingsPage implements Main.Page {
         }
         c.addView(K.para(m, "The language of Today with God, the Bible Dictionary and the prayers. Your Bibles can be in any language.", 13, K.dim()));
         c.addView(K.pill(m, T.t("Change the language, or keep more on the phone"), false, new View.OnClickListener() { public void onClick(View v) { m.show("downloads", true); } }));
+        if (Trans.on()) c.addView(K.pill(m, "ℹ️ " + T.t("About this translation"), false, new View.OnClickListener() { public void onClick(View v) { Trans.about(m); } }));
         break; }
         case "reading": {
         c = K.cardIn(m, box);
@@ -179,6 +180,7 @@ final class SettingsPage implements Main.Page {
         LinearLayout nm = new LinearLayout(m); nm.setOrientation(LinearLayout.VERTICAL);
         nm.addView(K.text(m, K.NAME_TM, 18, K.fg(), true)); nm.addView(K.text(m, "\u2066" + Main.VER + "\u2069", 14, K.dim(), false)); nm.addView(K.text(m, T.t("by Knowing Jesus Today"), 14, K.dim(), false));
         top.addView(nm, new LinearLayout.LayoutParams(0, -2, 1)); c.addView(top);
+        if (Trans.on()) c.addView(K.pill(m, "ℹ️ " + T.t("About this translation"), false, new View.OnClickListener() { public void onClick(View v) { Trans.about(m); } }));
         int g = Genuine.check(m);
         TextView gt = K.text(m, g == Genuine.YES ? "✓ " + T.t("Genuine: signed by the KJT team") : g == Genuine.NO ? "⚠ " + T.t("Warning: this copy is not signed by the KJT team. Get the real app from knowingjesus.today.")
             : T.t("The signature could not be read on this phone. This does not mean that the app is false."), 15, g == Genuine.YES ? (K.dark() ? 0xff7fd19b : 0xff1b7a3d) : g == Genuine.NO ? (K.dark() ? 0xffff9d94 : 0xffb3261e) : K.dim(), g != Genuine.UNKNOWN);
