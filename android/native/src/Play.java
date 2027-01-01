@@ -74,7 +74,7 @@ final class Play extends View implements kg.Pen, Choreographer.FrameCallback {
     @Override public void doFrame(long ns) {
         if (!alive || app == null) return; Choreographer.getInstance().postFrameCallback(this);
         double dt = last == 0 ? 1 / 60.0 : Math.min(.1, (ns - last) / 1e9); if (last != 0 && dt < .0125) return; last = ns;
-        if (app.tick(dt)) invalidate();
+        try { if (app.tick(dt)) invalidate(); } catch (Throwable t) { android.util.Log.e("KJT", "tick", t); }
     }
 
     @Override protected void onDraw(Canvas canvas) {

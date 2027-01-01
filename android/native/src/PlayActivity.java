@@ -44,7 +44,8 @@ public class PlayActivity extends Activity implements Play.Host {
         }
         play.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
             if (game && android.os.Build.VERSION.SDK_INT >= 28) { android.view.DisplayCutout c = i.getDisplayCutout(); play.it = c == null ? 0 : c.getSafeInsetTop(); play.ib = c == null ? 0 : c.getSafeInsetBottom(); play.setPadding(0, 0, 0, 0); play.fit(); } return i; } });
-        if (!play.open(id, arg)) finish();
+        boolean ok = false; try { ok = play.open(id, arg); } catch (Throwable e) { android.util.Log.e("KJT", "open " + id, e); android.widget.Toast.makeText(this, Play.word("Something went wrong loading this game. Press New game to try again."), android.widget.Toast.LENGTH_LONG).show(); }
+        if (!ok) { play.app = null; finish(); }
     }
 
     void full() {
