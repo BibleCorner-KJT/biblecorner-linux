@@ -15,8 +15,8 @@ for A in arm64 x86_64; do
   P=$([ $A = arm64 ] && echo osx-arm64 || echo osx-64); E=$W/env-$A; R=$RES/runtime-$A; mkdir -p "$R"
   "$MM" create -y -q -p "$E" --platform $P -c conda-forge --override-channels $PK
   ls "$E"/conda-meta/*.json | sed 's#.*/##;s#\.json$##' > "$W/packages-$A.txt"; grep -E "^(gtk4|libadwaita|python-3|gstreamer)" "$W/packages-$A.txt"
-  # what joins Python to the Mac (its windows, its WebKit, its location): the makers' own files, good for both kinds of Mac
-  for n in pyobjc-core pyobjc-framework-Cocoa pyobjc-framework-WebKit pyobjc-framework-CoreLocation; do
+  # what joins Python to the Mac (its windows, its location): the makers' own files, good for both kinds of Mac
+  for n in pyobjc-core pyobjc-framework-Cocoa pyobjc-framework-CoreLocation; do
     python3 -m pip download -q --no-deps --only-binary :all: --python-version $PY --implementation cp --platform macosx_10_13_universal2 --platform macosx_10_9_universal2 --platform macosx_11_0_universal2 -d "$W/wheels" "$n==12.0"
   done
   for w in "$W"/wheels/*.whl; do unzip -qo "$w" -d "$E/lib/python$PY/site-packages"; done

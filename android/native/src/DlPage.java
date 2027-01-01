@@ -188,9 +188,6 @@ final class DlPage implements Main.Page {
         section("fathers", "☦", T.t("The Church Fathers"), T.t("Writings and commentary"), false, new Fill() { public void fill(LinearLayout in) {
             item(in, "The Church Fathers: writings and commentary", "library", new Runnable() { public void run() { Dl.start(new ArrayList<String>(), null, false, true); } });
         } });
-        section("games", "🎲", T.t("Good Fun games"), T.t("Kept when opened once with the internet"), false, new Fill() { public void fill(LinearLayout in) {
-            in.addView(K.row(m, "Open Good Fun", "Open the games once with the internet: they are then kept and play without it.", new View.OnClickListener() { public void onClick(View v) { m.show("fun", true); } }));
-        } });
         android.widget.Button all = K.button(m, T.t("Bring everything up to date"), true);
         all.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Dl.start(have.isEmpty() ? one(K.defaultBible(K.lang())) : have, langs(), true, true); } });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); K.margins(lp, K.dp(16), K.dp(20), K.dp(16), 0); box.addView(all, lp);

@@ -36,15 +36,20 @@ final class FunPage implements Main.Page {
         this.m = m;
         box = new LinearLayout(m); box.setOrientation(LinearLayout.VERTICAL); box.setPaddingRelative(K.dp(12), K.dp(10), K.dp(12), K.dp(40));
         root = m.scrollPage(m.bar(m.barTitle(T.t("Good Fun"))), box);
-        fill();
+        Old.move(m); fill();
     }
 
     public View view() { return root; }
     public boolean back() { return false; }
-    public void show() {}
+    public void show() { if (!sign().equals(shown)) { box.removeAllViews(); fill(); } }
+    String shown = "";
+    String sign() { StringBuilder b = new StringBuilder(K.lang()); for (String[][] g : GROUPS) for (int i = 1; i < g.length; i++) b.append(medal(g[i][0])); return b.toString(); }
+    int medal(String id) { try { return Math.max(0, Math.min(3, Integer.parseInt(Play.kept(m).getString("trophy." + id, "0")))); } catch (Throwable t) { return 0; } }
 
     void fill() {
-        TextView intro = K.para(m, "Bible games for the whole family. Each game opens full screen; open the games once with the internet and they play without it.", 14, K.dim());
+        shown = sign(); int[] n = new int[4]; for (String[][] g : GROUPS) for (int i = 1; i < g.length; i++) n[medal(g[i][0])]++;
+        box.addView(K.text(m, "🏆 " + T.t("My trophies:") + "  🥇 " + n[3] + "  🥈 " + n[2] + "  🥉 " + n[1], 16, K.fg(), true));
+        TextView intro = K.para(m, "Bible games for the whole family. They all work without the internet; only playing with a friend online needs it.", 14, K.dim());
         box.addView(intro);
         int cols = m.getResources().getDisplayMetrics().widthPixels > K.dp(560) ? 3 : 2;
         for (String[][] g : GROUPS) {
@@ -55,17 +60,14 @@ final class FunPage implements Main.Page {
                 LinearLayout c = new LinearLayout(m); c.setOrientation(LinearLayout.VERTICAL); c.setPaddingRelative(K.dp(12), K.dp(12), K.dp(12), K.dp(12));
                 c.setBackground(K.round(K.card(), 14)); c.setElevation(K.dp(1.5f));
                 c.addView(K.text(m, x[1], 28, K.fg(), false));
-                c.addView(K.text(m, x[2], 15, K.fg(), true));
+                c.addView(K.text(m, Play.word(x[2]) + (medal(x[0]) > 0 ? "  " + new String[]{"", "🥉", "🥈", "🥇"}[medal(x[0])] : ""), 15, K.fg(), true));
                 TextView s = K.text(m, x[3], 12.5f, K.dim(), false); s.setMaxLines(2); c.addView(s);
                 c.setForeground(m.getDrawable(android.R.drawable.list_selector_background));
-                c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (x[0].equals("measures")) { PageActivity.open(m, PageActivity.MEASURES_KIDS); return; } GameActivity.open(m, GameActivity.game(x[0])); } });
+                c.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PlayActivity.open(m, x[0].equals("measures") ? "measures-kids" : x[0], ""); } });
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
                 lp.width = 0; K.margins(lp, K.dp(5), K.dp(5), K.dp(5), K.dp(5)); grid.addView(c, lp);
             }
             box.addView(grid);
         }
-        TextView all = K.text(m, T.t("All games, and playing with friends online  →"), 15, K.accent(), true); all.setPaddingRelative(K.dp(4), K.dp(18), 0, 0); all.setGravity(Gravity.START);
-        all.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { GameActivity.open(m, GameActivity.game("")); } });
-        box.addView(all);
     }
 }

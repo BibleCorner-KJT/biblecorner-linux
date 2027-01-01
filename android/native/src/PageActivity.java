@@ -1,7 +1,6 @@
 /* Copyright (C) 2026 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE. */
 package today.knowingjesus.biblecorner;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -20,10 +19,6 @@ import android.text.style.ClickableSpan;
 import android.text.style.URLSpan;
 import android.view.Gravity;
 import android.view.View;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -34,20 +29,14 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** 4.4 · a page, inside the app: an article or page of the website is read in the app's own reader (from the website's
-    content, without its menus); any other web page opens here too, with "Open in the browser" if you want it. */
+    content, without its menus); any other web page opens in the phone's browser. */
 public class PageActivity extends Activity {
-    FrameLayout body; TextView title; WebView web; String url;
+    FrameLayout body; TextView title; String url;
 
-    /** 4.27: the Living Atlas of the Levant, kept inside the app (works with no internet) */
-    static final String ATLAS = "file:///android_asset/atlas/levant-atlas.html";
-    /** 4.37: The alphabet of the Bible lands (the website's section, with "write your name"), kept inside the app too */
-    static final String ALPHABET = "file:///android_asset/alphabet/alphabet.html";
-    /** 4.43: Measures and money in the Bible (History & Meaning), and How big? How long? How heavy? for children */
-    static final String MEASURES = "file:///android_asset/measures/measures.html";
-    static final String MEASURES_KIDS = "file:///android_asset/measures/measures.html#kids=1";
-    static boolean local(String u) { return ATLAS.equals(u) || ALPHABET.equals(u) || (u != null && u.startsWith(MEASURES)); }
+    static void open(Activity from, String url) { if (!ours(Uri.parse(url))) { web(from, url); return; } Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
 
-    static void open(Activity from, String url) { Intent i = new Intent(from, PageActivity.class); i.setData(Uri.parse(url)); from.startActivity(i); }
+    /** another website opens in the phone's own browser (4.81: no web page is shown inside the app) */
+    static void web(Activity from, String url) { try { Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)); i.setSelector(new Intent(Intent.ACTION_VIEW, Uri.parse("http:")).addCategory(Intent.CATEGORY_BROWSABLE)); from.startActivity(i);   // the browser itself, never this app again } catch (Throwable t) { K.toast("No browser was found on this phone"); } }
 
     static boolean ours(Uri u) { String h = u.getHost() == null ? "" : u.getHost(); return h.endsWith("biblecorner.com") || h.endsWith("knowingjesus.today"); }
 
@@ -65,15 +54,12 @@ public class PageActivity extends Activity {
         bar.addView(close, new LinearLayout.LayoutParams(-2, K.dp(56)));
         title = K.text(this, "", 17, 0xffffffff, true); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END); bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         TextView out = K.text(this, "⤴", 22, 0xfff3c548, true); out.setPaddingRelative(K.dp(12), 0, K.dp(12), 0); out.setGravity(Gravity.CENTER); out.setContentDescription(T.t("Open in the browser"));
-        out.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(web != null && web.getUrl() != null ? web.getUrl() : url))); } catch (Throwable t) {} } });
+        out.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { web(PageActivity.this, url); } });
         bar.addView(out, new LinearLayout.LayoutParams(-2, K.dp(56)));
         root.addView(bar);
         body = new FrameLayout(this); root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         url = getIntent().getData() != null ? getIntent().getData().toString() : Net.site();
-        if (url.equals(ATLAS)) { out.setVisibility(View.GONE); title.setText(T.t("Living Atlas")); webPage(url); return; }
-        if (url.equals(ALPHABET)) { out.setVisibility(View.GONE); title.setText(T.t("The alphabet of the Bible lands")); webPage(url); return; }
-        if (url.startsWith(MEASURES)) { out.setVisibility(View.GONE); title.setText(T.t(url.contains("kids=1") ? "How big? How long? How heavy?" : "Measures and money in the Bible")); webPage(url); return; }
         Uri u = Uri.parse(url);
         if (ours(u)) article(u); else webPage(url);
     }
@@ -139,25 +125,5 @@ public class PageActivity extends Activity {
         open(this, u.toString());
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    void webPage(String u) {
-        body.removeAllViews();
-        web = new WebView(this);
-        WebSettings ws = web.getSettings(); ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true);
-        web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                Uri x = r.getUrl(); String sc = x.getScheme() == null ? "" : x.getScheme();
-                if (!sc.startsWith("http")) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
-                if (local(url)) { try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Throwable t) {} return true; }
-                return false;
-            }
-            @Override public void onPageFinished(WebView v, String s) { v.evaluateJavascript(K.crossJs(PageActivity.this), null); if (v.getTitle() != null && !local(url)) title.setText(v.getTitle()); }
-        });
-        body.addView(web);
-        if (!local(u)) title.setText(Uri.parse(u).getHost());
-        web.loadUrl(local(u) ? u + "#lang=" + K.lang() + (K.dark() ? "&dark=1" : "") : u);
-    }
-
-    @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
-    @Override protected void onDestroy() { if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
+    void webPage(String u) { web(this, u); finish(); }
 }

@@ -136,11 +136,11 @@ final class MorePage implements Main.Page {
         else if (a.startsWith("m.openWeb(")) m.openWeb(a.replaceAll("^m.openWeb\\(\"|\"\\)$", ""));
         else if (a.startsWith("update")) update();
         else if (a.equals("audio()")) DlPage.audio(m);   // 4.48
-        else if (a.equals("atlas()")) PageActivity.open(m, PageActivity.ATLAS);
-        else if (a.equals("alphabet()")) PageActivity.open(m, PageActivity.ALPHABET);
-        else if (a.equals("measures()")) PageActivity.open(m, PageActivity.MEASURES);
+        else if (a.equals("atlas()")) PlayActivity.open(m, "atlas", "");
+        else if (a.equals("alphabet()")) PlayActivity.open(m, "alphabet", "");
+        else if (a.equals("measures()")) PlayActivity.open(m, "measures", "");
         else if (a.equals("nav()")) m.arrangeNav();   // 4.27: the Living Atlas, kept in the app
-        else if (a.startsWith("tools(")) GameActivity.tools(m, a.substring(6, a.length() - 1));
+        else if (a.startsWith("tools(")) PlayActivity.open(m, "helps", a.substring(6, a.length() - 1));
         else PageActivity.open(m, Net.site());
     }
 

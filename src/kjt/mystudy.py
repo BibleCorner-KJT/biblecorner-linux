@@ -630,18 +630,18 @@ class StudyPage(Gtk.Box):
         key = Adw.PasswordEntryRow(title=_('Your study key  (KJT-XXXX-XXXX-XXXX-XXXX)'))
         lbl_shorten(key)
         kl = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); kl.add_css_class('boxed-list'); kl.append(key); kb.append(kl)
-        kb.append(wlink(NET_SITE() + '/my-kjt/', _('Lost your study key? Get a new one on the website')))
+        kb.append(tlink(_('Lost your study key?'), lambda: (d.close(), self.lost('key'))))
         stack.append(kb)
         # name and password
         pb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         lg = Adw.EntryRow(title=_('Name or e-mail')); pw = Adw.PasswordEntryRow(title=_('Password'))
         lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list'); lb.append(lg); lb.append(pw); pb.append(lb)
-        pb.append(wlink(NET_SITE() + '/wp-login.php?action=lostpassword', _('Forgot your password?')))
+        pb.append(tlink(_('Forgot your password?'), lambda: (d.close(), self.lost('pw'))))
         stack.append(pb)
         box.append(stack)
-        box.append(wlink(NET_SITE() + '/my-kjt/', _('No study yet? Make one on the website (a study key needs no e-mail)')))
+        box.append(tlink(_('No study key yet? Create one: no email, no password.'), lambda: (d.close(), self.new_study())))
         d.set_extra_child(box)
-        d.add_response('cancel', 'Cancel'); d.add_response('go', 'Sign in'); d.set_response_appearance('go', Adw.ResponseAppearance.SUGGESTED)
+        d.add_response('cancel', _('Cancel')); d.add_response('go', _('Sign in')); d.set_response_appearance('go', Adw.ResponseAppearance.SUGGESTED)
         d.set_default_response('go'); d.set_close_response('cancel')
         def mode():
             return 'key' if t_key.get_active() else 'pw'
@@ -684,9 +684,56 @@ class StudyPage(Gtk.Box):
         switch()
         d.present(self.win)
 
+    def lost(self, what):
+        """4.81: a lost key or a forgotten password, asked for here; a link comes by e-mail"""
+        k = what == 'key'
+        d = Adw.AlertDialog(heading=_('Lost your study key?') if k else _('Forgot your password?'), body=_('If you added a recovery e-mail, write it here: a link for a new key will come to it. Your study stays as it is.') if k else _('Write your name or your e-mail: a link to choose a new password will come by e-mail.'))
+        e = Adw.EntryRow(title=_('Your email') if k else _('Name or e-mail')); lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list'); lb.append(e); d.set_extra_child(lb)
+        d.add_response('cancel', _('Cancel')); d.add_response('go', _('Send')); d.set_response_appearance('go', Adw.ResponseAppearance.SUGGESTED); d.set_default_response('go'); d.set_close_response('cancel')
+        def resp(_d, r):
+            who = e.get_text().strip()
+            if r != 'go' or not who:
+                return
+            def fin(x):
+                self.say(_('If it was found, an e-mail is on its way. Look in the spam folder too.') if isinstance(x, dict) and x.get('success') else self.why(x))
+            run_bg(lambda: NET.ajax('kjtb_app_lost', {'what': what, 'who': who, 'nonce': info(refresh=True).get('nonce_pw', '')}), fin)
+        d.connect('response', resp); d.present(self.win)
+
+    def why(self, x):
+        c = (x.get('data') or {}).get('code') if isinstance(x, dict) and isinstance(x.get('data'), dict) else ''
+        return {'limit': _('Too many tries. Please wait an hour and try again.'), 'closed': _('New study keys cannot be made at the moment. Please try again later.'), 'name': _('Please choose another name.')}.get(c, _('The website could not be reached.'))
+
+    def say(self, text):
+        d = Adw.AlertDialog(body=text); d.add_response('ok', _('OK')); d.present(self.win)
+
+    def new_study(self):
+        """4.81: a study of one's own, made here: no e-mail; its key opens it on every device"""
+        d = Adw.AlertDialog(heading=_('Create my study key'), body=_('Your study, notes and progress follow you on all your devices. No password needed.'))
+        e = Adw.EntryRow(title=_('Your name (optional)')); lb = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE); lb.add_css_class('boxed-list'); lb.append(e); d.set_extra_child(lb)
+        d.add_response('cancel', _('Cancel')); d.add_response('go', _('Create my study key')); d.set_response_appearance('go', Adw.ResponseAppearance.SUGGESTED); d.set_default_response('go'); d.set_close_response('cancel')
+        def fin(x):
+            key = (x.get('data') or {}).get('key') if isinstance(x, dict) and x.get('success') else ''
+            if not key:
+                self.say(self.why(x)); return
+            k = Adw.AlertDialog(heading=_('Your private study key'), body=_('Keep it private: anyone with this key can open your study. A lost key cannot be recovered.'))
+            t = Gtk.Label(label='\u2066' + key + '\u2069', selectable=True, wrap=True, justify=Gtk.Justification.CENTER); t.add_css_class('title-3'); t.add_css_class('monospace'); k.set_extra_child(t)
+            k.add_response('copy', _('Copy')); k.add_response('ok', _('I have kept it')); k.set_response_appearance('ok', Adw.ResponseAppearance.SUGGESTED); k.set_close_response('ok')
+            def go(_d, r):
+                if r == 'copy':
+                    self.win.get_clipboard().set(key); self.win.toast(_('Study key copied.'))
+                def done(res):
+                    if not res.get('ok'):
+                        self.win.toast(_('Signing in did not work. Please try again.')); self.sign_in_dialog('key'); return
+                    from . import accounts as A
+                    self.fill(); self.me = None; self.me_asked = False; run_bg(lambda: A.remember(), lambda _x: self.fill())
+                STUDY.sign_in('', '', done, key=key)
+            k.connect('response', go); k.present(self.win)
+        d.connect('response', lambda _d, r: run_bg(lambda: NET.ajax('kjtb_app_key_new', {'name': e.get_text().strip(), 'nonce': info(refresh=True).get('nonce_pw', '')}), fin) if r == 'go' else None)
+        d.present(self.win)
+
     def sign_out(self):
         d = Adw.AlertDialog(heading=_('Sign out?'), body=_('Your study stays safe in My KJT on the website. This computer forgets it until you sign in again.'))
-        d.add_response('cancel', 'Cancel'); d.add_response('out', 'Sign out'); d.set_response_appearance('out', Adw.ResponseAppearance.DESTRUCTIVE)
+        d.add_response('cancel', _('Cancel')); d.add_response('out', _('Sign out')); d.set_response_appearance('out', Adw.ResponseAppearance.DESTRUCTIVE)
         def resp(_d, res):
             if res == 'out':
                 STUDY.sign_out(lambda: (self.fill(), self.win.toast(_('Signed out'))))
@@ -839,12 +886,10 @@ def NET_SITE():
     return SITE
 
 
-def wlink(uri, text):
-    """2.38: a link whose text goes onto more lines when there is no room (the sign-in window on a phone)"""
-    b = Gtk.LinkButton(uri=uri, label=text)
-    ch = b.get_child()
-    if isinstance(ch, Gtk.Label):
-        ch.set_wrap(True); ch.set_justify(Gtk.Justification.CENTER); ch.set_max_width_chars(40)
+def tlink(text, f):
+    """a small button that looks like a link; its text goes onto more lines when there is no room"""
+    b = Gtk.Button(); b.add_css_class('flat'); ch = Gtk.Label(label=text, wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=40); ch.add_css_class('accent'); b.set_child(ch)
+    b.connect('clicked', lambda *_a: f())
     return b
 
 

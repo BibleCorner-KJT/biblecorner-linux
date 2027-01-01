@@ -6854,7 +6854,7 @@ class kg_Manna(kg_Arcade):
             def _hx_local_6():
                 _gthis.a.shut()
                 _gthis.end()
-            _gthis.a.show("🏜️",_gthis.a.T("There is nothing to gather"),_gthis.a.T("Some people went out on the Sabbath and found nothing (Exodus 16:27). God asks us to trust Him and rest."),[_hx_AnonObject({'t': _gthis.a.T("Rest with my family"), 'f': _hx_local_6, 'main': True})])
+            _gthis.a.show("🏜️",_gthis.a.T("There is nothing to gather"),_gthis.a.T("Some people went out on the Sabbath and found nothing (Exodus 16:27). God asks us to rest."),[_hx_AnonObject({'t': _gthis.a.T("Rest with my family"), 'f': _hx_local_6, 'main': True})])
         self.a.show("🙏",self.a.T("Day 7: The Sabbath"),((HxOverrides.stringOrNull(self.a.T("No manna falls today. God gave a double portion yesterday so that everyone can rest (Exodus 16:26).")) + "\n\n") + HxOverrides.stringOrNull(self.a.T("What will you do?"))),[_hx_AnonObject({'t': ("🙏 " + HxOverrides.stringOrNull(self.a.T("Rest with my family"))), 'f': _hx_local_5, 'main': True}), _hx_AnonObject({'t': self.a.T("Go out and gather anyway"), 'f': _hx_local_7, 'main': False})])
 
     def end(self):
@@ -7809,9 +7809,9 @@ kg_Answer._hx_class = kg_Answer
 
 class kg_App:
     _hx_class_name = "kg.App"
-    __slots__ = ("p", "w", "h", "top", "bottom", "_hx_def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "sparks")
-    _hx_fields = ["p", "w", "h", "top", "bottom", "def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "sparks"]
-    _hx_methods = ["T", "sound", "loop", "json", "best", "bestOf", "award", "trophy", "keep", "kept", "open", "start", "fail", "setLevel", "quit", "back", "shut", "touch", "after", "size", "tick", "guard", "confetti", "draw", "box", "edge", "disc", "oval", "ring", "seg", "poly", "shade", "txt", "halo", "spot", "pressed", "btn", "corner", "cornerRoom", "levelName", "menu", "show", "say", "drawCard", "won", "lost", "ask", "down", "move", "up", "pinch", "wants", "wheel", "key", "type"]
+    __slots__ = ("p", "w", "h", "top", "bottom", "_hx_def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "sparks")
+    _hx_fields = ["p", "w", "h", "top", "bottom", "def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "sparks"]
+    _hx_methods = ["ref", "T", "sound", "loop", "json", "best", "bestOf", "award", "trophy", "keep", "kept", "open", "start", "fail", "setLevel", "quit", "back", "shut", "touch", "after", "size", "tick", "guard", "confetti", "draw", "box", "edge", "disc", "oval", "ring", "seg", "poly", "shade", "txt", "halo", "spot", "pressed", "btn", "corner", "cornerRoom", "levelName", "menu", "show", "say", "drawCard", "won", "lost", "ask", "down", "move", "up", "pinch", "wants", "wheel", "key", "type"]
     _hx_statics = ["NIGHT", "PURPLE", "GOLD", "CREAM", "INK", "WHITE", "GREEN", "RED", "BLUE", "nz", "LV", "PRAISE"]
 
     def __init__(self,p):
@@ -7819,6 +7819,7 @@ class kg_App:
         self.game = None
         self._hx_def = None
         self.sparks = []
+        self.joining = ""
         self.dataOf = haxe_ds_StringMap()
         self.waiting = []
         self.mute = False
@@ -7857,7 +7858,19 @@ class kg_App:
             self.level = l
         self.mute = (p.get("mute") == "1")
 
+    def ref(self,s):
+        if ((self.lg == "en") or ((s is None))):
+            return s
+        r = EReg("^((?:[1-3] )?[A-Za-z ]+?) (\\d.*)$","")
+        r.matchObj = python_lib_Re.search(r.pattern,s)
+        if (r.matchObj is not None):
+            return ((HxOverrides.stringOrNull(self.T(r.matchObj.group(1))) + " ") + HxOverrides.stringOrNull(r.matchObj.group(2)))
+        else:
+            return self.T(s)
+
     def T(self,s,a = None):
+        if (s is None):
+            return ""
         t = (s if ((self.lg == "en")) else self.p.tr(s))
         if (a is None):
             return t
@@ -7941,6 +7954,9 @@ class kg_App:
             self.level = ("" if ((lv is None)) else lv)
         else:
             self.p.playing(True)
+        self.joining = self.p.call("join","")
+        if (self.joining is None):
+            self.joining = ""
         self.start()
         return True
 
@@ -7966,7 +7982,7 @@ class kg_App:
         self.touch()
 
     def fail(self,e):
-        haxe_Log.trace(((("game " + HxOverrides.stringOrNull(self._hx_def.id)) + ": ") + HxOverrides.stringOrNull(e.details())),_hx_AnonObject({'fileName': "src/kg/App.hx", 'lineNumber': 53, 'className': "kg.App", 'methodName': "fail"}))
+        haxe_Log.trace(((("game " + HxOverrides.stringOrNull(self._hx_def.id)) + ": ") + HxOverrides.stringOrNull(e.details())),_hx_AnonObject({'fileName': "src/kg/App.hx", 'lineNumber': 57, 'className': "kg.App", 'methodName': "fail"}))
         self.game = kg_Game(self)
         self.show("⚠️",self._hx_def.name,self.T("Something went wrong loading this game. Press New game to try again."),[_hx_AnonObject({'t': ("🔄 " + HxOverrides.stringOrNull(self.T("New game"))), 'f': self.start, 'main': True}), _hx_AnonObject({'t': self.T("All games"), 'f': self.quit, 'main': False})])
 
@@ -8023,10 +8039,19 @@ class kg_App:
 
     def tick(self,dt):
         _gthis = self
-        _hx_local_0 = self
-        _hx_local_1 = _hx_local_0.now
-        _hx_local_0.now = (_hx_local_1 + dt)
-        _hx_local_0.now
+        if ((self.joining != "") and ((self.card is not None))):
+            _g = 0
+            _g1 = self.card.btns
+            while (_g < len(_g1)):
+                b = (_g1[_g] if _g >= 0 and _g < len(_g1) else None)
+                _g = (_g + 1)
+                if ((self.joining != "") and b.t.startswith("🌐")):
+                    b.f()
+                    break
+        _hx_local_1 = self
+        _hx_local_2 = _hx_local_1.now
+        _hx_local_1.now = (_hx_local_2 + dt)
+        _hx_local_1.now
         if (dt > .1):
             dt = .1
         go = self.dirty
@@ -8049,29 +8074,29 @@ class kg_App:
             else:
                 i = (i + 1)
         if (self.sayT > 0):
-            _hx_local_3 = self
-            _hx_local_4 = _hx_local_3.sayT
-            _hx_local_3.sayT = (_hx_local_4 - dt)
-            _hx_local_3.sayT
+            _hx_local_4 = self
+            _hx_local_5 = _hx_local_4.sayT
+            _hx_local_4.sayT = (_hx_local_5 - dt)
+            _hx_local_4.sayT
             if (self.sayT <= .4):
                 go = True
         if ((self.card is not None) and ((self.cardT < 1))):
             self.cardT = kg_U.min(1,(self.cardT + ((dt * 5))))
             go = True
         if (self.game is not None):
-            def _hx_local_5():
+            def _hx_local_6():
                 _gthis.game.idle(dt)
-            self.guard(_hx_local_5)
+            self.guard(_hx_local_6)
         if ((self.game is not None) and ((self.card is None))):
-            _hx_local_6 = self.game
-            _hx_local_7 = _hx_local_6.t
-            _hx_local_6.t = (_hx_local_7 + dt)
-            _hx_local_6.t
-            def _hx_local_8():
+            _hx_local_7 = self.game
+            _hx_local_8 = _hx_local_7.t
+            _hx_local_7.t = (_hx_local_8 + dt)
+            _hx_local_7.t
+            def _hx_local_9():
                 nonlocal go
                 if _gthis.game.step(dt):
                     go = True
-            self.guard(_hx_local_8)
+            self.guard(_hx_local_9)
         if (len(self.sparks) > 0):
             go = True
             _g = 0
@@ -8083,9 +8108,9 @@ class kg_App:
                 s.x = (s.x + ((s.vx * dt)))
                 s.y = (s.y + ((s.vy * dt)))
                 s.vy = (s.vy + ((420 * dt)))
-            def _hx_local_14(s):
+            def _hx_local_15(s):
                 return (s.t < 2.2)
-            self.sparks = list(filter(_hx_local_14,self.sparks))
+            self.sparks = list(filter(_hx_local_15,self.sparks))
         if (not go):
             if (len(self.timers) > 0):
                 return False
@@ -8416,7 +8441,7 @@ class kg_App:
         _g.h["ultra"] = "🏆"
         m = _g.h.get(self.level,None)
         def _hx_local_0():
-            _gthis.show((m if trophyToo else "⭐"),_gthis.T(kg_U.pick(kg_App.PRAISE)),(("null" if text is None else text) + HxOverrides.stringOrNull(((("\n" + HxOverrides.stringOrNull(_gthis.T("A new trophy!"))) if nw else "")))),[_hx_AnonObject({'t': _gthis.T("Play again"), 'f': _gthis.start, 'main': True}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(_gthis.T("All games"))), 'f': _gthis.quit, 'main': False})],None,extra)
+            _gthis.show((m if trophyToo else "⭐"),_gthis.T(kg_U.pick(kg_App.PRAISE)),(("null" if text is None else text) + HxOverrides.stringOrNull(((("\n" + HxOverrides.stringOrNull(_gthis.T("You earned a new trophy!"))) if nw else "")))),[_hx_AnonObject({'t': _gthis.T("Play again"), 'f': _gthis.start, 'main': True}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(_gthis.T("All games"))), 'f': _gthis.quit, 'main': False})],None,extra)
         self.after(.9,_hx_local_0)
 
     def lost(self,text,icon = None,title = None):
@@ -8626,6 +8651,7 @@ class kg_App:
         _hx_o.mute = None
         _hx_o.waiting = None
         _hx_o.dataOf = None
+        _hx_o.joining = None
         _hx_o.sparks = None
 kg_App._hx_class = kg_App
 
@@ -11579,7 +11605,7 @@ kg_Atlas._hx_class = kg_Atlas
 class kg_Bank:
     _hx_class_name = "kg.Bank"
     __slots__ = ()
-    _hx_statics = ["extra", "local", "themes", "split", "questions"]
+    _hx_statics = ["extra", "local", "riddles", "themes", "split", "questions"]
 
     @staticmethod
     def extra(a):
@@ -11591,6 +11617,38 @@ class kg_Bank:
             return None
         else:
             return a.json("local")
+
+    @staticmethod
+    def riddles(a):
+        l = a.json("riddles")
+        _g = []
+        _g1 = 0
+        while (_g1 < len(l)):
+            r = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
+            _g1 = (_g1 + 1)
+            if (Reflect.field(r,"wrong1") is None):
+                x = Reflect.field(r,"answer")
+                _g.append(x)
+        h = _g
+        _g = []
+        _g1 = 0
+        while (_g1 < len(l)):
+            r = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
+            _g1 = (_g1 + 1)
+            if (Reflect.field(r,"wrong1") is not None):
+                _g.append(r)
+            else:
+                _g2 = []
+                _g3 = 0
+                while (_g3 < len(h)):
+                    x = (h[_g3] if _g3 >= 0 and _g3 < len(h) else None)
+                    _g3 = (_g3 + 1)
+                    if (x != Reflect.field(r,"answer")):
+                        _g2.append(x)
+                w = kg_U.shuffle(_g2)
+                o = _hx_AnonObject({'answer': Reflect.field(r,"answer"), 'clues': Reflect.field(r,"clues"), 'level': Reflect.field(r,"level"), 'wrong1': (w[0] if 0 < len(w) else None), 'wrong2': (w[1] if 1 < len(w) else None)})
+                _g.append(o)
+        return _g
 
     @staticmethod
     def themes(a):
@@ -11685,7 +11743,7 @@ class kg_Bank:
                 if ((cat == "mixed") or ((Reflect.field(q,"cat") == cat))):
                     put(q)
         if (level != "easy"):
-            r = a.json("riddles")
+            r = kg_Bank.riddles(a)
             _g = 0
             while (_g < len(r)):
                 x = (r[_g] if _g >= 0 and _g < len(r) else None)
@@ -12382,7 +12440,7 @@ class kg_Duo(kg_Game):
             self.a.confetti()
         nw = (((self.mode == "cpu") and good) and self.a.award())
         def _hx_local_3():
-            _gthis.a.show(("🤝" if ((e.w < 0)) else ("🎉" if good else "🙂")),t,(HxOverrides.stringOrNull((("" if ((e.text is None)) else e.text))) + HxOverrides.stringOrNull(((("\n" + HxOverrides.stringOrNull(_gthis.a.T("A new trophy!"))) if nw else "")))),[_hx_AnonObject({'t': _gthis.a.T("Play again"), 'f': _gthis.rematch, 'main': True}), _hx_AnonObject({'t': _gthis.a.T("Choose again"), 'f': _gthis.setup, 'main': False}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(_gthis.a.T("All games"))), 'f': _gthis.a.quit, 'main': False})],_gthis.a.shut)
+            _gthis.a.show(("🤝" if ((e.w < 0)) else ("🎉" if good else "🙂")),t,(HxOverrides.stringOrNull((("" if ((e.text is None)) else e.text))) + HxOverrides.stringOrNull(((("\n" + HxOverrides.stringOrNull(_gthis.a.T("You earned a new trophy!"))) if nw else "")))),[_hx_AnonObject({'t': _gthis.a.T("Play again"), 'f': _gthis.rematch, 'main': True}), _hx_AnonObject({'t': _gthis.a.T("Choose again"), 'f': _gthis.setup, 'main': False}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(_gthis.a.T("All games"))), 'f': _gthis.a.quit, 'main': False})],_gthis.a.shut)
         self.a.after(1.3,_hx_local_3)
 
     def rematch(self):
@@ -15117,20 +15175,8 @@ class kg_Cards(kg_Puzzle):
 
     def __init__(self,a,ch = None,race = None):
         self.s = None
-        _g = []
-        _g1 = 0
-        while (_g1 < 52):
-            i = _g1
-            _g1 = (_g1 + 1)
-            _g.append(0)
-        self.ty = _g
-        _g = []
-        _g1 = 0
-        while (_g1 < 52):
-            i = _g1
-            _g1 = (_g1 + 1)
-            _g.append(0)
-        self.tx = _g
+        self.ty = kg_Fill.nil(52)
+        self.tx = kg_Fill.nil(52)
         self.auto = 0
         self.glowT = 0
         self.glow = []
@@ -15141,20 +15187,8 @@ class kg_Cards(kg_Puzzle):
         self.gx = 0
         self.grab = None
         self.first = True
-        _g = []
-        _g1 = 0
-        while (_g1 < 52):
-            i = _g1
-            _g1 = (_g1 + 1)
-            _g.append(0)
-        self.Y = _g
-        _g = []
-        _g1 = 0
-        while (_g1 < 52):
-            i = _g1
-            _g1 = (_g1 + 1)
-            _g.append(0)
-        self.X = _g
+        self.Y = kg_Fill.nil(52)
+        self.X = kg_Fill.nil(52)
         self.oy = 0
         self.ox = 0
         self.g = 0
@@ -17789,7 +17823,7 @@ class kg_Chess(kg_Duo):
             o.append(x)
         def _hx_local_2():
             _gthis.meet(6)
-        x = _hx_AnonObject({'t': ("📖 " + HxOverrides.stringOrNull(self.a.T("Meet the pieces"))), 'f': _hx_local_2})
+        x = _hx_AnonObject({'t': ("📖 " + HxOverrides.stringOrNull(self.a.T("Meet the pieces and how they move"))), 'f': _hx_local_2})
         o.append(x)
         return o
 
@@ -17927,6 +17961,46 @@ class kg_Chess(kg_Duo):
         _hx_o.hintM = None
         _hx_o.hinting = None
 kg_Chess._hx_class = kg_Chess
+
+
+class kg_Fill:
+    _hx_class_name = "kg.Fill"
+    __slots__ = ()
+    _hx_statics = ["nil", "no", "nul"]
+
+    @staticmethod
+    def nil(n):
+        o = []
+        _g = 0
+        _g1 = n
+        while (_g < _g1):
+            i = _g
+            _g = (_g + 1)
+            o.append(0.0)
+        return o
+
+    @staticmethod
+    def no(n):
+        o = []
+        _g = 0
+        _g1 = n
+        while (_g < _g1):
+            i = _g
+            _g = (_g + 1)
+            o.append(False)
+        return o
+
+    @staticmethod
+    def nul(n):
+        o = []
+        _g = 0
+        _g1 = n
+        while (_g < _g1):
+            i = _g
+            _g = (_g + 1)
+            o.append(0)
+        return o
+kg_Fill._hx_class = kg_Fill
 
 
 class kg_Net:
@@ -18194,47 +18268,65 @@ class kg_Net:
         def _hx_local_1():
             _gthis.a.show("🌐",_gthis.a.T("One moment…"),"",[_hx_AnonObject({'t': _gthis.a.T("Back"), 'f': backTo, 'main': False})],backTo)
         wait = _hx_local_1
-        if (old is not None):
-            def _hx_local_4():
-                wait()
+        if (self.a.joining != ""):
+            c = self.a.joining
+            self.a.joining = ""
+            wait()
+            if ((old is not None) and ((old.code == c))):
                 def _hx_local_2(d):
                     old.v = d.v
                     _gthis.a.shut()
                     go(old,d)
                 def _hx_local_3(w):
                     err(_gthis.why(w))
-                _gthis.get(old,_hx_local_2,_hx_local_3)
-            x = _hx_AnonObject({'t': ((("↻ " + HxOverrides.stringOrNull(self.a.T("Continue the online game"))) + " ") + HxOverrides.stringOrNull(kg_Net.two(old.code))), 'f': _hx_local_4, 'main': True})
+                self.get(old,_hx_local_2,_hx_local_3)
+            else:
+                def _hx_local_4(s,d):
+                    _gthis.a.shut()
+                    go(s,d)
+                self.join(g,c,_hx_local_4,err)
+            return
+        if (old is not None):
+            def _hx_local_7():
+                wait()
+                def _hx_local_5(d):
+                    old.v = d.v
+                    _gthis.a.shut()
+                    go(old,d)
+                def _hx_local_6(w):
+                    err(_gthis.why(w))
+                _gthis.get(old,_hx_local_5,_hx_local_6)
+            x = _hx_AnonObject({'t': ((("↻ " + HxOverrides.stringOrNull(self.a.T("Continue the online game"))) + " ") + HxOverrides.stringOrNull(kg_Net.two(old.code))), 'f': _hx_local_7, 'main': True})
             b.append(x)
-        def _hx_local_6():
+        def _hx_local_9():
             wait()
             st = fresh()
-            def _hx_local_5(s):
+            def _hx_local_8(s):
                 _gthis.a.shut()
                 go(s,_hx_AnonObject({'seats': [1, 0], 'state': st}))
-            _gthis.create(g,st,_hx_local_5,err)
-        x = _hx_AnonObject({'t': ("➕ " + HxOverrides.stringOrNull(self.a.T("Start a new game"))), 'f': _hx_local_6, 'main': (old is None)})
+            _gthis.create(g,st,_hx_local_8,err)
+        x = _hx_AnonObject({'t': ("➕ " + HxOverrides.stringOrNull(self.a.T("Start a new game"))), 'f': _hx_local_9, 'main': (old is None)})
         b.append(x)
-        def _hx_local_9():
-            def _hx_local_8(c):
+        def _hx_local_12():
+            def _hx_local_11(c):
                 c = EReg("[^A-Z0-9]","g").replace(c.upper(),"")
                 if ((len(c) != 6) and ((len(c) != 8))):
                     _gthis.a.say(_gthis.a.T("The code has 6 letters and numbers."))
                     return
                 wait()
-                def _hx_local_7(s,d):
+                def _hx_local_10(s,d):
                     _gthis.a.shut()
                     go(s,d)
-                _gthis.join(g,c,_hx_local_7,err)
-            _gthis.a.type((HxOverrides.stringOrNull(_gthis.a.T("Game code")) + " (ABC 123)"),"",9,_hx_local_8)
-        x = _hx_AnonObject({'t': ((("🔑 " + HxOverrides.stringOrNull(self.a.T("Join"))) + " · ") + HxOverrides.stringOrNull(self.a.T("Game code"))), 'f': _hx_local_9, 'main': False})
+                _gthis.join(g,c,_hx_local_10,err)
+            _gthis.a.type((HxOverrides.stringOrNull(_gthis.a.T("Game code")) + " (ABC 123)"),"",9,_hx_local_11)
+        x = _hx_AnonObject({'t': ((("🔑 " + HxOverrides.stringOrNull(self.a.T("Join"))) + " · ") + HxOverrides.stringOrNull(self.a.T("Game code"))), 'f': _hx_local_12, 'main': False})
         b.append(x)
-        def _hx_local_11():
-            def _hx_local_10(c):
+        def _hx_local_14():
+            def _hx_local_13(c):
                 _gthis.a.p.set("myname",c)
                 _gthis.choose(g,fresh,go,backTo)
-            _gthis.a.type(_gthis.a.T("Your name"),_gthis.myName(),16,_hx_local_10)
-        x = _hx_AnonObject({'t': (("🙂 " + HxOverrides.stringOrNull(self.a.T("Your name"))) + HxOverrides.stringOrNull((("" if ((self.myName() == "")) else (": " + HxOverrides.stringOrNull(self.myName())))))), 'f': _hx_local_11, 'main': False})
+            _gthis.a.type(_gthis.a.T("Your name"),_gthis.myName(),16,_hx_local_13)
+        x = _hx_AnonObject({'t': (("🙂 " + HxOverrides.stringOrNull(self.a.T("Your name"))) + HxOverrides.stringOrNull((("" if ((self.myName() == "")) else (": " + HxOverrides.stringOrNull(self.myName())))))), 'f': _hx_local_14, 'main': False})
         b.append(x)
         x = _hx_AnonObject({'t': self.a.T("Back"), 'f': backTo, 'main': False})
         b.append(x)
@@ -19198,7 +19290,7 @@ class kg_Seek(kg_Puzzle):
 
     def draw(self,w,h):
         self.veil(w,h,-12617117,-15254992)
-        tp = self.head((((HxOverrides.stringOrNull((("" if ((Reflect.field(self.ch,"theme") is None)) else (Std.string(Reflect.field(self.ch,"theme")) + " · ")))) + Std.string(self.count())) + " / ") + Std.string(len(self.words))),w)
+        tp = self.head((((HxOverrides.stringOrNull((("" if ((Reflect.field(self.ch,"theme") is None)) else (HxOverrides.stringOrNull(self.a.T(Reflect.field(self.ch,"theme"))) + " · ")))) + Std.string(self.count())) + " / ") + Std.string(len(self.words))),w)
         wide = (w > h)
         side = (kg_U.max(180,(w * .28)) if wide else 0.0)
         rows = Math.ceil((len(self.words) / 3))
@@ -20521,7 +20613,7 @@ class kg_VerseB(kg_Puzzle):
             v = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
             _g1 = (_g1 + 1)
             t = a.T(Reflect.field(v,"t"))
-            x = _hx_AnonObject({'t': t, 'ref': a.T(Reflect.field(v,"ref")), 'n': len(kg_Bank.split(a,t))})
+            x = _hx_AnonObject({'t': t, 'ref': a.ref(Reflect.field(v,"ref")), 'n': len(kg_Bank.split(a,t))})
             _g.append(x)
         return _g
 
@@ -20776,7 +20868,7 @@ class kg_Timeline(kg_Order):
         while (_g1 < len(l)):
             e = (l[_g1] if _g1 >= 0 and _g1 < len(l) else None)
             _g1 = (_g1 + 1)
-            x = _hx_AnonObject({'t': self.a.T(Reflect.field(e,"t")), 'sub': self.a.T(Reflect.field(e,"ref")), 'i': Reflect.field(e,"i")})
+            x = _hx_AnonObject({'t': self.a.T(Reflect.field(e,"t")), 'sub': self.a.ref(Reflect.field(e,"ref")), 'i': Reflect.field(e,"i")})
             _g.append(x)
         self.load(_g)
         def _hx_local_2():
@@ -21351,7 +21443,7 @@ class kg_WhoAmI(kg_Puzzle):
         super().__init__(a,ch,race)
 
     def make(self):
-        l = self.a.json("riddles")
+        l = kg_Bank.riddles(self.a)
         _g = []
         _g1 = 0
         while (_g1 < len(l)):
@@ -23981,58 +24073,8 @@ class kg_WhoTwo(kg_Game):
         self._hx_pass = 0
         self.local = False
         self.guess = False
-        _g = []
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        _g.append(0.)
-        self.fl = _g
-        _g = []
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        _g.append(False)
-        self.down0 = _g
+        self.fl = kg_Fill.nil(24)
+        self.down0 = kg_Fill.no(24)
         self.on = False
         super().__init__(a)
         self.net = kg_Net(a)
@@ -24285,7 +24327,8 @@ class kg_WhoTwo(kg_Game):
             line = self.a.T(("Waiting for your friend’s answer…" if ((((last is not None) and ((last.a is None))) and ((last.s == me)))) else "Waiting for your friend’s question…"))
         lw = (w - 76)
         ph = self.p.para(line,0,0,lw,15,-1,True,0,False)
-        self.p.para(line,(62 if (self.a.rtl) else 12),((self.a.top + 26) - ((ph / 2))),lw,15,-1,True,0,True)
+        if (self.a.sayT <= 0):
+            self.p.para(line,(62 if (self.a.rtl) else 12),((self.a.top + 26) - ((ph / 2))),lw,15,-1,True,0,True)
         if (self.on and (not choose)):
             s = python_internal_ArrayImpl._get(kg_WhoTwo.WHO, self.sec(me))
             self.a.txt(((((HxOverrides.stringOrNull(self.a.T("Your secret person")) + ": ") + HxOverrides.stringOrNull((s[0] if 0 < len(s) else None))) + " ") + HxOverrides.stringOrNull(self.a.T((s[1] if 1 < len(s) else None)))),(w / 2),(tp + 10),15,-868018,True,0,(w - 24))
@@ -24493,6 +24536,7 @@ class kg_WordB(kg_Game):
         def _hx_local_6():
             def _hx_local_4():
                 _gthis.deal(2)
+                _gthis.over = False
                 return _gthis.dump()
             def _hx_local_5(s,d):
                 _gthis.sess = s
@@ -25648,7 +25692,7 @@ class kg_WordB(kg_Game):
                 line = j.why
         else:
             line = (self.msg if ((self.msg != "")) else (self.a.T("Your move.") if ((self.turn == self.me)) else self.a.T("Waiting for your friend’s move…")))
-        self.a.txt(line,(x0 + ((ww / 2))),(y + 11),15,(-868018 if (((j is not None) and j.ok)) else -1),True,0,ww)
+        self.a.txt(line,(x0 + ((((ww if wide else (ww - 40))) / 2))),(y + 11),15,(-868018 if (((j is not None) and j.ok)) else -1),True,0,(ww if wide else (ww - 44)))
         y = (y + 26)
         self.rw = kg_U.min((ww / 7),56)
         self.rx = (x0 + ((((ww - ((self.rw * 7)))) / 2)))
@@ -26080,7 +26124,7 @@ class kg_Journey(kg_Game):
         b.append(x)
         x = _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(self.a.T("All games"))), 'f': self.a.quit, 'main': False})
         b.append(x)
-        self.a.show("🏛️",self.a.T("Journey to Jerusalem"),self.a.T("Walk the road from Galilee to the Temple in Jerusalem. Good deeds are ladders that lift you up; serpents of wrongdoing pull you back down."),b,self.a.quit)
+        self.a.show("🏛️",self.a.T("Journey to Jerusalem"),self.a.T("Walk the road from Galilee to the Temple in Jerusalem. Good deeds are ladders that lift you up; sins are serpents that pull you down. Roll the die and be the first to reach the Temple!"),b,self.a.quit)
 
     def pickFor(self,c):
         self.a.shut()
@@ -27068,7 +27112,7 @@ class kg_Paul(kg_Game):
         def _hx_local_0():
             _gthis.a.shut()
             _gthis.tell()
-        self.a.show("📖",((HxOverrides.stringOrNull(self.a.T(Reflect.field(self.J,"name"))) + " · ") + HxOverrides.stringOrNull(self.a.T(Reflect.field(self.J,"ref")))),self.a.T(Reflect.field(self.J,"intro")),[_hx_AnonObject({'t': ("▶ " + HxOverrides.stringOrNull(self.a.T("Start"))), 'f': _hx_local_0, 'main': True})])
+        self.a.show("📖",((HxOverrides.stringOrNull(self.a.T(Reflect.field(self.J,"name"))) + " · ") + HxOverrides.stringOrNull(self.a.ref(Reflect.field(self.J,"ref")))),self.a.T(Reflect.field(self.J,"intro")),[_hx_AnonObject({'t': ("▶ " + HxOverrides.stringOrNull(self.a.T("Start"))), 'f': _hx_local_0, 'main': True})])
         self.look(k)
 
     def look(self,_):
@@ -27955,7 +27999,7 @@ class kg_Sail(kg_Stage):
                 _g.append(x)
             return _g
         pts = _hx_local_1
-        self.L = _hx_AnonObject({'v': l.v, '_hx_from': kg_Sail.fr(i), 'to': l.to, 'a': kg_Sail.at((l.a[0] if 0 < len(l.a) else None),(l.a[1] if 1 < len(l.a) else None)), 'b': kg_Sail.at((l.b[0] if 0 < len(l.b) else None),(l.b[1] if 1 < len(l.b) else None)), 'len': _hx_len, 'way': pts(l.way), 'food': pts(l.food), 'storm': sto, 'speed': (_hx_len / kg_U.clamp((_hx_len * .07),22,58)), 'view': kg_U.clamp((_hx_len * .85),190,400), 'wind': (2.75 if sto else (-1.7 if ((kg_Sail.fr(i) == "Rhegium")) else python_internal_ArrayImpl._get([.7, .9, .5, 1.1, .8], HxOverrides.mod(i, 5))))})
+        self.L = _hx_AnonObject({'v': l.v, 'out': kg_Sail.fr(i), 'to': l.to, 'a': kg_Sail.at((l.a[0] if 0 < len(l.a) else None),(l.a[1] if 1 < len(l.a) else None)), 'b': kg_Sail.at((l.b[0] if 0 < len(l.b) else None),(l.b[1] if 1 < len(l.b) else None)), 'len': _hx_len, 'way': pts(l.way), 'food': pts(l.food), 'storm': sto, 'speed': (_hx_len / kg_U.clamp((_hx_len * .07),22,58)), 'view': kg_U.clamp((_hx_len * .85),190,400), 'wind': (2.75 if sto else (-1.7 if ((kg_Sail.fr(i) == "Rhegium")) else python_internal_ArrayImpl._get([.7, .9, .5, 1.1, .8], HxOverrides.mod(i, 5))))})
         R = kg_U.rng((self.n + 11))
         w3 = self.L.way
         x = kg_U.min(3,(len(self.L.way) - 1))
@@ -28577,7 +28621,7 @@ class kg_Sail(kg_Stage):
             _gthis.harbour(to,(x + ((((w - ww)) / 2))),y,ww,hh)
             _gthis.p.restore()
             _gthis.stars(s,(x + ((w / 2))),((y + hh) + 24),32)
-        self.a.show("",self.a.T(to),((((HxOverrides.stringOrNull(self.a.T(python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(kg_Sail.LEG, self.n), 0))) + "\n") + HxOverrides.stringOrNull(self.refr(python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(kg_Sail.LEG, self.n), 1)))) + HxOverrides.stringOrNull(((((("\n\n📜 " + HxOverrides.stringOrNull((x[0] if 0 < len(x) else None))) + "\n") + HxOverrides.stringOrNull((x[1] if 1 < len(x) else None))) if (self.letter) else "")))) + HxOverrides.stringOrNull(((("\n\n🏆 " + HxOverrides.stringOrNull(self.a.T("A new trophy!"))) if nw else "")))),b,self.goHome,_hx_AnonObject({'h': 190, 'd': _hx_local_5}))
+        self.a.show("",self.a.T(to),((((HxOverrides.stringOrNull(self.a.T(python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(kg_Sail.LEG, self.n), 0))) + "\n") + HxOverrides.stringOrNull(self.refr(python_internal_ArrayImpl._get(python_internal_ArrayImpl._get(kg_Sail.LEG, self.n), 1)))) + HxOverrides.stringOrNull(((((("\n\n📜 " + HxOverrides.stringOrNull((x[0] if 0 < len(x) else None))) + "\n") + HxOverrides.stringOrNull((x[1] if 1 < len(x) else None))) if (self.letter) else "")))) + HxOverrides.stringOrNull(((("\n\n🏆 " + HxOverrides.stringOrNull(self.a.T("You earned a new trophy!"))) if nw else "")))),b,self.goHome,_hx_AnonObject({'h': 190, 'd': _hx_local_5}))
 
     def size(self,w,h):
         self.painted = ""
@@ -28856,7 +28900,7 @@ class kg_Sail(kg_Stage):
                 self.a.disc(f.x,f.y,(.8 + (((2.4 * f.t) / f.l))),kg_U.al(-1,(.5 * ((1 - ((f.t / f.l)))))))
         o = self.L.a
         self.piece(10,o.x,(o.y - ((big * .3))),(big * .9))
-        self.a.halo(self.a.T(self.L._hx_from),o.x,((o.y + 7) + ((12 / self.sc))),(15 / self.sc),-1,-1089592784,(4 / self.sc))
+        self.a.halo(self.a.T(self.L.out),o.x,((o.y + 7) + ((12 / self.sc))),(15 / self.sc),-1,-1089592784,(4 / self.sc))
         o = self.L.b
         r = (t * (HxOverrides.modf(.6, 1)))
         self.a.ring(o.x,o.y,(8 + ((12 * r))),kg_U.al(-868018,(1 - r)),1.6)
@@ -29093,7 +29137,7 @@ class kg_Sail(kg_Stage):
 
     @staticmethod
     def fr(i):
-        return Reflect.field(python_internal_ArrayImpl._get(kg_Sail.legs, i),"from")
+        return Reflect.field(python_internal_ArrayImpl._get(kg_Sail.legs, i),"out")
 
     @staticmethod
     def _hx_empty_init(_hx_o):
@@ -29151,6 +29195,9 @@ class kg_Tower(kg_Stage):
 
 
     def __init__(self,a):
+        self.near = None
+        self.V = None
+        self.T = None
         self.f = None
         self.D = None
         _g = []
@@ -29185,7 +29232,6 @@ class kg_Tower(kg_Stage):
         self.glints = []
         self.cars = []
         self.clouds = []
-        self.near = haxe_ds_StringMap()
         self.storms = []
         self.puffs = []
         self.coming = []
@@ -29193,12 +29239,13 @@ class kg_Tower(kg_Stage):
         self.painted = ""
         self.wide = False
         self.sc = 1
-        self.V = _hx_AnonObject({'x': 0, 'y': 0, 'w': 0, 'h': 0})
-        self.T = _hx_AnonObject({'x': 0, 'y': 0, 'w': 0, 'h': 0})
         self.S = []
         self.endless = False
         self.n = 0
         super().__init__(a)
+        self.T = _hx_AnonObject({'x': 0, 'y': 0, 'w': 0, 'h': 0})
+        self.V = _hx_AnonObject({'x': 0, 'y': 0, 'w': 0, 'h': 0})
+        self.near = haxe_ds_StringMap()
 
     def takes(self,s,k):
         if s.pad:
@@ -30249,7 +30296,7 @@ class kg_Tower(kg_Stage):
         x = _hx_AnonObject({'t': ("∞ " + HxOverrides.stringOrNull(self.a.T("Endless sky"))), 'f': _hx_local_19, 'main': False})
         b.append(x)
         b.append(back)
-        self.a.show("🗼",self.a.T("Everybody is safe."),(((((HxOverrides.stringOrNull(((self.a.T("Nobody ever came too close. A perfect shift!") if ((self.scares == 0)) else self.a.T("Mistakes: {0}. Make none for three stars.",[self.scares])))) + "\n\n") + Std.string((v[0] if 0 < len(v) else None))) + "\n") + Std.string((v[1] if 1 < len(v) else None))) + HxOverrides.stringOrNull(((("\n\n🏆 " + HxOverrides.stringOrNull(self.a.T("A new trophy!"))) if nw else "")))),b,self.goHome,self.starCard(s))
+        self.a.show("🗼",self.a.T("Everybody is safe."),(((((HxOverrides.stringOrNull(((self.a.T("Nobody ever came too close. A perfect shift!") if ((self.scares == 0)) else self.a.T("Mistakes: {0}. Make none for three stars.",[self.scares])))) + "\n\n") + Std.string((v[0] if 0 < len(v) else None))) + "\n") + Std.string((v[1] if 1 < len(v) else None))) + HxOverrides.stringOrNull(((("\n\n🏆 " + HxOverrides.stringOrNull(self.a.T("You earned a new trophy!"))) if nw else "")))),b,self.goHome,self.starCard(s))
 
     def world(self,x,y):
         return _hx_AnonObject({'x': ((x / self.sc) + self.V.x), 'y': ((y / self.sc) + self.V.y)})

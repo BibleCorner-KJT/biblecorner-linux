@@ -21,40 +21,22 @@ def go(App):
         for i, k in enumerate([] if os.environ.get('SMOKE_WEB') else ['today', 'study', 'library', 'maps', 'dict', 'church', 'settings', 'pray', 'menu'], 2):
             try: w.show(k); yield 3500; shot('%02d-%s' % (i, k))
             except Exception: log(k, traceback.format_exc()[-400:])
+        # 4.81: the games and the pages drawn by the app itself
         for i, k in enumerate(['fun', 'atlas', 'measures', 'alphabet', 'helps'], 20):
-            try:
-                log('open', k); w.show(k); log('opened', k); yield 7000
-                for _i in range(20):
-                    if k != 'fun' or w.pages[k].wv.ready: log('ready after', 7 + _i); break
-                    yield 1000
-                pg = w.pages.get(k); wv = getattr(pg, 'wv', None); log(k, type(pg).__name__, 'web', wv and wv.uri, wv and wv.title, wv and wv.rect)
-                if wv:
-                    wv.run_js("document.body.innerText.length+' '+location.protocol+' '+(function(){try{localStorage.setItem('k','1');return localStorage.getItem('k')}catch(e){return e}})()", lambda r, e, k=k: log('  js', k, r, e)); yield 800
-                shot('%02d-%s' % (i, k))
+            try: w.show(k); yield 3500; log(k, type(w.pages.get(k)).__name__); shot('%02d-%s' % (i, k))
             except Exception: log(k, traceback.format_exc()[-600:])
-        # a click in the web page, as from the mouse (the system's own way, and the app's)
-        try:
-            import AppKit; Q = None
-        except Exception: Q = None
-        for k in ('measures', 'fun'):
+        from kjt import native
+        log('no web engine:', not any(x in sys.modules for x in ('WebKit', 'gi.repository.WebKit')))
+        for i, k in enumerate(['chess', 'sail', 'tower', 'sudoku', 'jonah', 'solitaire', 'manna'], 30):
             try:
-                import AppKit
-                w.show(k); yield 4000
-                wv = w.pages[k].wv
-                wv.run_js("window.__c=0;window.__m=0;window.__k='';['mousedown'].forEach(n=>document.addEventListener(n,()=>window.__c++,true));document.addEventListener('mousemove',()=>window.__m++,true);document.addEventListener('keydown',e=>window.__k+=e.key,true);1"); yield 300
-                f = wv.win.frame(); H = AppKit.NSScreen.screens()[0].frame().size.height; x, y = f.origin.x + 300, H - (f.origin.y + 300)
-                log('front', AppKit.NSApp().isActive(), 'key', wv.win.isKeyWindow(), 'level', wv.win.level())
-                try:
-                    from ctypes import CDLL, Structure, c_double, c_void_p, c_uint32, c_int
-                    cg = CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
-                    class P(Structure): _fields_ = [('x', c_double), ('y', c_double)]
-                    cg.CGEventCreateMouseEvent.restype = c_void_p; cg.CGEventCreateMouseEvent.argtypes = [c_void_p, c_uint32, P, c_uint32]; cg.CGEventPost.argtypes = [c_uint32, c_void_p]
-                    for t in (5, 1, 2, 5, 1, 2): cg.CGEventPost(0, cg.CGEventCreateMouseEvent(None, t, P(x + (t == 5) * 4, y), 0)); yield 250
-                    cg.CGEventCreateKeyboardEvent.restype = c_void_p; cg.CGEventCreateKeyboardEvent.argtypes = [c_void_p, c_uint32, c_int]
-                    for d in (1, 0): cg.CGEventPost(0, cg.CGEventCreateKeyboardEvent(None, 0, d)); yield 200
-                except Exception: log('cg', traceback.format_exc()[-300:])
-                yield 1000; wv.run_js("window.__c+' clicks, '+window.__m+' moves, keys '+window.__k", lambda r, e, k=k: log('mouse in', k, ':', r, e)); yield 700; log('key now', wv.win.isKeyWindow()); shot('30-clicked-' + k)
-            except Exception: log('click', traceback.format_exc()[-600:])
+                w.show('fun'); w.pages['fun'].play(k); yield 3000
+                v = w.pages['fun'].view; log('game', k, v.app.game is not None, v.get_width(), v.get_height(), 'full', w.is_fullscreen())
+                for _n in range(3):
+                    c = v.app.card
+                    if c is None: break
+                    c.btns[0].f(); yield 1200
+                yield 1500; shot('%02d-%s' % (i, k)); v.app.quit(); yield 800
+            except Exception: log('game', k, traceback.format_exc()[-600:])
         # the sound
         try:
             from kjt import audio
@@ -73,10 +55,6 @@ def go(App):
         try:
             a = w.audio; log('audio has', [x for x in dir(a) if not x.startswith('_')][:60])
         except Exception: log('audio', traceback.format_exc()[-300:])
-        # a question over a web page: the page steps aside
-        try:
-            w.show('measures'); yield 2000; app.keys(); yield 1500; log('page aside under a question:', w.pages['measures'].wv.win.isVisible() is False or not w.pages['measures'].wv.win.isVisible()); shot('31-question'); w.get_visible_dialog().close(); yield 1000; log('and back:', w.pages['measures'].wv.win.isVisible())
-        except Exception: log('question', traceback.format_exc()[-300:])
         try:   # the sound: an MP3 is read and played to its end (the test machine has no loudspeaker)
             from gi.repository import Gst
             f = os.environ.get('SMOKE_MP3')

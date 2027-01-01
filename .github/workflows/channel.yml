@@ -139,9 +139,6 @@ jobs:
             cp "bundle-tmp/Bible Corner - KJT $VER (Linux ARM).flatpak" site/bible-corner-kjt-linux-arm.flatpak
             printf '{"version":"%s","ref":"Bible Corner - KJT %s (Linux).flatpakref"}\n' "$VER" "$VER" > site/linux.json
           fi
-          # the same file kept in the branch "bundle" (only the newest), for sending it directly
-          ( cd bundle-tmp && git init -q -b bundle && git add -A && git -c user.email=ci@local -c user.name=CI commit -qm "Linux $VER bundle" \
-            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bundle ) || echo "bundle branch not updated"
           rm -rf bundle-tmp
           touch site/.nojekyll
           du -sh site

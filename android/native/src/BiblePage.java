@@ -1239,7 +1239,7 @@ final class BiblePage implements Main.Page {
     static JSONObject sayingsAll;
     void openFather(String f, String w, int n) {
         if (Db.get().readJson("library/" + f + ".json.gz") instanceof JSONObject) { m.show("fathers", true); Main.Page p = m.page("fathers"); if (p instanceof LibPage) ((LibPage) p).open(f, w, n); }
-        else PageActivity.open(m, Net.site() + "/know-the-faith/church-fathers/#/" + f + "/" + w + "/" + n);
+        else { m.show("fathers", true); K.toast("This writing is not on this phone yet: it can be downloaded in the Library."); }
     }
     void addFathers(final LinearLayout list, final String s, final int gen, final Dialog d) {
         if (s.trim().length() < 3) return;

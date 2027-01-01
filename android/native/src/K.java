@@ -153,12 +153,7 @@ final class K {
         }
         return b;
     }
-    static String crossJs;
-    /** the same, for the web pages shown in the app (assets/kjt-cross.js, the website's own) */
-    static String crossJs(Context c) {
-        if (crossJs == null) { try { java.io.InputStream in = c.getAssets().open("kjt-cross.js"); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); crossJs = o.toString("UTF-8"); } catch (Exception e) { crossJs = ""; } }
-        return Hant.js(c) + crossJs;   // 4.80: and Traditional Chinese
-    }
+    static java.io.InputStream asset(Context c, String n) throws java.io.IOException { return c.getAssets().open(n); }
     static CharSequence[] cx(CharSequence[] a) { CharSequence[] o = new CharSequence[a.length]; for (int i = 0; i < a.length; i++) o[i] = cx(a[i]); return o; }
     /** the cross itself, in the text's colour and size (the same shape as the website's and the Linux app's cross font) */
     static final class CrossSpan extends android.text.style.ReplacementSpan {

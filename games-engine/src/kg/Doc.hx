@@ -1,0 +1,39 @@
+package kg;
+import kg.U.*;
+/** a page to read and use (not a game): words, pictures, buttons and boxes to tick, one under the other, drawn by the app itself */
+class Doc extends Stage {
+  public var dark = false; public var fs:Float = 1; public var y:Float = 0; public var x:Float = 0; public var w:Float = 0; var dry = false; var W:Float = 0; var HH:Float = 0; var goal:String = null; public var ink = 0xFF2A1F3D; public var dim = 0xFF6A5F7C; public var paper = 0xFFFBF7F0; public var cardC = 0xFFFFFFFF; public var brand = 0xFF5E2A7E; public var line = 0xFFE3D6BE; public var soft = 0xFFF1EAFB; public var gold = 0xFF9A5A1A; var marks:Map<String, Float> = new Map(); public var wide = 760.0; public var held2 = false;
+  override public function start() { a.sayY = 10; dark = p.call('dark', '') == '1'; var f = Std.parseFloat(p.call('textsize', '')); fs = Math.isNaN(f) ? 1 : clamp(f, .8, 1.7); if (dark) { ink = 0xFFF1E9DC; dim = 0xFFB3A9BE; paper = 0xFF17121F; cardC = 0xFF231B2E; brand = 0xFFD9B8F5; line = 0xFF45375A; soft = 0xFF33264A; gold = 0xFFF0C368; } home = true; begin(); }
+  public function begin() {} public function build() {}
+  override public function goHome() {} override public function back():Bool return false;
+  override public function drawHome(ww:Float, h:Float) { W = ww; HH = h; a.box(0, 0, ww, h, 0, paper); w = min(ww - 28, wide); x = (ww - w) / 2; y = a.top + 14 - sy; dry = false; var y0 = y; build(); smax = max(0, y + sy + a.bottom + 24 - h); if (goal != null && marks.exists(goal)) { sy = clamp(marks[goal] - 70, 0, smax); goal = null; a.touch(); } sy = clamp(sy, 0, smax); if (smax > 0) a.box(a.rtl ? 2 : ww - 5, a.top + 4 + (h - a.top - a.bottom - 60) * sy / smax, 3, 48, 1.5, al(brand, .4)); }
+  function seen(h:Float):Bool return !dry && y + h > -40 && y < HH + 40;
+  public function gap(n:Float) y += n; public function mark(k:String) if (!dry) marks[k] = y + sy - a.top; public function jump(k:String) { goal = k; a.touch(); } public function top() { sy = 0; vy = 0; }
+  public function say(s:String, sz:Float, c:Int, bold:Bool = false, al:Int = -1, after:Float = 8) { if (s == '' || s == null) return; var h = p.para(s, x, y, w, sz * fs, c, bold, al, false); if (seen(h)) p.para(s, x, y, w, sz * fs, c, bold, al, true); y += h + after; }
+  public function h1(s:String) say(s, 25, brand, true, -1, 8); public function h2(s:String) { gap(8); say(s, 19, brand, true, -1, 6); } public function h3(s:String) { gap(4); say(s, 16.5, ink, true, -1, 5); } public function words(s:String) say(s, 16, ink); public function note(s:String) say(s, 13.5, dim);
+  /** inside a box of its own colour */
+  public function inCard(f:Void->Void, c:Int = 0, pad:Float = 14, border:Int = 0) { var x0 = x, w0 = w, y0 = y, d0 = dry; x += pad; w -= pad * 2; dry = true; y = y0 + pad; f(); var h = y - y0 + pad - 6; y = y0; dry = d0; if (seen(h)) { a.box(x0, y0 + 2, w0, h, 14, 0x16000000); a.box(x0, y0, w0, h, 14, c == 0 ? cardC : c); a.edge(x0, y0, w0, h, 14, border == 0 ? line : border, border == 0 ? 1 : 2); } if (!dry) { y = y0 + pad; f(); } x = x0; w = w0; y = y0 + h + 12; }
+  /** things beside each other; f gets the number of the column */
+  public function cols(n:Int, each:Int->Void, g:Float = 12) { var x0 = x, w0 = w, y0 = y, m = y; w = (w0 - g * (n - 1)) / n; for (i in 0...n) { y = y0; x = x0 + (a.rtl ? n - 1 - i : i) * (w + g); each(i); m = max(m, y); } x = x0; w = w0; y = m; }
+  public function button(s:String, f:Void->Void, main:Bool = false, full:Bool = false) { var h = max(44, 24 + 20 * fs), bw = full ? w : min(w, p.width(s, 16, true) + 44); if (seen(h)) a.btn(s, full ? x : a.rtl ? x + w - bw : x, y, bw, h, f, main); y += h + 10; }
+  /** buttons that go on in the next line when there is no room */
+  public function chips(l:Array<{t:String, f:Void->Void, on:Bool}>, sz:Float = 15, center:Bool = false) {
+    var h = max(38, 18 + sz * 1.3 * fs), lines:Array<Array<Int>> = [[]], ws = [for (q in l) min(w, p.width(q.t, sz * fs, q.on) + 28)], sum = 0.0; for (i in 0...l.length) { if (sum > 0 && sum + ws[i] > w) { lines.push([]); sum = 0; } lines[lines.length - 1].push(i); sum += ws[i] + 8; }
+    for (r in lines) { var tot = -8.0; for (i in r) tot += ws[i] + 8; var u = center ? (w - tot) / 2 : 0.0; for (i in r) { var q = l[i], xx = a.rtl ? x + w - u - ws[i] : x + u; if (seen(h)) { var on = a.pressed(xx, y, ws[i], h); a.box(xx, y, ws[i], h, h / 2, q.on ? (dark ? 0xFF6E3F94 : 0xFF5E2A7E) : on ? line : soft); a.txt(q.t, xx + ws[i] / 2, y + h / 2, sz * fs, q.on ? 0xFFFFFFFF : ink, q.on, 0, ws[i] - 16); a.spot(xx, y, ws[i], h, q.f); } u += ws[i] + 8; } y += h + 8; }
+    y += 4;
+  }
+  public function check(s:String, on:Bool, f:Void->Void, sz:Float = 16) { var x0 = x, w0 = w, b = 26.0; w -= b + 14; if (!a.rtl) x += b + 14; var h = max(36, p.para(s, 0, 0, w, sz * fs, ink, false, -1, false) + 12); if (seen(h)) { var bx = a.rtl ? x0 + w0 - b : x0, by = y + h / 2 - b / 2; a.box(bx, by, b, b, 7, on ? 0xFF2E8B57 : cardC); a.edge(bx, by, b, b, 7, on ? 0xFF2E8B57 : dim, 2); if (on) { p.begin(); p.to(bx + 6, by + 14); p.line(bx + 11, by + 19); p.line(bx + 20, by + 8); p.stroke(0xFFFFFFFF, 3.2); } p.para(s, x, y + 6, w, sz * fs, on ? dim : ink, false, -1, true); a.spot(x0, y, w0, h, f); } x = x0; w = w0; y += h + 4; }
+  /** a line of words with a small button at its end */
+  public function row(s:String, b:String, f:Void->Void, sz:Float = 16) { var x0 = x, w0 = w; w -= 52; if (a.rtl) x += 52; var h = max(42, p.para(s, 0, 0, w, sz * fs, ink, false, -1, false) + 14); if (seen(h)) { p.para(s, x, y + 7, w, sz * fs, ink, false, -1, true); a.btn(b, a.rtl ? x0 : x0 + w0 - 42, y + h / 2 - 19, 42, 38, f, false); a.seg(x0, y + h, x0 + w0, y + h, line, 1); } x = x0; w = w0; y += h + 4; }
+  /** a field to write in: a touch opens the device's own window to write */
+  public function field(was:String, hint:String, max0:Int, multi:Bool, f:String->Void, title:String = '') { var s = was == '' ? hint : was, h = max(multi ? 84 : 46, p.para(s, 0, 0, w - 24, 16 * fs, ink, false, -1, false) + 24); if (seen(h)) { a.box(x, y, w, h, 12, cardC); a.edge(x, y, w, h, 12, brand, 1.6); p.para(s, x + 12, y + 12, w - 24, 16 * fs, was == '' ? dim : ink, false, -1, true); a.spot(x, y, w, h, function() a.type(title == '' ? hint : title, was, max0, f, multi)); } y += h + 10; }
+  public function pic(name:String, sx:Float, sy2:Float, sw:Float, sh:Float, maxW:Float = 9999, r:Float = 12) { var ww = min(w, maxW), h = ww * sh / sw, xx = x + (w - ww) / 2; if (seen(h)) { p.save(); p.begin(); p.round(xx, y, ww, h, r); p.clip(false); p.img(name, sx, sy2, sw, sh, xx, y, ww, h); p.restore(); } y += h + 10; }
+  public function rule() { if (seen(2)) a.seg(x, y + 4, x + w, y + 4, line, 1); y += 14; }
+  override public function step(dt:Float):Bool { var r = super.step(dt); return live(dt) || r; } public function live(dt:Float):Bool return false;
+  override public function key(k:String):Bool { if (k == 'PageDown') { sy = clamp(sy + HH * .85, 0, smax); return true; } if (k == 'PageUp') { sy = clamp(sy - HH * .85, 0, smax); return true; } return super.key(k); }
+  // days
+  public static inline function two(n:Int):String return n < 10 ? '0' + n : '' + n;
+  public static function iso(d:Date):String return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); public static function day(s:String):Date { var q = s.split('-'); return new Date(Std.parseInt(q[0]), Std.parseInt(q[1]) - 1, Std.parseInt(q[2]), 12, 0, 0); } public static function add(s:String, n:Int):String return iso(Date.fromTime(day(s).getTime() + n * 86400000.0));
+  /** a date in the reader's language. how: full (weekday, day, month), short (the same, short), dm, dmy, weekday */
+  public function date(s:String, how:String = 'full'):String { var r = p.call('date', s + '|' + how); return r == '' ? s : r; }
+}

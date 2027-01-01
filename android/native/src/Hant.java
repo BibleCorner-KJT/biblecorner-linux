@@ -118,10 +118,4 @@ final class Hant {
         } else if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0, n = g.getChildCount(); i < n; i++) ch |= tree(g.getChildAt(i)); }
         return ch;
     }
-    private static String js;
-    static String js(android.content.Context c) {
-        if (!on()) return "";
-        if (js == null) try { java.io.InputStream in = c.getAssets().open("hant.js"); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); js = o.toString("UTF-8"); } catch (Throwable t) { js = ""; }
-        return "window.KJT_ZH_PAGE=1;window.KJT_ZH_FORCE=true;" + js + ";";
-    }
 }

@@ -94,7 +94,7 @@ public class Main extends Activity {
             if (!host.endsWith("biblecorner.com") && !host.endsWith("knowingjesus.today")) return;
             java.util.regex.Matcher mm = java.util.regex.Pattern.compile("^/(?:p|read)/([^/]+)/([^/]+)/(\\d+)(?:/(\\d+))?").matcher(frag);
             if (mm.find()) { openPassage(Uri.decode(mm.group(2)), Integer.parseInt(mm.group(3)), mm.group(4) != null ? Integer.parseInt(mm.group(4)) : 0, Uri.decode(mm.group(1))); return; }
-            if (path.contains("fun-and-games") || u.getQueryParameter("kg_join") != null || u.getQueryParameter("kg_resume") != null) { GameActivity.open(this, u.toString()); return; }
+            if (path.contains("fun-and-games") || u.getQueryParameter("kg_join") != null || u.getQueryParameter("kg_resume") != null) { PlayActivity.link(this, u); return; }
             String go = u.getQueryParameter("kjt_go"); if (go == null) go = "";
             if (u.getQueryParameter("votd") != null) go = "today";
             switch (go) {
@@ -149,9 +149,9 @@ public class Main extends Activity {
             }
             b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 if (it[0].equals("listen")) { BiblePage bp = (BiblePage) page("bible"); listen(bp.tr, bp.book, bp.ch); return; }
-                if (it[0].equals("atlas")) { PageActivity.open(Main.this, PageActivity.ATLAS); return; }
-                if (it[0].equals("alphabet")) { PageActivity.open(Main.this, PageActivity.ALPHABET); return; }
-                if (it[0].equals("measures")) { PageActivity.open(Main.this, PageActivity.MEASURES); return; }
+                if (it[0].equals("atlas")) { PlayActivity.open(Main.this, "atlas", ""); return; }
+                if (it[0].equals("alphabet")) { PlayActivity.open(Main.this, "alphabet", ""); return; }
+                if (it[0].equals("measures")) { PlayActivity.open(Main.this, "measures", ""); return; }
                 show(it[0], true);
             } });
             // 4.28: press and hold the bar to choose its buttons
@@ -339,7 +339,7 @@ public class Main extends Activity {
         String url = href.startsWith("http") ? href : Net.site() + (href.startsWith("/") ? "" : "/") + href;
         Uri lu = Uri.parse(url); String lh = lu.getHost() == null ? "" : lu.getHost();
         if (lh.endsWith("biblecorner.com") || lh.endsWith("knowingjesus.today")) { openUrl(lu); return; }   // 4.3: our own pages in the app's own screens
-        if (url.startsWith("http")) { PageActivity.open(this, url); return; }   // 4.4: other websites open inside the app too
+        if (url.startsWith("http")) { PageActivity.open(this, url); return; }
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Throwable t) {}
     }
 
@@ -491,7 +491,7 @@ public class Main extends Activity {
     }
 
     @Override protected void onResume() {
-        super.onResume(); K.act = this; T.direction(getWindow().getDecorView()); updBar();
+        super.onResume(); K.act = this; T.direction(getWindow().getDecorView()); updBar(); if ("fun".equals(current) && pages.get("fun") != null) pages.get("fun").show();
         // 4.34: back in the app: it looks for a new version again (at most every half hour)
         if (System.currentTimeMillis() - lastLook > 30 * 60000L && lastLook > 0) background();
         lastLook = Math.max(lastLook, 1);

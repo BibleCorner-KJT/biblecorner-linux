@@ -155,7 +155,7 @@ final class Measures {
         TextView x = K.text(m, u.optString(1), 15, K.fg(), false); x.setPaddingRelative(0, K.dp(8), 0, 0); x.setLineSpacing(0, 1.15f); box.addView(x);
         new Ask(m).setView(box)
             .setPositiveButton("📚 " + T.t("Bible Dictionary"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { m.openDict("measure-" + id); } })
-            .setNeutralButton(T.t("Measures and money"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { PageActivity.open(m, PageActivity.MEASURES + "#ms-" + id); } })
+            .setNeutralButton(T.t("Measures and money"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { PlayActivity.open(m, "measures", id); } })
             .setNegativeButton(T.t("Close"), null).show();
     }
 }

@@ -246,6 +246,35 @@ final class StudyPage implements Main.Page {
         }
     }
 
+    /** 4.81: a lost key or a forgotten password: asked for here; a link comes by e-mail */
+    void lost(final String what) {
+        final boolean key = what.equals("key"); LinearLayout f = new LinearLayout(m); f.setOrientation(LinearLayout.VERTICAL); f.setPaddingRelative(K.dp(22), K.dp(6), K.dp(22), 0);
+        f.addView(K.text(m, T.t(key ? "If you added a recovery e-mail, write it here: a link for a new key will come to it. Your study stays as it is." : "Write your name or your e-mail: a link to choose a new password will come by e-mail."), 14, K.dim(), false));
+        final EditText e = new EditText(m); e.setSingleLine(true); e.setHint(T.t(key ? "Your email" : "Name or e-mail")); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS); f.addView(e);
+        new Ask(m).setTitle(T.t(key ? "Lost your study key?" : "Forgot your password?")).setView(f).setNegativeButton(T.t("Cancel"), null).setPositiveButton(T.t("Send"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            final String who = e.getText().toString().trim(); if (who.isEmpty()) return; if (!Net.online()) { K.toast("This needs the internet. Try again when you are connected."); return; }
+            K.bg(new K.Work<JSONObject>() { public JSONObject run() throws Exception { return Net.ajax("kjtb_app_lost", null, Net.map("what", what, "who", who, "nonce", Net.info(true).optString("nonce_pw"))); } }, new K.Done<JSONObject>() { public void done(JSONObject r, Throwable x) {
+                new Ask(m).setMessage(T.t(r != null && r.optBoolean("success") ? "If it was found, an e-mail is on its way. Look in the spam folder too." : tooMany(r) ? "Too many tries. Please wait an hour and try again." : "The website could not be reached.")).setPositiveButton(T.t("OK"), null).show(); } });
+        } }).show();
+    }
+    static boolean tooMany(JSONObject r) { return r != null && r.optJSONObject("data") != null && "limit".equals(r.optJSONObject("data").optString("code")); }
+    /** 4.81: a study of one's own, made here: no e-mail; its key opens it on every device */
+    void fresh(String error) {
+        LinearLayout f = new LinearLayout(m); f.setOrientation(LinearLayout.VERTICAL); f.setPaddingRelative(K.dp(22), K.dp(6), K.dp(22), 0); if (error != null) f.addView(K.text(m, T.t(error), 14, 0xffc0392b, true));
+        f.addView(K.text(m, T.t("Your study, notes and progress follow you on all your devices. No password needed."), 14, K.dim(), false));
+        final EditText e = new EditText(m); e.setSingleLine(true); e.setHint(T.t("Your name (optional)")); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS); f.addView(e);
+        new Ask(m).setTitle(T.t("Create my study key")).setView(f).setNegativeButton(T.t("Cancel"), null).setPositiveButton(T.t("Create my study key"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            final String nm = e.getText().toString().trim(); if (!Net.online()) { fresh("This needs the internet. Try again when you are connected."); return; }
+            K.bg(new K.Work<JSONObject>() { public JSONObject run() throws Exception { return Net.ajax("kjtb_app_key_new", null, Net.map("name", nm, "nonce", Net.info(true).optString("nonce_pw"))); } }, new K.Done<JSONObject>() { public void done(JSONObject r, Throwable x) {
+                JSONObject o = r == null ? null : r.optJSONObject("data"); final String key = r != null && r.optBoolean("success") && o != null ? o.optString("key") : ""; String code = o == null ? "" : o.optString("code");
+                if (key.isEmpty()) { fresh(code.equals("limit") ? "Too many tries. Please wait an hour and try again." : code.equals("closed") ? "New study keys cannot be made at the moment. Please try again later." : code.equals("name") ? "Please choose another name." : "The website could not be reached."); return; }
+                LinearLayout b = new LinearLayout(m); b.setOrientation(LinearLayout.VERTICAL); b.setPaddingRelative(K.dp(22), K.dp(8), K.dp(22), 0); TextView t = K.text(m, key, 19, K.brand(), true); t.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); t.setTextIsSelectable(true); t.setTextDirection(View.TEXT_DIRECTION_LTR); b.addView(t);
+                b.addView(K.text(m, T.t("Keep it private: anyone with this key can open your study. A lost key cannot be recovered."), 14, K.dim(), false));
+                new Ask(m).setTitle(T.t("Your private study key")).setView(b).setCancelable(false).setNeutralButton(T.t("Copy"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int w2) { K.copy(key); open(key); } }).setPositiveButton(T.t("I have kept it"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int w2) { open(key); } }).show(); } });
+        } }).show();
+    }
+    void open(String key) { Study.signIn("", "", key, new Study.Done() { public void done(String r) { if (!"ok".equals(r)) signIn(r.equals("net") ? "This needs the internet. Try again when you are connected." : "Signing in did not work. Please try again."); else show(); } }); }
+
     /** 4.20: the study key is back (the app's own sign-in had only the name and password): a study opens with its key,
         as on the website and in the Linux app; or with the name (or e-mail) and password */
     void signIn(String error) {
@@ -262,8 +291,8 @@ final class StudyPage implements Main.Page {
         final EditText key = new EditText(m); key.setHint(T.t("Your study key  (KJT-XXXX-XXXX-XXXX-XXXX)")); key.setSingleLine(true);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         kb.addView(key);
-        TextView lost = K.text(m, T.t("Lost your study key? Get a new one on the website"), 14, K.accent(), false); lost.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
-        lost.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
+        TextView lost = K.text(m, T.t("Lost your study key?"), 14, K.accent(), false); lost.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
+        lost.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { lost("key"); } });
         kb.addView(lost);
         f.addView(kb);
         /* the name and password */
@@ -273,11 +302,11 @@ final class StudyPage implements Main.Page {
         final EditText pw = new EditText(m); pw.setHint(T.t("Password")); pw.setSingleLine(true); pw.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pb.addView(login); pb.addView(pw);
         TextView forgot = K.text(m, T.t("Forgot your password?"), 14, K.accent(), false); forgot.setPaddingRelative(0, K.dp(10), 0, K.dp(4));
-        forgot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/wp-login.php?action=lostpassword"); } });
+        forgot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { lost("pw"); } });
         pb.addView(forgot);
         f.addView(pb);
-        TextView reg = K.text(m, T.t("No study yet? Make one on the website (a study key needs no e-mail)"), 14, K.accent(), false); reg.setPaddingRelative(0, K.dp(8), 0, K.dp(4));
-        reg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { PageActivity.open(m, Net.site() + "/my-kjt/"); } });
+        TextView reg = K.text(m, T.t("No study key yet? Create one: no email, no password."), 14, K.accent(), false); reg.setPaddingRelative(0, K.dp(8), 0, K.dp(4));
+        reg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { fresh(null); } });
         f.addView(reg);
         final boolean[] useKey = { keyFirst };
         final Runnable showPart = new Runnable() { public void run() {
