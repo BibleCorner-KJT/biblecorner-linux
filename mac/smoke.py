@@ -24,9 +24,9 @@ def go(App):
         for i, k in enumerate(['fun', 'atlas', 'measures', 'alphabet', 'helps'], 20):
             try:
                 log('open', k); w.show(k); log('opened', k); yield 7000
-                for _i in range(10):
-                    if k != 'fun' or 'Fun' in str(w.pages[k].wv.title) or w.pages[k].wv.title: break
-                    yield 3000
+                for _i in range(20):
+                    if k != 'fun' or w.pages[k].wv.ready: log('ready after', 7 + _i); break
+                    yield 1000
                 pg = w.pages.get(k); wv = getattr(pg, 'wv', None); log(k, type(pg).__name__, 'web', wv and wv.uri, wv and wv.title, wv and wv.rect)
                 if wv:
                     wv.run_js("document.body.innerText.length+' '+location.protocol+' '+(function(){try{localStorage.setItem('k','1');return localStorage.getItem('k')}catch(e){return e}})()", lambda r, e, k=k: log('  js', k, r, e)); yield 800
@@ -77,6 +77,24 @@ def go(App):
         try:
             w.show('measures'); yield 2000; app.keys(); yield 1500; log('page aside under a question:', w.pages['measures'].wv.win.isVisible() is False or not w.pages['measures'].wv.win.isVisible()); shot('31-question'); w.get_visible_dialog().close(); yield 1000; log('and back:', w.pages['measures'].wv.win.isVisible())
         except Exception: log('question', traceback.format_exc()[-300:])
+        try:   # the sound: an MP3 is read and played to its end (the test machine has no loudspeaker)
+            from gi.repository import Gst
+            f = os.environ.get('SMOKE_MP3')
+            if f:
+                for src in ('filesrc location="%s"' % f, 'souphttpsrc location=' + os.environ.get('SMOKE_URL', '')):
+                    p = Gst.parse_launch(src + ' ! decodebin ! audioconvert ! scaletempo ! audioconvert ! audioresample ! fakesink'); p.set_state(Gst.State.PLAYING)
+                    m = p.get_bus().timed_pop_filtered(30 * Gst.SECOND, Gst.MessageType.EOS | Gst.MessageType.ERROR); log('mp3', src[:12], m.type if m else 'nothing', m.parse_error() if m and m.type == Gst.MessageType.ERROR else ''); p.set_state(Gst.State.NULL)
+        except Exception: log('mp3', traceback.format_exc()[-400:])
+        try:
+            from gi.repository import Pango
+            for fam, txt in (('System Font Bold', '教父论约'), ('Serif', '约经'), ('Sans', '经论')):
+                lay = w.create_pango_layout(txt); lay.set_font_description(Pango.FontDescription(fam + ' 14')); it = lay.get_iter(); fs = []
+                while True:
+                    r = it.get_run_readonly()
+                    if r: fs.append(r.item.analysis.font.describe().to_string())
+                    if not it.next_run(): break
+                log('letters', fam, fs)
+        except Exception: log('letters', traceback.format_exc()[-300:])
         for l in ('ar', 'zh', 'hi', 'ml'):
             from kjt.core import SET
             SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 6000; shot('5-' + l); b = w.bible; log(l, 'chapter', b.tr, b.book, b.ch, 'letters', b.view.get_buffer().get_char_count(), 'high', b.view.get_height(), 'in db', len(STORE.chapters(b.tr, b.book) or []))

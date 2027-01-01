@@ -50,7 +50,7 @@ SERIF = ['Times New Roman', 'Times'] + REST + ['Songti SC', 'STSong', 'Apple Col
 put(E['FONTCONFIG_FILE'], '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/System/Library/Fonts</dir><dir>/Library/Fonts</dir><dir>%s/Fonts</dir><cachedir>%s/fonts</cachedir>' % (H, C)
     + ''.join(prefer(f, SANS) for f in ('Adwaita Sans', 'Cantarell', 'system-ui', 'Sans', 'sans', 'sans-serif', '.AppleSystemUIFont', 'Helvetica')) + prefer('Serif', SERIF) + prefer('serif', SERIF)
     + prefer('Monospace', ['Menlo']) + prefer('monospace', ['Menlo']) + prefer('emoji', ['Apple Color Emoji'])
-    + '<selectfont><rejectfont><pattern><patelt name="family"><string>LastResort</string></patelt></pattern></rejectfont><rejectfont><pattern><patelt name="family"><string>.LastResort</string></patelt></pattern></rejectfont><rejectfont><glob>*/LastResort*</glob></rejectfont></selectfont>'
+    + '<selectfont><rejectfont><pattern><patelt name="family"><string>LastResort</string></patelt></pattern></rejectfont><rejectfont><pattern><patelt name="family"><string>.LastResort</string></patelt></pattern></rejectfont><rejectfont><glob>*/LastResort*</glob></rejectfont><rejectfont><glob>* W?.ttc</glob></rejectfont><rejectfont><glob>*ProN.ttc</glob></rejectfont><rejectfont><glob>*SDGothic*</glob></rejectfont></selectfont>'
     + '<match target="font"><edit name="hinting" mode="assign"><bool>false</bool></edit><edit name="antialias" mode="assign"><bool>true</bool></edit></match></fontconfig>')
 # the computer's own language
 try:

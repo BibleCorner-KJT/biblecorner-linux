@@ -1,25 +1,51 @@
 # Copyright (C) 2027 The KJT team, Knowing Jesus Today. GPL-2.0-or-later: see LICENSE and NOTICE.
-# KJT Bible Corner for Mac: built on GitHub's Mac (no secret is used here), then opened on both kinds of Mac to test it.
+# KJT Bible Corner for Mac: built on GitHub's Mac (without any secret), then opened on both kinds of Mac to test it.
+# From the branch "mac-publish" it is then signed and handed out: the .dmg as a release, and what the app and the website
+# read (version, address, SHA-256, signature) in the branch "mac-release". The signature's key is made from the repository's
+# secret, only in the two small jobs that need it, only for a push by the owner; forks and pull requests never see it.
 name: The Mac app
 on:
   push:
-    branches: [mac]
+    branches: [mac, mac-publish]   # mac: built and tested; mac-publish: also signed and handed out
 permissions:
   contents: read
 concurrency:
-  group: mac
+  group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  key:   # the public half of the key goes into the app
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs: { pub: "${{ steps.k.outputs.pub }}" }
+    steps:
+      - id: k
+        env: { SECRET: "${{ secrets.FLATPAK_GPG_KEY }}" }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import base64,hashlib,hmac,os
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          from cryptography.hazmat.primitives.serialization import Encoding as E, PublicFormat as F
+          s=os.environ['SECRET'].encode(); assert len(s)>200
+          k=K.from_private_bytes(hmac.new(s,b'KJT Bible Corner for Mac, updates, 1',hashlib.sha256).digest())
+          print('pub='+base64.b64encode(k.public_key().public_bytes(E.Raw,F.Raw)).decode())
+          P
   build:
-    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' }}
+    needs: key
+    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' && (github.ref != 'refs/heads/mac-publish' || needs.key.result == 'success') }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: The offline pack (branch "pack") inside the app
         run: |
           git fetch --depth 1 origin pack && mkdir -p src/kjt/pack && git --work-tree=src/kjt/pack checkout FETCH_HEAD -- . && git reset -q && du -sh src/kjt/pack
+      - name: The public key of the updates
+        if: github.ref == 'refs/heads/mac-publish'
+        env: { PUB: "${{ needs.key.outputs.pub }}" }
+        run: |
+          if [ -f src/kjt/mac-update.pub ]; then [ "$(cat src/kjt/mac-update.pub)" = "$PUB" ]; else echo "$PUB" > src/kjt/mac-update.pub; fi
       - name: Build
-        run: mkdir -p shots && bash mac/build.sh 2>&1 | tee shots/build.txt
+        run: set -o pipefail; mkdir -p shots && bash mac/build.sh 2>&1 | tee shots/build.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
         with: { name: shots-build, path: shots, retention-days: 5 }
@@ -27,6 +53,7 @@ jobs:
         with: { name: dmg, path: build-mac/*.dmg, compression-level: 0, retention-days: 5 }
   test:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: { os: [macos-15, macos-15-intel] }
@@ -47,7 +74,8 @@ jobs:
           p=sys.argv[1];s=open(p).read()
           s=s.replace("from kjt.main import main\n","from kjt import main as M\nimport smoke\n_App=M.App\nM.App=lambda: smoke.go(_App)\nmain=M.main\n");open(p,'w').write(s)
           P
-          export SMOKE=$PWD/shots
+          export SMOKE=$PWD/shots SMOKE_URL=https://raw.githubusercontent.com/mdn/webaudio-examples/main/audio-basics/outfoxing.mp3
+          curl -fsSL "$SMOKE_URL" -o a.mp3 && export SMOKE_MP3=$PWD/a.mp3
           "$A/Contents/MacOS/KJT Bible Corner" > shots/out.txt 2>&1 & P=$!
           for i in $(seq 1 110); do sleep 4; kill -0 $P 2>/dev/null || break; done
           kill -0 $P 2>/dev/null && { screencapture -x -t jpg shots/99-stuck.jpg; sample $P 2 -file shots/sample.txt >/dev/null 2>&1; kill -9 $P; } || true
@@ -71,6 +99,7 @@ jobs:
           sed -i '' 's/^from kjt import main as M$/import update_test/' "$A/Contents/Resources/app/start.py"
           SMOKE=$PWD/shots TESTKEY=$PWD/new/key.json NEWDMG=$PWD/new/u.dmg "$A/Contents/MacOS/KJT Bible Corner" >> shots/update.txt 2>&1 || true
           cat shots/update.txt; codesign --verify --strict "$A" && echo "the new one is whole" | tee -a shots/update.txt
+          grep -q "^END" shots/log.txt; grep -q "^put in place True now 99.0" shots/update.txt; [ "$(grep -c REFUSED shots/update.txt)" = 3 ]; grep -q "the new one is whole" shots/update.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
         with: { name: "shots-${{ matrix.os }}", path: shots, retention-days: 5 }
@@ -85,3 +114,32 @@ jobs:
       - run: |
           cd out && git init -q -b mac-test && git add -A && git -c user.name=KJT -c user.email=noreply@knowingjesus.today commit -qm "The Mac test of ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mac-test
+  publish:
+    needs: [key, build, test]
+    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: dmg }
+      - name: Sign
+        env: { SECRET: "${{ secrets.FLATPAK_GPG_KEY }}" }
+        run: |
+          mkdir out; python3 - <<'P'
+          import base64,glob,hashlib,hmac,json,os,re
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          k=K.from_private_bytes(hmac.new(os.environ['SECRET'].encode(),b'KJT Bible Corner for Mac, updates, 1',hashlib.sha256).digest())
+          f,=glob.glob('KJT-Bible-Corner-*-mac.dmg'); v=re.search(r'Corner-([0-9.]+)-mac',f)[1]; b=open(f,'rb').read(); h=hashlib.sha256(b).hexdigest()
+          s=k.sign(('KJT-MAC-1\n%s\n%d\n%s\n'%(v,len(b),h)).encode())
+          n=open('mac/notes.txt',encoding='utf-8').read().strip()
+          json.dump({'mac':{'version':v,'url':'https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/mac-%s/%s'%(v,f),'size':len(b),'sha256':h,'sig':base64.b64encode(s).decode(),'notes':n}},open('out/latest.json','w'),ensure_ascii=False,indent=1)
+          open('v','w').write(v)
+          P
+      - name: Hand out
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(cat v); T=mac-$V
+          if gh release view "$T" >/dev/null 2>&1; then gh release upload "$T" KJT-Bible-Corner-*-mac.dmg --clobber; else gh release create "$T" KJT-Bible-Corner-*-mac.dmg --target "$GITHUB_SHA" --latest=false --title "KJT Bible Corner for Mac $V" --notes-file mac/notes.txt; fi
+          cd out && git init -q -b mac-release && git add -A && git -c user.name=KJT -c user.email=noreply@knowingjesus.today commit -qm "KJT Bible Corner for Mac $V"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mac-release
