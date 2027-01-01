@@ -112,8 +112,9 @@ class FunPage(Gtk.Box):
                 self.hid = True; split.set_show_sidebar(False)
             if hasattr(self.win, 'bnav'):
                 self.win.bnav.set_visible(False)
-            if not self.win.is_fullscreen():
-                self.win.fullscreen()
+            self.win.fullscreen()
+            from gi.repository import GLib   # a game opened while the window was still growing smaller: asked once more
+            GLib.timeout_add(900, lambda: (self.win.fullscreen() if self.full and not self.win.is_fullscreen() else None, False)[1])
         else:
             if getattr(self, 'hid', False) and split is not None:
                 split.set_show_sidebar(True)
