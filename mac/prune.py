@@ -9,7 +9,7 @@ SKIP = {'test', 'idlelib', 'ensurepip', 'tkinter', 'turtledemo', 'lib2to3', '__p
 
 
 def skip(_d, names):
-    return [n for n in names if n in SKIP or n.endswith(('.a', '.la', '.h', '.pyc')) or n.startswith(('config-3', '_tkinter')) or re.match(r'(pip|setuptools|wheel)-', n)]
+    return [n for n in names if n in SKIP or n.endswith(('.a', '.la', '.h', '.pyc', '.pth')) or n.startswith(('config-3', '_tkinter')) or re.match(r'(pip|setuptools|wheel)-', n)]
 
 
 def tree(src, dst):
@@ -53,7 +53,7 @@ def deps(f):
     return [x.split(' (')[0].strip() for x in o if ' (' in x]
 
 
-todo = [os.path.join(S, n) for n in names | {'libpython3.13.dylib', 'libfontconfig.1.dylib', 'libgtk-4.1.dylib'}]
+todo = [os.path.join(S, n) for n in names | {'libpython3.13.dylib', 'libfontconfig.1.dylib', 'libgtk-4.1.dylib', 'libsoup-3.0.0.dylib', 'libsoup-3.0.dylib'}]
 for d, _ds, fs in os.walk(R):
     todo += [os.path.join(d, f) for f in fs if f.endswith(('.so', '.dylib')) or 'libexec' in d]
 seen = set()
@@ -73,3 +73,4 @@ while todo:
         if not x.startswith(('/usr/lib', '/System')):
             todo.append(os.path.join(S, os.path.basename(x)))
 print('libraries:', sum('.dylib' in f for f in os.listdir(L)))
+print('soup', [f for f in os.listdir(L) if 'soup' in f], 'biggest', sorted(((os.path.getsize(os.path.join(L, f)) >> 20, f) for f in os.listdir(L) if f.endswith('.dylib') and not os.path.islink(os.path.join(L, f))), reverse=True)[:12])

@@ -20,23 +20,38 @@ def go(App):
         for i, k in enumerate(['fun', 'atlas', 'measures', 'alphabet', 'helps'], 20):
             try:
                 w.show(k); yield 7000
+                for _i in range(10):
+                    if k != 'fun' or 'Fun' in str(w.pages[k].wv.title) or w.pages[k].wv.title: break
+                    yield 3000
                 pg = w.pages.get(k); wv = getattr(pg, 'wv', None); log(k, type(pg).__name__, 'web', wv and wv.uri, wv and wv.title, wv and wv.rect)
                 if wv:
                     wv.run_js("document.body.innerText.length+' '+location.protocol+' '+(function(){try{localStorage.setItem('k','1');return localStorage.getItem('k')}catch(e){return e}})()", lambda r, e, k=k: log('  js', k, r, e)); yield 800
                 shot('%02d-%s' % (i, k))
             except Exception: log(k, traceback.format_exc()[-600:])
-        # a click in the web page, as from the mouse
+        # a click in the web page, as from the mouse (the system's own way, and the app's)
         try:
-            import AppKit
-            w.show('fun'); yield 3000
-            wv = w.pages['fun'].wv
-            if wv:
-                wv.run_js("window.__c=0;document.addEventListener('click',()=>window.__c++,true);1"); yield 300
-                for ty in (1, 2):
-                    e = AppKit.NSEvent.mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure_(ty, (200, 200), 0, time.time(), wv.win.windowNumber(), None, 0, 1, 1.0)
-                    AppKit.NSApp().postEvent_atStart_(e, False); yield 150
-                yield 800; wv.run_js('window.__c', lambda r, e: log('clicks that reached the page:', r, e)); yield 500; shot('30-clicked')
-        except Exception: log('click', traceback.format_exc()[-600:])
+            import AppKit, Quartz as Q
+        except Exception: Q = None
+        for k in ('measures', 'fun'):
+            try:
+                import AppKit
+                w.show(k); yield 4000
+                wv = w.pages[k].wv
+                wv.run_js("window.__c=0;window.__m=0;window.__k='';['mousedown'].forEach(n=>document.addEventListener(n,()=>window.__c++,true));document.addEventListener('mousemove',()=>window.__m++,true);document.addEventListener('keydown',e=>window.__k+=e.key,true);1"); yield 300
+                f = wv.win.frame(); H = AppKit.NSScreen.screens()[0].frame().size.height; x, y = f.origin.x + 300, H - (f.origin.y + 300)
+                log('front', AppKit.NSApp().isActive(), 'key', wv.win.isKeyWindow(), 'level', wv.win.level())
+                subprocess.run(['/usr/bin/osascript', '-e', 'tell application "System Events" to click at {%d, %d}' % (x, y)], capture_output=True, timeout=10); yield 500
+                try:
+                    from ctypes import CDLL, Structure, c_double, c_void_p, c_uint32, c_int
+                    cg = CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
+                    class P(Structure): _fields_ = [('x', c_double), ('y', c_double)]
+                    cg.CGEventCreateMouseEvent.restype = c_void_p; cg.CGEventCreateMouseEvent.argtypes = [c_void_p, c_uint32, P, c_uint32]; cg.CGEventPost.argtypes = [c_uint32, c_void_p]
+                    for t in (5, 1, 2): cg.CGEventPost(0, cg.CGEventCreateMouseEvent(None, t, P(x, y), 0)); yield 200
+                    cg.CGEventCreateKeyboardEvent.restype = c_void_p; cg.CGEventCreateKeyboardEvent.argtypes = [c_void_p, c_uint32, c_int]
+                    for d in (1, 0): cg.CGEventPost(0, cg.CGEventCreateKeyboardEvent(None, 0, d)); yield 200
+                except Exception: log('cg', traceback.format_exc()[-300:])
+                yield 1000; wv.run_js("window.__c+' clicks, '+window.__m+' moves, keys '+window.__k", lambda r, e, k=k: log('mouse in', k, ':', r, e)); yield 700; log('key now', wv.win.isKeyWindow()); shot('30-clicked-' + k)
+            except Exception: log('click', traceback.format_exc()[-600:])
         # the sound
         try:
             from kjt import audio
