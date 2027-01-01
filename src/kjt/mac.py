@@ -42,6 +42,19 @@ def _make_classes():
         return _classes
     AppKit, Foundation, WK = _frameworks()
 
+    def safe(f):
+        """a mistake in a callback is written down; it never stops the app"""
+        import functools
+
+        @functools.wraps(f)
+        def g(*a):
+            try:
+                return f(*a)
+            except Exception as e:
+                from .core import log_problem
+                log_problem('web page %s: %s' % (f.__name__, str(e)[:200]))
+        return objc.selector(g, signature=b'v@:' + b'@' * (f.__code__.co_argcount - 1))
+
     class KJTWebWindow(AppKit.NSWindow):
         def canBecomeKeyWindow(self):
             return True
@@ -72,9 +85,11 @@ def _make_classes():
             self.owner.decide(action, new_window=True)
             return None
 
+        @safe
         def webView_didFinishNavigation_(self, wv, nav):
             self.owner.sync_state()
 
+        @safe
         def webView_didCommitNavigation_(self, wv, nav):
             self.owner.sync_state()
 
@@ -87,13 +102,18 @@ def _make_classes():
         def webView_runJavaScriptTextInputPanelWithPrompt_defaultText_initiatedByFrame_completionHandler_(self, wv, msg, text, frame, done):
             done(_ask(msg, text or '', True))
 
+        @safe
         def userContentController_didReceiveScriptMessage_(self, ucc, m):
             self.owner.ucm.emit('script-message-received::' + m.name(), _Value(m.body()))
 
         def observeValueForKeyPath_ofObject_change_context_(self, key, obj, change, ctx):
-            self.owner.sync_state()
+            try:
+                self.owner.sync_state()
+            except Exception:
+                pass
 
     class KJTScheme(AppKit.NSObject):
+        @safe
         def webView_startURLSchemeTask_(self, wv, task):
             r = _SchemeRequest(task); _open_tasks[id(r)] = r; _task_of[objc.pyobjc_id(task)] = r
             try:
@@ -101,6 +121,7 @@ def _make_classes():
             except Exception as e:
                 r.finish_error(e)
 
+        @safe
         def webView_stopURLSchemeTask_(self, wv, task):
             r = _task_of.pop(objc.pyobjc_id(task), None)
             if r:
@@ -181,8 +202,14 @@ class _SchemeRequest:
         _a, F, _w = _frameworks()
         r = F.NSHTTPURLResponse.alloc().initWithURL_statusCode_HTTPVersion_headerFields_(
             self.req.URL(), resp.status, 'HTTP/1.1', {'Content-Type': resp.ctype, 'Content-Length': str(len(resp.data)), 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache'})
-        self.task.didReceiveResponse_(r); self.task.didReceiveData_(F.NSData.dataWithBytes_length_(resp.data, len(resp.data))); self.task.didFinish()
-        self._forget()
+        try:
+            self.task.didReceiveResponse_(r)
+            if resp.data and not self.stopped:
+                self.task.didReceiveData_(F.NSData.dataWithBytes_length_(resp.data, len(resp.data)))
+            if not self.stopped:
+                self.task.didFinish()
+        finally:
+            self._forget()
 
     def finish_error(self, e):
         if self.stopped:
@@ -499,10 +526,17 @@ def locate(done, timeout=25):
     GLib.timeout_add_seconds(timeout, finish, None)
 
 
+_room = None
+
+
 def window_buttons():
-    """the window's three buttons stand on the left on a Mac; in Arabic, Persian and Urdu the left is the end of the line"""
+    """the window's three buttons stand on the left on a Mac; in Arabic, Persian and Urdu the page's own buttons make room there"""
+    global _room
     from .i18n import rtl
-    Gtk.Settings.get_default().set_property('gtk-decoration-layout', ':close,minimize,maximize' if rtl() else 'close,minimize,maximize:')
+    d = Gdk.Display.get_default()
+    if _room is None:
+        _room = Gtk.CssProvider(); _room.load_from_string('.content-pane headerbar box.end { margin-left: 78px; }')
+    (Gtk.StyleContext.add_provider_for_display(d, _room, 900) if rtl() else Gtk.StyleContext.remove_provider_for_display(d, _room))
 
 
 def look(settings):

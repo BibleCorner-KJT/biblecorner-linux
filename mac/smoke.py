@@ -79,7 +79,7 @@ def go(App):
         except Exception: log('question', traceback.format_exc()[-300:])
         for l in ('ar', 'zh', 'hi', 'ml'):
             from kjt.core import SET
-            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 6000; shot('5-' + l)
+            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 6000; shot('5-' + l); b = w.bible; log(l, 'chapter', b.tr, b.book, b.ch, 'letters', b.view.get_buffer().get_char_count(), 'high', b.view.get_height(), 'in db', len(STORE.chapters(b.tr, b.book) or []))
         log('END'); app.really_quit()
     g = steps()
     def nxt():
