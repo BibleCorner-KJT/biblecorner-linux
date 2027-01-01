@@ -22,5 +22,5 @@ for f in glob.glob(G+'data/*'):
     if n in('art','snd','lang'): continue
     if os.path.isdir(f): shutil.copytree(f,D+'/data/'+n)
     else: shutil.copy(f,D+'/data/')
-if kind=='linux': shutil.copy(G+'out/games.py',D+'/games.py')
+if kind=='linux': shutil.copy(G+'out/games.py',D+'/games.py'); shutil.copy(G+'host/engine_check.py',D+'/check.py')
 print(en,'words a language;',subprocess.run(['du','-sh',D],capture_output=True,text=True).stdout.split()[0])

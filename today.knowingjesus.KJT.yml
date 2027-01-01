@@ -18,19 +18,8 @@ modules:
   - name: kjt
     buildsystem: simple
     build-commands:
-      - mkdir -p /app/share/kjt/kjt
-      - install -Dm644 kjt/*.py kjt/*.json kjt/*.js kjt/*.sqlite3 -t /app/share/kjt/kjt/
-      - install -Dm644 kjt/icons/hicolor/scalable/actions/*.svg -t /app/share/kjt/kjt/icons/hicolor/scalable/actions/
-      - install -Dm644 kjt/appicons/*.png -t /app/share/kjt/kjt/appicons/
-      - install -Dm644 kjt/flags/* -t /app/share/kjt/kjt/flags/
-      - install -Dm644 kjt/gameart/*.svg -t /app/share/kjt/kjt/gameart/
-      - install -Dm644 kjt/saints/*.jpg -t /app/share/kjt/kjt/saints/   # 4.25: the icons of the saints, beside the text
-      - install -Dm644 kjt/atlas/levant-atlas.html -t /app/share/kjt/kjt/atlas/   # 4.27: the Living Atlas
-      - install -Dm644 kjt/alphabet/alphabet.html -t /app/share/kjt/kjt/alphabet/   # 4.37: The alphabet of the Bible lands
-      - cp -r kjt/measures /app/share/kjt/kjt/measures   # 4.43: Measures and money in the Bible, and How big? How long? How heavy?
-      - install -Dm644 kjt/fonts/* -t /app/share/kjt/kjt/fonts/   # 4.48: the Arabic letters to read
-      - if [ -d kjt/pack ]; then cp -r kjt/pack /app/share/kjt/kjt/pack; fi   # 2.48: the offline pack (everything without the internet)
-      - mkdir -p /app/share/kjt/kjt/tools && install -Dm644 kjt/tools/* -t /app/share/kjt/kjt/tools/   # 2.49: the Daily Helps
+      - mkdir -p /app/share/kjt && cp -r kjt /app/share/kjt/kjt && chmod -R u=rwX,go=rX /app/share/kjt   # 4.81: the whole app folder, as on the Mac
+      - python3 kjt/games/check.py /app/share/kjt   # 4.81: every game and page is opened and drawn once; if one fails, nothing is published
       - install -Dm755 kjt-app /app/bin/kjt
       - install -Dm644 LICENSE NOTICE TRADEMARK.md -t /app/share/licenses/today.knowingjesus.KJT/   # 4.61
       - install -Dm644 today.knowingjesus.KJT.desktop /app/share/applications/today.knowingjesus.KJT.desktop
