@@ -8,7 +8,7 @@
   'use strict';
   var C = window.KJT_PILGRIM; if (!C) return;
   var LOCAL = 'kjt_pilgrim';
-  var SYNC = ['kjt_achieve_v1', 'kjt_trail_v1', 'kjt_stories_v1', 'kjt_games_trophies', 'kjt_games_best', 'kjt_games_daily', 'kjt_kids_last', 'kjt_games_pauljourney', 'kjtb_bible_study', 'kjt_kids_reading', 'kjt_kids_bookmarks', 'kjt_adventures_v1'];
+  var SYNC = ['kjt_achieve_v1', 'kjt_trail_v1', 'kjt_stories_v1', 'kjt_games_trophies', 'kjt_games_best', 'kjt_games_daily', 'kjt_kids_last', 'kjt_games_pauljourney', 'kjtb_bible_study', 'kjt_kids_reading', 'kjt_kids_bookmarks', 'kjt_adventures_v1', 'kjt_games_tower', 'kjt_games_sail', 'kjt_games_paul_done'];
   /* 5.8.0: written by the server from the Holy Bible page (the newest wins) */
   var SERVER = ['kjtb_bible_study'];
   var LOW_GAMES = ['twobytwo', 'crossword', 'timeline', 'books', 'memory'];
@@ -48,8 +48,13 @@
   }
 
   /* ---------- progress: collect and merge ---------- */
-  function collect() { var s = {}; SYNC.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) s[k] = v; }); return { v: 1, s: s }; }
+  function collect() { var s = {}; SYNC.forEach(function (k) { if (SERVER.indexOf(k) >= 0) return; var v = localStorage.getItem(k); if (v != null) s[k] = v; }); return { v: 1, s: s }; }
   function parse(v) { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } }
+  function best(a, b) {
+    if (a == null) return b; if (b == null) return a;
+    if (typeof a === 'object' && typeof b === 'object') { var o = Object.assign({}, a); Object.keys(b).forEach(function (k) { o[k] = best(o[k], b[k]); }); return o; }
+    return typeof a === 'number' && typeof b === 'number' ? Math.max(a, b) : a;
+  }
   function mergeOne(k, a, b) {
     if (a == null) return b; if (b == null) return a;
     var o;
@@ -74,7 +79,7 @@
         return o;
       /* 7.9.0: Bible Adventures: every chapter, virtue and verse from either device */
       case 'kjt_adventures_v1':
-        o = JSON.parse(JSON.stringify(a)); Object.keys(b).forEach(function (id) { var x = o[id] = o[id] || {}, y = b[id] || {}; ['done', 'virtues', 'verses'].forEach(function (f) { var l = x[f] || []; (y[f] || []).forEach(function (v) { if (l.indexOf(v) < 0) l.push(v); }); x[f] = l; }); x.at = Math.max(x.at || 0, y.at || 0); }); return o;
+        o = JSON.parse(JSON.stringify(a)); Object.keys(b).forEach(function (id) { var y = b[id] || {}, x = o[id] = Object.assign({}, y, o[id] || {}); ['done', 'virtues', 'verses'].forEach(function (f) { var l = x[f] || []; (y[f] || []).forEach(function (v) { if (l.indexOf(v) < 0) l.push(v); }); x[f] = l; }); x.at = Math.max(x.at || 0, y.at || 0); }); return o;
       case 'kjt_achieve_v1':
         o = { counts: {}, sets: {}, days: {}, earned: {}, snap: a.snap || b.snap };
         /* 7.9.26: the stars already shown are the most either side has seen (no "New star!" again for old stars) */
@@ -86,6 +91,8 @@
           Object.keys(x.earned || {}).forEach(function (e) { o.earned[e] = o.earned[e] && o.earned[e] < x.earned[e] ? o.earned[e] : x.earned[e]; });
         });
         return o;
+      /* 8.16.0: the big games' stars and records, and Saint Paul's finished journeys: the best of both */
+      case 'kjt_games_tower': case 'kjt_games_sail': case 'kjt_games_paul_done': return best(a, b);
       default: return a;
     }
   }
@@ -93,8 +100,9 @@
     var r = (remote && remote.s) || {};
     SYNC.forEach(function (k) {
       var a = parse(localStorage.getItem(k)), b = parse(r[k]), m = mergeOne(k, a, b);
-      if (m != null) localStorage.setItem(k, JSON.stringify(m));
+      if (m != null) put(k, JSON.stringify(m));
     });
+    try { window.dispatchEvent(new CustomEvent('kjt-kids-progress-in')); } catch (e) {}
     try { window.dispatchEvent(new CustomEvent('kjt-kids-reading-updated')); } catch (e) {}
   }
 
@@ -104,26 +112,71 @@
       .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }, function () { return { ok: false, status: r.status }; }); })
       .catch(function () { return { ok: false, error: 'offline' }; });
   }
-  /* 5.9.0: sign out: save to the key, then clear this device for the next child */
-  function signOut() {
-    var m = me(), finish = function () {
-      SYNC.concat([LOCAL]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-      location.reload();
+  /* 8.16.0: nothing may be lost.
+     - Every part of Kids Corner keeps its own copy of the progress while the page is open. If another tab, or the
+       Pilgrim Key, brought newer progress in the meantime, what a part writes is combined with it, never put over it.
+     - The site keeps a mark for each saved copy. A save says which copy it knows; if another device saved since,
+       the site sends that newer copy back, both are combined, and the result is saved.
+     - Signing out clears this device only after the site has really confirmed the save. */
+  var seen = {}, telling = false, leaving = false, realSet = window.Storage && Storage.prototype.setItem;
+  function now(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { realSet.call(localStorage, k, v); seen[k] = v; } catch (e) {} }
+  function tell() { if (telling) return; telling = true; setTimeout(function () { telling = false; ['kjt-kids-progress-in', 'kjt-kids-reading-updated'].forEach(function (n) { try { window.dispatchEvent(new CustomEvent(n)); } catch (e) {} }); }, 0); }
+  SYNC.forEach(function (k) { seen[k] = now(k); });
+  if (realSet) try {
+    Storage.prototype.setItem = function (k, v) {
+      if (this === window.localStorage && SYNC.indexOf(k) >= 0) {
+        if (leaving) return; /* signed out: the next child starts fresh */
+        var cur = now(k);
+        if (cur !== seen[k] && cur != null) { var m = mergeOne(k, parse(v), parse(cur)); if (m != null) v = JSON.stringify(m); tell(); }
+        seen[k] = String(v);
+      }
+      return realSet.call(this, k, v);
     };
-    if (!m || !m.key) return finish();
-    api('save', { key: m.key, data: JSON.stringify(collect()) }).then(finish, finish);
-  }
-  var lastSent = null, saving = false;
-  function saveNow(keepalive) {
-    var m = me(); if (!m || !m.key || saving) return;
-    var data = collect(), str = JSON.stringify(data.s);
-    if (str === lastSent) return;
-    saving = true;
-    api('save', { key: m.key, data: JSON.stringify(data) }, keepalive).then(function (j) {
-      saving = false;
-      if (j.ok) { lastSent = str; m.saved = Date.now(); setJ(LOCAL, m); takeServer(j.server); drawPanel(); }
-      else if (j.error === 'unknown') { localStorage.removeItem(LOCAL); drawPanel(); }
+  } catch (e) {}
+  window.addEventListener('storage', function (e) { if (e.key === LOCAL && !leaving) { var a = parse(e.oldValue), b = parse(e.newValue); if ((a && a.key) !== (b && b.key)) { leaving = true; location.reload(); } } });
+  /* the Back button may bring an old page with old progress in it */
+  window.addEventListener('pageshow', function (e) { if (e.persisted && SYNC.some(function (k) { return now(k) !== seen[k]; })) { leaving = true; location.reload(); } });
+
+  var lastSent = null, saving = null, again = false, failed = 0, holdUntil = 0;
+  function saved(j, str) { lastSent = str; failed = 0; holdUntil = 0; var m = me(); if (m) { m.saved = Date.now(); m.tag = j.tag || ''; setJ(LOCAL, m); } takeServer(j.server); drawPanel(); return true; }
+  function push(keepalive, tries) {
+    var m = me(); if (!m || !m.key) return Promise.resolve(false);
+    var data = collect(), str = JSON.stringify(data.s), body = JSON.stringify(data);
+    if (str === lastSent && !failed) return Promise.resolve(true);
+    return api('save', { key: m.key, data: body, tag: m.tag || '' }, keepalive && body.length < 25000).then(function (j) {
+      if (j.ok) return saved(j, str);
+      if (j.error === 'newer' && tries > 0) { mergeInto(j.data); m = me(); if (m) { m.tag = j.tag || ''; setJ(LOCAL, m); } return push(false, tries - 1); }
+      if (j.error === 'unknown') { localStorage.removeItem(LOCAL); drawPanel(); return 'unknown'; } /* the key was deleted: the stars stay on this device */
+      failed++; holdUntil = Date.now() + Math.min(300000, 10000 * Math.pow(2, failed)); drawPanel(); return false;
     });
+  }
+  function saveNow(keepalive, must) {
+    if (!me()) return Promise.resolve(false);
+    if (saving) { again = true; return saving; }
+    if (!must && !keepalive && Date.now() < holdUntil) return Promise.resolve(false);
+    saving = push(keepalive, 4).then(function (ok) { saving = null; if (again && ok === true) { again = false; return saveNow(false, must); } again = false; return ok; });
+    return saving;
+  }
+  /* a second safety net: at sign-out this device keeps its own copy of the progress (no name, no key: only a short
+     number made from the key), and combines it again when the same key signs in here */
+  var SAFE = 'kjt_pilgrim_safe';
+  function mark(key) { var h = 2166136261; for (var i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+  function keepCopy(key) { var l = (getJ(SAFE) || []).filter(function (x) { return x && x.h !== mark(key) && Date.now() - x.t < 366 * 86400000; }); l.unshift({ h: mark(key), t: Date.now(), s: collect().s }); setJ(SAFE, l.slice(0, 6)); }
+  function bringCopy(key) { var h = mark(key); (getJ(SAFE) || []).forEach(function (x) { if (x && x.h === h) mergeInto({ s: x.s }); }); }
+  function signOut() {
+    var m = me(); if (!m || !m.key) return;
+    var note = el('p', { class: 'kp-msg', 'aria-live': 'polite', text: 'Saving\u2026' }), close = dialog('\ud83d\udeaa Sign out', el('div', {}, [note]));
+    function finish(k) { leaving = true; k.forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} }); location.reload(); }
+    (function attempt(n) {
+      saveNow(false, true).then(function (ok) {
+        if (ok === true) { keepCopy(m.key); return finish(SYNC.concat([LOCAL])); }
+        if (ok === 'unknown') return finish([LOCAL]);
+        if (n > 0) return setTimeout(function () { attempt(n - 1); }, 1500);
+        note.textContent = 'Your progress could not be saved just now, so you are still signed in. Nothing is lost. Please try again in a few minutes.'; sound('miss');
+        note.parentNode.appendChild(el('div', { class: 'kt-row' }, [el('button', { class: 'kt-btn kt-btn--yellow', type: 'button', text: 'OK', onclick: function () { close(); } })]));
+      });
+    })(2);
   }
   /* 5.8.0: what the server keeps for this key (the Holy Bible page's study summary) */
   function takeServer(srv) {
@@ -131,7 +184,7 @@
     SERVER.forEach(function (k) { if (srv[k] != null && localStorage.getItem(k) !== srv[k]) { localStorage.setItem(k, srv[k]); changed = true; } });
     if (changed && window.KJTAchieve && window.KJTAchieve.refresh) window.KJTAchieve.refresh();
   }
-  setInterval(function () { if (!document.hidden) saveNow(false); }, 10000);
+  setInterval(function () { if (!document.hidden) saveNow(false); }, 15000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(true); });
   window.addEventListener('kjt-achieve', function () { setTimeout(function () { saveNow(false); }, 2500); });
 
@@ -167,8 +220,8 @@
         el('span', { class: 'kp-hello__avatar', 'aria-hidden': 'true', text: myName() ? myName().charAt(0).toUpperCase() : '\u2b50' }),
         el('div', { class: 'kp-hello__text' }, [
           el('p', { class: 'kp-hello__line' }, myName() ? [el('span', { class: 'kp-hello__hi', text: 'Hello,' }), ' ', el('span', { class: 'kp-hello__name', 'data-kjt-notr': '', text: myName() }), el('span', { class: 'kp-hello__hi', text: '!' })] : [el('span', { class: 'kp-hello__hi', text: 'Welcome back' })]),
-          el('p', { class: 'kp-hello__saved' }, [el('span', { 'aria-hidden': 'true', text: '\u2705 ' }), el('span', { text: 'Your progress is saved to your Pilgrim Key' })]),
-          el('p', { class: 'kp-hello__ago' }, [el('span', { text: ago === null ? 'Saving\u2026' : 'Last saved ' + (ago < 1 ? 'just now' : ago + ' minute' + (ago === 1 ? '' : 's') + ' ago') + '. It saves by itself while you play.' })])
+          el('p', { class: 'kp-hello__saved' }, [el('span', { 'aria-hidden': 'true', text: failed ? '\u23f3 ' : '\u2705 ' }), el('span', { text: failed ? 'Saving\u2026' : 'Your progress is saved to your Pilgrim Key' })]),
+          el('p', { class: 'kp-hello__ago' }, [el('span', { text: failed ? 'Not saved to the website yet. Your progress is safe on this device, and it will be saved by itself.' : ago === null ? 'Saving\u2026' : 'Last saved ' + (ago < 1 ? 'just now' : ago + ' minute' + (ago === 1 ? '' : 's') + ' ago') + '. It saves by itself while you play.' })])
         ])
       ]));
       panel.appendChild(el('div', { class: 'kp-row kp-row--in' }, [
@@ -214,11 +267,14 @@
   function finishSignIn(form) {
     try {
       Array.prototype.forEach.call(form.querySelectorAll('input'), function (i) { i.removeAttribute('name'); i.removeAttribute('readonly'); });
+      new URLSearchParams(location.search).forEach(function (v, k) { if (k !== 'kp') form.appendChild(el('input', { type: 'hidden', name: k, value: v })); });
+      form.appendChild(el('input', { type: 'hidden', name: 'kp', value: Date.now().toString(36) })); /* 8.16.0: ?lang=… stays, and the address is always new: with the same address the browser did not load the page again, and the sign-in seemed stuck */
       form.setAttribute('method', 'get');
       form.setAttribute('action', location.pathname + '#my-pilgrim-card');
       form.setAttribute('data-kp-go', '1');
       /* (not while the form is still being sent: browsers ignore a second send then) */
       setTimeout(function () { try { if (form.requestSubmit) form.requestSubmit(); else form.submit(); } catch (e) { location.reload(); } }, 30);
+      setTimeout(function () { location.reload(); }, 6000); /* still here: load the page anyway */
     } catch (e) { location.reload(); }
   }
   function letThrough(form, e) { if (form.getAttribute('data-kp-go') === '1') return true; e.preventDefault(); return false; }
@@ -276,7 +332,7 @@
       msg.textContent = 'Making your key\u2026';
       api('new', { type: type, data: JSON.stringify(collect()) }).then(function (j) {
         if (!j.ok) { msg.textContent = j.error === 'busy' ? 'Too many keys made from here in the last hour. Please try again later.' : 'The key couldn\u2019t be made right now. Please try again.'; return; }
-        setJ(LOCAL, { key: j.key, saved: Date.now() }); lastSent = JSON.stringify(collect().s);
+        setJ(LOCAL, { key: j.key, saved: Date.now(), tag: j.tag || '' }); lastSent = JSON.stringify(collect().s);
         close(); sound('success'); drawPanel(); showKeyDialog(j.key, true);
       });
     }
@@ -342,13 +398,13 @@
       var cur = me();
       if (cur && cur.key !== key.key && !window.confirm('Switch to this key? The progress on this device will be combined into it.')) return;
       msg.textContent = 'Opening\u2026';
-      api('load', { key: key.key }).then(function (j) {
+      (cur && cur.key !== key.key ? saveNow(false, true) : Promise.resolve()).then(function () { return api('load', { key: key.key }); }).then(function (j) {
         if (!j.ok) { msg.textContent = j.error === 'unknown' ? 'We couldn\u2019t find that key. Check it on your Pilgrim Card and try again.' : j.error === 'busy' ? 'Too many tries from here. Please wait a while and try again.' : 'Something went wrong. Please try again.'; sound('miss'); return; }
-        mergeInto(j.data);
-        var keep = { key: j.key, saved: Date.now() }, prevName = cur && cur.key === j.key ? cur.name : '';
+        mergeInto(j.data); bringCopy(j.key);
+        var keep = { key: j.key, saved: Date.now(), tag: j.tag || '' }, prevName = cur && cur.key === j.key ? cur.name : '';
         if (name || prevName) keep.name = name || prevName;
         setJ(LOCAL, keep);
-        api('save', { key: j.key, data: JSON.stringify(collect()) }).then(function () {
+        lastSent = null; saveNow(false, true).then(function () {
           sound('success'); msg.textContent = '\u2705 Welcome back' + (keep.name ? ', ' + keep.name : '') + '! Your progress is here. If your browser asks, choose \u201cSave\u201d.';
           /* the card as the browser saves it (a picture key by its picture names) */
           if (passBox) passBox.value = keyText(j.key);
@@ -362,7 +418,7 @@
   function forget() {
     var m = me(); if (!m) return;
     if (!window.confirm('Forget your Pilgrim Key? Your saved progress will be deleted from the website. (The stars on this device stay.)')) return;
-    api('forget', { key: m.key }).then(function () { localStorage.removeItem(LOCAL); drawPanel(); });
+    api('forget', { key: m.key }).then(function () { setJ(SAFE, (getJ(SAFE) || []).filter(function (x) { return x && x.h !== mark(m.key); })); localStorage.removeItem(LOCAL); drawPanel(); });
   }
   function parentsDialog() {
     dialog('\u2139\ufe0f Pilgrim Keys: for parents', el('div', { class: 'kp-parents' }, [
@@ -498,10 +554,10 @@
   function boot() {
     drawPanel(); setInterval(drawPanel, 30000);
     /* 7.8.7: back from a sign-in: show the card, and tidy the address */
-    if (location.hash === '#my-pilgrim-card') { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} if (panel) setTimeout(function () { panel.scrollIntoView({ block: 'center' }); }, 300); }
+    if (location.hash === '#my-pilgrim-card') { try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])kp=[a-z0-9]*&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {} if (panel) setTimeout(function () { panel.scrollIntoView({ block: 'center' }); }, 300); }
     var m = me(); if (!m) return;
     /* 5.8.0: bring in anything new from other devices and from the Holy Bible page first */
-    api('load', { key: m.key }).then(function (j) { if (j && j.ok && j.data) { mergeInto(j.data); if (window.KJTAchieve && window.KJTAchieve.refresh) window.KJTAchieve.refresh(true); } saveNow(false); });
+    api('load', { key: m.key }).then(function (j) { if (j && j.ok && j.data) { var k = me(); if (k && k.key === m.key) { k.tag = j.tag || ''; setJ(LOCAL, k); } mergeInto(j.data); if (window.KJTAchieve && window.KJTAchieve.refresh) window.KJTAchieve.refresh(true); } saveNow(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 50); }); else setTimeout(boot, 50);
 })();

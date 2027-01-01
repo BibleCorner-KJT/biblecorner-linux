@@ -54,6 +54,7 @@
     try { window.dispatchEvent(new CustomEvent('kjt-trail-progress')); } catch (e) {}
   }
   var progress = load();
+  window.addEventListener('kjt-kids-progress-in', function () { progress = load(); }); /* 8.16.0 */
   function mark(slug, part) {
     progress[slug] = progress[slug] || {};
     if (!progress[slug][part]) { progress[slug][part] = 1; save(progress); }
@@ -163,6 +164,7 @@
     root.appendChild(view);
 
     function show(i) {
+      var y = window.pageYOffset; root.style.minHeight = root.offsetHeight + 'px'; root.style.overflowAnchor = 'none'; /* 8.16.0: the page stays where it is */
       stopSpeaking();
       idx = i;
       tabs.innerHTML = '';
@@ -181,7 +183,8 @@
         i < steps.length - 1 ? el('button', { class: 'kt-btn', type: 'button', text: 'Next: ' + steps[i + 1].label + ' \u2192', onclick: function () { show(i + 1); } }) : el('span')
       ]);
       panel.appendChild(nav);
-      panel.focus({ preventScroll: true });
+      panel.focus({ preventScroll: true }); root.style.minHeight = '';
+      if (window.pageYOffset !== y) try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); }
     }
     function refreshStars() {
       var head = view.querySelector('.kt-view__head .kt-stars');

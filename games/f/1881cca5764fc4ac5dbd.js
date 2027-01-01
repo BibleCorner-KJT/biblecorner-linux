@@ -19,7 +19,7 @@
   var KEY = 'kjtb_ui_lang';
   var lang = 'en';
   try {
-    var q = new URLSearchParams(location.search).get('lang');
+    var q = String(new URLSearchParams(location.search).get('lang') || '').replace(/^zh-.*/i, 'zh'); /* 8.15.0: zh-hant = Chinese in Traditional letters */
     /* 7.9.25: a page whose address already carries its language (biblecorner.com/es/…) */
     if (CFG.lang && LANGS[CFG.lang]) { lang = CFG.lang; try { localStorage.setItem(KEY, lang); } catch (x) {} }
     else if (q && LANGS[q]) lang = q;
@@ -37,7 +37,7 @@
   /* keep the address in step, so a shared link opens in the same language */
   try {
     var u0 = new URL(location.href);
-    if (ON && !CFG.keepUrl && u0.searchParams.get('lang') !== lang) { u0.searchParams.set('lang', lang); history.replaceState(history.state, '', u0.href); }
+    if (ON && !CFG.keepUrl && String(u0.searchParams.get('lang') || '').replace(/^zh-.*/i, 'zh') !== lang) { u0.searchParams.set('lang', lang); history.replaceState(history.state, '', u0.href); }
   } catch (e) {}
   if (ON && CFG.server) document.documentElement.classList.add('kjt-lang-' + lang); /* 7.10.0: the server already translated the page: nothing to hide */
   else if (ON) {
@@ -288,7 +288,7 @@
   function langUrl(code) {
     if (window.KJTB_LANG_URL) return window.KJTB_LANG_URL(code); /* 7.9.16: on the Bible page, the reader's chapter opens in that language's Bible */
     var u = new URL(location.href);
-    if (code === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', code);
+    if (code === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', String(code).toLowerCase());
     return u.href;
   }
   function menu() {
@@ -307,6 +307,12 @@
       if (code === lang) a.setAttribute('aria-current', 'true');
       a.addEventListener('click', function () { try { localStorage.setItem(KEY, code); } catch (e) {} if (window.KJTB_KEEP_PLACE) try { window.KJTB_KEEP_PLACE(); } catch (e) {} });
       li.appendChild(a); list.appendChild(li);
+      if (code === 'zh') { /* 8.15.0: Traditional Chinese beside Simplified */
+        var l2 = li.cloneNode(true), a2 = l2.querySelector('a'); a2.lastChild.data = '繁體中文'; a2.setAttribute('lang', 'zh-Hant'); a2.removeAttribute('aria-current'); a2.querySelector('.kjt-flag').setAttribute('data-l', 'zh-Hant'); a2.href = langUrl('zh-hant');
+        a2.addEventListener('click', function () { try { localStorage.setItem(KEY, 'zh'); localStorage.setItem('kjt_zh', 'hant'); } catch (e) {} if (window.KJTB_KEEP_PLACE) try { window.KJTB_KEEP_PLACE(); } catch (e) {} });
+        a.addEventListener('click', function () { try { localStorage.setItem('kjt_zh', 'hans'); } catch (e) {} });
+        list.appendChild(l2);
+      }
     });
     b.addEventListener('click', function (e) { e.stopPropagation(); list.querySelectorAll('a').forEach(function (x) { x.href = langUrl(x.getAttribute('lang')); }); list.hidden = !list.hidden; b.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); fit(list); });
     /* the grid stays inside the screen, and scrolls when it is taller */

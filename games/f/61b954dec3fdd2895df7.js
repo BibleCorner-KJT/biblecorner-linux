@@ -1112,7 +1112,7 @@
       var n = ((d[id] || {}).done || []).length; el.textContent = n ? (n >= adv.chapters.length ? '⭐ Adventure complete! Play again any time.' : '▶ ' + n + ' of ' + adv.chapters.length + ' chapters done') : (adv.length || '7 chapters · about 25 minutes');
     });
   }
-  window.addEventListener('kjt-adventure-closed', paintCards);
+  window.addEventListener('kjt-adventure-closed', paintCards); window.addEventListener('kjt-kids-progress-in', paintCards);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintCards); else paintCards();
   if (/^#adventure-(\w+)/.test(location.hash)) { var m = location.hash.match(/^#adventure-(\w+)/); if (ADVENTURES[m[1]]) setTimeout(function () { open(m[1]); }, 600); else pendingOpen = m[1]; }
 })();

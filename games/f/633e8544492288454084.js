@@ -225,6 +225,7 @@ el('button', { class: 'ka-toggle ka-report', type: 'button', text: '\ud83d\udda8
     if (silent) d.snap = null;
     data = d; update();
   };
+  window.addEventListener('kjt-kids-progress-in', function () { window.KJTAchieve.refresh(true); }); /* 8.16.0 */
   function boot() { update(); setInterval(function () { if (!document.hidden) update(); }, 6000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 })();
