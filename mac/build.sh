@@ -9,7 +9,7 @@ APP="$W/dmg/KJT Bible Corner.app"; RES="$APP/Contents/Resources"; mkdir -p "$RES
 ME=$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x86_64)
 MM=$W/micromamba; curl -fsSL "https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-osx-$([ $ME = arm64 ] && echo arm64 || echo 64)" -o "$MM"; chmod +x "$MM"
 export MAMBA_ROOT_PREFIX=$W/mamba CONDA_OVERRIDE_OSX=12.0
-PK="python=$PY gtk4 libadwaita pygobject pycairo gstreamer gst-plugins-base gst-plugins-good gst-libav glib-networking libsoup librsvg adwaita-icon-theme hicolor-icon-theme pyobjc-core pyobjc-framework-cocoa ca-certificates"
+PK="python=$PY gtk4 libadwaita pygobject pycairo gstreamer gst-plugins-base gst-plugins-good glib-networking libsoup librsvg adwaita-icon-theme hicolor-icon-theme pyobjc-core pyobjc-framework-cocoa ca-certificates"
 for A in arm64 x86_64; do
   echo "::group::$A"
   P=$([ $A = arm64 ] && echo osx-arm64 || echo osx-64); E=$W/env-$A; R=$RES/runtime-$A; mkdir -p "$R"

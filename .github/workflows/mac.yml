@@ -53,6 +53,21 @@ jobs:
           kill -0 $P 2>/dev/null && { screencapture -x -t jpg shots/99-stuck.jpg; sample $P 2 -file shots/sample.txt >/dev/null 2>&1; kill -9 $P; } || true
           cat shots/log.txt || true; echo ------; tail -60 shots/out.txt; tail -40 "$HOME/Library/Application Support/KJT Bible Corner/kjt/problems.log" || true
           ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head; cp "$HOME/Library/Logs/DiagnosticReports"/KJT* shots/ 2>/dev/null || true
+      - name: The update takes the old one's place
+        run: |
+          A="$HOME/Applications/KJT Bible Corner.app"; mkdir -p new/f; ditto "$A" "new/f/KJT Bible Corner.app"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 99.0" "new/f/KJT Bible Corner.app/Contents/Info.plist"; codesign -f -s - --identifier today.knowingjesus.KJT "new/f/KJT Bible Corner.app"
+          hdiutil create -quiet -srcfolder new/f -volname KJT -format UDZO new/u.dmg
+          python3 -m venv v && v/bin/pip -q install cryptography && v/bin/python - <<'P'
+          import base64,hashlib,json
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K
+          k=K.generate();b=open('new/u.dmg','rb').read();m=('KJT-MAC-1\n99.0\n%d\n%s\n'%(len(b),hashlib.sha256(b).hexdigest())).encode()
+          e=lambda x:base64.b64encode(x).decode();json.dump([e(k.public_key().public_bytes_raw()),e(k.sign(m))],open('new/key.json','w'))
+          P
+          cp mac/update_test.py "$A/Contents/Resources/app/update_test.py"
+          sed -i '' 's/^from kjt import main as M$/import update_test/' "$A/Contents/Resources/app/start.py"
+          SMOKE=$PWD/shots TESTKEY=$PWD/new/key.json NEWDMG=$PWD/new/u.dmg "$A/Contents/MacOS/KJT Bible Corner" >> shots/update.txt 2>&1 || true
+          cat shots/update.txt; codesign --verify --strict "$A" && echo "the new one is whole" | tee -a shots/update.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
         with: { name: "shots-${{ matrix.os }}", path: shots, retention-days: 5 }

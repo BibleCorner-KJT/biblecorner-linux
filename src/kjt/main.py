@@ -1014,6 +1014,8 @@ class App(Adw.Application):
         gs = Gtk.Settings.get_for_display(disp)
         if gs.get_property('gtk-decoration-layout') == '':
             gs.set_property('gtk-decoration-layout', ':')
+        if MAC:
+            from .mac import look; look(gs)
         Gtk.IconTheme.get_for_display(disp).add_search_path(os.path.join(os.path.dirname(__file__), 'icons'))
         from .journey import CSS as JCSS, CSS_DARK as JDARK   # 2.11: Bible Study Journey
         p = Gtk.CssProvider(); p.load_from_data(rtlcss(CSS + JCSS).encode(), -1)

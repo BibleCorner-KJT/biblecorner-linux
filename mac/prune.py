@@ -33,7 +33,7 @@ os.makedirs(os.path.join(R, 'ssl'), exist_ok=True); shutil.copy(os.path.realpath
 
 # the sound
 GST = ('coreelements playback audioconvert audioresample volume scaletempo audioparsers mpg123 typefindfunctions osxaudio autodetect soup '
-       'id3demux isomp4 libav gio app audiorate audiofx ogg vorbis opus opusparse wavparse icydemux curl').split()
+       'id3demux gio app audiorate audiofx ogg vorbis opus opusparse wavparse icydemux curl').split()
 g = os.path.join(L, 'gstreamer-1.0'); os.makedirs(g, exist_ok=True); have = []
 for n in GST:
     for f in ('libgst%s.dylib' % n, 'libgst%s.so' % n):

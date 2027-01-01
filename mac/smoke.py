@@ -14,6 +14,10 @@ def go(App):
         log('bibles', STORE.bibles(), round(time.time() - t0), 's'); yield 6000
         w = app.get_windows()[0]; log('gtk', Gtk.get_major_version(), Gtk.get_minor_version(), 'adw', Adw.get_minor_version(), type(w.get_native().get_renderer()).__name__, 'lang', os.environ.get('LANG'))
         shot('01-bible')
+        try: w.bible.scroll.get_vadjustment().set_value(300)
+        except Exception: log('scroll', traceback.format_exc()[-300:])
+        yield 1500; shot('01-bible-b')
+        from kjt import mac; w.bible.search_btn.set_active(True) if hasattr(w.bible, 'search_btn') else None; yield 1500; shot('01-search')
         for i, k in enumerate(['today', 'study', 'library', 'maps', 'dict', 'church', 'settings', 'pray', 'menu'], 2):
             try: w.show(k); yield 3500; shot('%02d-%s' % (i, k))
             except Exception: log(k, traceback.format_exc()[-400:])
@@ -30,7 +34,7 @@ def go(App):
             except Exception: log(k, traceback.format_exc()[-600:])
         # a click in the web page, as from the mouse (the system's own way, and the app's)
         try:
-            import AppKit, Quartz as Q
+            import AppKit; Q = None
         except Exception: Q = None
         for k in ('measures', 'fun'):
             try:
@@ -40,13 +44,12 @@ def go(App):
                 wv.run_js("window.__c=0;window.__m=0;window.__k='';['mousedown'].forEach(n=>document.addEventListener(n,()=>window.__c++,true));document.addEventListener('mousemove',()=>window.__m++,true);document.addEventListener('keydown',e=>window.__k+=e.key,true);1"); yield 300
                 f = wv.win.frame(); H = AppKit.NSScreen.screens()[0].frame().size.height; x, y = f.origin.x + 300, H - (f.origin.y + 300)
                 log('front', AppKit.NSApp().isActive(), 'key', wv.win.isKeyWindow(), 'level', wv.win.level())
-                subprocess.run(['/usr/bin/osascript', '-e', 'tell application "System Events" to click at {%d, %d}' % (x, y)], capture_output=True, timeout=10); yield 500
                 try:
                     from ctypes import CDLL, Structure, c_double, c_void_p, c_uint32, c_int
                     cg = CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
                     class P(Structure): _fields_ = [('x', c_double), ('y', c_double)]
                     cg.CGEventCreateMouseEvent.restype = c_void_p; cg.CGEventCreateMouseEvent.argtypes = [c_void_p, c_uint32, P, c_uint32]; cg.CGEventPost.argtypes = [c_uint32, c_void_p]
-                    for t in (5, 1, 2): cg.CGEventPost(0, cg.CGEventCreateMouseEvent(None, t, P(x, y), 0)); yield 200
+                    for t in (5, 1, 2, 5, 1, 2): cg.CGEventPost(0, cg.CGEventCreateMouseEvent(None, t, P(x + (t == 5) * 4, y), 0)); yield 250
                     cg.CGEventCreateKeyboardEvent.restype = c_void_p; cg.CGEventCreateKeyboardEvent.argtypes = [c_void_p, c_uint32, c_int]
                     for d in (1, 0): cg.CGEventPost(0, cg.CGEventCreateKeyboardEvent(None, 0, d)); yield 200
                 except Exception: log('cg', traceback.format_exc()[-300:])
@@ -66,9 +69,17 @@ def go(App):
             from kjt import mac; log('bundle', mac.version_of(mac.bundle()))
             from kjt import church; r = []; log('location class', __import__('CoreLocation').__name__)
         except Exception: log('mac', traceback.format_exc()[-400:])
+        # a chapter read aloud
+        try:
+            a = w.audio; log('audio has', [x for x in dir(a) if not x.startswith('_')][:60])
+        except Exception: log('audio', traceback.format_exc()[-300:])
+        # a question over a web page: the page steps aside
+        try:
+            w.show('measures'); yield 2000; app.keys(); yield 1500; log('page aside under a question:', w.pages['measures'].wv.win.isVisible() is False or not w.pages['measures'].wv.win.isVisible()); shot('31-question'); w.get_visible_dialog().close(); yield 1000; log('and back:', w.pages['measures'].wv.win.isVisible())
+        except Exception: log('question', traceback.format_exc()[-300:])
         for l in ('ar', 'zh', 'hi', 'ml'):
             from kjt.core import SET
-            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l)
+            SET.set('lang', l); SET.set('lang_chosen', True); w.language_changed(); yield 3000; w.show('today'); yield 2500; shot('4-' + l); w.show('bible'); yield 2500; shot('5-' + l)
         log('END'); app.really_quit()
     g = steps()
     def nxt():

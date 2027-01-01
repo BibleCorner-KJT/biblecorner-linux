@@ -56,6 +56,10 @@ def _make_classes():
                     return True
             return objc.super(KJTWebWindow, self).performKeyEquivalent_(ev)
 
+    class KJTWebPage(WK.WKWebView):
+        def acceptsFirstMouse_(self, ev):   # the first click already plays, it does not only wake the page
+            return True
+
     class KJTWebDelegate(AppKit.NSObject):
         def webView_decidePolicyForNavigationAction_decisionHandler_(self, wv, action, handler):
             ok = True
@@ -102,7 +106,7 @@ def _make_classes():
             if r:
                 r.stopped = True; _open_tasks.pop(id(r), None)
 
-    _classes = (KJTWebWindow, KJTWebDelegate, KJTScheme)
+    _classes = (KJTWebWindow, KJTWebDelegate, KJTScheme, KJTWebPage)
     return _classes
 
 
@@ -273,7 +277,7 @@ class WebView(Gtk.DrawingArea):
 
     # ----
     def make(self):
-        AppKit, F, WK = _frameworks(); Win, Dele, Scheme = _make_classes()
+        AppKit, F, WK = _frameworks(); Win, Dele, Scheme, Page = _make_classes()
         conf = WK.WKWebViewConfiguration.alloc().init()
         self.scheme = Scheme.alloc().init()
         for s in _schemes:
@@ -286,7 +290,7 @@ class WebView(Gtk.DrawingArea):
         for s in self.ucm.scripts:
             ucc.addUserScript_(WK.WKUserScript.alloc().initWithSource_injectionTime_forMainFrameOnly_(s.js, 0, False))
         r = ((0, 0), (200, 200))
-        self.wk = WK.WKWebView.alloc().initWithFrame_configuration_(r, conf)
+        self.wk = Page.alloc().initWithFrame_configuration_(r, conf)
         self.wk.setNavigationDelegate_(self.dele); self.wk.setUIDelegate_(self.dele)
         self.wk.setAutoresizingMask_(AppKit.NSViewWidthSizable | AppKit.NSViewHeightSizable)
         for k in ('title', 'URL', 'canGoBack'):
@@ -493,6 +497,24 @@ def locate(done, timeout=25):
     except Exception:
         finish(None); return
     GLib.timeout_add_seconds(timeout, finish, None)
+
+
+def window_buttons():
+    """Arabic, Persian and Urdu: the window's three buttons stand on the right, as in those languages on a Mac"""
+    try:
+        class GdkMacosWindow(objc.Category(objc.lookUpClass('GdkMacosWindow'))):
+            def windowTitlebarLayoutDirection(self):
+                from .i18n import rtl
+                return 1 if rtl() else 0
+    except Exception as e:
+        from .core import log_problem
+        log_problem('window buttons: ' + str(e)[:120])
+
+
+def look(settings):
+    """the Mac's own letter, in the size the app has on Linux"""
+    settings.set_property('gtk-xft-dpi', 96 * 1024); settings.set_property('gtk-font-name', 'System Font 10.5')
+    window_buttons()
 
 
 def keys(text):

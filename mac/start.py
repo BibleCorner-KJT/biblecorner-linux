@@ -45,11 +45,12 @@ def prefer(fam, names):
 
 
 REST = ['Geeza Pro', 'Kohinoor Devanagari', 'Kohinoor Bangla', 'Malayalam Sangam MN']
-SANS = ['Helvetica Neue', 'Arial'] + REST + ['PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Apple Color Emoji']
+SANS = ['System Font', 'Helvetica Neue', 'Arial'] + REST + ['PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Apple Color Emoji']
 SERIF = ['Times New Roman', 'Times'] + REST + ['Songti SC', 'STSong', 'Apple Color Emoji']
 put(E['FONTCONFIG_FILE'], '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/System/Library/Fonts</dir><dir>/Library/Fonts</dir><dir>%s/Fonts</dir><cachedir>%s/fonts</cachedir>' % (H, C)
-    + ''.join(prefer(f, SANS) for f in ('Adwaita Sans', 'Cantarell', 'system-ui', 'Sans', 'sans', 'sans-serif')) + prefer('Serif', SERIF) + prefer('serif', SERIF)
+    + ''.join(prefer(f, SANS) for f in ('Adwaita Sans', 'Cantarell', 'system-ui', 'Sans', 'sans', 'sans-serif', '.AppleSystemUIFont', 'Helvetica')) + prefer('Serif', SERIF) + prefer('serif', SERIF)
     + prefer('Monospace', ['Menlo']) + prefer('monospace', ['Menlo']) + prefer('emoji', ['Apple Color Emoji'])
+    + '<selectfont><rejectfont><pattern><patelt name="family"><string>LastResort</string></patelt></pattern></rejectfont><rejectfont><pattern><patelt name="family"><string>.LastResort</string></patelt></pattern></rejectfont><rejectfont><glob>*/LastResort*</glob></rejectfont></selectfont>'
     + '<match target="font"><edit name="hinting" mode="assign"><bool>false</bool></edit><edit name="antialias" mode="assign"><bool>true</bool></edit></match></fontconfig>')
 # the computer's own language
 try:
@@ -60,6 +61,14 @@ try:
     E['LANG'] = l + '.UTF-8'; E['LANGUAGE'] = l + ':' + l.split('_')[0]
     for k in ('LC_ALL', 'LC_MESSAGES'):
         E.pop(k, None)
+except Exception:
+    pass
+# a Mac without a graphics chip that it can use (a virtual one): drawn without it
+try:
+    import ctypes
+    _m = ctypes.CDLL('/System/Library/Frameworks/Metal.framework/Metal'); _m.MTLCreateSystemDefaultDevice.restype = ctypes.c_void_p
+    if not _m.MTLCreateSystemDefaultDevice():
+        E.setdefault('GSK_RENDERER', 'cairo')
 except Exception:
     pass
 sys.path.insert(0, HERE); sys.argv = [NAME]
