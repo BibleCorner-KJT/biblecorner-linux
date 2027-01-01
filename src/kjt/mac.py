@@ -87,7 +87,7 @@ def _make_classes():
 
         @safe
         def webView_didFinishNavigation_(self, wv, nav):
-            self.owner.sync_state()
+            self.owner.sync_state(); GLib.timeout_add(150, self.owner.shown)
 
         @safe
         def webView_didCommitNavigation_(self, wv, nav):
@@ -272,9 +272,21 @@ class WebView(Gtk.DrawingArea):
     def __init__(self, network_session=None, **kw):
         super().__init__(**kw)
         self.ucm = _UCM(); self.win = self.wk = self.parent_win = None; self.todo = None; self.timer = 0; self.rect = None
+        self.ready = False; self.set_draw_func(self.wait_sign)
         self.connect('map', lambda *_a: self.start()); self.connect('unmap', lambda *_a: self.hide_page()); self.connect('unrealize', lambda *_a: self.hide_page())
 
     # what the app asks of a WebKitGTK view
+    def wait_sign(self, _a, cr, w, h):
+        """while the page is on its way: three quiet dots, not an empty white page"""
+        c = self.get_color()
+        for i in (-1, 0, 1):
+            cr.set_source_rgba(c.red, c.green, c.blue, .35); cr.arc(w / 2 + i * 22, h / 2, 5, 0, 6.3); cr.fill()
+
+    def shown(self):
+        if not self.ready and self.win is not None:
+            self.ready = True; self.win.setAlphaValue_(1.0)
+        return False
+
     def get_user_content_manager(self):
         return self.ucm
 
@@ -323,7 +335,7 @@ class WebView(Gtk.DrawingArea):
         for k in ('title', 'URL', 'canGoBack'):
             self.wk.addObserver_forKeyPath_options_context_(self.dele, k, 0, 0)
         self.win = Win.alloc().initWithContentRect_styleMask_backing_defer_(r, AppKit.NSWindowStyleMaskBorderless, AppKit.NSBackingStoreBuffered, False)
-        self.win.setReleasedWhenClosed_(False); self.win.setHasShadow_(False); self.win.setContentView_(self.wk)
+        self.win.setAlphaValue_(0.0); GLib.timeout_add(20000, self.shown); self.win.setReleasedWhenClosed_(False); self.win.setHasShadow_(False); self.win.setContentView_(self.wk)
         self.win.setCollectionBehavior_(AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary)
         self.win.setAnimationBehavior_(AppKit.NSWindowAnimationBehaviorNone)
 
