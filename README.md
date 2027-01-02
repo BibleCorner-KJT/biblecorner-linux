@@ -3,7 +3,7 @@
 *by Knowing Jesus Today*
 
 The Holy Bible, the Church Fathers, the Bible Dictionary and the Bible Maps of
-[knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet. For Android, Linux computers and Linux phones.
+[knowingjesus.today](https://knowingjesus.today), in an app of its own that works without the internet. For Android, Linux computers, Linux phones, Windows and Mac.
 
 - **The Holy Bible**: many Bibles, the app in 24 languages, search, two Bibles side by side, listening, highlights, notes and Study Pads.
 - **The Church Fathers** beside every chapter, and their writings to read like books.
@@ -52,4 +52,7 @@ See [SECURITY.md](SECURITY.md).
 ## Licence
 
 Copyright (C) 2026 The KJT team, Knowing Jesus Today. Licence: GPL-2.0-or-later (see [LICENSE](LICENSE)).
-Bibles, data, pictures, typefaces and code by others keep their own licences: see [NOTICE](NOTICE).
+
+**The code is free to use. The KJT names and logos are not.** See [TRADEMARK.md](TRADEMARK.md).
+
+Texts, translations, icons, music, pictures and data from others keep their own licences. Everyone whose work is in the app is listed in [NOTICE](NOTICE).

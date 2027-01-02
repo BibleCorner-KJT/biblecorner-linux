@@ -13,12 +13,12 @@ class Duo<S, M> extends Game {
   function rulesCard() a.show('📖', a.T('How to play'), a.T(Texts.rules[gid]), [{ t: a.T('Back'), f: setup, main: true }], setup);
   function online() net.choose(gid, function():Dynamic return wrap(), function(x, d) { sess = x; seat = x.seat; begin('net', d); }, setup);
   function wrap():Dynamic return { g: s, n: n, ss: ss, tally: tally };
-  function begin(m:String, ?d:Dynamic) { a.shut(); mode = m; over = false; if (m != 'net') { s = r.init(1); friendIn = true; } else { take(d.state); friendIn = d.seats != null && d.seats[1] == 1 || d.seats != null && d.seats[1] == true; net.watch(sess, news); if (!friendIn) code(); } fresh(); next(); }
+  function begin(m:String, ?d:Dynamic) { a.shut(); mode = m; over = false; if (m != 'net') { s = r.init(1); friendIn = true; } else { take(d.state); friendIn = Net.sat(d, 1); net.watch(sess, news); if (!friendIn) code(); } fresh(); next(); }
   function take(w:Dynamic) { if (w == null || w.g == null) return; s = w.g; n = w.n == null ? 1 : w.n; if (w.ss != null) ss = w.ss; if (w.tally != null) tally = w.tally; }
   function code() a.show('🌐', Net.two(sess.code), a.T('Your friend opens this game, chooses "Play with a friend", and types the code. Or send them the link.') + '\n\n' + a.T('Waiting for your friend to join…'), [{ t: '📤 ' + a.T('Send the link'), f: function() net.share(gid, sess.code), main: true }, { t: a.T('Back'), f: a.shut, main: false }], a.shut);
   function news(d:Dynamic, same:Bool) {
     if (d == null) { a.say(a.T('This online game has ended.'), 5); return; }
-    var was = friendIn, x:Dynamic = d.seats == null ? 0 : d.seats[1]; friendIn = x == 1 || x == true; if (friendIn && !was) { a.sound('bell'); a.shut(); } if (same) { a.touch(); return; }
+    var was = friendIn; friendIn = Net.sat(d, 1); if (friendIn && !was) { a.sound('bell'); a.shut(); } if (same) { a.touch(); return; }
     var mine = r.turn(s) == ss[seat], on:Dynamic = d.state.n; if (on != n) { over = false; a.card = null; } take(d.state); fresh(); a.touch(); var e = r.result(s); if (e != null && !over) { finish(e); return; } if (!mine && r.turn(s) == ss[seat] && !over) a.sound('bell');
   }
   /** a new place on the board: let go of what was chosen */

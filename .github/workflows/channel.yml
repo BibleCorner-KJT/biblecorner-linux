@@ -47,7 +47,7 @@ jobs:
   build:
     needs: arm
     # 4.61: the only job that sees the signing key: only here, only on main, never for a fork or a pull request
-    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions@sha256:8c678fb0cb0ac114e1101874010cb44e1f4f137389dd1bd1956104b38c065100   # gnome-51
@@ -87,7 +87,7 @@ jobs:
           flatpak build-update-repo --generate-static-deltas --prune --title="KJT Bible Corner" --default-branch=stable \
             --gpg-sign="$FPR" --gpg-homedir="$GNUPGHOME" repo
           KEY=$(base64 -w0 channel/kjt-channel.gpg)
-          URL=https://biblecorner-kjt.github.io/biblecorner-linux
+          URL=https://biblecorner-kjt.github.io/${GITHUB_REPOSITORY#*/}
           mkdir -p site && cp -r repo site/repo && cp channel/index.html channel/icon.png channel/kjt-channel.gpg site/
           # the old public-domain atlas plates (branch "atlas"), served beside the channel for the website and the apps
           git clone -q --depth 1 -b atlas "https://github.com/${{ github.repository }}.git" atlas-src-tmp && cp -r atlas-src-tmp/atlas site/atlas && rm -rf atlas-src-tmp

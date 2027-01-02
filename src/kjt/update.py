@@ -123,11 +123,15 @@ def channel_version():
         except Exception:
             return ''
     import json, urllib.request
-    try:
-        with urllib.request.urlopen('https://biblecorner-kjt.github.io/biblecorner-linux/linux.json', timeout=20) as f:
-            return str(json.loads(f.read(4096)).get('version', ''))
-    except Exception:
-        return ''
+    for name in ('kjt-bible-corner', 'biblecorner-linux'):   # 4.85: the project's new name first, then the old one
+        try:
+            with urllib.request.urlopen('https://biblecorner-kjt.github.io/' + name + '/linux.json', timeout=20) as f:
+                v = str(json.loads(f.read(4096)).get('version', ''))
+            if v:
+                return v
+        except Exception:
+            pass
+    return ''
 
 
 def newer(a, b):

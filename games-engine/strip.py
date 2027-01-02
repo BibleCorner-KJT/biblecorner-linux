@@ -1,6 +1,6 @@
 """takes the Java interfaces off the closures in games.jar that older phones (Android 7) do not have: strip.py games.jar"""
 import sys,zipfile,struct
-KEEP=('kg/','haxe/','java/lang/Runnable','java/lang/Iterable','java/util/Iterator','java/util/Comparator','java/lang/Comparable')
+KEEP=('kg/','haxe/','java/lang/annotation/Annotation','java/lang/Runnable','java/lang/Iterable','java/util/Iterator','java/util/Comparator','java/lang/Comparable')
 refs=set()
 def fix(b):
     n=struct.unpack('>H',b[8:10])[0]; p=10; cp=[None]*n; i=1

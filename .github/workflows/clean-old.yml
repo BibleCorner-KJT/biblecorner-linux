@@ -13,7 +13,7 @@ permissions:
   actions: write
 jobs:
   clean:
-    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.ref == 'refs/heads/main' && inputs.sure == 'DELETE' }}
+    if: ${{ contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) && github.ref == 'refs/heads/main' && inputs.sure == 'DELETE' }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

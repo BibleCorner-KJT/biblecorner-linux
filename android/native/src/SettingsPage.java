@@ -186,7 +186,7 @@ final class SettingsPage implements Main.Page {
             : T.t("The signature could not be read on this phone. This does not mean that the app is false."), 15, g == Genuine.YES ? (K.dark() ? 0xff7fd19b : 0xff1b7a3d) : g == Genuine.NO ? (K.dark() ? 0xffff9d94 : 0xffb3261e) : K.dim(), g != Genuine.UNKNOWN);
         gt.setPaddingRelative(0, K.dp(12), 0, K.dp(4)); c.addView(gt);
         c.addView(K.para(m, T.t("The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT."), 14, K.fg()));
-        c.addView(K.para(m, T.t("The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon."), 14, K.dim()));
+        c.addView(K.para(m, T.t("The code is free to use. The KJT names and logos are not.\nTexts, translations, icons, music, pictures and data from others keep their own licences."), 14, K.dim()));
         c.addView(K.pill(m, T.t("Website") + ": knowingjesus.today", false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://knowingjesus.today/")); } }), gap());
         c.addView(K.pill(m, T.t("Free and open source"), false, new View.OnClickListener() { public void onClick(View v) { m.openUrl(android.net.Uri.parse("https://github.com/BibleCorner-KJT/biblecorner-linux")); } }), gap());
         c.addView(K.pill(m, T.t("Licence and credits"), false, new View.OnClickListener() { public void onClick(View v) { notice(); } }), gap());

@@ -8,12 +8,14 @@ class Net {
   public function new(a:App) { this.a = a; }
   /** what player k put in: the website gives {"0": x} back as a list [x] */
   public static function at(o:Dynamic, k:Int):Dynamic { if (o == null) return null; if (Std.isOfType(o, Array)) { var l:Array<Dynamic> = o; return k < l.length ? l[k] : null; } return Reflect.field(o, '' + k); }
+  /** is somebody on seat k? the website says 1 or true (4.85: read as a word, as Android is strict with kinds) */
+  public static function sat(d:Dynamic, k:Int):Bool { if (d == null) return false; var v = at(d.seats, k), t = v == null ? '' : Std.string(v); return t == '1' || t == 'true'; }
   /** always by name again, with everything that was in it */
   public static function named(o:Dynamic):Dynamic { var r:Dynamic = {}; for (k in 0...4) { var v = at(o, k); if (v != null) Reflect.setField(r, '' + k, v); } return r; }
   static function files(a:App):String { var f = a.p.get('mpfiles'); return f == null || f == '' ? FILES : f; }
   function post(d:Dynamic, ok:Dynamic->Void, no:String->Dynamic->Void) {
     var q = 'action=kjt_mp'; for (k in Reflect.fields(d)) { var v:Dynamic = Reflect.field(d, k); q += '&' + k + '=' + StringTools.urlEncode(Std.isOfType(v, String) ? v : Std.isOfType(v, Int) ? Std.string(v) : haxe.Json.stringify(v)); }
-    a.p.http(POST, q, new Got(function(st, b) { var j:Dynamic = null; try j = haxe.Json.parse(b) catch (e:Dynamic) {} if (j != null && j.success == true) ok(j.data); else no(j != null && j.data != null && j.data.why != null ? j.data.why : 'net', j != null && j.data != null ? j.data.data : null); a.touch(); }));
+    a.p.http(POST, q, new Got(function(st, b) a.guard(function() { var j:Dynamic = null; try j = haxe.Json.parse(b) catch (e:Dynamic) {} if (j != null && j.success == true) ok(j.data); else no(j != null && j.data != null && j.data.why != null ? j.data.why : 'net', j != null && j.data != null ? j.data.data : null); a.touch(); })));
   }
   public function saved(g:String):Sess { var x = a.kept('mp_' + g); return x != null && x.code != null ? x : null; }
   public function myName():String { var n = a.p.get('myname'); return n == null ? '' : n; }
@@ -22,10 +24,10 @@ class Net {
   public function create(g:String, state:Dynamic, ok:Sess->Void, no:String->Void) post({ op: 'new', game: g, state: state, seats: places, name: myName() }, function(x) ok(hold(x, g)), function(w, _) no(why(w)));
   public function join(g:String, code:String, ok:Sess->Dynamic->Void, no:String->Void) post({ op: 'join', code: code, game: g, name: myName() }, function(x) { if (x.game != g) no(why('other')); else ok(hold(x, g), x.data); }, function(w, _) no(why(w)));
   public function get(s:Sess, ok:Dynamic->Void, no:String->Void) {
-    n++; a.p.http(files(a) + s.code + '.json?n=' + n + '-' + Std.int(Math.random() * 1e6), '', new Got(function(st, b) {
+    n++; a.p.http(files(a) + s.code + '.json?n=' + n + '-' + Std.int(Math.random() * 1e6), '', new Got(function(st, b) a.guard(function() {
       if (st == 200) { var j:Dynamic = null; try j = haxe.Json.parse(b) catch (e:Dynamic) {} if (j != null) { ok(j); a.touch(); return; } }
       if (st == 404) { post({ op: 'get', code: s.code }, ok, function(w, _) { if (w == 'gone') a.keep('mp_' + s.game, null); no(w); }); return; }
-      no('net'); a.touch(); }));
+      no('net'); a.touch(); })));
   }
   public function put(s:Sess, state:Dynamic, ok:Void->Void, late:Dynamic->Void, no:String->Void) post({ op: 'put', code: s.code, key: s.key, seat: s.seat, v: s.v, state: state }, function(r) { s.v = r.v; a.keep('mp_' + s.game, s); ok(); }, function(w, d) { if (w == 'late' && d != null) { s.v = d.v; late(d); } else no(why(w)); });
   /** both may write at the same time: tried again on the newest */

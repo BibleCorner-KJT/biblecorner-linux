@@ -62,14 +62,16 @@ final class Play extends View implements kg.Pen, Choreographer.FrameCallback {
         stroke.setStyle(Paint.Style.STROKE); stroke.setStrokeCap(Paint.Cap.ROUND); stroke.setStrokeJoin(Paint.Join.ROUND); pic.setFilterBitmap(true);
     }
 
-    boolean open(String id, String arg) { app = new kg.App(this); fit(); boolean ok = app.open(id, arg); requestFocus(); return ok; }
+    boolean open(String id, String arg) { if (!counted) { counted = true; opened++; } app = new kg.App(this); fit(); boolean ok = app.open(id, arg); requestFocus(); return ok; }
     int it, ib;   // what the camera's cut-out and the bars take, above and below
     void fit() { if (app != null && getWidth() > 0) { app.size(getWidth() / d, getHeight() / d, it / d, ib / d); invalidate(); } }
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { fit(); }
 
     void resume() { if (alive) return; alive = true; last = 0; Choreographer.getInstance().postFrameCallback(this); snd.wake(); }
     void pause() { alive = false; Choreographer.getInstance().removeFrameCallback(this); snd.sleep(); }
-    void end() { pause(); if (app != null && app.game != null) app.game.leave(); app = null; snd.close(); for (Bitmap b : layers.values()) b.recycle(); layers.clear(); }
+    void end() { pause(); if (app != null && app.game != null) app.game.leave(); app = null; snd.close(); layers.clear(); if (counted) { counted = false; if (--opened <= 0) { opened = 0; pics.clear(); } } }
+    /** 4.85: the last game that closes lets go of the pictures: they do not pile up in the phone's memory */
+    static int opened; boolean counted;
 
     @Override public void doFrame(long ns) {
         if (!alive || app == null) return; Choreographer.getInstance().postFrameCallback(this);
@@ -179,7 +181,7 @@ final class Play extends View implements kg.Pen, Choreographer.FrameCallback {
     static final HashMap<String, Bitmap> pics = new HashMap<>(); final HashMap<String, Bitmap> layers = new HashMap<>(); final HashMap<String, Float> lk = new HashMap<>(); final ArrayDeque<Object[]> stack = new ArrayDeque<>();
     Bitmap bmp(String n) {
         Bitmap b = layers.get(n); if (b != null) return b; if (pics.containsKey(n)) return pics.get(n); if (n.indexOf('.') < 0) return null;
-        try (InputStream in = K.asset(act, DIR + "art/" + n)) { b = BitmapFactory.decodeStream(in); } catch (Throwable t) { b = null; }
+        try (InputStream in = K.asset(act, DIR + "art/" + n)) { b = BitmapFactory.decodeStream(in); } catch (OutOfMemoryError t) { pics.clear(); return null; } catch (Throwable t) { b = null; }
         pics.put(n, b); return b;
     }
     float k(String n) { Float f = lk.get(n); return f == null || !layers.containsKey(n) ? 1 : f; }

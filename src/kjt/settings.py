@@ -146,7 +146,7 @@ class SettingsPage(Gtk.Box):
             nm.append(Gtk.Label(label=NAME_TM, xalign=0, wrap=True, css_classes=['title-3'])); nm.append(Gtk.Label(label='\u2066' + VERSION + '\u2069', xalign=0, css_classes=['dim-label']))
             nm.append(Gtk.Label(label=_('by Knowing Jesus Today'), xalign=0, css_classes=['dim-label'])); top.append(nm); card.append(top)
             card.append(Gtk.Label(label=_('The real app comes only from knowingjesus.today and github.com/BibleCorner-KJT.'), xalign=0, wrap=True, selectable=True, can_focus=False))
-            card.append(Gtk.Label(label=_('The code is free for everybody (GNU GPL). The KJT names, the name of the app and its icon belong to us: a changed copy must use its own name and icon.'), xalign=0, wrap=True, css_classes=['dim-label']))
+            card.append(Gtk.Label(label=_('The code is free to use. The KJT names and logos are not.\nTexts, translations, icons, music, pictures and data from others keep their own licences.'), xalign=0, wrap=True, css_classes=['dim-label']))
             row = Adw.PreferencesRow(activatable=False); row.set_child(card); g.add(row)
             from . import trans
             for lab, fn in (*(((_('About this translation'), lambda *_a: trans.about(self.win)),) if trans.on() else ()), (_('Website') + ': knowingjesus.today', lambda *_a: Gtk.Application.get_default().open_uri('https://knowingjesus.today/')),

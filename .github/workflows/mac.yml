@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   key:   # the public half of the key goes into the app
-    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
+    if: ${{ contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
     runs-on: ubuntu-latest
     permissions: {}
     outputs: { pub: "${{ steps.k.outputs.pub }}" }
@@ -32,7 +32,7 @@ jobs:
           P
   build:
     needs: key
-    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' && (github.ref != 'refs/heads/mac-publish' || needs.key.result == 'success') }}
+    if: ${{ always() && contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) && (github.ref != 'refs/heads/mac-publish' || needs.key.result == 'success') }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
@@ -105,7 +105,7 @@ jobs:
         with: { name: "shots-${{ matrix.os }}", path: shots, retention-days: 5 }
   results:   # the pictures and notes of the test, in the branch "mac-test" (only the newest)
     needs: [build, test]
-    if: ${{ always() && github.repository == 'BibleCorner-KJT/biblecorner-linux' }}
+    if: ${{ always() && contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -116,7 +116,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mac-test
   publish:
     needs: [key, build, test]
-    if: ${{ github.repository == 'BibleCorner-KJT/biblecorner-linux' && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
+    if: ${{ contains(fromJSON('["BibleCorner-KJT/biblecorner-linux","BibleCorner-KJT/kjt-bible-corner"]'), github.repository) && github.event_name == 'push' && github.ref == 'refs/heads/mac-publish' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

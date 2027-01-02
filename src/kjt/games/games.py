@@ -7817,9 +7817,9 @@ kg_Answer._hx_class = kg_Answer
 
 class kg_App:
     _hx_class_name = "kg.App"
-    __slots__ = ("p", "w", "h", "top", "bottom", "_hx_def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "sparks")
-    _hx_fields = ["p", "w", "h", "top", "bottom", "def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "sparks"]
-    _hx_methods = ["ref", "T", "sound", "loop", "json", "best", "bestOf", "award", "trophy", "keep", "kept", "open", "start", "fail", "setLevel", "quit", "back", "shut", "touch", "after", "size", "tick", "guard", "confetti", "draw", "box", "edge", "disc", "oval", "ring", "seg", "poly", "shade", "txt", "halo", "spot", "pressed", "btn", "corner", "cornerRoom", "levelName", "menu", "show", "say", "drawCard", "won", "lost", "ask", "down", "move", "up", "pinch", "wants", "wheel", "key", "type"]
+    __slots__ = ("p", "w", "h", "top", "bottom", "_hx_def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "loading", "sparks")
+    _hx_fields = ["p", "w", "h", "top", "bottom", "def", "game", "level", "rtl", "lg", "spots", "card", "cardT", "cardY", "cardMax", "said", "sayT", "now", "drawn", "dirty", "sayY", "px", "py", "sx", "sy", "held", "inCard", "moved", "onSpot", "timers", "daily", "mute", "waiting", "dataOf", "joining", "loading", "sparks"]
+    _hx_methods = ["ref", "T", "sound", "loop", "json", "best", "bestOf", "award", "trophy", "keep", "kept", "open", "start", "risk", "fail", "setLevel", "quit", "back", "shut", "touch", "after", "size", "tick", "guard", "confetti", "draw", "box", "edge", "disc", "oval", "ring", "seg", "poly", "shade", "txt", "halo", "spot", "pressed", "btn", "corner", "cornerRoom", "levelName", "menu", "show", "say", "drawCard", "won", "lost", "ask", "down", "move", "up", "pinch", "wants", "wheel", "key", "type"]
     _hx_statics = ["NIGHT", "PURPLE", "GOLD", "CREAM", "INK", "WHITE", "GREEN", "RED", "BLUE", "nz", "LV", "PRAISE"]
 
     def __init__(self,p):
@@ -7827,6 +7827,7 @@ class kg_App:
         self.game = None
         self._hx_def = None
         self.sparks = []
+        self.loading = ""
         self.joining = ""
         self.dataOf = haxe_ds_StringMap()
         self.waiting = []
@@ -7942,6 +7943,8 @@ class kg_App:
 
     def kept(self,k):
         s = self.p.get(("g." + ("null" if k is None else k)))
+        if k.endswith("_save"):
+            self.loading = ("g." + ("null" if k is None else k))
         if ((s is None) or ((s == ""))):
             return None
         try:
@@ -7989,8 +7992,14 @@ class kg_App:
             self.fail(e)
         self.touch()
 
+    def risk(self,k):
+        self.loading = k
+
     def fail(self,e):
-        haxe_Log.trace(((("game " + HxOverrides.stringOrNull(self._hx_def.id)) + ": ") + HxOverrides.stringOrNull(e.details())),_hx_AnonObject({'fileName': "src/kg/App.hx", 'lineNumber': 57, 'className': "kg.App", 'methodName': "fail"}))
+        haxe_Log.trace(((("game " + HxOverrides.stringOrNull(self._hx_def.id)) + ": ") + HxOverrides.stringOrNull(e.details())),_hx_AnonObject({'fileName': "src/kg/App.hx", 'lineNumber': 59, 'className': "kg.App", 'methodName': "fail"}))
+        if (self.loading != ""):
+            self.p.set(self.loading,"")
+            self.loading = ""
         self.game = kg_Game(self)
         self.show("⚠️",self._hx_def.name,self.T("Something went wrong loading this game. Press New game to try again."),[_hx_AnonObject({'t': ("🔄 " + HxOverrides.stringOrNull(self.T("New game"))), 'f': self.start, 'main': True}), _hx_AnonObject({'t': self.T("All games"), 'f': self.quit, 'main': False})])
 
@@ -8056,6 +8065,8 @@ class kg_App:
                 if ((self.joining != "") and b.t.startswith("🌐")):
                     b.f()
                     break
+        if (((self.loading != "") and ((self.game is not None))) and ((self.game.t > 4))):
+            self.loading = ""
         _hx_local_1 = self
         _hx_local_2 = _hx_local_1.now
         _hx_local_1.now = (_hx_local_2 + dt)
@@ -8660,6 +8671,7 @@ class kg_App:
         _hx_o.waiting = None
         _hx_o.dataOf = None
         _hx_o.joining = None
+        _hx_o.loading = None
         _hx_o.sparks = None
 kg_App._hx_class = kg_App
 
@@ -9347,7 +9359,7 @@ class kg_Atlas(kg_Doc):
     __slots__ = ("D", "L", "E", "V", "land", "lakes", "rivers", "reg", "by", "idx", "sel", "cam", "from0", "to1", "ft", "fd", "mode", "playing", "pt", "speed", "mw", "mh", "side", "px0", "py0", "panW", "deckY", "la", "regn", "old", "cur", "oldN", "fade", "dirty", "OV", "laid", "shownY", "routes", "rLen", "rT", "grabM", "mv", "lx", "ly", "fk", "ready", "lay")
     _hx_fields = ["D", "L", "E", "V", "land", "lakes", "rivers", "reg", "by", "idx", "sel", "cam", "from0", "to1", "ft", "fd", "mode", "playing", "pt", "speed", "mw", "mh", "side", "px0", "py0", "panW", "deckY", "la", "regn", "old", "cur", "oldN", "fade", "dirty", "OV", "laid", "shownY", "routes", "rLen", "rT", "grabM", "mv", "lx", "ly", "fk", "ready", "lay"]
     _hx_methods = ["u", "date0", "CN", "ent", "en", "ed", "eb", "short", "ev", "span", "active", "start", "begin", "leave", "size", "mx", "fitTo", "target", "fly", "manual", "go", "path", "near", "soft2", "terr", "paint", "ridges", "view0", "build0", "live", "upc", "add2", "deep", "marksOf", "seal", "battle", "place", "choose", "pict", "drawHome", "round", "tool", "layersCard", "route", "sx1", "sy1", "deck", "panel", "build", "about", "faith", "down", "scrub", "move", "up", "tapMap", "zoom", "grabs", "wheelZoom", "key"]
-    _hx_statics = ["K", "CX", "X", "Y", "P", "flat", "num", "shape", "parts", "area", "col", "tone", "inside", "rts", "smooth", "inF", "ring", "DEEP", "fx"]
+    _hx_statics = ["K", "CX", "X", "Y", "P", "flat", "num", "shape", "parts", "area", "col", "tone", "inside", "rts", "smooth", "inF", "ring", "DEEP", "fx", "kd"]
     _hx_interfaces = []
     _hx_super = kg_Doc
 
@@ -9599,6 +9611,7 @@ class kg_Atlas(kg_Doc):
             this1.h[k] = v
         self.ready = True
         i = Std.parseInt(kg_App.nz(self.p.get("atlas.scene")))
+        self.a.risk("atlas.scene")
         self.idx = (0 if ((i is None)) else kg_U.clampI(i,0,(len(self.V) - 1)))
         self.size(self.a.w,self.a.h)
 
@@ -11118,12 +11131,6 @@ class kg_Atlas(kg_Doc):
                     t = (t + 9)
                 _gthis.p.stroke(c,lw)
             dash = _hx_local_8
-            def _hx_local_9(q):
-                if ((Reflect.field(q,"length") > 2) and ((HxOverrides.arrayGet(q, 2) is not None))):
-                    return HxOverrides.arrayGet(q, 2)
-                else:
-                    return ""
-            kd = _hx_local_9
             self.p.begin()
             self.p.to(XX(kg_Atlas.num(HxOverrides.arrayGet((pts[0] if 0 < len(pts) else None), 0))),yb)
             _g = 0
@@ -11145,14 +11152,14 @@ class kg_Atlas(kg_Doc):
                 while (_g1 < _g2):
                     i = _g1
                     _g1 = (_g1 + 1)
-                    dash(XX(kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(l, (i - 1)), 0))),YY(kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(l, (i - 1)), 1))),XX(kg_Atlas.num(HxOverrides.arrayGet((l[i] if i >= 0 and i < len(l) else None), 0))),YY(kg_Atlas.num(HxOverrides.arrayGet((l[i] if i >= 0 and i < len(l) else None), 1))),c,2.2,(((kd(python_internal_ArrayImpl._get(l, (i - 1))) != "") and (((g == 1) or ((kd(python_internal_ArrayImpl._get(l, (i - 1))) == "proj"))))) or (((kd((l[i] if i >= 0 and i < len(l) else None)) != "") and (((g == 1) or ((kd((l[i] if i >= 0 and i < len(l) else None)) == "proj"))))))))
+                    dash(XX(kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(l, (i - 1)), 0))),YY(kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(l, (i - 1)), 1))),XX(kg_Atlas.num(HxOverrides.arrayGet((l[i] if i >= 0 and i < len(l) else None), 0))),YY(kg_Atlas.num(HxOverrides.arrayGet((l[i] if i >= 0 and i < len(l) else None), 1))),c,2.2,(((kg_Atlas.kd(python_internal_ArrayImpl._get(l, (i - 1))) != "") and (((g == 1) or ((kg_Atlas.kd(python_internal_ArrayImpl._get(l, (i - 1))) == "proj"))))) or (((kg_Atlas.kd((l[i] if i >= 0 and i < len(l) else None)) != "") and (((g == 1) or ((kg_Atlas.kd((l[i] if i >= 0 and i < len(l) else None)) == "proj"))))))))
                 _g3 = 0
                 while (_g3 < len(l)):
                     q = [(l[_g3] if _g3 >= 0 and _g3 < len(l) else None)]
                     _g3 = (_g3 + 1)
                     xx = XX(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 0)))
                     yy = YY(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 1)))
-                    k1 = [kd((q[0] if 0 < len(q) else None))]
+                    k1 = [kg_Atlas.kd((q[0] if 0 < len(q) else None))]
                     if (Reflect.field((q[0] if 0 < len(q) else None),"length") > 4):
                         self.a.seg(xx,YY(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 4))),xx,YY(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 3))),c,1.4)
                         self.a.seg((xx - 4),YY(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 4))),(xx + 4),YY(kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 4))),c,1.4)
@@ -11169,8 +11176,8 @@ class kg_Atlas(kg_Doc):
                     else:
                         self.a.disc(xx,yy,3.4,(-15457488 if (((k1[0] if 0 < len(k1) else None) != "")) else c))
                         self.a.ring(xx,yy,3.4,c,1.5)
-                    def _hx_local_13(k,q):
-                        def _hx_local_12():
+                    def _hx_local_12(k,q):
+                        def _hx_local_11():
                             _gthis1 = _gthis.a
                             tmp = None
                             if (kg_Atlas.num(HxOverrides.arrayGet((q[0] if 0 < len(q) else None), 0)) < 1000):
@@ -11201,22 +11208,22 @@ class kg_Atlas(kg_Doc):
                             else:
                                 tmp = ""
                             _gthis1.say(((("null" if tmp1 is None else tmp1) + ("null" if tmp is None else tmp)) + HxOverrides.stringOrNull((((" — " + HxOverrides.stringOrNull(_gthis.u(("pt_" + HxOverrides.stringOrNull((k[0] if 0 < len(k) else None)))))) if (((k[0] if 0 < len(k) else None) != "")) else "")))),6)
-                        return _hx_local_12
-                    self.a.spot((xx - 11),(yy - 14),22,28,_hx_local_13(k1,q))
+                        return _hx_local_11
+                    self.a.spot((xx - 11),(yy - 14),22,28,_hx_local_12(k1,q))
             if (len(alt) > 0):
                 self.a.txt(("— " + HxOverrides.stringOrNull(T.alt)),(x0 + ww),(self.y + 12),11,-7550721,False,(-1 if (self.a.rtl) else 1),ww)
             if (y0 >= 1):
                 xx = XX(kg_U.min(2025,y0))
                 dash(xx,(self.y + 16),xx,yb,-6302465,1.2,True)
-        _hx_local_14 = self
-        _hx_local_15 = _hx_local_14.y
-        _hx_local_14.y = (_hx_local_15 + ((h + 28)))
-        _hx_local_14.y
+        _hx_local_13 = self
+        _hx_local_14 = _hx_local_13.y
+        _hx_local_13.y = (_hx_local_14 + ((h + 28)))
+        _hx_local_13.y
         v = Math.NaN
         est = False
         if (((y0 >= 1) and ((y0 >= kg_Atlas.num(HxOverrides.arrayGet((pts[0] if 0 < len(pts) else None), 0))))) and ((y0 <= ((kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(pts, (len(pts) - 1)), 0)) + 5))))):
             v = kg_Atlas.num(HxOverrides.arrayGet(python_internal_ArrayImpl._get(pts, (len(pts) - 1)), 1))
-            est = ((Reflect.field(python_internal_ArrayImpl._get(pts, (len(pts) - 1)),"length") > 2) and (((HxOverrides.arrayGet(python_internal_ArrayImpl._get(pts, (len(pts) - 1)), 2) == "est") or ((HxOverrides.arrayGet(python_internal_ArrayImpl._get(pts, (len(pts) - 1)), 2) == "proj")))))
+            est = ((kg_Atlas.kd(python_internal_ArrayImpl._get(pts, (len(pts) - 1))) == "est") or ((kg_Atlas.kd(python_internal_ArrayImpl._get(pts, (len(pts) - 1))) == "proj")))
             _g = 1
             _g1 = len(pts)
             while (_g < _g1):
@@ -11227,7 +11234,7 @@ class kg_Atlas(kg_Doc):
                 if ((y0 >= kg_Atlas.num((A[0] if 0 < len(A) else None))) and ((y0 <= kg_Atlas.num((B[0] if 0 < len(B) else None))))):
                     q1 = (((y0 - kg_Atlas.num((A[0] if 0 < len(A) else None)))) / kg_U.max(1,(kg_Atlas.num((B[0] if 0 < len(B) else None)) - kg_Atlas.num((A[0] if 0 < len(A) else None)))))
                     v = (kg_Atlas.num((A[1] if 1 < len(A) else None)) + ((((kg_Atlas.num((B[1] if 1 < len(B) else None)) - kg_Atlas.num((A[1] if 1 < len(A) else None)))) * q1)))
-                    k2 = ((A[2] if 2 < len(A) else None) if (((len(A) > 2) and (((A[2] if 2 < len(A) else None) is not None)))) else ((B[2] if 2 < len(B) else None) if ((len(B) > 2)) else ""))
+                    k2 = (kg_Atlas.kd(A) if ((kg_Atlas.kd(A) != "")) else kg_Atlas.kd(B))
                     est = ((k2 == "est") or ((k2 == "proj")))
                     break
         if python_lib_Math.isnan(v):
@@ -11557,6 +11564,14 @@ class kg_Atlas(kg_Doc):
             return ((y / 1500) * .325)
         else:
             return (.325 + (((((y - 1500)) / 525) * .675)))
+
+    @staticmethod
+    def kd(q):
+        l = q
+        if ((len(l) > 2) and Std.isOfType((l[2] if 2 < len(l) else None),str)):
+            return Std.string((l[2] if 2 < len(l) else None))
+        else:
+            return ""
 
     @staticmethod
     def _hx_empty_init(_hx_o):
@@ -12269,7 +12284,7 @@ class kg_Duo(kg_Game):
             self.friendIn = True
         else:
             self.take(Reflect.field(d,"state"))
-            self.friendIn = (((Reflect.field(d,"seats") is not None) and ((HxOverrides.arrayGet(Reflect.field(d,"seats"), 1) == 1))) or (((Reflect.field(d,"seats") is not None) and ((HxOverrides.arrayGet(Reflect.field(d,"seats"), 1) == True)))))
+            self.friendIn = kg_Net.sat(d,1)
             self.net.watch(self.sess,self.news)
             if (not self.friendIn):
                 self.code()
@@ -12297,8 +12312,7 @@ class kg_Duo(kg_Game):
             self.a.say(self.a.T("This online game has ended."),5)
             return
         was = self.friendIn
-        x = (0 if ((Reflect.field(d,"seats") is None)) else HxOverrides.arrayGet(Reflect.field(d,"seats"), 1))
-        self.friendIn = ((x == 1) or ((x == True)))
+        self.friendIn = kg_Net.sat(d,1)
         if (self.friendIn and (not was)):
             self.a.sound("bell")
             self.a.shut()
@@ -18019,7 +18033,7 @@ class kg_Net:
     __slots__ = ("a", "names", "n", "on", "every", "s", "cb", "fails", "places")
     _hx_fields = ["a", "names", "n", "on", "every", "s", "cb", "fails", "places"]
     _hx_methods = ["post", "saved", "myName", "hold", "create", "join", "get", "put", "update", "watch", "stop", "step", "friend", "why", "share", "choose"]
-    _hx_statics = ["POST", "FILES", "at", "named", "files", "two"]
+    _hx_statics = ["POST", "FILES", "at", "sat", "named", "files", "two"]
 
     def __init__(self,a):
         self.cb = None
@@ -18042,18 +18056,20 @@ class kg_Net:
             _g = (_g + 1)
             v = Reflect.field(d,k)
             q = (("null" if q is None else q) + HxOverrides.stringOrNull((((("&" + ("null" if k is None else k)) + "=") + HxOverrides.stringOrNull(python_lib_urllib_Parse.quote((v if (Std.isOfType(v,str)) else (Std.string(v) if (Std.isOfType(v,Int)) else haxe_format_JsonPrinter.print(v,None,None))),""))))))
-        def _hx_local_2(st,b):
-            j = None
-            try:
-                j = python_lib_Json.loads(b,**python__KwArgs_KwArgs_Impl_.fromT(_hx_AnonObject({'object_hook': python_Lib.dictToAnon})))
-            except BaseException as _g:
-                None
-            if ((j is not None) and ((Reflect.field(j,"success") == True))):
-                ok(Reflect.field(j,"data"))
-            else:
-                no((Reflect.field(Reflect.field(j,"data"),"why") if ((((j is not None) and ((Reflect.field(j,"data") is not None))) and ((Reflect.field(Reflect.field(j,"data"),"why") is not None)))) else "net"),(Reflect.field(Reflect.field(j,"data"),"data") if (((j is not None) and ((Reflect.field(j,"data") is not None)))) else None))
-            _gthis.a.touch()
-        self.a.p.http("/wp-admin/admin-ajax.php",q,kg_Got(_hx_local_2))
+        def _hx_local_3(st,b):
+            def _hx_local_2():
+                j = None
+                try:
+                    j = python_lib_Json.loads(b,**python__KwArgs_KwArgs_Impl_.fromT(_hx_AnonObject({'object_hook': python_Lib.dictToAnon})))
+                except BaseException as _g:
+                    None
+                if ((j is not None) and ((Reflect.field(j,"success") == True))):
+                    ok(Reflect.field(j,"data"))
+                else:
+                    no((Reflect.field(Reflect.field(j,"data"),"why") if ((((j is not None) and ((Reflect.field(j,"data") is not None))) and ((Reflect.field(Reflect.field(j,"data"),"why") is not None)))) else "net"),(Reflect.field(Reflect.field(j,"data"),"data") if (((j is not None) and ((Reflect.field(j,"data") is not None)))) else None))
+                _gthis.a.touch()
+            _gthis.a.guard(_hx_local_2)
+        self.a.p.http("/wp-admin/admin-ajax.php",q,kg_Got(_hx_local_3))
 
     def saved(self,g):
         x = self.a.kept(("mp_" + ("null" if g is None else g)))
@@ -18108,27 +18124,29 @@ class kg_Net:
         except BaseException as _g:
             None
             tmp2 = None
-        def _hx_local_3(st,b):
-            if (st == 200):
-                j = None
-                try:
-                    j = python_lib_Json.loads(b,**python__KwArgs_KwArgs_Impl_.fromT(_hx_AnonObject({'object_hook': python_Lib.dictToAnon})))
-                except BaseException as _g:
-                    None
-                if (j is not None):
-                    ok(j)
-                    _gthis.a.touch()
+        def _hx_local_4(st,b):
+            def _hx_local_3():
+                if (st == 200):
+                    j = None
+                    try:
+                        j = python_lib_Json.loads(b,**python__KwArgs_KwArgs_Impl_.fromT(_hx_AnonObject({'object_hook': python_Lib.dictToAnon})))
+                    except BaseException as _g:
+                        None
+                    if (j is not None):
+                        ok(j)
+                        _gthis.a.touch()
+                        return
+                if (st == 404):
+                    def _hx_local_2(w,_):
+                        if (w == "gone"):
+                            _gthis.a.keep(("mp_" + HxOverrides.stringOrNull(s.game)),None)
+                        no(w)
+                    _gthis.post(_hx_AnonObject({'op': "get", 'code': s.code}),ok,_hx_local_2)
                     return
-            if (st == 404):
-                def _hx_local_2(w,_):
-                    if (w == "gone"):
-                        _gthis.a.keep(("mp_" + HxOverrides.stringOrNull(s.game)),None)
-                    no(w)
-                _gthis.post(_hx_AnonObject({'op': "get", 'code': s.code}),ok,_hx_local_2)
-                return
-            no("net")
-            _gthis.a.touch()
-        tmp.http((("null" if tmp1 is None else tmp1) + Std.string(tmp2)),"",kg_Got(_hx_local_3))
+                no("net")
+                _gthis.a.touch()
+            _gthis.a.guard(_hx_local_3)
+        tmp.http((("null" if tmp1 is None else tmp1) + Std.string(tmp2)),"",kg_Got(_hx_local_4))
 
     def put(self,s,state,ok,late,no):
         _gthis = self
@@ -18354,6 +18372,17 @@ class kg_Net:
             else:
                 return None
         return Reflect.field(o,("" + Std.string(k)))
+
+    @staticmethod
+    def sat(d,k):
+        if (d is None):
+            return False
+        v = kg_Net.at(Reflect.field(d,"seats"),k)
+        t = ("" if ((v is None)) else Std.string(v))
+        if (t != "1"):
+            return (t == "true")
+        else:
+            return True
 
     @staticmethod
     def named(o):
@@ -25356,15 +25385,12 @@ class kg_WordB(kg_Game):
         self.a.show("🧩",self.a.T("Word Builder"),self.a.T("Who is playing?"),[_hx_AnonObject({'t': ("💻 " + HxOverrides.stringOrNull(self.a.T("Against the computer"))), 'f': _hx_local_0, 'main': True}), _hx_AnonObject({'t': ("👥 " + HxOverrides.stringOrNull(self.a.T("2 players, one phone"))), 'f': _hx_local_1, 'main': False}), _hx_AnonObject({'t': ("👥 " + HxOverrides.stringOrNull(self.a.T("{0} players",[3]))), 'f': _hx_local_2, 'main': False}), _hx_AnonObject({'t': ("👥 " + HxOverrides.stringOrNull(self.a.T("{0} players",[4]))), 'f': _hx_local_3, 'main': False}), _hx_AnonObject({'t': ("🌐 " + HxOverrides.stringOrNull(self.a.T("Play with a friend online"))), 'f': _hx_local_6, 'main': False}), _hx_AnonObject({'t': ("🎮 " + HxOverrides.stringOrNull(self.a.T("All games"))), 'f': self.a.quit, 'main': False})],self.a.quit)
 
     def seats(self,d):
-        if (Reflect.field(d,"seats") is None):
-            return False
         _g = 0
         _g1 = self.np
         while (_g < _g1):
             i = _g
             _g = (_g + 1)
-            x = HxOverrides.arrayGet(Reflect.field(d,"seats"), i)
-            if ((x != 1) and ((x != True))):
+            if (not kg_Net.sat(d,i)):
                 return False
         return True
 
@@ -26361,8 +26387,10 @@ class kg_WordB(kg_Game):
             if (not (((tmp >= 0) and ((len(l) < 14))))):
                 break
             x = (self.log[i] if i >= 0 and i < len(self.log) else None)
-            x1 = (((HxOverrides.stringOrNull(self.name((x[0] if 0 < len(x) else None))) + ": ") + Std.string((x[1] if 1 < len(x) else None))) + HxOverrides.stringOrNull(((((" (+" + Std.string((x[2] if 2 < len(x) else None))) + ")") if (((x[2] if 2 < len(x) else None) > 0)) else ""))))
-            l.append(x1)
+            pts = (x[2] if 2 < len(x) else None)
+            who = (x[0] if 0 < len(x) else None)
+            x1 = ((HxOverrides.stringOrNull(self.name(who)) + ": ") + Std.string((x[1] if 1 < len(x) else None)))
+            l.append((("null" if x1 is None else x1) + HxOverrides.stringOrNull(((((" (+" + Std.string(pts)) + ")") if ((pts > 0)) else "")))))
         self.a.show("📜",self.a.T("Words played"),("–" if ((len(l) == 0)) else "\n".join([python_Boot.toString1(x1,'') for x1 in l])),[_hx_AnonObject({'t': self.a.T("Back"), 'f': self.a.shut, 'main': True})],self.a.shut)
 
     def menu(self):
@@ -27112,6 +27140,8 @@ class kg_Journey(kg_Game):
         self.a.sound("diceroll")
         self.roll = (.15 if (self.fast) else 1)
         def _hx_local_8():
+            if (P != (_gthis.pl[me] if me >= 0 and me < len(_gthis.pl) else None)):
+                return
             _gthis.die = v
             if (not _gthis.fast):
                 _gthis.a.say(((("🎲 " + HxOverrides.stringOrNull(_gthis.name(me))) + ": ") + Std.string(v)),1.6)

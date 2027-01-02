@@ -38,7 +38,7 @@ class App {
   public static function nz(s:String):String return s == null || s == '' ? '0' : s;
   public function trophy(g:String):Int { var o = Std.parseInt(nz(p.get('trophy.' + g))); return o == null ? 0 : o; }
   public function keep(k:String, v:Dynamic) p.set('g.' + k, v == null ? '' : haxe.Json.stringify(v));
-  public function kept(k:String):Dynamic { var s = p.get('g.' + k); if (s == null || s == '') return null; try return haxe.Json.parse(s) catch (e:Dynamic) return null; }
+  public function kept(k:String):Dynamic { var s = p.get('g.' + k); if (StringTools.endsWith(k, '_save')) loading = 'g.' + k; if (s == null || s == '') return null; try return haxe.Json.parse(s) catch (e:Dynamic) return null; }
 
   /* ---------- opening a game ---------- */
   public function open(id:String, ?lv:String):Bool {
@@ -54,7 +54,9 @@ class App {
     sayY = 10; try { game = def.make(this); game.id = def.id; game.size(w, h); game.start(); } catch (e:haxe.Exception) { fail(e); }
     touch();
   }
-  function fail(e:haxe.Exception) { trace('game ' + def.id + ': ' + e.details()); game = new Game(this); show('⚠️', def.name, T('Something went wrong loading this game. Press New game to try again.'), [{ t: '🔄 ' + T('New game'), f: start, main: true }, { t: T('All games'), f: quit, main: false }]); }
+  /** 4.85: what was kept and stops the game at once is forgotten, so that it can always be opened again */
+  var loading = ''; public function risk(k:String) loading = k;
+  function fail(e:haxe.Exception) { trace('game ' + def.id + ': ' + e.details()); if (loading != '') { p.set(loading, ''); loading = ''; } game = new Game(this); show('⚠️', def.name, T('Something went wrong loading this game. Press New game to try again.'), [{ t: '🔄 ' + T('New game'), f: start, main: true }, { t: T('All games'), f: quit, main: false }]); }
   public function setLevel(l:String) { level = l; p.set('level', l); start(); }
   public function quit() { if (game != null) game.leave(); game = null; p.still(); p.playing(false); p.exit(); }
   public function back():Bool {
@@ -72,6 +74,7 @@ class App {
   /** true: draw again */
   public function tick(dt:Float):Bool {
     if (joining != '' && card != null) for (b in card.btns) if (joining != '' && StringTools.startsWith(b.t, '🌐')) { b.f(); break; }
+    if (loading != '' && game != null && game.t > 4) loading = '';
     now += dt; if (dt > .1) dt = .1; var go = dirty; dirty = false;
     var i = 0; while (i < timers.length) { if (timers[i].t <= now) { var x = timers.splice(i, 1)[0]; if (x.g == game) guard(x.f); go = true; } else i++; }
     if (sayT > 0) { sayT -= dt; if (sayT <= .4) go = true; }
@@ -81,7 +84,7 @@ class App {
     if (sparks.length > 0) { go = true; for (s in sparks) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; } sparks = sparks.filter(function(s) return s.t < 2.2); }
     return go || timers.length > 0 && false;
   }
-  function guard(f:Void->Void) { try f() catch (e:haxe.Exception) fail(e); }
+  public function guard(f:Void->Void) { try f() catch (e:haxe.Exception) fail(e); }
   var sparks:Array<{x:Float, y:Float, vx:Float, vy:Float, c:Int, t:Float, r:Float}> = [];
   public function confetti() { for (i in 0...70) { var a = -PI / 2 + (Math.random() - .5) * 1.7, v = 260 + Math.random() * 360; sparks.push({ x: w / 2, y: h * .45, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: [GOLD, 0xFF7B4FBF, 0xFF4FB3BF, 0xFFE8743B, 0xFF6BBF59][i % 5], t: 0, r: 3 + Math.random() * 4 }); } }
 
