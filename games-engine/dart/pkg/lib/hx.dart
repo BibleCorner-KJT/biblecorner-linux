@@ -25,6 +25,7 @@ Never hxThrow(dynamic e) => throw e;
 dynamic hxGet(dynamic a, dynamic i) => i < 0 || i >= a.length ? null : a[i];
 dynamic hxSet(dynamic a, dynamic i, dynamic v) {
   final l = a as List;
+  if (i < 0 || i > l.length + 100000) throw 'index $i of ${l.length}';
   while (l.length <= i) {
     l.add(null);
   }

@@ -30,7 +30,10 @@ jobs:
           KJT_ART: ${{ github.workspace }}/src/kjt/games
           KJT_LANGS: en,ar,ru
           KJT_STEPS: '150'
-        run: (ulimit -v 40000000; timeout 900 flutter test --reporter expanded > robot.txt 2>&1); R=$?; tail -c 60000 robot.txt > r2.txt; mv r2.txt robot.txt; tail -40 robot.txt | cut -c1-400; exit $R
+        run: |
+          flutter test --reporter expanded > robot.txt 2>&1 & P=$!
+          for i in $(seq 180); do sleep 5; kill -0 $P 2>/dev/null || break; tail -1 robot.txt | cut -c1-200; free -m | awk '/Mem/{print "free " $7; if ($7 < 1500) exit 1}' || { pkill -9 -f flutter_tester; echo "TOO MUCH MEMORY"; break; }; done
+          wait $P; R=$?; tail -c 60000 robot.txt > r2.txt; mv r2.txt robot.txt; exit $R
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
         with:
