@@ -1,0 +1,12 @@
+name: kjt_games
+description: The shared games of Knowing Jesus Today, written from one source for KJT Bible Corner and KJT PilgrimWings.
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

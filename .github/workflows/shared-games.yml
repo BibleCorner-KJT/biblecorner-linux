@@ -1,0 +1,41 @@
+# The shared games in Dart (games-engine/dart), for KJT PilgrimWings: a robot plays every game, and pictures are made. No secret is used.
+name: Shared games
+on:
+  push:
+    branches: [shared-games]
+permissions:
+  contents: read
+concurrency:
+  group: shared-games
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - name: Flutter
+        run: |
+          git clone -q --depth 1 -b 3.47.9 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          sudo apt-get install -y -q fonts-noto-color-emoji fonts-dejavu-core >/dev/null
+      - name: Look it over
+        working-directory: games-engine/dart/pkg
+        run: |
+          flutter pub get >/dev/null
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | grep -E "error|issues found|No issues" | head -60 | tee analyze.txt; ! grep -q "error •" analyze.txt
+      - name: The robot and the pictures
+        working-directory: games-engine/dart/pkg
+        env:
+          KJT_ART: ${{ github.workspace }}/src/kjt/games
+          KJT_LANGS: en,ar,ru
+          KJT_STEPS: '150'
+        run: flutter test --reporter expanded 2>&1 | tail -150 | tee robot.txt; test "${PIPESTATUS[0]}" = 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        if: always()
+        with:
+          name: games
+          retention-days: 3
+          path: |
+            games-engine/dart/pkg/shots
+            games-engine/dart/pkg/*.txt
