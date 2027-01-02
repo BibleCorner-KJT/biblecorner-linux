@@ -1,0 +1,18 @@
+mingw-w64-ucrt-x86_64-cairo 1.18.6-2
+mingw-w64-ucrt-x86_64-fontconfig 2.19.0-1
+mingw-w64-ucrt-x86_64-glib2 2.90.3-2
+mingw-w64-ucrt-x86_64-gstreamer 1.28.10-1
+mingw-w64-ucrt-x86_64-gtk4 4.24.2-1
+mingw-w64-ucrt-x86_64-libadwaita 1.10.0-2
+mingw-w64-ucrt-x86_64-pango 1.59.0-1
+mingw-w64-ucrt-x86_64-python 3.14.11-1
+certificates C:/msys64/ucrt64/etc/ssl/cert.pem
+sound parts: ['coreelements', 'playback', 'audioconvert', 'audioresample', 'volume', 'audioparsers', 'mpg123', 'typefindfunctions', 'directsound', 'wasapi2', 'autodetect', 'soup', 'id3demux', 'gio', 'app', 'audiorate', 'audiofx', 'ogg', 'vorbis', 'opus', 'opusparse', 'wavparse', 'icydemux'] | not there: ['scaletempo']
+libraries: 106 biggest [(12, 'libgtk-4-1.dll'), (10, 'librsvg-2-2.dll'), (5, 'libpython3.14.dll'), (5, 'libcrypto-4-x64.dll'), (2, 'libunistring-5.dll'), (2, 'libstdc++-6.dll'), (2, 'libleancrypto-1.9.dll'), (2, 'libharfbuzz-subset-0.dll'), (2, 'libgnutls-30.dll'), (1, 'libxml2-16.dll'), (1, 'libssl-4-x64.dll'), (1, 'libsqlite3-0.dll')]
+/d/a/biblecorner-linux/biblecorner-linux/build-win/app/app/fonts/NotoColorEmoji.ttf: OK
+1.0K	/d/a/biblecorner-linux/biblecorner-linux/build-win/app/version.txt
+20K	/d/a/biblecorner-linux/biblecorner-linux/build-win/app/LICENSE
+96K	/d/a/biblecorner-linux/biblecorner-linux/build-win/app/KJT Bible Corner.exe
+165M	/d/a/biblecorner-linux/biblecorner-linux/build-win/app/runtime
+192M	/d/a/biblecorner-linux/biblecorner-linux/build-win/app/app
+-rwxr-xr-x 1 runneradmin None 169321740 Jan  2 13:42 /d/a/biblecorner-linux/biblecorner-linux/build-win/KJT-Bible-Corner-4.85-windows-setup.exe

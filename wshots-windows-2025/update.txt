@@ -1,0 +1,9 @@
+before 4.85
+changed version number REFUSED the signature is not ours
+another file REFUSED the signature is not ours
+another address REFUSED the signature is not ours
+the right one installed | ready: 99.0
+the installer is at work True
+now 99.0, open again: 1
+still open 1
+files left after removing: 0

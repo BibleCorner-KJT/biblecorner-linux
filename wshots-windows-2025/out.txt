@@ -1,0 +1,2 @@
+
+(KJT Bible Corner:2516): Gtk-CRITICAL **: 13:44:30.622: gtk_widget_is_ancestor: assertion 'GTK_IS_WIDGET (widget)' failed
