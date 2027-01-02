@@ -1,0 +1,9 @@
+[core]
+repo_version=1
+mode=archive-z2
+indexed-deltas=true
+
+[flatpak]
+title=KJT Bible Corner
+redirect-url=https://biblecorner-kjt.github.io/kjt-bible-corner/repo/
+default-branch=stable
