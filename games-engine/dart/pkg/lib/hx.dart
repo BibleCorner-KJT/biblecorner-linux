@@ -123,7 +123,7 @@ class HxStr {
     return x > y ? s.substring(y, x) : s.substring(x, y);
   }
 
-  static String toString(dynamic s) => s;
+  
 }
 
 class HxArr {

@@ -59,7 +59,7 @@ class KjtGameState extends State<KjtGame> with SingleTickerProviderStateMixin {
     }
   }
 
-  static const _names = {
+  static final _names = {
     LogicalKeyboardKey.arrowLeft: 'ArrowLeft', LogicalKeyboardKey.arrowRight: 'ArrowRight', LogicalKeyboardKey.arrowUp: 'ArrowUp', LogicalKeyboardKey.arrowDown: 'ArrowDown',
     LogicalKeyboardKey.enter: 'Enter', LogicalKeyboardKey.backspace: 'Backspace', LogicalKeyboardKey.delete: 'Backspace', LogicalKeyboardKey.pageDown: 'PageDown', LogicalKeyboardKey.pageUp: 'PageUp'};
 
