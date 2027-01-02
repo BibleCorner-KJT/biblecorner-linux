@@ -30,7 +30,7 @@ jobs:
           KJT_ART: ${{ github.workspace }}/src/kjt/games
           KJT_LANGS: en,ar,ru
           KJT_STEPS: '150'
-        run: flutter test --reporter expanded 2>&1 | tail -150 | tee robot.txt; test "${PIPESTATUS[0]}" = 0
+        run: (ulimit -v 40000000; timeout 900 flutter test --reporter expanded > robot.txt 2>&1); R=$?; tail -c 60000 robot.txt > r2.txt; mv r2.txt robot.txt; tail -40 robot.txt | cut -c1-400; exit $R
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
         with:

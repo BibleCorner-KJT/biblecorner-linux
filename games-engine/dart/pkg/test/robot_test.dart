@@ -107,6 +107,7 @@ void main() {
             final k = '$id ${s.replaceAll(RegExp(r'\s*\n\s*'), ' < ')}';
             errs.update(k.substring(0, min(700, k.length)), (v) => v + 1, ifAbsent: () => 1);
           };
+          stderr.writeln('now $l $id $lv ${ProcessInfo.currentRss >> 20} MB');
           try {
             var a = kg_App()..nw_kg_App(pen);
             a.size(z.width, z.height, 0, 0);
