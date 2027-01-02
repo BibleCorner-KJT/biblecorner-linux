@@ -39,3 +39,16 @@ jobs:
           path: |
             games-engine/dart/pkg/shots
             games-engine/dart/pkg/*.txt
+  results:   # the pictures and notes, in the branch "games-test" (only for people to look at)
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with:
+          name: games
+          path: out
+      - run: |
+          cd out && git init -q -b games-test && git add -A && git -c user.name=KJT -c user.email=noreply@knowingjesus.today commit -qm "Test of the shared games" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" games-test
