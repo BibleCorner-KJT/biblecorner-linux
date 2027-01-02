@@ -1,0 +1,10 @@
+{
+ "mac": {
+  "version": "4.85",
+  "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/mac-4.85/KJT-Bible-Corner-4.85-mac.dmg",
+  "size": 212848640,
+  "sha256": "66a369d4389b20cb232f1ce37f759660dd8dc51f04511e4aa0fc6add1fbc31e0",
+  "sig": "eBjCFEKU6CwvsDNG2XVR2bENbLkz6yY/cjWqxVmiD01YCK1jEZ3wEbFmzL3RZm4uF38eOx+CVvZdZBWDoCBGDg==",
+  "notes": "KJT Bible Corner is here for the Mac: the Holy Bible, the Church Fathers, prayers, maps, games and your own study, also without the internet. For Apple chip and Intel, macOS 12 or newer."
+ }
+}
