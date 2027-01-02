@@ -1,0 +1,10 @@
+{
+ "windows": {
+  "version": "4.85",
+  "url": "https://github.com/BibleCorner-KJT/biblecorner-linux/releases/download/win-4.85/KJT-Bible-Corner-4.85-windows-setup.exe",
+  "size": 169321740,
+  "sha256": "b4d4d1bc96272d81728a4706c1b4a2e4a755a30e0b0ee863852e862251d31739",
+  "sig": "F6m0Vc1BdPzuHA7Opf2jnhZ7TWH5bYiDPZb1lIjxc9xvL2+PtdXhGDPvMMSBhzUZU/BYZienghCMifolNqepDQ==",
+  "notes": "KJT Bible Corner is here for Windows: the Holy Bible, the Church Fathers, prayers, maps, games and your own study, also without the internet. For Windows 10 and 11."
+ }
+}
