@@ -1,0 +1,6 @@
+
+(KJT Bible Corner:2895): Gdk-WARNING **: 13:43:52.717: gdk_frame_timings_presented() called on skipped frame.
+
+(KJT Bible Corner:2895): Adwaita-WARNING **: 13:44:33.198: AdwNavigationPage 0x7f845b2a5a30 is missing a title. To hide a header bar title, consider using AdwHeaderBar:show-title instead.
+
+(KJT Bible Corner:2895): Gtk-CRITICAL **: 13:44:46.107: gtk_widget_is_ancestor: assertion 'GTK_IS_WIDGET (widget)' failed

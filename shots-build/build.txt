@@ -1,0 +1,47 @@
+::group::arm64
+gstreamer-1.28.10-h354dc12_0
+gtk4-4.24.2-h7999534_2
+libadwaita-1.10.0-he5dd22e_1
+python-3.13.18-h7ab1b9b_101_cp313
+WARNING: The candidate selected for download or install is a yanked version: 'pyobjc-core' candidate (version 12.0 at https://files.pythonhosted.org/packages/88/17/6c247bf9d8de2813f6015671f242333534797e81bdac9e85516fb57dfb00/pyobjc_core-12.0-cp313-cp313-macosx_10_13_universal2.whl (from https://pypi.org/simple/pyobjc-core/) (requires-python:>=3.8))
+Reason for being yanked: python_requires erroneously claims support for Python 3.9
+sound parts: ['coreelements', 'playback', 'audioconvert', 'audioresample', 'volume', 'audioparsers', 'mpg123', 'typefindfunctions', 'osxaudio', 'autodetect', 'soup', 'id3demux', 'gio', 'app', 'audiorate', 'audiofx', 'ogg', 'vorbis', 'opus', 'wavparse', 'icydemux'] | not there: ['scaletempo', 'opusparse', 'curl']
+libraries: 100
+soup ['libsoup-3.0.dylib', 'libsoup-3.0.0.dylib'] biggest [(32, 'libicudata.79.1.dylib'), (11, 'libgtk-4.1.dylib'), (6, 'libpython3.13.dylib'), (5, 'librsvg-2.2.dylib'), (4, 'libcrypto.3.dylib'), (3, 'libicui18n.79.1.dylib'), (2, 'libicuuc.79.1.dylib'), (2, 'libharfbuzz-subset.0.dylib'), (1, 'libxml2.16.dylib'), (1, 'libsqlite3.3.55.0.dylib'), (1, 'libiconv.2.dylib'), (1, 'libharfbuzz.0.dylib')]
+::endgroup::
+::group::x86_64
+gstreamer-1.28.10-hb6261f6_0
+gtk4-4.24.2-h5575151_2
+libadwaita-1.10.0-haa2e65d_1
+python-3.13.18-hb2b8c3f_101_cp313
+WARNING: The candidate selected for download or install is a yanked version: 'pyobjc-core' candidate (version 12.0 at https://files.pythonhosted.org/packages/88/17/6c247bf9d8de2813f6015671f242333534797e81bdac9e85516fb57dfb00/pyobjc_core-12.0-cp313-cp313-macosx_10_13_universal2.whl (from https://pypi.org/simple/pyobjc-core/) (requires-python:>=3.8))
+Reason for being yanked: python_requires erroneously claims support for Python 3.9
+sound parts: ['coreelements', 'playback', 'audioconvert', 'audioresample', 'volume', 'audioparsers', 'mpg123', 'typefindfunctions', 'osxaudio', 'autodetect', 'soup', 'id3demux', 'gio', 'app', 'audiorate', 'audiofx', 'ogg', 'vorbis', 'opus', 'wavparse', 'icydemux'] | not there: ['scaletempo', 'opusparse', 'curl']
+libraries: 100
+soup ['libsoup-3.0.dylib', 'libsoup-3.0.0.dylib'] biggest [(32, 'libicudata.79.1.dylib'), (11, 'libgtk-4.1.dylib'), (6, 'libpython3.13.dylib'), (5, 'librsvg-2.2.dylib'), (5, 'libcrypto.3.dylib'), (3, 'libicui18n.79.1.dylib'), (2, 'libicuuc.79.1.dylib'), (2, 'libharfbuzz-subset.0.dylib'), (1, 'libxml2.16.dylib'), (1, 'libsqlite3.3.55.0.dylib'), (1, 'libiconv.2.dylib'), (1, 'libharfbuzz.0.dylib')]
+::endgroup::
+/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app: replacing existing signature
+/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app: valid on disk
+/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app: satisfies its Designated Requirement
+2.3M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libharfbuzz-subset.0.dylib
+2.5M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/girepository-1.0
+3.4M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libicui18n.79.1.dylib
+3.5M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/gstreamer-1.0
+4.9M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libcrypto.3.dylib
+5.4M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/librsvg-2.2.dylib
+6.0M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libpython3.13.dylib
+ 12M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libgtk-4.1.dylib
+ 32M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/libicudata.79.1.dylib
+ 41M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib/python3.13
+ 42M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/share
+151M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64/lib
+ 20K	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/LICENSE
+388K	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/app.icns
+182M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/app
+192M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-x86_64
+194M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app/Contents/Resources/runtime-arm64
+571M	/Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/dmg/KJT Bible Corner.app
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/v/bin/python3.15 -m pip install --upgrade pip
+-rw-r--r--  1 runner  staff  212848640 Jan  2 13:41 /Users/runner/work/biblecorner-linux/biblecorner-linux/build-mac/KJT-Bible-Corner-4.85-mac.dmg

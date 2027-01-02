@@ -1,0 +1,35 @@
+bibles ['eng-kjv'] 0 s
+gtk 4 24 adw 10 CairoRenderer lang en.UTF-8
+fun FunPage
+atlas AtlasPage
+measures MeasuresPage
+alphabet AlphabetPage
+helps HelpsPage
+no web engine: True
+game chess True 1920 1080 full True
+game sail True 1920 1080 full True
+game tower True 1920 1080 full True
+game sudoku True 1920 1080 full True
+game jonah True 1920 1080 full True
+game solitaire True 1920 1080 full True
+game manna True 1920 1080 full True
+sound ['playbin', 'mpg123audiodec', 'scaletempo', 'osxaudiosink', 'souphttpsrc', 'giosrc', 'id3demux']
+online True
+https 200
+bundle 4.85
+location class CoreLocation
+audio has ['action_set_enabled', 'activate', 'activate_action', 'activate_default', 'add_controller', 'add_css_class', 'add_mnemonic_label', 'add_shortcut', 'add_tick_callback', 'allocate', 'announce', 'asking', 'away_until', 'b_next_ch', 'b_next_v', 'b_prev_ch', 'b_prev_v', 'back_btn', 'back_to_verse', 'bind_property', 'bind_property_full', 'bind_template_callback_full', 'bind_template_child_full', 'book_btn', 'busy', 'chain', 'child_focus', 'compat_control', 'compute_bounds', 'compute_expand', 'compute_point', 'compute_transform', 'connect', 'connect_after', 'connect_data', 'connect_object', 'connect_object_after', 'contains', 'create_pango_context', 'create_pango_layout', 'cur', 'disconnect', 'disconnect_by_func', 'dispose_template', 'dl_btn', 'do_compute_expand', 'do_constructed', 'do_contains', 'do_css_changed', 'do_direction_changed', 'do_dispose', 'do_focus', 'do_get_request_mode', 'do_grab_focus', 'do_hide', 'do_keynav_failed', 'do_map', 'do_measure', 'do_mnemonic_activate', 'do_move_focus']
+game sounds ['all 45 sounds play']
+mp3 filesrc loca 1 
+mp3 souphttpsrc  1 
+letters nt call last):
+  File "/Users/runner/Applications/KJT Bible Corner.app/Contents/Resources/app/smoke.py", line 75, in steps
+    if r: fs.append(r.item.analysis.font.describe().to_string())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'describe'
+
+ar chapter arb-vd JOH 1 letters 5691 high 1459 in db 21
+zh chapter cmn-cu89s JOH 1 letters 1918 high 1263 in db 21
+hi chapter hin2017 JOH 1 letters 5421 high 1506 in db 21
+ml chapter malirv JHN 1 letters 5951 high 2126 in db 21
+END
